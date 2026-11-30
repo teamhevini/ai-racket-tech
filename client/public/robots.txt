@@ -1,4 +1,17 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /bag
+Disallow: /bookings
+Disallow: /shop$
+Disallow: /shop/
+Disallow: /brand$
+Disallow: /brand?
+Disallow: /brand/
+Disallow: /payment-success
+Disallow: /reset-password
+Disallow: /unsubscribe
+Disallow: /api/
 
 Sitemap: https://10is.app/sitemap.xml

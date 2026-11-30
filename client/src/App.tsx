@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Switch, Route, Redirect, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
@@ -67,9 +67,49 @@ function Router() {
   );
 }
 
+/** Browser-tab and search-result titles per page. The admin area sets its own. */
+const TITLES: Array<[RegExp, string]> = [
+  [/^\/$/, "10IS — Your racket, dialled in"],
+  [/^\/setup/, "Get your string setup"],
+  [/^\/recommendation\//, "Your string setup"],
+  [/^\/bag/, "My bag"],
+  [/^\/stringers/, "Find a stringer"],
+  [/^\/shops\/./, "Stringer"],
+  [/^\/shops/, "Stringers on 10IS"],
+  [/^\/rackets/, "Racket catalog"],
+  [/^\/strings\//, "String"],
+  [/^\/brands\//, "Brand"],
+  [/^\/pricing/, "Pricing"],
+  [/^\/business/, "10IS for business"],
+  [/^\/how-we-rank/, "How we rank"],
+  [/^\/about/, "About"],
+  [/^\/privacy/, "Privacy"],
+  [/^\/terms/, "Terms"],
+  [/^\/login/, "Log in"],
+  [/^\/signup/, "Join free"],
+  [/^\/(forgot|reset)-password/, "Reset your password"],
+  [/^\/unsubscribe/, "Email preferences"],
+  [/^\/account/, "Account"],
+  [/^\/bookings/, "My bookings"],
+  [/^\/shop/, "Shop console"],
+  [/^\/brand/, "Brand portal"],
+  [/^\/feedback/, "Feedback"],
+  [/^\/payment-success/, "Payment complete"],
+];
+
+function PageTitle() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const t = TITLES.find(([re]) => re.test(location))?.[1];
+    document.title = !t ? "Page not found · 10IS" : t.startsWith("10IS") ? t : `${t} · 10IS`;
+  }, [location]);
+  return null;
+}
+
 function PlayerRoutes() {
   return (
     <Layout>
+      <PageTitle />
       <Suspense fallback={<PageFallback />}>
         <Switch>
           <Route path="/" component={Home} />

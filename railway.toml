@@ -5,5 +5,7 @@ buildCommand = "npm install --include=dev && npm run build"
 
 [deploy]
 startCommand = "npm run db:push && npm start"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120
 restartPolicyType = "on_failure"
 restartPolicyMaxRetries = 3
