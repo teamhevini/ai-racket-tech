@@ -141,8 +141,14 @@ function MobileNav({ meta }: { meta?: Meta }) {
           <ArrowLeft className="size-4" />
         </Link>
         <Mark className="size-6" />
-        <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-board-muted">Command centre</p>
-        <EnvBadges meta={meta} className="ml-auto" />
+        <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-board-muted">Command centre</p>
+        {meta && meta.environment !== "production" && (
+          <Pill tone="ball" className="ml-auto shrink-0">
+            {meta.environment === "preview" ? "PREVIEW" : "DEV"}
+            {meta.demoData ? " · DEMO" : ""}
+          </Pill>
+        )}
+        {meta?.environment === "production" && <span className="ml-auto" />}
         <ThemeButton className="grid size-8 place-items-center rounded-lg text-board-muted hover:text-board-ink [&>span]:sr-only" />
       </div>
       <div ref={strip} className="flex gap-1 overflow-x-auto px-2 pb-2 scrollbar-none" role="navigation" aria-label="Sections">

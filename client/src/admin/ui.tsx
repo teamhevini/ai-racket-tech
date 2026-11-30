@@ -136,14 +136,14 @@ export function ScoreCard({ m, href, invert, className }: { m: Metric; href?: st
   const up = m.change == null ? true : invert ? m.change <= 0 : m.change >= 0;
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
-        <p className="truncate text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted" title={m.hint}>
-          {m.label}
-        </p>
+      <p className="line-clamp-2 min-h-[1.75rem] text-[0.6875rem] font-semibold uppercase leading-[0.875rem] tracking-[0.12em] text-muted" title={m.hint}>
+        {m.label}
+      </p>
+      <p className="score mt-1 text-[1.75rem] font-semibold leading-none sm:text-3xl">{fmt(m.value, m.format, { compact: true })}</p>
+      <div className="mt-1.5 flex min-h-[1.25rem] flex-wrap items-center gap-x-1.5 gap-y-1">
         {m.prev != null && <Delta change={m.change} invert={invert} />}
+        {m.prev != null && <span className="score truncate text-[0.6875rem] text-faint">vs {fmt(m.prev, m.format, { compact: true })}</span>}
       </div>
-      <p className="score mt-1.5 text-[1.75rem] font-semibold leading-none sm:text-3xl">{fmt(m.value, m.format, { compact: true })}</p>
-      <p className="score mt-1 truncate text-[0.6875rem] text-faint">{m.prev != null ? `prev ${fmt(m.prev, m.format, { compact: true })}` : " "}</p>
       {m.spark && <Sparkline points={m.spark} tone={up ? "grass" : "brand"} className="mt-2" height={32} />}
     </>
   );
@@ -165,22 +165,24 @@ export function ScoreGrid({ children, className }: { children: React.ReactNode; 
   return <div className={cn("grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4", className)}>{children}</div>;
 }
 
-/** The dark scoreboard strip: a row of live numbers on the board slab. */
+/** The dark scoreboard strip: a row of live numbers on the board slab (a 3-up grid on phones). */
 export function Scoreboard({ items, live, className }: { items: Array<{ label: string; value: React.ReactNode; sub?: React.ReactNode }>; live?: boolean; className?: string }) {
+  const pip = (
+    <span className="flex items-center gap-2 text-[0.625rem] font-bold uppercase tracking-[0.18em] text-board-muted">
+      <span className="relative flex size-2">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-ball opacity-60" />
+        <span className="relative inline-flex size-2 rounded-full bg-ball" />
+      </span>
+      Live
+    </span>
+  );
   return (
     <div className={cn("cc-avoid-break overflow-hidden rounded-xl bg-board text-board-ink ring-1 ring-board-line", className)}>
-      <div className="flex divide-x divide-board-line overflow-x-auto scrollbar-none">
-        {live && (
-          <div className="flex shrink-0 items-center gap-2 px-3.5 text-[0.625rem] font-bold uppercase tracking-[0.18em] text-board-muted">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-ball opacity-60" />
-              <span className="relative inline-flex size-2 rounded-full bg-ball" />
-            </span>
-            Live
-          </div>
-        )}
+      {live && <div className="border-b border-board-line px-3.5 py-2 sm:hidden">{pip}</div>}
+      <div className="grid grid-cols-3 sm:flex sm:divide-x sm:divide-board-line">
+        {live && <div className="hidden shrink-0 items-center px-3.5 sm:flex">{pip}</div>}
         {items.map((it) => (
-          <div key={it.label} className="min-w-[7.5rem] flex-1 px-3.5 py-2.5">
+          <div key={it.label} className="min-w-0 border-b border-r border-board-line px-3.5 py-2.5 sm:flex-1 sm:border-0">
             <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-board-muted">{it.label}</p>
             <p className="score mt-0.5 text-xl font-semibold leading-tight">{it.value}</p>
             {it.sub && <p className="score truncate text-[0.625rem] text-board-muted">{it.sub}</p>}

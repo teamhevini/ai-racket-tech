@@ -167,3 +167,11 @@ export function nearestPlace(lat: number, lng: number): Place | null {
   nearCache.set(key, place);
   return place;
 }
+
+/** Every ZIP in a city (for the preview demo seed, which spreads players across a city). */
+export function zipsForCity(city: string, state: string): string[] {
+  return zc()
+    .lookupByName(city.trim(), state)
+    .filter((m) => m.country === "US")
+    .map((m) => String(m.zip));
+}
