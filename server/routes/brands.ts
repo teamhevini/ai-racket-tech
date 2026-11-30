@@ -28,6 +28,7 @@ import { campaignStats, racketBrandInsights, retailerInsights, sampleStats, stri
 import { storage } from "../storage";
 import { getStripe } from "./billing";
 import { parseBody, parseId } from "./util";
+import { recordPlanChange } from "../plan-events";
 
 export const brandsRouter = Router();
 
@@ -426,6 +427,7 @@ brandsRouter.post(
       })
       .where(eq(brands.id, brand.id))
       .returning();
+    await recordPlanChange({ subjectType: "brand", subjectId: brand.id, userId: brand.ownerUserId, fromPlan: brand.plan, toPlan: plan, interval: "month", source: "stripe" });
     res.json({ brand: updated });
   }),
 );

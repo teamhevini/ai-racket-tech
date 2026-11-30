@@ -9,6 +9,7 @@ import { db } from "../db";
 import { brands, shops } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { parseBody } from "./util";
+import { recordPlanChange } from "../plan-events";
 
 export const billingRouter = Router();
 
@@ -84,6 +85,9 @@ async function applyCheckoutSession(session: Stripe.Checkout.Session): Promise<U
     stripeSubscriptionId:
       typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? user.stripeSubscriptionId,
   });
+  // Plan log for the command centre (no-op when the tier didn't change, e.g. verify then webhook).
+  const interval = session.metadata?.lifetime === "1" ? "lifetime" : session.metadata?.interval === "month" ? "month" : "year";
+  await recordPlanChange({ subjectType: "user", subjectId: user.id, userId: user.id, fromPlan: user.tier, toPlan: nextTier, interval, source: "stripe" });
   return nextTier;
 }
 
@@ -94,10 +98,16 @@ export async function applyBusinessCheckout(session: Stripe.Checkout.Session) {
   const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null;
   const ids = { ...(customer ? { stripeCustomerId: customer } : {}), ...(subscription ? { stripeSubscriptionId: subscription } : {}) };
   if (session.metadata?.kind === "shop" && session.metadata.shopId) {
-    await db.update(shops).set({ plan: "pro", ...ids }).where(eq(shops.id, Number(session.metadata.shopId)));
+    const id = Number(session.metadata.shopId);
+    const [before] = await db.select({ plan: shops.plan, ownerUserId: shops.ownerUserId }).from(shops).where(eq(shops.id, id));
+    await db.update(shops).set({ plan: "pro", ...ids }).where(eq(shops.id, id));
+    if (before) await recordPlanChange({ subjectType: "shop", subjectId: id, userId: before.ownerUserId, fromPlan: before.plan, toPlan: "pro", interval: "month", source: "stripe" });
   } else if (session.metadata?.kind === "brand" && session.metadata.brandId) {
+    const id = Number(session.metadata.brandId);
     const plan = session.metadata.plan === "partner" ? "partner" : "insights";
-    await db.update(brands).set({ plan, ...ids }).where(eq(brands.id, Number(session.metadata.brandId)));
+    const [before] = await db.select({ plan: brands.plan, ownerUserId: brands.ownerUserId }).from(brands).where(eq(brands.id, id));
+    await db.update(brands).set({ plan, ...ids }).where(eq(brands.id, id));
+    if (before) await recordPlanChange({ subjectType: "brand", subjectId: id, userId: before.ownerUserId, fromPlan: before.plan, toPlan: plan, interval: "month", source: "stripe" });
   }
 }
 
@@ -143,14 +153,19 @@ billingRouter.post(
       const sub = event.data.object as Stripe.Subscription;
       const ended = event.type === "customer.subscription.deleted" || ["canceled", "unpaid", "incomplete_expired"].includes(sub.status);
       if (ended && (sub.metadata?.kind === "shop" || sub.metadata?.kind === "brand")) {
+        const shopRows = await db.select({ id: shops.id, plan: shops.plan, ownerUserId: shops.ownerUserId }).from(shops).where(eq(shops.stripeSubscriptionId, sub.id));
+        const brandRows = await db.select({ id: brands.id, plan: brands.plan, ownerUserId: brands.ownerUserId }).from(brands).where(eq(brands.stripeSubscriptionId, sub.id));
         await db.update(shops).set({ plan: "free", stripeSubscriptionId: null }).where(eq(shops.stripeSubscriptionId, sub.id));
         await db.update(brands).set({ plan: "free", stripeSubscriptionId: null }).where(eq(brands.stripeSubscriptionId, sub.id));
+        for (const x of shopRows) await recordPlanChange({ subjectType: "shop", subjectId: x.id, userId: x.ownerUserId, fromPlan: x.plan, toPlan: "free", interval: null, mrrCents: 0, source: "stripe" });
+        for (const x of brandRows) await recordPlanChange({ subjectType: "brand", subjectId: x.id, userId: x.ownerUserId, fromPlan: x.plan, toPlan: "free", interval: null, mrrCents: 0, source: "stripe" });
       } else if (ended) {
         const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
         const byMeta = sub.metadata?.userId ? await storage.getUserById(Number(sub.metadata.userId)) : undefined;
         const user = byMeta ?? (await storage.getUserByStripeCustomerId(customerId));
         if (user && user.tier !== "free" && user.stripeSubscriptionId === sub.id) {
           await storage.updateUser(user.id, { tier: "free", stripeSubscriptionId: null });
+          await recordPlanChange({ subjectType: "user", subjectId: user.id, userId: user.id, fromPlan: user.tier, toPlan: "free", interval: null, mrrCents: 0, source: "stripe" });
         }
       }
     }

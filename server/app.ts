@@ -5,8 +5,11 @@ import { initDb, pool } from "./db";
 import { seedAdmin, seedCatalog } from "./seed";
 import { log } from "./log";
 import { accountRouter } from "./routes/account";
+import { passwordResetRouter } from "./routes/password-reset";
+import { emailPrefsRouter } from "./routes/email-prefs";
 import { bagRouter } from "./routes/bag";
 import { stringersRouter } from "./routes/stringers";
+import { locationRouter } from "./routes/location";
 import { recommendRouter } from "./routes/recommend";
 import { billingRouter } from "./routes/billing";
 import { adminRouter } from "./routes/admin";
@@ -16,6 +19,7 @@ import { shopsRouter } from "./routes/shops";
 import { brandsRouter } from "./routes/brands";
 import { marketplaceRouter } from "./routes/marketplace";
 import { seedStrings, seedDemo } from "./b2b-seed";
+import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 
 declare module "http" {
@@ -34,6 +38,8 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     await seedStrings();
     // Demo businesses only where asked for (preview, tests) — never in production by default.
     if (opts.demo ?? process.env.SEED_DEMO === "1") await seedDemo();
+    // Months of growth for the command centre: previews only, never tests or production.
+    if (process.env.SEED_DEMO === "1") await seedDemoGrowth();
   }
 
   const app = express();
@@ -112,8 +118,11 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   });
 
   app.use(accountRouter);
+  app.use(passwordResetRouter);
+  app.use(emailPrefsRouter);
   app.use(bagRouter);
   app.use(stringersRouter);
+  app.use(locationRouter);
   app.use(recommendRouter);
   app.use(billingRouter);
   app.use(adminCcRouter);

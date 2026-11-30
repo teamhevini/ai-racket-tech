@@ -63,7 +63,7 @@ function axes(tokens: Record<Token, string>, format: Format, bucket?: RangeInfo[
         minTickGap={18}
         interval="preserveStartEnd"
       />
-      <YAxis tick={tick} tickLine={false} axisLine={false} width={44} tickFormatter={(v: number) => fmt(v, format, { compact: true })} allowDecimals={format !== "int"} />
+      <YAxis tick={tick} tickLine={false} axisLine={false} width={format === "cents" ? 60 : 44} tickFormatter={(v: number) => fmt(v, format, { compact: true })} allowDecimals={format !== "int"} />
     </>
   );
 }
