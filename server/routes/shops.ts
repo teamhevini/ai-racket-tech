@@ -38,11 +38,10 @@ import {
   usersByIds,
   writeJobToBag,
 } from "../b2b";
-import { getStripe } from "./billing";
+import { applyBusinessCheckout, getStripe } from "./billing";
 import { newCode } from "./marketplace";
 import { parseBody, parseId } from "./util";
 import { normaliseState, resolvePlace } from "../geo";
-import { recordPlanChange } from "../plan-events";
 
 /**
  * Fill a shop's state (and city, if blank) from its ZIP, or its state from the city,
@@ -896,17 +895,9 @@ shopsRouter.post(
     if (session.metadata?.kind !== "shop" || session.metadata?.shopId !== String(shop.id)) {
       return res.status(403).json({ message: "This payment belongs to a different shop." });
     }
-    if (session.payment_status === "unpaid") return res.status(402).json({ message: "Payment isn't complete yet." });
-    const [updated] = await db
-      .update(shops)
-      .set({
-        plan: "pro",
-        stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id ?? shop.stripeCustomerId,
-        stripeSubscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? shop.stripeSubscriptionId,
-      })
-      .where(eq(shops.id, shop.id))
-      .returning();
-    await recordPlanChange({ subjectType: "shop", subjectId: shop.id, userId: shop.ownerUserId, fromPlan: shop.plan, toPlan: "pro", interval: "month", source: "stripe" });
+    const applied = await applyBusinessCheckout(session);
+    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you cancelled Shop Pro, start a new checkout." });
+    const updated = applied.row;
     res.json({ shop: updated });
   }),
 );

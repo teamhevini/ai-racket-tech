@@ -12,7 +12,7 @@ import {
   requireAuth,
   signIn,
 } from "../auth";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { bookings } from "@shared/schema";
 import { storage } from "../storage";
@@ -20,6 +20,7 @@ import { brandForOwner, shopForOwner } from "../b2b";
 import { parseBody, parseId } from "./util";
 import { recordActivity } from "../activity";
 import { recordEmailEvent } from "../email";
+import { getStripe } from "./billing";
 
 export const accountRouter = Router();
 
@@ -303,6 +304,22 @@ accountRouter.delete(
     const user = currentUser(req);
     const data = parseBody(z.object({ confirm: z.literal("DELETE", { errorMap: () => ({ message: 'Type "DELETE" to confirm' }) }) }), req.body, res);
     if (!data) return;
+    const shop = await shopForOwner(user.id);
+    const brand = await brandForOwner(user.id);
+    // Deleting a stringer deletes their shop and, with it, every player's booking there.
+    if (shop) {
+      const open = await db
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(and(eq(bookings.shopId, shop.id), inArray(bookings.status, ["requested", "accepted", "in_progress", "ready"])));
+      if (open.length) {
+        return res.status(409).json({
+          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or cancelled before deleting your account.`,
+        });
+      }
+    }
+    // Stop every subscription this account pays for before the account disappears.
+    await cancelSubscriptionsNow([user.stripeSubscriptionId, shop?.stripeSubscriptionId, brand?.stripeSubscriptionId]);
     const exportData = await exportFor(user);
     await storage.deleteUser(user.id);
     req.session.destroy(() => {
@@ -311,3 +328,15 @@ accountRouter.delete(
     });
   }),
 );
+
+/** Cancels subscriptions immediately. One Stripe no longer knows about is already gone. */
+async function cancelSubscriptionsNow(ids: Array<string | null | undefined>) {
+  for (const id of new Set(ids.filter((x): x is string => !!x))) {
+    try {
+      await getStripe().subscriptions.cancel(id);
+    } catch (err) {
+      if ((err as { code?: string }).code === "resource_missing") continue;
+      throw err;
+    }
+  }
+}

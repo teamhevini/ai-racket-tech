@@ -120,6 +120,7 @@ describe("billing", () => {
     });
     setStripeForTests({
       checkout: { sessions: { retrieve: async () => fakeSession(payer.user.id) } },
+      subscriptions: { retrieve: async (id: string) => ({ id, status: "active" }), cancel: async () => ({}) },
     } as any);
 
     const intruder = await signUp();

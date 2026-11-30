@@ -23,6 +23,7 @@ function fakeStripe(extra: Record<string, any> = {}) {
     checkout: { sessions: { retrieve: async () => session, create: async () => ({ url: "https://checkout.stripe.test/x" }) } },
     webhooks: { constructEvent: () => webhookEvent },
     ...extra,
+    subscriptions: { retrieve: async (id: string) => ({ id, status: "active" }), cancel: async () => ({}), ...(extra.subscriptions ?? {}) },
   } as any);
 }
 
