@@ -1,110 +1,176 @@
+import { Page } from "@/components/Layout";
+import { SUPPORT_EMAIL } from "@shared/contact";
+import { proseClass } from "@/components/ui/prose";
+
+
+const Mail = () => <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
+const Ext = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer">
+    {children}
+  </a>
+);
+
 export default function Privacy() {
   return (
-    <div className="container mx-auto px-4 py-12 max-w-3xl">
-      <h1
-        className="font-display font-black text-3xl text-court-white mb-2"
-        style={{ letterSpacing: "0.06em" }}
-      >
-        PRIVACY POLICY
-      </h1>
-      <p className="text-net-grey text-sm mb-10">Effective May 2026 · Hevini Sporting</p>
+    <Page narrow className="pb-16">
+      <p className="eyebrow mb-3">Legal</p>
+      <h1 className="display text-5xl leading-none sm:text-6xl">Privacy policy</h1>
+      <p className="mt-4 text-sm text-muted">Updated November 2026 · Hevini Sporting</p>
 
-      <div className="space-y-10 text-net-grey text-sm leading-relaxed">
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            1. Information We Collect
-          </h2>
-          <p className="mb-3">
-            When you use 10IS we collect the following information:
-          </p>
-          <ul className="list-disc list-inside space-y-1.5 ml-2">
-            <li><span className="text-court-white font-medium">Account data</span> — your email address, first name, and last name when you sign up.</li>
-            <li><span className="text-court-white font-medium">Racket &amp; play data</span> — the racket you select, your playstyle preferences, swing speed, injury history, and stringing history that you enter during onboarding.</li>
-            <li><span className="text-court-white font-medium">Payment data</span> — billing is handled entirely by Stripe. We never see or store your card number. We store only a Stripe customer ID and subscription ID to manage your account tier.</li>
-            <li><span className="text-court-white font-medium">Usage data</span> — pages visited and features used, collected via Umami Analytics (privacy-first, no personal identifiers) and Google Analytics.</li>
-            <li><span className="text-court-white font-medium">Location data</span> — if you use the stringer search, your browser may share your approximate location. This is used only to find nearby stringers and is not stored.</li>
-          </ul>
-        </section>
+      <article className={`${proseClass} mt-10`}>
+        <h2>1. Information we collect</h2>
+        <p>When you use 10IS we collect the following information:</p>
+        <ul>
+          <li>
+            <strong>Account data</strong> — your email address, first name and last name when you sign up.
+          </li>
+          <li>
+            <strong>Racket &amp; play data</strong> — the racket you select, your playstyle preferences, swing speed, injury history and
+            stringing history that you enter when getting a setup.
+          </li>
+          <li>
+            <strong>Your bag and racket history</strong> — rackets you save, and each restring you log (date, strings, tension, gauge,
+            price, rating and notes).
+          </li>
+          <li>
+            <strong>Saved stringers</strong> — names, addresses and any contact details (phone, email, website) and notes you choose to
+            save about your stringers.
+          </li>
+          <li>
+            <strong>Bookings with a stringer</strong> — when you book a restring through 10IS, the name, email or phone, racket and string
+            choice you enter, and the job's status as the shop updates it.
+          </li>
+          <li>
+            <strong>Business accounts</strong> — if you run a stringing shop, retailer or string brand on 10IS: your business name,
+            address, contact details, prices, services, catalogue and campaign settings.
+          </li>
+          <li>
+            <strong>Invites</strong> — if you invite one of your saved stringers to 10IS, we create an invite link tied to that saved
+            stringer. We never message them for you; you choose how to share the link.
+          </li>
+          <li>
+            <strong>Payment data</strong> — billing is handled entirely by Stripe. We never see or store your card number. We store only a
+            Stripe customer ID and subscription ID to manage your plan.
+          </li>
+          <li>
+            <strong>Usage data</strong> — pages visited and features used, collected via Umami Analytics (privacy-first, no personal
+            identifiers) and Google Analytics.
+          </li>
+          <li>
+            <strong>Location data</strong> — if you use the stringer search, your browser may share your approximate location. This is
+            used only to find nearby stringers and is not stored.
+          </li>
+        </ul>
 
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            2. How We Use Your Information
-          </h2>
-          <ul className="list-disc list-inside space-y-1.5 ml-2">
-            <li>To generate your AI-powered string recommendations.</li>
-            <li>To manage your account and subscription tier (Free, Pro, or Club).</li>
-            <li>To send restringing reminders if you enable that feature in your account.</li>
-            <li>To improve the recommendation engine and overall service.</li>
-            <li>To process payments securely through Stripe.</li>
-          </ul>
-          <p className="mt-3">We do not sell your data to third parties. We do not use your data for advertising.</p>
-        </section>
+        <h2>2. How we use your information</h2>
+        <ul>
+          <li>To generate your AI-powered string recommendations.</li>
+          <li>To keep your racket history and calculate when each racket is due a restring.</li>
+          <li>To email you restring reminders — only if you turn reminder emails on. In-app reminders and calendar files need no email.</li>
+          <li>To manage your account and plan (Free, Pro or Club).</li>
+          <li>To improve the recommendation engine and overall service.</li>
+          <li>To process payments securely through Stripe.</li>
+          <li>To pass your booking to the stringer you chose, so they can do the job and keep you updated.</li>
+          <li>To show sponsored string suggestions to free accounts (see section 3). Paid plans never see them.</li>
+        </ul>
+        <p>We do not sell your data to third parties. We never use your personal data to target advertising.</p>
 
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            3. Data Storage
-          </h2>
-          <p>
-            Your data is stored in a PostgreSQL database hosted on Railway (US-based servers). Sessions are encrypted and stored server-side. Passwords are hashed using bcrypt and are never stored in plain text.
-          </p>
-        </section>
+        <h2>3. What shops and brands can see</h2>
+        <ul>
+          <li>
+            <strong>Your stringer</strong> sees the booking details you enter. If you leave “share my racket history” on (it is on by
+            default and you can switch it off on every booking), they can also see your past setups for that racket so they string it
+            right. They cannot see anything else in your account.
+          </li>
+          <li>
+            <strong>String brands</strong> never see who you are. When a string is recommended, booked or rated, we record an anonymous
+            signal: a one-way scrambled code instead of your identity, plus the string, tension band, playstyle and rating. Brands only
+            ever see totals, and any group smaller than 5 players is hidden so nobody can be singled out.
+          </li>
+          <li>
+            <strong>Sponsored suggestions</strong> are always labelled, appear separately below your own recommendation, and only show a
+            string that genuinely fits your profile. A sponsor can never change, reorder or remove your recommendation.
+          </li>
+          <li>
+            <strong>Shop and buy links</strong> go through a short 10IS redirect so we can count the click and, where a retailer pays us a
+            commission, credit it. The retailer receives a click code, not your name or email.
+          </li>
+        </ul>
 
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            4. Third-Party Services
-          </h2>
-          <ul className="list-disc list-inside space-y-1.5 ml-2">
-            <li><span className="text-court-white font-medium">Stripe</span> — payment processing. Subject to <a href="https://stripe.com/privacy" className="text-hevini-red hover:underline" target="_blank" rel="noopener noreferrer">Stripe's Privacy Policy</a>.</li>
-            <li><span className="text-court-white font-medium">OpenAI</span> — AI recommendation generation. Your racket and playstyle inputs are sent to OpenAI to generate your recommendation. Subject to <a href="https://openai.com/policies/privacy-policy" className="text-hevini-red hover:underline" target="_blank" rel="noopener noreferrer">OpenAI's Privacy Policy</a>.</li>
-            <li><span className="text-court-white font-medium">Google Maps</span> — stringer search results. Location queries are sent to the Google Places API. Subject to <a href="https://policies.google.com/privacy" className="text-hevini-red hover:underline" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.</li>
-            <li><span className="text-court-white font-medium">Umami Analytics</span> — privacy-first, GDPR-compliant analytics with no cookies or personal identifiers.</li>
-            <li><span className="text-court-white font-medium">Google Analytics (GA4)</span> — aggregate usage analytics. Subject to <a href="https://policies.google.com/privacy" className="text-hevini-red hover:underline" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.</li>
-          </ul>
-        </section>
+        <h2>4. Data storage</h2>
+        <p>
+          Your data is stored in a PostgreSQL database hosted on Railway (US-based servers). Sessions are signed and stored server-side.
+          Passwords are hashed using bcrypt and are never stored in plain text.
+        </p>
 
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            5. Your Rights
-          </h2>
-          <p className="mb-3">You can:</p>
-          <ul className="list-disc list-inside space-y-1.5 ml-2">
-            <li><span className="text-court-white font-medium">Delete your account</span> — from your Account page. This permanently removes all your data.</li>
-            <li><span className="text-court-white font-medium">Request a data export</span> — email us at <a href="mailto:contact@hevini.com" className="text-hevini-red hover:underline">contact@hevini.com</a> and we will send you a copy of all data associated with your account.</li>
-            <li><span className="text-court-white font-medium">Opt out of reminders</span> — toggle off in your Account settings at any time.</li>
-          </ul>
-        </section>
+        <h2>5. Third-party services</h2>
+        <ul>
+          <li>
+            <strong>Stripe</strong> — payment processing. Subject to <Ext href="https://stripe.com/privacy">Stripe's Privacy Policy</Ext>.
+          </li>
+          <li>
+            <strong>OpenAI</strong> — AI recommendations and the Club chat. Your racket and playstyle inputs, and chat messages, are sent to
+            OpenAI to generate replies. Subject to <Ext href="https://openai.com/policies/privacy-policy">OpenAI's Privacy Policy</Ext>.
+          </li>
+          <li>
+            <strong>Google Maps</strong> — stringer search results. Location queries are sent to the Google Places API. Subject to{" "}
+            <Ext href="https://policies.google.com/privacy">Google's Privacy Policy</Ext>.
+          </li>
+          <li>
+            <strong>Resend</strong> — delivers restring reminder emails if you turn them on. Only your email address, name and the
+            rackets that are due are shared.
+          </li>
+          <li>
+            <strong>Umami Analytics</strong> — privacy-first, GDPR-compliant analytics with no cookies or personal identifiers.
+          </li>
+          <li>
+            <strong>Google Analytics (GA4)</strong> — aggregate usage analytics. Subject to{" "}
+            <Ext href="https://policies.google.com/privacy">Google's Privacy Policy</Ext>.
+          </li>
+        </ul>
 
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            6. Cookies
-          </h2>
-          <p>
-            We use a single session cookie to keep you logged in. It is HTTP-only, secure, and expires after 30 days of inactivity. We do not use advertising or tracking cookies.
-          </p>
-        </section>
+        <h2>6. Your rights</h2>
+        <p>You can:</p>
+        <ul>
+          <li>
+            <strong>Download your data</strong> — export everything (profile, rackets, racket history, stringers, bookings and
+            recommendations) as a file from your Account page at any time.
+          </li>
+          <li>
+            <strong>Delete your account</strong> — from your Account page. This permanently removes all your data, and you get a copy of
+            it first.
+          </li>
+          <li>
+            <strong>Opt out of reminders</strong> — turn reminder emails off in your Account settings, or reminders off for any single
+            racket, at any time.
+          </li>
+          <li>
+            <strong>Stop sharing history</strong> — switch off “share my racket history” on any booking.
+          </li>
+          <li>
+            <strong>Ask us anything</strong> — email <Mail /> and we'll help.
+          </li>
+        </ul>
 
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            7. Children's Privacy
-          </h2>
-          <p>
-            10IS is not directed at children under 13. We do not knowingly collect personal information from children. If you believe we have collected information from a child, please contact us immediately.
-          </p>
-        </section>
+        <h2>7. Cookies and offline storage</h2>
+        <p>
+          We use a single session cookie to keep you logged in. It is HTTP-only, secure, and expires after 30 days. We also remember your
+          day/night theme choice in your browser. Google Analytics sets its own analytics cookies; Umami sets none. We do not use
+          advertising cookies. If you add 10IS to your home screen, your device keeps a copy of the app's pages and images so it opens
+          fast and works offline. Your account data is never stored in that copy.
+        </p>
 
-        <section>
-          <h2 className="text-court-white font-bold text-base mb-3 uppercase" style={{ letterSpacing: "0.08em" }}>
-            8. Contact
-          </h2>
-          <p>
-            Questions about this policy? Contact us at{" "}
-            <a href="mailto:contact@hevini.com" className="text-hevini-red hover:underline">
-              contact@hevini.com
-            </a>
-            .
-          </p>
-        </section>
-      </div>
-    </div>
+        <h2>8. Children's privacy</h2>
+        <p>
+          10IS is not directed at children under 13. We do not knowingly collect personal information from children. If you believe we
+          have collected information from a child, please contact us immediately.
+        </p>
+
+        <h2>9. Contact</h2>
+        <p>
+          Questions about this policy? Contact us at <Mail />.
+        </p>
+      </article>
+    </Page>
   );
 }
