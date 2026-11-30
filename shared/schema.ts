@@ -35,6 +35,18 @@ export const users = pgTable("users", {
   // the v2 app migrates them onto the user's rackets the first time it sees them.
   reminderFrequencyWeeks: integer("reminder_frequency_weeks").default(4),
   lastRestrungAt: timestamp("last_restrung_at"),
+  // Home area, city-level only (never coordinates or a street address). Entered by the
+  // player on their account page, or inferred from the city they search for stringers in.
+  homeCity: text("home_city"),
+  homeState: text("home_state"),
+  homeZip: text("home_zip"),
+  locationSource: text("location_source"), // entered | search | shop
+  locationUpdatedAt: timestamp("location_updated_at"),
+  // Product news emails. Off unless the player opts in (existing accounts never opted in).
+  emailMarketing: boolean("email_marketing").default(false).notNull(),
+  // Set when the person unsubscribes from everything via an email link.
+  unsubscribedAt: timestamp("unsubscribed_at"),
+  lastSeenAt: timestamp("last_seen_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -351,6 +363,8 @@ export const shops = pgTable("shops", {
   bio: text("bio"),
   address: text("address"),
   city: text("city"),
+  state: text("state"), // two-letter US state, filled from the ZIP when known
+  zip: text("zip"),
   phone: text("phone"),
   email: text("email"),
   website: text("website"),
@@ -594,6 +608,81 @@ export const stringerInvites = pgTable(
   (t) => [index("stringer_invites_inviter_idx").on(t.inviterUserId)],
 );
 export type StringerInvite = typeof stringerInvites.$inferSelect;
+
+// ════════════════════════════════════════════════════════════════════════════
+// Command centre: activity, plan history, email and password resets
+// ════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Things people do that the other tables don't already record (logins, stringer
+ * searches, unsubscribes). Location is city-level at most: the text someone typed
+ * resolved to a city/state/ZIP centroid. Coordinates and IPs are never stored.
+ */
+export const activityEvents = pgTable(
+  "activity_events",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // signup | login | stringer_search | password_reset | location_set | ...
+    city: text("city"),
+    state: text("state"),
+    zip: text("zip"),
+    meta: jsonb("meta").$type<Record<string, string | number | boolean | null>>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("activity_events_user_idx").on(t.userId), index("activity_events_kind_idx").on(t.kind, t.createdAt)],
+);
+export type ActivityEvent = typeof activityEvents.$inferSelect;
+
+/** Every plan change (player, shop or brand), so MRR movements can be replayed without Stripe. */
+export const planEvents = pgTable(
+  "plan_events",
+  {
+    id: serial("id").primaryKey(),
+    subjectType: text("subject_type").notNull(), // user | shop | brand
+    subjectId: integer("subject_id").notNull(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    fromPlan: text("from_plan").notNull(),
+    toPlan: text("to_plan").notNull(),
+    // Monthly-normalised list price after the change, in cents (annual / 12).
+    mrrCents: integer("mrr_cents").default(0).notNull(),
+    interval: text("interval"), // month | year | lifetime | null
+    source: text("source").notNull(), // stripe | admin | seed
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("plan_events_subject_idx").on(t.subjectType, t.subjectId)],
+);
+export type PlanEvent = typeof planEvents.$inferSelect;
+
+/** Sends and unsubscribes. Unsubscribes from people without an account (e.g. outreach lists) land here too. */
+export const emailEvents = pgTable(
+  "email_events",
+  {
+    id: serial("id").primaryKey(),
+    email: text("email").notNull(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    kind: text("kind").notNull(), // sent | unsubscribe | resubscribe
+    category: text("category").notNull(), // reminders | marketing | all | transactional
+    source: text("source"), // link | one-click | account | admin | reminder-job
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("email_events_email_idx").on(t.email), index("email_events_kind_idx").on(t.kind, t.createdAt)],
+);
+export type EmailEvent = typeof emailEvents.$inferSelect;
+
+/** Single-use password reset links. Only a SHA-256 of the token is stored. */
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at").notNull(),
+    usedAt: timestamp("used_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("password_resets_user_idx").on(t.userId)],
+);
 
 // ─── B2B input schemas ──────────────────────────────────────────────────────
 const slugText = z

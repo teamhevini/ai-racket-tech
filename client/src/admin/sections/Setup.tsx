@@ -1,10 +1,8 @@
 import * as React from "react";
-import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, CheckCircle2, Circle, Search, ShieldCheck, XCircle } from "lucide-react";
+import { BadgeCheck, CheckCircle2, Circle, Search, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { Page } from "@/components/Layout";
-import { Badge, Card, EmptyState, PageHeader, Skeleton } from "@/components/ui/surface";
+import { Badge, Card, Skeleton } from "@/components/ui/surface";
 import { Input, Select } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -43,7 +41,7 @@ interface AdminBrand {
 }
 
 /** Which keys are set on this server. Shows yes/no only, never the values. */
-function Integrations() {
+export function Integrations() {
   const q = useQuery<Integration[]>({ queryKey: ["/api/admin/integrations"] });
   if (q.isLoading) return <Skeleton className="mb-10 h-48" />;
   const list = q.data ?? [];
@@ -82,7 +80,7 @@ function Integrations() {
 }
 
 /** Brands and retailers waiting to be verified, so sponsored placements and buy links can go live. */
-function Businesses() {
+export function Businesses() {
   const qc = useQueryClient();
   const q = useQuery<AdminBrand[]>({ queryKey: ["/api/admin/brands"] });
   const [owner, setOwner] = React.useState<Record<number, string>>({});
@@ -150,8 +148,9 @@ function Businesses() {
   );
 }
 
-export default function Admin() {
-  const { me, loading: meLoading } = useMe();
+/** Members: change a plan by hand or grant admin. */
+export function Members() {
+  const { me } = useMe();
   const qc = useQueryClient();
   const [q, setQ] = React.useState("");
   const users = useQuery<AdminUser[]>({ queryKey: ["/api/admin/users"], enabled: me.isAdmin });
@@ -165,14 +164,6 @@ export default function Admin() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Update failed"),
   });
 
-  if (meLoading) return <Page><Skeleton className="h-40" /></Page>;
-  if (!me.isAdmin) {
-    return (
-      <Page narrow>
-        <EmptyState icon={<ShieldCheck />} title="Admins only" body="This area is for the 10IS team." action={<Button asChild><Link href="/">Go home</Link></Button>} />
-      </Page>
-    );
-  }
 
   const list = (users.data ?? []).filter((u) => `${u.email} ${u.firstName ?? ""} ${u.lastName ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   const counts = (users.data ?? []).reduce<Record<string, number>>((acc, u) => ({ ...acc, [u.tier]: (acc[u.tier] ?? 0) + 1 }), {});
@@ -202,11 +193,8 @@ export default function Admin() {
   );
 
   return (
-    <Page>
-      <PageHeader eyebrow="Admin" title="Run 10IS" description="Launch setup, business verification and members." />
-      <Integrations />
-      <Businesses />
-      <h2 className="mb-1 text-lg font-semibold">Members</h2>
+    <section aria-labelledby="members">
+      <h2 id="members" className="mb-1 text-lg font-semibold">Members</h2>
       <p className="mb-4 text-sm text-muted">{`${users.data?.length ?? 0} accounts · ${counts.club ?? 0} Club · ${counts.pro ?? 0} Pro · ${counts.free ?? 0} Free`}</p>
       <div className="relative mb-4 max-w-sm">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
@@ -262,6 +250,17 @@ export default function Admin() {
         </table>
       </Card>
       {!users.isLoading && list.length === 0 && <p className="mt-6 text-sm text-muted">No members match “{q}”.</p>}
-    </Page>
+    </section>
+  );
+}
+
+/** Setup: the launch checklist, brand verification and member roles (the old /admin page). */
+export default function Setup() {
+  return (
+    <div className="mx-auto max-w-4xl">
+      <Integrations />
+      <Businesses />
+      <Members />
+    </div>
   );
 }

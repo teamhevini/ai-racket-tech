@@ -10,6 +10,7 @@ import { stringersRouter } from "./routes/stringers";
 import { recommendRouter } from "./routes/recommend";
 import { billingRouter } from "./routes/billing";
 import { adminRouter } from "./routes/admin";
+import { adminCcRouter } from "./routes/admin-cc";
 import { chatRouter } from "./routes/chat";
 import { shopsRouter } from "./routes/shops";
 import { brandsRouter } from "./routes/brands";
@@ -115,6 +116,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.use(stringersRouter);
   app.use(recommendRouter);
   app.use(billingRouter);
+  app.use(adminCcRouter);
   app.use(adminRouter);
   app.use(chatRouter);
   app.use(shopsRouter);

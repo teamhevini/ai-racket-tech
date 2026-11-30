@@ -18,6 +18,7 @@ import { bookings } from "@shared/schema";
 import { storage } from "../storage";
 import { brandForOwner, shopForOwner } from "../b2b";
 import { parseBody, parseId } from "./util";
+import { recordActivity } from "../activity";
 
 export const accountRouter = Router();
 
@@ -76,6 +77,7 @@ accountRouter.post(
     await signIn(req, user);
     req.session.anonRuns = anonRuns;
     await claimAnonymousRuns(req, user);
+    await recordActivity(user.id, "signup");
     res.status(201).json(publicUser(user));
   }),
 );
@@ -108,6 +110,7 @@ accountRouter.post(
     await signIn(req, user);
     req.session.anonRuns = anonRuns;
     await claimAnonymousRuns(req, user);
+    await recordActivity(user.id, "login");
     res.json(publicUser(user));
   }),
 );

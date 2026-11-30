@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Switch, Route, Redirect } from "wouter";
+import { Switch, Route, Redirect, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { queryClient } from "@/lib/api";
@@ -20,7 +20,8 @@ const PaymentSuccess = lazy(() => import("@/pages/PaymentSuccess"));
 const Login = lazy(() => import("@/pages/Login"));
 const Signup = lazy(() => import("@/pages/Signup"));
 const Account = lazy(() => import("@/pages/Account"));
-const Admin = lazy(() => import("@/pages/Admin"));
+// The command centre has its own full-screen shell, outside the player layout.
+const AdminApp = lazy(() => import("@/admin/AdminApp"));
 const About = lazy(() => import("@/pages/About"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 const Terms = lazy(() => import("@/pages/Terms"));
@@ -50,6 +51,21 @@ function PageFallback() {
 
 function Router() {
   return (
+    <Switch>
+      <Route path={/^\/admin(\/.*)?$/}>
+        <Suspense fallback={<PageFallback />}>
+          <AdminApp />
+        </Suspense>
+      </Route>
+      <Route>
+        <PlayerRoutes />
+      </Route>
+    </Switch>
+  );
+}
+
+function PlayerRoutes() {
+  return (
     <Layout>
       <Suspense fallback={<PageFallback />}>
         <Switch>
@@ -69,7 +85,6 @@ function Router() {
           <Route path="/login" component={Login} />
           <Route path="/signup" component={Signup} />
           <Route path="/account" component={Account} />
-          <Route path="/admin" component={Admin} />
           <Route path="/about" component={About} />
           <Route path="/privacy" component={Privacy} />
           <Route path="/terms" component={Terms} />
@@ -96,13 +111,21 @@ function ThemedToaster() {
   return <Toaster theme={theme} position="top-center" richColors closeButton toastOptions={{ className: "font-sans" }} />;
 }
 
+function Chat() {
+  const [location] = useLocation();
+  if (location.startsWith("/admin")) return null;
+  return (
+    <Suspense fallback={null}>
+      <ChatBot />
+    </Suspense>
+  );
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Router />
-      <Suspense fallback={null}>
-        <ChatBot />
-      </Suspense>
+      <Chat />
       <ThemedToaster />
     </QueryClientProvider>
   );

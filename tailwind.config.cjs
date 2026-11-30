@@ -22,6 +22,8 @@ module.exports = {
         ball: { DEFAULT: v("ball"), ink: v("ball-ink") },
         clay: { DEFAULT: v("clay"), soft: v("clay-soft") },
         hard: { DEFAULT: v("hard"), soft: v("hard-soft") },
+        // Command centre scoreboard slab
+        board: { DEFAULT: v("board"), 2: v("board-2"), ink: v("board-ink"), muted: v("board-muted"), line: v("board-line") },
         // shadcn-compatible aliases used by the few Radix primitives we keep
         border: v("line"),
         background: v("bg"),
