@@ -188,7 +188,7 @@ export function Donut({
   const tokens = useTokens();
   const total = rows.reduce((a, r) => a + r.value, 0);
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-4">
       <div className="relative shrink-0" style={{ width: height, height }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -209,7 +209,7 @@ export function Donut({
           </div>
         </div>
       </div>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
+      <ul className="min-w-[11rem] flex-1 space-y-1.5 text-sm">
         {rows.map((r, i) => (
           <li key={r.key} className="flex items-center gap-2">
             <span className="size-2.5 shrink-0 rounded-sm" style={{ background: tokens[r.color ?? SERIES[i % SERIES.length]] }} />

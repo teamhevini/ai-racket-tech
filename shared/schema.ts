@@ -702,6 +702,15 @@ export const shopInputSchema = z.object({
   bio: optionalText(1200),
   address: optionalText(240),
   city: optionalText(80),
+  /** Two-letter US state; filled from the ZIP when one is given. */
+  state: optionalText(2),
+  zip: z
+    .string()
+    .trim()
+    .regex(/^(\d{5})?$/, "Use a 5-digit ZIP code")
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null)),
   phone: optionalText(40),
   email: optionalText(160),
   website: optionalText(300),

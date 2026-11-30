@@ -1,4 +1,5 @@
 import { InstallApp } from "@/components/InstallApp";
+import { HomeLocation } from "@/features/account/HomeLocation";
 import * as React from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -241,6 +242,16 @@ function NotificationsTab({ profile }: { profile: Profile }) {
       qc.invalidateQueries({ queryKey: profileKey });
     },
   });
+  type WithNews = Profile & { emailMarketing?: boolean };
+  const news = useMutation({
+    mutationFn: (emailMarketing: boolean) => api("PATCH", "/api/account/notifications", { emailMarketing }),
+    onMutate: (v) => qc.setQueryData<WithNews>(profileKey, (p) => (p ? { ...p, emailMarketing: v } : p)),
+    onSuccess: (_d, v) => toast.success(v ? "Product news on" : "Product news off"),
+    onError: (e) => {
+      toast.error(errMsg(e));
+      qc.invalidateQueries({ queryKey: profileKey });
+    },
+  });
 
   return (
     <div className="space-y-4">
@@ -250,6 +261,14 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           onCheckedChange={(v) => toggle.mutate(v)}
           label="Email me when strings are due"
           description={`Sent to ${profile.email}. One email per set of strings — never spam.`}
+        />
+      </Section>
+      <Section title="Product news">
+        <Switch
+          checked={!!(profile as WithNews).emailMarketing}
+          onCheckedChange={(v) => news.mutate(v)}
+          label="Send me occasional 10IS product news"
+          description="New features and the odd tip. A few emails a year, unsubscribe any time."
         />
       </Section>
       <Card className="divide-y divide-line">
@@ -480,7 +499,12 @@ export default function Account() {
       </div>
 
       <div role="tabpanel" className="animate-fade-up" key={tab}>
-        {tab === "profile" && <ProfileTab profile={p} />}
+        {tab === "profile" && (
+          <>
+            <ProfileTab profile={p} />
+            <HomeLocation />
+          </>
+        )}
         {tab === "password" && <PasswordTab profile={p} />}
         {tab === "plan" && <PlanTab profile={p} />}
         {tab === "notifications" && <NotificationsTab profile={p} />}

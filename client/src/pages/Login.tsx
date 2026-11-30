@@ -91,6 +91,11 @@ export default function Login() {
         <Field label="Password">
           <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Field>
+        <p className="-mt-1 text-right text-sm">
+          <Link href="/forgot-password" className="font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+            Forgot password?
+          </Link>
+        </p>
         {error && (
           <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
             {error}

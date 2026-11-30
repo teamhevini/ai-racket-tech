@@ -92,7 +92,7 @@ export interface FactBrand {
   createdAt: Date;
 }
 
-export interface FactRun { id: number; userId: number | null; at: Date }
+export interface FactRun { id: number; userId: number | null; confidence: string; at: Date }
 export interface FactBooking {
   id: number;
   shopId: number;
@@ -102,6 +102,8 @@ export interface FactBooking {
   source: string;
   at: Date;
   dropOffAt: Date;
+  /** When the status log says it was collected, if it was. */
+  collectedAt: Date | null;
 }
 export interface FactRacket { id: number; userId: number; reminderEnabled: boolean; at: Date }
 export interface FactJob { id: number; userId: number; bookingId: number | null; at: Date }
@@ -195,7 +197,7 @@ async function load(): Promise<Facts> {
         createdAt: brands.createdAt,
       })
       .from(brands),
-    db.select({ id: recommendationRuns.id, userId: recommendationRuns.userId, at: recommendationRuns.createdAt, sessionId: recommendationRuns.sessionId }).from(recommendationRuns),
+    db.select({ id: recommendationRuns.id, userId: recommendationRuns.userId, confidence: recommendationRuns.confidence, at: recommendationRuns.createdAt, sessionId: recommendationRuns.sessionId }).from(recommendationRuns),
     db
       .select({
         id: bookings.id,
@@ -206,6 +208,7 @@ async function load(): Promise<Facts> {
         source: bookings.source,
         at: bookings.createdAt,
         dropOffAt: bookings.dropOffAt,
+        statusLog: bookings.statusLog,
       })
       .from(bookings),
     db.select({ id: savedRackets.id, userId: savedRackets.userId, reminderEnabled: savedRackets.reminderEnabled, at: savedRackets.createdAt }).from(savedRackets),
@@ -292,8 +295,11 @@ async function load(): Promise<Facts> {
       demo: x.isDemo,
       createdAt: d(x.createdAt),
     })),
-    runs: r.map((x) => ({ id: x.id, userId: x.userId, at: d(x.at) })),
-    bookings: bk.map((x) => ({ ...x, at: d(x.at), dropOffAt: d(x.dropOffAt) })),
+    runs: r.map((x) => ({ id: x.id, userId: x.userId, confidence: x.confidence, at: d(x.at) })),
+    bookings: bk.map(({ statusLog, ...x }) => {
+      const c = (statusLog ?? []).find((e) => e.status === "collected");
+      return { ...x, at: d(x.at), dropOffAt: d(x.dropOffAt), collectedAt: c ? new Date(c.at) : null };
+    }),
     rackets: rk.map((x) => ({ ...x, at: d(x.at) })),
     jobs: j.map((x) => ({ ...x, at: d(x.at) })),
     activity: a.map((x) => ({ ...x, at: d(x.at) })),

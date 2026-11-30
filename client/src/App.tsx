@@ -20,6 +20,9 @@ const PaymentSuccess = lazy(() => import("@/pages/PaymentSuccess"));
 const Login = lazy(() => import("@/pages/Login"));
 const Signup = lazy(() => import("@/pages/Signup"));
 const Account = lazy(() => import("@/pages/Account"));
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"));
 // The command centre has its own full-screen shell, outside the player layout.
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
 const About = lazy(() => import("@/pages/About"));
@@ -84,6 +87,9 @@ function PlayerRoutes() {
           <Route path="/payment-success" component={PaymentSuccess} />
           <Route path="/login" component={Login} />
           <Route path="/signup" component={Signup} />
+          <Route path="/forgot-password" component={ForgotPassword} />
+          <Route path="/reset-password" component={ResetPassword} />
+          <Route path="/unsubscribe" component={Unsubscribe} />
           <Route path="/account" component={Account} />
           <Route path="/about" component={About} />
           <Route path="/privacy" component={Privacy} />
