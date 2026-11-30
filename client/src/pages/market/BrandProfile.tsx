@@ -1,4 +1,5 @@
 import { Link, useParams } from "wouter";
+import { normaliseWebsite } from "@shared/urls";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BadgeCheck, Gift, Globe, Info } from "lucide-react";
 import { Page } from "@/components/Layout";
@@ -63,7 +64,7 @@ export default function BrandProfile() {
           </div>
           {b.website && (
             <Button asChild variant="secondary" size="sm" className="mt-6">
-              <a href={b.website} target="_blank" rel="noopener noreferrer">
+              <a href={normaliseWebsite(b.website) ?? undefined} target="_blank" rel="noopener noreferrer">
                 <Globe /> Website
               </a>
             </Button>

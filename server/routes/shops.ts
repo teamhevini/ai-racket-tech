@@ -38,9 +38,32 @@ import {
   usersByIds,
   writeJobToBag,
 } from "../b2b";
-import { getStripe } from "./billing";
+import { applyBusinessCheckout, getStripe } from "./billing";
 import { newCode } from "./marketplace";
 import { parseBody, parseId } from "./util";
+import { normaliseState, resolvePlace } from "../geo";
+
+/**
+ * Fill a shop's state (and city, if blank) from its ZIP, or its state from the city,
+ * using the offline place lookup. Only touches fields that are part of this write.
+ */
+function withShopPlace<T extends { city?: string | null; state?: string | null; zip?: string | null }>(data: T, current?: Pick<Shop, "city" | "state" | "zip">): T {
+  const out = { ...data };
+  if (out.state !== undefined) out.state = normaliseState(out.state);
+  const city = out.city !== undefined ? out.city : current?.city ?? null;
+  if (out.zip) {
+    const p = resolvePlace(out.zip);
+    if (p) {
+      out.state = p.state;
+      if (!city) out.city = p.city;
+    }
+  } else if (out.city && !out.state && !(out.zip === undefined && current?.zip)) {
+    const st = current?.state ?? null;
+    const p = resolvePlace(st ? `${out.city}, ${st}` : out.city) ?? (st ? resolvePlace(out.city) : null);
+    if (p) out.state = p.state;
+  }
+  return out;
+}
 
 export const shopsRouter = Router();
 
@@ -404,7 +427,8 @@ shopsRouter.post(
       const [taken] = await db.select({ id: shops.id }).from(shops).where(eq(shops.slug, data.slug));
       if (taken) return res.status(409).json({ message: "That address is taken.", field: "slug" });
     }
-    const { inviteCode, ...fields } = data;
+    const { inviteCode, ...raw } = data;
+    const fields = withShopPlace(raw);
     const slug = fields.slug ?? (await uniqueSlug(shops, fields.name));
     const [shop] = await db
       .insert(shops)
@@ -448,7 +472,7 @@ shopsRouter.patch(
       const [taken] = await db.select({ id: shops.id }).from(shops).where(and(eq(shops.slug, data.slug), ne(shops.id, shop.id)));
       if (taken) return res.status(409).json({ message: "That address is taken.", field: "slug" });
     }
-    const [updated] = await db.update(shops).set(data).where(eq(shops.id, shop.id)).returning();
+    const [updated] = await db.update(shops).set(withShopPlace(data, shop)).where(eq(shops.id, shop.id)).returning();
     res.json(updated);
   }),
 );
@@ -871,16 +895,9 @@ shopsRouter.post(
     if (session.metadata?.kind !== "shop" || session.metadata?.shopId !== String(shop.id)) {
       return res.status(403).json({ message: "This payment belongs to a different shop." });
     }
-    if (session.payment_status === "unpaid") return res.status(402).json({ message: "Payment isn't complete yet." });
-    const [updated] = await db
-      .update(shops)
-      .set({
-        plan: "pro",
-        stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id ?? shop.stripeCustomerId,
-        stripeSubscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? shop.stripeSubscriptionId,
-      })
-      .where(eq(shops.id, shop.id))
-      .returning();
+    const applied = await applyBusinessCheckout(session);
+    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you cancelled Shop Pro, start a new checkout." });
+    const updated = applied.row;
     res.json({ shop: updated });
   }),
 );

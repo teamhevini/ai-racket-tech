@@ -1,6 +1,7 @@
 import { reminderState, describeDaysLeft } from "@shared/reminders";
 import { storage } from "./storage";
 import { log } from "./log";
+import { escapeHtml, listUnsubscribeHeaders, mailer, recordEmailEvent, resendMail, unsubscribeUrl } from "./email";
 
 /**
  * Emails players whose strings are due. Runs on a timer in production and can be
@@ -17,27 +18,15 @@ export interface ReminderEmail {
   subject: string;
   text: string;
   html: string;
+  headers?: Record<string, string>;
 }
 
 export type Sender = (email: ReminderEmail) => Promise<void>;
 
-export const resendSender: Sender = async (email) => {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.REMINDER_FROM_EMAIL ?? "10IS <reminders@10is.app>",
-      to: email.to,
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
-    }),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
-};
+export const resendSender: Sender = resendMail;
 
 export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
-  const send = opts.send ?? (process.env.RESEND_API_KEY ? resendSender : null);
+  const send = opts.send ?? mailer();
   const now = opts.now ?? new Date();
   const appUrl = process.env.APP_URL ?? "https://10is.app";
   const users = await storage.getUsersWithEmailReminders();
@@ -45,6 +34,8 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
   let sent = 0;
 
   for (const user of users) {
+    // Unsubscribed from everything via an email link: never email them again.
+    if (user.unsubscribedAt) continue;
     const rackets = (await storage.getSavedRackets(user.id)).filter((r) => r.reminderEnabled);
     if (rackets.length === 0) continue;
     const latest = await storage.getLatestJobs(user.id, rackets.map((r) => r.id));
@@ -71,19 +62,21 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
     if (dueRackets.length === 0) continue;
     due += dueRackets.length;
 
+    const unsubscribe = unsubscribeUrl(user.email, "reminders");
     const name = user.firstName ? `Hi ${user.firstName},` : "Hi,";
     const lines = dueRackets.map(({ racket, state }) => `• ${racket.nickname} — ${describeDaysLeft(state.daysLeft)}`);
     const email: ReminderEmail = {
       to: user.email,
       subject:
         dueRackets.length === 1 ? `Time to restring ${dueRackets[0].racket.nickname}` : `${dueRackets.length} rackets are due a restring`,
-      text: `${name}\n\nYour strings are due:\n${lines.join("\n")}\n\nFresh strings keep your feel consistent and protect your arm. When it's done, log it in 10IS: ${appUrl}/bag\n\nTurn these emails off any time: ${appUrl}/account?tab=notifications`,
+      text: `${name}\n\nYour strings are due:\n${lines.join("\n")}\n\nFresh strings keep your feel consistent and protect your arm. When it's done, log it in 10IS: ${appUrl}/bag\n\nTurn these emails off any time: ${unsubscribe}`,
       html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0E1411">
 <p>${escapeHtml(name)}</p><p>Your strings are due:</p>
 <ul>${dueRackets.map(({ racket, state }) => `<li><strong>${escapeHtml(racket.nickname)}</strong> — ${describeDaysLeft(state.daysLeft)}</li>`).join("")}</ul>
 <p>Fresh strings keep your feel consistent and protect your arm.</p>
 <p><a href="${appUrl}/bag" style="display:inline-block;background:#C8102E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Open my bag</a></p>
-<p style="color:#5E665F;font-size:12px">You're getting this because restring reminders are on. <a href="${appUrl}/account?tab=notifications">Turn them off</a>.</p></div>`,
+<p style="color:#5E665F;font-size:12px">You're getting this because restring reminders are on. <a href="${unsubscribe}">Unsubscribe</a> · <a href="${appUrl}/account?tab=notifications">Email settings</a>.</p></div>`,
+      headers: listUnsubscribeHeaders(user.email),
     };
 
     if (!send) {
@@ -93,6 +86,7 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
     try {
       await send(email);
       sent++;
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "sent", category: "reminders", source: "reminder-job", at: now });
       for (const { racket } of dueRackets) {
         await storage.updateSavedRacket(racket.id, user.id, { lastReminderSentAt: now });
       }
@@ -101,10 +95,6 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
     }
   }
   return { checkedUsers: users.length, dueRackets: due, emailsSent: sent };
-}
-
-function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
 export function startReminderSchedule() {

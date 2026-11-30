@@ -18,12 +18,19 @@ export const usingPglite = !process.env.DATABASE_URL;
 
 let ready: Promise<void> | null = null;
 
+/** A parameterised read for checks that must not go through Drizzle (the command centre's Numbers check). */
+export let rawQuery: (text: string, params?: unknown[]) => Promise<Array<Record<string, unknown>>> = async () => {
+  throw new Error("database not ready");
+};
+
 export function initDb(): Promise<void> {
   if (ready) return ready;
   ready = (async () => {
     if (!usingPglite) {
       pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
       db = drizzlePg(pool, { schema });
+      const p = pool;
+      rawQuery = async (text, params = []) => (await p.query(text, params)).rows;
       return;
     }
     if (process.env.NODE_ENV === "production") {
@@ -39,6 +46,7 @@ export function initDb(): Promise<void> {
     await migrate(liteDb, { migrationsFolder: path.resolve(process.cwd(), "migrations") });
     // The PGlite and node-postgres drivers expose the same query builder API.
     db = liteDb as unknown as Db;
+    rawQuery = async (text, params = []) => (await client.query<Record<string, unknown>>(text, params)).rows;
   })();
   return ready;
 }

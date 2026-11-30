@@ -1,5 +1,5 @@
-import { lazy, Suspense } from "react";
-import { Switch, Route, Redirect } from "wouter";
+import { lazy, Suspense, useEffect } from "react";
+import { Switch, Route, Redirect, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { queryClient } from "@/lib/api";
@@ -20,7 +20,11 @@ const PaymentSuccess = lazy(() => import("@/pages/PaymentSuccess"));
 const Login = lazy(() => import("@/pages/Login"));
 const Signup = lazy(() => import("@/pages/Signup"));
 const Account = lazy(() => import("@/pages/Account"));
-const Admin = lazy(() => import("@/pages/Admin"));
+const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
+const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"));
+// The command centre has its own full-screen shell, outside the player layout.
+const AdminApp = lazy(() => import("@/admin/AdminApp"));
 const About = lazy(() => import("@/pages/About"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 const Terms = lazy(() => import("@/pages/Terms"));
@@ -50,7 +54,62 @@ function PageFallback() {
 
 function Router() {
   return (
+    <Switch>
+      <Route path={/^\/admin(\/.*)?$/}>
+        <Suspense fallback={<PageFallback />}>
+          <AdminApp />
+        </Suspense>
+      </Route>
+      <Route>
+        <PlayerRoutes />
+      </Route>
+    </Switch>
+  );
+}
+
+/** Browser-tab and search-result titles per page. The admin area sets its own. */
+const TITLES: Array<[RegExp, string]> = [
+  [/^\/$/, "10IS — Your racket, dialled in"],
+  [/^\/setup/, "Get your string setup"],
+  [/^\/recommendation\//, "Your string setup"],
+  [/^\/bag/, "My bag"],
+  [/^\/stringers/, "Find a stringer"],
+  [/^\/shops\/./, "Stringer"],
+  [/^\/shops/, "Stringers on 10IS"],
+  [/^\/rackets/, "Racket catalog"],
+  [/^\/strings\//, "String"],
+  [/^\/brands\//, "Brand"],
+  [/^\/pricing/, "Pricing"],
+  [/^\/business/, "10IS for business"],
+  [/^\/how-we-rank/, "How we rank"],
+  [/^\/about/, "About"],
+  [/^\/privacy/, "Privacy"],
+  [/^\/terms/, "Terms"],
+  [/^\/login/, "Log in"],
+  [/^\/signup/, "Join free"],
+  [/^\/(forgot|reset)-password/, "Reset your password"],
+  [/^\/unsubscribe/, "Email preferences"],
+  [/^\/account/, "Account"],
+  [/^\/bookings/, "My bookings"],
+  [/^\/shop/, "Shop console"],
+  [/^\/brand/, "Brand portal"],
+  [/^\/feedback/, "Feedback"],
+  [/^\/payment-success/, "Payment complete"],
+];
+
+function PageTitle() {
+  const [location] = useLocation();
+  useEffect(() => {
+    const t = TITLES.find(([re]) => re.test(location))?.[1];
+    document.title = !t ? "Page not found · 10IS" : t.startsWith("10IS") ? t : `${t} · 10IS`;
+  }, [location]);
+  return null;
+}
+
+function PlayerRoutes() {
+  return (
     <Layout>
+      <PageTitle />
       <Suspense fallback={<PageFallback />}>
         <Switch>
           <Route path="/" component={Home} />
@@ -68,8 +127,10 @@ function Router() {
           <Route path="/payment-success" component={PaymentSuccess} />
           <Route path="/login" component={Login} />
           <Route path="/signup" component={Signup} />
+          <Route path="/forgot-password" component={ForgotPassword} />
+          <Route path="/reset-password" component={ResetPassword} />
+          <Route path="/unsubscribe" component={Unsubscribe} />
           <Route path="/account" component={Account} />
-          <Route path="/admin" component={Admin} />
           <Route path="/about" component={About} />
           <Route path="/privacy" component={Privacy} />
           <Route path="/terms" component={Terms} />
@@ -96,13 +157,21 @@ function ThemedToaster() {
   return <Toaster theme={theme} position="top-center" richColors closeButton toastOptions={{ className: "font-sans" }} />;
 }
 
+function Chat() {
+  const [location] = useLocation();
+  if (location.startsWith("/admin")) return null;
+  return (
+    <Suspense fallback={null}>
+      <ChatBot />
+    </Suspense>
+  );
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Router />
-      <Suspense fallback={null}>
-        <ChatBot />
-      </Suspense>
+      <Chat />
       <ThemedToaster />
     </QueryClientProvider>
   );

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { normaliseWebsite } from "@shared/urls";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -43,9 +44,6 @@ function directionsUrl(name: string, address?: string | null, placeId?: string |
   return `https://www.google.com/maps/search/?${params}`;
 }
 
-function websiteHref(url: string) {
-  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
-}
 
 export default function Stringers() {
   const { signedIn, loading } = useMe();
@@ -480,7 +478,7 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
         )}
         {s.website && (
           <Button asChild size="sm" variant="outline">
-            <a href={websiteHref(s.website)} target="_blank" rel="noopener noreferrer">
+            <a href={normaliseWebsite(s.website) ?? undefined} target="_blank" rel="noopener noreferrer">
               <Globe /> Website
             </a>
           </Button>

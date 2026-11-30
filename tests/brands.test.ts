@@ -310,6 +310,7 @@ describe("brand plan billing", () => {
           retrieve: async () => ({ payment_status: "paid", customer: "cus_b", subscription: "sub_b", metadata: { kind: "brand", brandId: String(b.brand.id), plan: "insights" } }),
         },
       },
+      subscriptions: { retrieve: async (id: string) => ({ id, status: "active" }), cancel: async () => ({}) },
     } as any);
     expect((await b.agent.post("/api/brand/checkout/insights")).body.url).toContain("stripe.test");
     expect(created[0].line_items[0].price_data.unit_amount).toBe(49000);

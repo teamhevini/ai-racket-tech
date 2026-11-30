@@ -15,6 +15,7 @@ export default function Signup() {
   const refreshMe = useRefreshMe();
   const next = safeNext(search, "/bag");
   const [v, setV] = React.useState({ firstName: "", lastName: "", email: "", password: "" });
+  const [emailMarketing, setEmailMarketing] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value }));
@@ -26,7 +27,7 @@ export default function Signup() {
     if (!longEnough) return setError("Use at least 8 characters for your password.");
     setLoading(true);
     try {
-      const me = await api<Me>("POST", "/api/auth/signup", v);
+      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing });
       await refreshMe(me);
       navigate(next);
     } catch (err) {
@@ -71,6 +72,15 @@ export default function Signup() {
         >
           <PasswordInput autoComplete="new-password" value={v.password} onChange={set("password")} required minLength={8} />
         </Field>
+        <label className="flex cursor-pointer items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            checked={emailMarketing}
+            onChange={(e) => setEmailMarketing(e.target.checked)}
+            className="mt-0.5 size-4 shrink-0 rounded accent-grass"
+          />
+          <span className="text-muted">Send me occasional 10IS product news</span>
+        </label>
         {error && (
           <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
             {error}

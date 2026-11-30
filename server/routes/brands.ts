@@ -26,7 +26,7 @@ import { asyncHandler, currentUser, requireAdmin, requireAuth } from "../auth";
 import { brandForOwner, httpError, invalidateCatalog, uniqueSlug } from "../b2b";
 import { campaignStats, racketBrandInsights, retailerInsights, sampleStats, stringBrandInsights } from "../insights";
 import { storage } from "../storage";
-import { getStripe } from "./billing";
+import { applyBusinessCheckout, getStripe } from "./billing";
 import { parseBody, parseId } from "./util";
 
 export const brandsRouter = Router();
@@ -415,17 +415,9 @@ brandsRouter.post(
     if (session.metadata?.kind !== "brand" || session.metadata?.brandId !== String(brand.id)) {
       return res.status(403).json({ message: "This payment belongs to a different brand." });
     }
-    if (session.payment_status === "unpaid") return res.status(402).json({ message: "Payment isn't complete yet." });
-    const plan = session.metadata.plan === "partner" ? "partner" : "insights";
-    const [updated] = await db
-      .update(brands)
-      .set({
-        plan,
-        stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id ?? brand.stripeCustomerId,
-        stripeSubscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? brand.stripeSubscriptionId,
-      })
-      .where(eq(brands.id, brand.id))
-      .returning();
+    const applied = await applyBusinessCheckout(session);
+    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you cancelled your plan, start a new checkout." });
+    const updated = applied.row;
     res.json({ brand: updated });
   }),
 );

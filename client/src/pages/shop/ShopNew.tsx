@@ -41,6 +41,7 @@ export default function ShopNew() {
   const back = inviteCode ? `/shop/new?invite=${encodeURIComponent(inviteCode)}` : "/shop/new";
   const [name, setName] = React.useState("");
   const [city, setCity] = React.useState("");
+  const [zip, setZip] = React.useState("");
   // Prefill from the customer's invite (they saved this stringer by name), once.
   const prefilled = React.useRef(false);
   React.useEffect(() => {
@@ -63,6 +64,7 @@ export default function ShopNew() {
       return api("POST", "/api/shop", {
         name: name.trim(),
         city: city.trim() || undefined,
+        zip: zip.trim() || undefined,
         address: address.trim() || undefined,
         phone: phone.trim() || undefined,
         labourCents: Number.isFinite(l) ? Math.round(l * 100) : undefined,
@@ -177,6 +179,9 @@ export default function ShopNew() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="City" error={fieldError("city")}>
                     <Input value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" />
+                  </Field>
+                  <Field label="ZIP code" optional error={fieldError("zip")} hint="Helps players nearby find you.">
+                    <Input value={zip} onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" autoComplete="postal-code" maxLength={5} />
                   </Field>
                   <Field label="Phone" optional>
                     <Input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" autoComplete="tel" />

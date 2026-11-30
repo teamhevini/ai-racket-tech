@@ -12,12 +12,15 @@ import {
   requireAuth,
   signIn,
 } from "../auth";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { bookings } from "@shared/schema";
 import { storage } from "../storage";
 import { brandForOwner, shopForOwner } from "../b2b";
 import { parseBody, parseId } from "./util";
+import { recordActivity } from "../activity";
+import { recordEmailEvent } from "../email";
+import { getStripe } from "./billing";
 
 export const accountRouter = Router();
 
@@ -44,11 +47,14 @@ accountRouter.post(
         password: passwordSchema,
         firstName: z.string().trim().min(1, "First name is required").max(60),
         lastName: z.string().trim().min(1, "Last name is required").max(60),
+        // Product news opt-in from the signup form. Off unless ticked.
+        emailMarketing: z.boolean().optional().default(false),
       }),
       req.body,
       res,
     );
     if (!data) return;
+    const { emailMarketing, ...signupData } = data;
     const existing = await storage.getUserByEmail(data.email);
     const passwordHash = await bcrypt.hash(data.password, 12);
     let user: User;
@@ -70,12 +76,17 @@ accountRouter.post(
         lastName: existing.lastName ?? data.lastName,
       });
     } else {
-      user = await storage.createUser({ ...data, passwordHash });
+      user = await storage.createUser({ ...signupData, passwordHash });
+    }
+    if (emailMarketing) {
+      user = await storage.updateUser(user.id, { emailMarketing: true });
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "subscribe", category: "marketing", source: "signup" });
     }
     const anonRuns = req.session.anonRuns;
     await signIn(req, user);
     req.session.anonRuns = anonRuns;
     await claimAnonymousRuns(req, user);
+    await recordActivity(user.id, "signup");
     res.status(201).json(publicUser(user));
   }),
 );
@@ -108,6 +119,7 @@ accountRouter.post(
     await signIn(req, user);
     req.session.anonRuns = anonRuns;
     await claimAnonymousRuns(req, user);
+    await recordActivity(user.id, "login");
     res.json(publicUser(user));
   }),
 );
@@ -147,6 +159,7 @@ accountRouter.get(
       ...publicUser(u),
       createdAt: u.createdAt,
       reminderEnabled: u.reminderEnabled,
+      emailMarketing: u.emailMarketing && !u.unsubscribedAt,
       hasSubscription: !!u.stripeSubscriptionId,
       hasPassword: !!u.passwordHash,
     });
@@ -198,10 +211,24 @@ accountRouter.patch(
   "/api/account/notifications",
   asyncHandler(async (req, res) => {
     const user = currentUser(req);
-    const data = parseBody(z.object({ reminderEnabled: z.boolean() }), req.body, res);
+    const data = parseBody(
+      z
+        .object({ reminderEnabled: z.boolean().optional(), emailMarketing: z.boolean().optional() })
+        .refine((d) => d.reminderEnabled !== undefined || d.emailMarketing !== undefined, "Nothing to change"),
+      req.body,
+      res,
+    );
     if (!data) return;
-    await storage.updateUser(user.id, { reminderEnabled: data.reminderEnabled });
-    res.json({ success: true, reminderEnabled: data.reminderEnabled });
+    const patch: Partial<User> = {};
+    if (data.reminderEnabled !== undefined) patch.reminderEnabled = data.reminderEnabled;
+    if (data.emailMarketing !== undefined) patch.emailMarketing = data.emailMarketing;
+    // Switching anything on here is an explicit opt-in, which lifts an earlier "unsubscribe from all".
+    if (data.reminderEnabled || data.emailMarketing) patch.unsubscribedAt = null;
+    const updated = await storage.updateUser(user.id, patch);
+    if (data.emailMarketing !== undefined && data.emailMarketing !== (user.emailMarketing && !user.unsubscribedAt)) {
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: data.emailMarketing ? "subscribe" : "unsubscribe", category: "marketing", source: "account" });
+    }
+    res.json({ success: true, reminderEnabled: updated.reminderEnabled, emailMarketing: updated.emailMarketing && !updated.unsubscribedAt });
   }),
 );
 
@@ -253,6 +280,7 @@ async function exportFor(user: User) {
   return {
     exportedAt: new Date().toISOString(),
     profile: { email: user.email, firstName: user.firstName, lastName: user.lastName, tier: user.tier, createdAt: user.createdAt },
+    homeLocation: { homeCity: user.homeCity, homeState: user.homeState, homeZip: user.homeZip, locationSource: user.locationSource },
     savedRackets,
     stringJobs,
     savedStringers,
@@ -276,6 +304,22 @@ accountRouter.delete(
     const user = currentUser(req);
     const data = parseBody(z.object({ confirm: z.literal("DELETE", { errorMap: () => ({ message: 'Type "DELETE" to confirm' }) }) }), req.body, res);
     if (!data) return;
+    const shop = await shopForOwner(user.id);
+    const brand = await brandForOwner(user.id);
+    // Deleting a stringer deletes their shop and, with it, every player's booking there.
+    if (shop) {
+      const open = await db
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(and(eq(bookings.shopId, shop.id), inArray(bookings.status, ["requested", "accepted", "in_progress", "ready"])));
+      if (open.length) {
+        return res.status(409).json({
+          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or cancelled before deleting your account.`,
+        });
+      }
+    }
+    // Stop every subscription this account pays for before the account disappears.
+    await cancelSubscriptionsNow([user.stripeSubscriptionId, shop?.stripeSubscriptionId, brand?.stripeSubscriptionId]);
     const exportData = await exportFor(user);
     await storage.deleteUser(user.id);
     req.session.destroy(() => {
@@ -284,3 +328,15 @@ accountRouter.delete(
     });
   }),
 );
+
+/** Cancels subscriptions immediately. One Stripe no longer knows about is already gone. */
+async function cancelSubscriptionsNow(ids: Array<string | null | undefined>) {
+  for (const id of new Set(ids.filter((x): x is string => !!x))) {
+    try {
+      await getStripe().subscriptions.cancel(id);
+    } catch (err) {
+      if ((err as { code?: string }).code === "resource_missing") continue;
+      throw err;
+    }
+  }
+}

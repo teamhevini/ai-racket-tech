@@ -1,4 +1,5 @@
 import * as React from "react";
+import { normaliseWebsite } from "@shared/urls";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Award, CalendarCheck, Clock, Gift, Globe, Mail, MapPin, Phone, Settings2, Zap } from "lucide-react";
@@ -172,7 +173,7 @@ export default function ShopProfile() {
             )}
             {s.website && (
               <Button asChild variant="secondary" size="sm">
-                <a href={s.website} target="_blank" rel="noopener noreferrer">
+                <a href={normaliseWebsite(s.website) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <Globe /> Website
                 </a>
               </Button>
