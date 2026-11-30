@@ -13,6 +13,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { normaliseWebsite } from "./urls";
+export { normaliseWebsite };
 
 // ─── Enums ──────────────────────────────────────────────────────────────────
 export const userTierEnum = pgEnum("user_tier", ["free", "pro", "club"]);
@@ -216,6 +218,11 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v ? v : null));
 
+const websiteText = () =>
+  optionalText(300)
+    .refine((v) => v === null || normaliseWebsite(v) !== null, "Enter a website address like example.com")
+    .transform((v) => normaliseWebsite(v));
+
 const optionalNumber = (min: number, max: number) =>
   z
     .union([z.number(), z.string()])
@@ -258,7 +265,7 @@ export const savedStringerInputSchema = z.object({
     .nullable()
     .transform((v) => (v ? v : null))
     .refine((v) => v === null || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter a valid email"),
-  website: optionalText(300),
+  website: websiteText(),
   notes: optionalText(1000),
 });
 export type SavedStringerInput = z.input<typeof savedStringerInputSchema>;
@@ -713,7 +720,7 @@ export const shopInputSchema = z.object({
     .transform((v) => (v ? v : null)),
   phone: optionalText(40),
   email: optionalText(160),
-  website: optionalText(300),
+  website: websiteText(),
   certifications: optionalText(160),
   machine: optionalText(80),
   openingHours: optionalText(240),
@@ -762,7 +769,7 @@ export const brandInputSchema = z.object({
   kind: z.enum(["string", "racket", "retailer"]).optional(),
   tagline: optionalText(140),
   about: optionalText(1500),
-  website: optionalText(300),
+  website: websiteText(),
   accent: z
     .string()
     .trim()
