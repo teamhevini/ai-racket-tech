@@ -1,4 +1,4 @@
-import { createRequire } from "module";
+import zipcodes from "zipcodes";
 
 /**
  * Offline US place lookup (ZIP ↔ city/state ↔ centroid) from the `zipcodes` dataset.
@@ -21,14 +21,8 @@ interface ZipcodesModule {
   states: { abbr: Record<string, string>; normalize(s: string): string };
 }
 
-let _zc: ZipcodesModule | null = null;
-function zc(): ZipcodesModule {
-  if (!_zc) {
-    const require = createRequire(import.meta.url ?? __filename);
-    _zc = require("zipcodes") as ZipcodesModule;
-  }
-  return _zc;
-}
+// ~5 MB of ZIP data, loaded once at startup (works the same in the ESM dev server and the CJS bundle).
+const zc = (): ZipcodesModule => zipcodes as unknown as ZipcodesModule;
 
 export const US_STATES: Record<string, string> = {
   AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut",
