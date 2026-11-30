@@ -379,6 +379,14 @@ export async function seedDemo(): Promise<void> {
       if (rand() > 0.6) current = pick(weighted);
       t -= 14 + Math.floor(rand() * 20);
     }
+    // The loop above never lands on today, so early in the week (e.g. a Monday) the current
+    // week would be empty and hidden behind the 5-player floor. Give a handful of players a
+    // session from a minute ago so the demo chart always has a live current week.
+    // Six of them pick the demo brand's (Northline) strings so its week clears the floor too.
+    if (p < 10) {
+      const s = p < 6 ? pick([ridgeSoft, ridgeTour, cloud]) : current;
+      signals.push({ stringId: s.id, kind: "recommended", playerHash: hash, level, playstyle, region, racketBrand, createdAt: new Date(Date.now() - 60_000) });
+    }
   }
   for (let i = 0; i < signals.length; i += 500) await db.insert(stringSignals).values(signals.slice(i, i + 500));
 
