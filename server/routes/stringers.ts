@@ -7,6 +7,8 @@ import { parseBody, parseId } from "./util";
 import { inArray } from "drizzle-orm";
 import { db } from "../db";
 import { shops } from "@shared/schema";
+import { recordActivity, setHomeFromSearch } from "../activity";
+import { nearestPlace, resolvePlace } from "../geo";
 
 export const stringersRouter = Router();
 
@@ -97,9 +99,6 @@ stringersRouter.get(
   asyncHandler(async (req, res) => {
     const { query, lat, lng } = req.query as { query?: string; lat?: string; lng?: string };
     const apiKey = process.env.GOOGLE_MAPS_API_KEY;
-    if (!apiKey) {
-      return res.status(503).json({ message: "Stringer search isn't configured yet.", results: [], total: 0 });
-    }
 
     const latN = Number(lat);
     const lngN = Number(lng);
@@ -107,15 +106,37 @@ stringersRouter.get(
     const text = near ? "tennis racket stringing" : query?.trim() ? `tennis racket stringing near ${query.trim().slice(0, 120)}` : null;
     if (!text) return res.json({ results: [], total: 0, limited: false });
 
+    // Note where people look for stringers (city/state/ZIP only; coordinates are
+    // dropped here and never stored). Never allowed to break or slow the search.
+    const user = await loadUser(req);
+    const captured = (async (n: number) => {
+      try {
+        const place = near ? nearestPlace(near.lat, near.lng) : resolvePlace(query);
+        await recordActivity(user?.id ?? null, "stringer_search", {
+          place: place ? { city: place.city, state: place.state, zip: place.zip } : null,
+          meta: { results: n },
+        });
+        if (user && place) await setHomeFromSearch(user, place);
+      } catch (err) {
+        console.error("[stringers] search capture failed:", err);
+      }
+    });
+
+    if (!apiKey) {
+      await captured(0);
+      return res.status(503).json({ message: "Stringer search isn't configured yet.", results: [], total: 0 });
+    }
+
     let all: PlaceResult[];
     try {
       all = await searchPlaces(apiKey, text, near);
     } catch (err) {
       console.error("[stringers] search failed:", err);
+      await captured(0);
       return res.status(502).json({ message: "Stringer search is unavailable right now.", results: [], total: 0 });
     }
+    await captured(all.length);
 
-    const user = await loadUser(req);
     const unlimited = !!req.entitlements?.allStringers;
     const results = unlimited ? all : all.slice(0, FREE_STRINGER_RESULTS);
     res.json({ results, total: all.length, limited: !unlimited && all.length > results.length, signedIn: !!user });

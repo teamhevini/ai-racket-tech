@@ -24,6 +24,7 @@ type Form = {
   bio: string;
   address: string;
   city: string;
+  zip: string;
   phone: string;
   email: string;
   website: string;
@@ -42,6 +43,8 @@ const fromShop = (s: ShopRecord): Form => ({
   bio: s.bio ?? "",
   address: s.address ?? "",
   city: s.city ?? "",
+  // State is derived on the server from the ZIP.
+  zip: (s as ShopRecord & { zip?: string | null }).zip ?? "",
   phone: s.phone ?? "",
   email: s.email ?? "",
   website: s.website ?? "",
@@ -70,6 +73,7 @@ export function Settings({ shop }: { shop: ShopRecord }) {
         bio: f.bio,
         address: f.address,
         city: f.city,
+        zip: f.zip.trim(),
         phone: f.phone,
         email: f.email,
         website: f.website,
@@ -147,6 +151,14 @@ export function Settings({ shop }: { shop: ShopRecord }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="City" optional>
               <Input value={f.city} onChange={set("city")} autoComplete="address-level2" />
+            </Field>
+            <Field
+              label="ZIP code"
+              optional
+              error={fieldError("zip")}
+              hint={(shop as ShopRecord & { state?: string | null }).state ? `State: ${(shop as ShopRecord & { state?: string | null }).state}` : "Helps players nearby find you."}
+            >
+              <Input value={f.zip} onChange={set("zip")} inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="\d{5}" />
             </Field>
             <Field label="Opening hours" optional>
               <Input value={f.openingHours} onChange={set("openingHours")} placeholder="Tue–Sat 9–6" />
