@@ -2,7 +2,7 @@ import type { Router } from "express";
 import { pctChange } from "@shared/admin-range";
 import { asyncHandler } from "../auth";
 import { STATE_FIPS, US_STATES, lookupCity, normaliseState, resolvePlace } from "../geo";
-import { inRange, loadFacts, plansAt, type Facts } from "./facts";
+import { customerSearches, inRange, loadFacts, plansAt, type Facts } from "./facts";
 import { metric, rangeOf, rangePayload } from "./http";
 
 /**
@@ -135,7 +135,7 @@ function place(f: Facts, now: Date): Placed {
     shopLoc,
     // Walk-ins are a shop's own counter trade, not players finding them through 10IS.
     bookings: f.bookings.filter((b) => b.source !== "walk-in").map((b) => ({ shopId: b.shopId, at: b.at })),
-    searches: f.activity.filter((a) => a.kind === "stringer_search").map((a) => ({ loc: normalise(a.city, a.state, a.zip), at: a.at })),
+    searches: customerSearches(f).map((a) => ({ loc: normalise(a.city, a.state, a.zip), at: a.at })),
     signups: f.customers.map((u) => ({ loc: userLoc.get(u.id)!, at: u.createdAt })),
     paying,
   };

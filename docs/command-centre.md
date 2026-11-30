@@ -51,8 +51,6 @@ for each request.
 
 ## Checking the numbers
 
-`script/cc-reconcile.ts` recomputes the headline numbers with plain SQL against a database and compares them with what the running dashboard returns for it:
+**Setup → Numbers check** recounts every dashboard figure with plain SQL (independent of `server/admin/facts.ts`) and compares it with what the dashboard API returns, for Home over three ranges and for every section. It also checks that the same number agrees across sections, for example app bookings on Home, Markets and Engagement, or MRR on Home, Revenue and Investors. It only reads. The same check is at `GET /api/admin/cc/reconcile` (admin only), and `tests/admin-reconcile.test.ts` runs it against test data on every test run.
 
-```
-DATABASE_URL=… CC_URL=https://… CC_EMAIL=… CC_PASSWORD=… npx tsx script/cc-reconcile.ts
-```
+10IS admins' own activity (searches, saved rackets, signups) never counts in any figure.

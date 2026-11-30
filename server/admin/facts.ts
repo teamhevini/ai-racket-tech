@@ -404,6 +404,11 @@ export function activityTimes(f: Facts): Array<{ userId: number; at: Date }> {
   return out;
 }
 
+/** Stringer searches by customers and signed-out visitors (10IS admins' own searches don't count). */
+export const customerSearches = (f: Facts) => f.activity.filter((a) => a.kind === "stringer_search" && (!a.userId || !f.adminIds.has(a.userId)));
+/** Rackets saved by customers. */
+export const customerRackets = (f: Facts) => f.rackets.filter((r) => !f.adminIds.has(r.userId));
+
 /** Distinct customers active in [from, to). */
 export function activeUsers(times: Array<{ userId: number; at: Date }>, from: Date, to: Date): Set<number> {
   const s = new Set<number>();

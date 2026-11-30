@@ -5,6 +5,8 @@ import {
   activeUsers,
   activityTimes,
   countIn,
+  customerRackets,
+  customerSearches,
   inRange,
   loadFacts,
   mrrAt,
@@ -78,18 +80,18 @@ export function registerOverview(r: Router) {
         metric({
           key: "rackets",
           label: "Rackets saved",
-          value: countIn(f.rackets, from, to),
-          prev: countIn(f.rackets, prevFrom, prevTo),
+          value: countIn(customerRackets(f), from, to),
+          prev: countIn(customerRackets(f), prevFrom, prevTo),
           format: "int",
-          spark: series(f.rackets, (x) => x.at, from, to, bucket),
+          spark: series(customerRackets(f), (x) => x.at, from, to, bucket),
         }),
         metric({
           key: "searches",
           label: "Stringer searches",
-          value: countIn(f.activity.filter((a) => a.kind === "stringer_search"), from, to),
-          prev: countIn(f.activity.filter((a) => a.kind === "stringer_search"), prevFrom, prevTo),
+          value: countIn(customerSearches(f), from, to),
+          prev: countIn(customerSearches(f), prevFrom, prevTo),
           format: "int",
-          spark: series(f.activity.filter((a) => a.kind === "stringer_search"), (x) => x.at, from, to, bucket),
+          spark: series(customerSearches(f), (x) => x.at, from, to, bucket),
         }),
       ];
 

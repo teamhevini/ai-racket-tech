@@ -254,11 +254,72 @@ export function Members() {
   );
 }
 
+interface NumbersCheck {
+  ranAt: string;
+  passed: number;
+  total: number;
+  checks: Array<{ group: string; check: string; api: number | null; expected: number | null; ok: boolean; basis: "sql" | "cross-check" }>;
+}
+
+/** Recomputes every dashboard figure with plain SQL and compares it with what the pages show. Read-only. */
+export function NumbersCheckPanel() {
+  const run = useMutation({ mutationFn: () => api<NumbersCheck>("GET", "/api/admin/cc/reconcile") });
+  const r = run.data;
+  const failed = r?.checks.filter((c) => !c.ok) ?? [];
+  return (
+    <section className="mb-10" aria-labelledby="numbers-check">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="numbers-check" className="mb-1 text-lg font-semibold">
+            Numbers check
+          </h2>
+          <p className="text-sm text-muted">Recounts every dashboard figure straight from the database and checks the sections agree. Reads only; changes nothing.</p>
+        </div>
+        <Button onClick={() => run.mutate()} disabled={run.isPending}>
+          {run.isPending ? "Checking…" : r ? "Run again" : "Run check"}
+        </Button>
+      </div>
+      {run.isError && (
+        <p className="text-sm text-brand" role="alert">
+          {run.error instanceof Error ? run.error.message : "The check couldn't run."}
+        </p>
+      )}
+      {r && (
+        <Card className="divide-y divide-line">
+          <div className="flex items-center gap-3 px-4 py-3" role="status">
+            {failed.length ? <XCircle className="size-5 shrink-0 text-brand" /> : <CheckCircle2 className="size-5 shrink-0 text-grass" />}
+            <p className="text-sm font-medium">
+              {r.passed} of {r.total} figures match{failed.length ? `, ${failed.length} don't` : ""}.
+            </p>
+            <span className="ml-auto text-xs text-muted">{new Date(r.ranAt).toLocaleTimeString()}</span>
+          </div>
+          {(failed.length ? failed : r.checks).map((c, i) => (
+            <div key={i} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              {c.ok ? <CheckCircle2 className="size-4 shrink-0 text-grass" /> : <XCircle className="size-4 shrink-0 text-brand" />}
+              <div className="min-w-0 flex-1">
+                <p className="truncate">{c.check}</p>
+                <p className="text-xs text-muted">
+                  {c.group} · {c.basis === "sql" ? "vs database" : "vs another section"}
+                </p>
+              </div>
+              <p className="shrink-0 text-right text-xs tabular-nums text-muted">
+                shows {c.api ?? "—"}
+                {!c.ok && <span className="block text-brand">expected {c.expected ?? "—"}</span>}
+              </p>
+            </div>
+          ))}
+        </Card>
+      )}
+    </section>
+  );
+}
+
 /** Setup: the launch checklist, brand verification and member roles (the old /admin page). */
 export default function Setup() {
   return (
     <div className="mx-auto max-w-4xl">
       <Integrations />
+      <NumbersCheckPanel />
       <Businesses />
       <Members />
     </div>

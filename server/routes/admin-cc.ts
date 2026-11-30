@@ -9,6 +9,7 @@ import { registerRevenue } from "../admin/revenue";
 import { registerEngagement } from "../admin/engagement";
 import { registerEmail } from "../admin/email";
 import { registerInvestors } from "../admin/investors";
+import { registerReconcile } from "../admin/reconcile";
 
 /**
  * The command centre API. Every route lives under /api/admin/cc and sits behind
@@ -43,3 +44,4 @@ registerRevenue(adminCcRouter);
 registerEngagement(adminCcRouter);
 registerEmail(adminCcRouter);
 registerInvestors(adminCcRouter);
+registerReconcile(adminCcRouter);
