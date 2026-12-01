@@ -20,7 +20,7 @@ import {
   type TennisString,
 } from "@shared/schema";
 import { mentionsString } from "@shared/sponsor-fit";
-import { resendSender } from "./reminder-mailer";
+import { escapeHtml, resendSender } from "./reminder-mailer";
 import { log } from "./log";
 
 // ─── Ownership ──────────────────────────────────────────────────────────────
@@ -185,7 +185,7 @@ export function priceFor(shop: Pick<Shop, "labourCents" | "rushCents">, string: 
  * When the racket is strung, write the job into the player's own bag history so
  * their reminder resets and the job shows up next to every other restring.
  */
-export async function writeJobToBag(booking: Booking, shop: Shop): Promise<number | null> {
+export async function writeJobToBag(booking: Booking, shop: Shop, strungAt: Date = new Date()): Promise<number | null> {
   if (booking.stringJobId || !booking.playerUserId || !booking.savedRacketId) return booking.stringJobId ?? null;
   const [racket] = await db
     .select()
@@ -217,7 +217,7 @@ export async function writeJobToBag(booking: Booking, shop: Shop): Promise<numbe
       savedRacketId: booking.savedRacketId,
       stringerId: stringer.id,
       recommendationRunId: booking.recommendationRunId,
-      strungAt: new Date(),
+      strungAt,
       mains: booking.mains,
       crosses: booking.crosses,
       gauge: booking.gauge,
@@ -238,6 +238,27 @@ export async function notifyPlayer(booking: Booking, shop: Shop, status: Booking
   if (!process.env.RESEND_API_KEY || !booking.customerEmail) return;
   if (!["accepted", "ready", "declined"].includes(status)) return;
   const appUrl = process.env.APP_URL ?? "https://10is.app";
+  // Walk-ins have no 10IS account yet: their link adds the racket to a bag instead of tracking a booking.
+  const walkIn = !booking.playerUserId && booking.claimCode && status !== "declined";
+  if (walkIn) {
+    const url = `${appUrl}/r/${booking.claimCode}`;
+    const line =
+      status === "ready"
+        ? `${booking.racketLabel} is strung and ready for pickup at ${shop.name}.`
+        : `${shop.name} has your ${booking.racketLabel} in the queue.`;
+    const pitch = `Add it to 10IS (free) and you'll get a reminder when these strings are past their best, with one tap to book ${shop.name} again.`;
+    try {
+      await resendSender({
+        to: booking.customerEmail,
+        subject: `${STATUS_LABEL[status]} · ${booking.racketLabel}`,
+        text: `${line}\n\n${pitch}\n${url}`,
+        html: `<p>${escapeHtml(line)}</p><p>${escapeHtml(pitch)}</p><p><a href="${url}">Add my racket to 10IS</a></p>`,
+      });
+    } catch (err) {
+      log(`booking email failed: ${(err as Error).message}`, "b2b");
+    }
+    return;
+  }
   const line =
     status === "ready"
       ? `${booking.racketLabel} is strung and ready for pickup at ${shop.name}.`
@@ -249,7 +270,7 @@ export async function notifyPlayer(booking: Booking, shop: Shop, status: Booking
       to: booking.customerEmail,
       subject: `${STATUS_LABEL[status]} · ${booking.racketLabel}`,
       text: `${line}\n\nTrack it: ${appUrl}/bookings`,
-      html: `<p>${line}</p><p><a href="${appUrl}/bookings">Track it in 10IS</a></p>`,
+      html: `<p>${escapeHtml(line)}</p><p><a href="${appUrl}/bookings">Track it in 10IS</a></p>`,
     });
   } catch (err) {
     log(`booking email failed: ${(err as Error).message}`, "b2b");
@@ -263,7 +284,8 @@ export async function bookingsThisMonth(shopId: number): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(bookings)
-    .where(and(eq(bookings.shopId, shopId), sql`${bookings.playerUserId} is not null`, sql`${bookings.createdAt} >= ${start}`));
+    // Walk-ins a customer later added to their bag don't count: the shop brought those in itself.
+    .where(and(eq(bookings.shopId, shopId), sql`${bookings.playerUserId} is not null`, sql`${bookings.source} <> 'walk-in'`, sql`${bookings.createdAt} >= ${start}`));
   return row?.n ?? 0;
 }
 

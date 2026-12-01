@@ -28,6 +28,8 @@ export interface ShopMe {
   shop: ShopRecord | null;
   counts?: { active: number; requested: number; ready: number; dueToday: number };
   usage?: { bookingsThisMonth: number; limit: number | null };
+  /** Walk-in customers who added their racket to 10IS, and what came back through reminders. */
+  growth?: { linkedCustomers: number; remindersThisMonth: number; notLinked: number };
   plans?: typeof SHOP_PLANS;
 }
 
@@ -81,6 +83,8 @@ export interface HistoryJob {
 
 export interface JobDetail {
   booking: Booking;
+  /** Walk-ins only: the link that adds the racket to the customer's own 10IS bag. */
+  claim: { claimed: false; url: string; message: string } | { claimed: true; url: null; message: null } | null;
   racket: { brand: string | null; model: string | null; headSize: number | null; stringPattern: string | null } | null;
   string: { id: number; brandName: string; model: string; family: string } | null;
   sample: { id: number; title: string; payoutCents: number } | null;

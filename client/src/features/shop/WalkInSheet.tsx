@@ -115,6 +115,7 @@ export function WalkInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
   const qc = useQueryClient();
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
+  const [email, setEmail] = React.useState("");
   const [racket, setRacket] = React.useState("");
   const [string, setString] = React.useState<CatalogString | null>(null);
   const [own, setOwn] = React.useState(false);
@@ -128,6 +129,7 @@ export function WalkInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
   const reset = () => {
     setName("");
     setPhone("");
+    setEmail("");
     setRacket("");
     setString(null);
     setOwn(false);
@@ -144,6 +146,7 @@ export function WalkInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
       api("POST", "/api/shop/walk-ins", {
         customerName: name.trim(),
         customerPhone: phone.trim() || undefined,
+        customerEmail: email.trim() || undefined,
         racketLabel: racket.trim(),
         stringId: string?.id,
         tensionMains: mains,
@@ -191,6 +194,9 @@ export function WalkInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" placeholder="For the pickup call" autoComplete="off" />
           </Field>
         </div>
+        <Field label="Email" optional error={fieldError("customerEmail")} hint="We email them when it's ready, with a link to add the racket to 10IS so they're reminded to come back.">
+          <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" inputMode="email" placeholder="name@example.com" autoComplete="off" autoCapitalize="none" />
+        </Field>
         <Field label="Racket" error={fieldError("racketLabel")}>
           <Input value={racket} onChange={(e) => setRacket(e.target.value)} placeholder="e.g. Pure Aero 98, black grip" autoComplete="off" />
         </Field>

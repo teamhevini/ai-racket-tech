@@ -103,7 +103,7 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
   return { checkedUsers: users.length, dueRackets: due, emailsSent: sent };
 }
 
-function escapeHtml(s: string) {
+export function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 

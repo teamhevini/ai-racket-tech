@@ -452,6 +452,9 @@ export const bookings = pgTable(
     stringJobId: integer("string_job_id"),
     rating: integer("rating"),
     source: text("source").default("app").notNull(), // app | reminder | sample | walk-in | profile
+    // Walk-ins get a private link so the customer can add the racket to their own 10IS bag.
+    claimCode: text("claim_code").unique(),
+    claimedAt: timestamp("claimed_at"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },
@@ -653,7 +656,7 @@ export const walkInInputSchema = bookingInputSchema
   .omit({ savedRacketId: true, shareHistory: true, recommendationRunId: true, sampleProgramId: true, affiliateCode: true, source: true })
   .extend({
     customerName: z.string().trim().min(1, "Customer name is required").max(80),
-    customerEmail: optionalText(160),
+    customerEmail: optionalText(160).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "That email doesn't look right"),
     customerPhone: optionalText(40),
     racketLabel: z.string().trim().min(1, "Which racket?").max(120),
     dropOffAt: z.coerce.date().optional(),
