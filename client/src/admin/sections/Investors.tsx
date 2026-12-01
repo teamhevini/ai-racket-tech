@@ -19,6 +19,7 @@ interface Liquidity {
 interface InvestorsData {
   asOf: string;
   headline: {
+    gmv30Cents?: number;
     totalAccounts: number;
     mau: number;
     mrrCents: number;
@@ -162,7 +163,7 @@ export default function Investors() {
           { label: "Accounts CMGR · 6M", value: growth(h.cmgrAccounts6) },
           { label: "MRR CMGR · 3M", value: growth(h.cmgrMrr3) },
           { label: "MRR CMGR · 6M", value: growth(h.cmgrMrr6) },
-          { label: "GMV · this month", value: fmt(latest?.liquidity.gmvCents ?? 0, "cents", { compact: true }), sub: "collected bookings" },
+          { label: "GMV · 30 days", value: fmt(d.headline.gmv30Cents ?? 0, "cents", { compact: true }), sub: "collected bookings" },
         ]}
       />
 

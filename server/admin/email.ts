@@ -59,9 +59,13 @@ export function emailPayload(f: Facts, range: ReturnType<typeof rangeOf>) {
   const reminderSubs = reminderAudience(f);
   const reachable = new Set([...subscribers, ...reminderSubs].map((u) => u.id)).size;
   const netNow = net(from, to);
+  // Only members who clicked unsubscribe in an email 10IS sent count against 10IS's own sends.
+  // Outreach-list opt-outs (no account, emails sent from another tool) and account-page
+  // toggles would otherwise inflate it.
+  const linkUnsubs = unsubs.filter((e) => e.userId && (e.source === "link" || e.source === "one-click"));
   const rate = (a: Date, b: Date) => {
     const s = countIn(sends, a, b);
-    return s ? Math.round((countIn(unsubs, a, b) / s) * 1000) / 10 : 0;
+    return s ? Math.round((countIn(linkUnsubs, a, b) / s) * 1000) / 10 : 0;
   };
 
   const cards = [
@@ -76,7 +80,7 @@ export function emailPayload(f: Facts, range: ReturnType<typeof rangeOf>) {
     }),
     metric({ key: "reminderSubscribers", label: "Reminder subscribers", value: reminderSubs.length, prev: null, format: "int", hint: "Restring reminder emails switched on" }),
     metric({ key: "unsubscribes", label: "Unsubscribes", value: countIn(unsubs, from, to), prev: countIn(unsubs, prevFrom, prevTo), format: "int", spark: series(unsubs, (x) => x.at, from, to, bucket) }),
-    metric({ key: "unsubRate", label: "Unsub rate", value: rate(from, to), prev: rate(prevFrom, prevTo), format: "pct", hint: "Unsubscribes ÷ emails sent" }),
+    metric({ key: "unsubRate", label: "Unsub rate", value: rate(from, to), prev: rate(prevFrom, prevTo), format: "pct", hint: "Members who used an unsubscribe link ÷ emails 10IS sent" }),
     metric({ key: "sends", label: "Emails sent", value: countIn(sends, from, to), prev: countIn(sends, prevFrom, prevTo), format: "int", spark: series(sends, (x) => x.at, from, to, bucket) }),
     metric({ key: "net", label: "Net subscribers", value: netNow, prev: net(prevFrom, prevTo), format: "int", hint: "Product-news opt-ins minus opt-outs" }),
   ];
