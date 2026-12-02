@@ -178,6 +178,8 @@ export const stringJobs = pgTable(
     tensionCrosses: real("tension_crosses"),
     price: real("price"),
     rating: integer("rating"), // 1–5, how the job played
+    // The player's check-in a week or two after stringing; feeds the next recommendation.
+    feel: text("feel"), // "too_firm" | "just_right" | "too_soft"
     notes: text("notes"),
     // Set when the job came from a 10IS booking.
     bookingId: integer("booking_id"),
@@ -251,6 +253,10 @@ export const savedStringerInputSchema = z.object({
 });
 export type SavedStringerInput = z.input<typeof savedStringerInputSchema>;
 
+/** How a fresh set of strings played, asked after a few sessions. */
+export const JOB_FEELS = ["too_firm", "just_right", "too_soft"] as const;
+export type JobFeel = (typeof JOB_FEELS)[number];
+
 export const stringJobInputSchema = z.object({
   strungAt: z.coerce.date({ invalid_type_error: "Pick the date it was strung" }).refine(
     (d) => d.getTime() <= Date.now() + 24 * 60 * 60 * 1000,
@@ -265,6 +271,7 @@ export const stringJobInputSchema = z.object({
   tensionCrosses: optionalNumber(20, 90),
   price: optionalNumber(0, 1000),
   rating: optionalNumber(1, 5).transform((v) => (v === null ? null : Math.round(v))),
+  feel: z.enum(JOB_FEELS).nullable().optional(),
   notes: optionalText(1000),
 });
 export type StringJobInput = z.input<typeof stringJobInputSchema>;
@@ -295,6 +302,11 @@ export const onboardingInputsSchema = z.object({
   frequency: z.enum(["1-2", "3-4", "5+"]).optional(), // hours per week
   stringHistory: z.string().max(300).optional(),
   tensionHistory: z.string().max(100).optional(),
+  // Added after player feedback: years played, how much spin, preferred feel and string type.
+  experience: z.enum(["<2", "2-5", "5-10", "10+"]).optional(),
+  spin: z.enum(["flat", "moderate", "heavy", "extreme"]).optional(),
+  feel: z.enum(["crisp", "muted", "lively", "unsure"]).optional(),
+  preferredType: z.enum(["poly", "hybrid", "multi", "gut", "unsure"]).optional(),
 });
 
 export type OnboardingInputs = z.infer<typeof onboardingInputsSchema>;
@@ -305,6 +317,8 @@ export const stringSetupSchema = z.object({
   exampleStrings: z.array(z.string()),
   gauge: z.string(),
   tension: z.union([z.string(), z.number()]).transform((val) => String(val)),
+  // One line on why this option is worth trying (alternatives).
+  why: z.string().max(240).optional(),
 });
 
 export const recommendationOutputSchema = z.object({
@@ -316,6 +330,8 @@ export const recommendationOutputSchema = z.object({
   explanation: z.string(),
   warnings: z.array(z.string()),
   confidenceReason: z.string(),
+  // "Show the working": each input that moved the pick, and what it changed.
+  factors: z.array(z.object({ factor: z.string().max(80), effect: z.string().max(200) })).max(8).optional(),
 });
 
 export type RecommendationOutput = z.infer<typeof recommendationOutputSchema>;

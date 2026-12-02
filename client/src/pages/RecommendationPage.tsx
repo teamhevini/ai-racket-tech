@@ -220,6 +220,22 @@ export default function RecommendationPage() {
         </BookRestringButton>
       </Card>
 
+      {rec.factors && rec.factors.length > 0 && (
+        <section className="mb-8" aria-labelledby="why-title">
+          <p id="why-title" className="eyebrow mb-3">
+            Why this setup
+          </p>
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line/70">
+            {rec.factors.map((f, i) => (
+              <li key={i} className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <span className="font-semibold">{f.factor}</span>
+                <span className="text-sm text-muted sm:text-right">{f.effect}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="mb-8">
         <p className="eyebrow mb-3">Technician's note</p>
         <p className="text-[1.0625rem] leading-relaxed">{rec.explanation}</p>
@@ -247,6 +263,7 @@ export default function RecommendationPage() {
                   <div className="min-w-0">
                     <p className="font-semibold">{alt.stringFamily}</p>
                     <p className="mt-1 text-sm text-muted">{alt.exampleStrings.join(" · ")}</p>
+                    {alt.why && <p className="mt-2 text-sm">{alt.why}</p>}
                   </div>
                   <div className="text-right">
                     <p className="font-mono text-xl font-semibold tabular">{alt.tension}</p>
@@ -256,6 +273,10 @@ export default function RecommendationPage() {
               </Card>
             ))}
           </div>
+          <p className="mt-4 text-sm text-muted">
+            Strings are personal, so treat this as where to start, not the final word. A week or two after it's strung, tell us how it
+            feels in your bag and the next setup adjusts.
+          </p>
         </section>
       )}
 
