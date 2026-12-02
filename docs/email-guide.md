@@ -2,6 +2,8 @@
 
 Every email 10IS sends comes from **10IS by Hevini &lt;contact@hevini.com&gt;**, and replies land in the contact@hevini.com inbox. This guide sets that up and turns on the hevini.com welcome codes. Nothing here needs code.
 
+> **Do Part 1 before this version goes live.** Once it's deployed, *every* email (including restring reminders and booking updates) is sent as contact@hevini.com. If hevini.com isn't verified in Resend yet, Resend refuses them all and nobody gets an email.
+
 ## What gets sent
 
 | Email | Who | When | Unsubscribe |

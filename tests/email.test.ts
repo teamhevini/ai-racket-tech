@@ -93,7 +93,7 @@ describe("welcome series", () => {
     expect(mine[0].html).toContain(code.code);
     expect(mine[0].text).toContain(code.code);
     expect(mine[0].html).toContain(`hevini.com/discount/${code.code}`);
-    expect(mine[0].idempotencyKey).toBe(`welcome/${user.id}/player-welcome`);
+    expect(mine[0].idempotencyKey).toBe(`10is.app/welcome/${user.id}/player-welcome`);
     expect(mine[0].headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
     expect(mine[0].headers?.["List-Unsubscribe"]).toMatch(/^<https?:\/\/.+\/email\/unsubscribe\?t=.+>$/);
 
@@ -247,6 +247,28 @@ describe("welcome series", () => {
     expect(after.attempts).toBe(2);
   });
 
+  it("recovers an email whose send died mid-way, using the same idempotency key", async () => {
+    const { user, email } = await signUp();
+    const t0 = user.createdAt!.getTime();
+    // A previous server claimed the welcome and crashed before recording the result.
+    await db.insert(emailSends).values({
+      userId: user.id,
+      kind: "welcome",
+      template: "player-welcome",
+      dedupeKey: `welcome/${user.id}/player-welcome`,
+      status: "sending",
+      attempts: 1,
+      createdAt: new Date(t0 + 60_000),
+      updatedAt: new Date(t0 + 60_000),
+    });
+    const box = inbox();
+    await runWelcomeSeries({ send: box.send, now: new Date(t0 + 10 * 60_000), store: null, deliverable: everyone });
+    expect(box.to(email)).toHaveLength(0); // might still be in flight
+    await runWelcomeSeries({ send: box.send, now: new Date(t0 + 45 * 60_000), store: null, deliverable: everyone });
+    expect(box.to(email)).toHaveLength(1);
+    expect(box.to(email)[0].idempotencyKey).toBe(`10is.app/welcome/${user.id}/player-welcome`);
+  });
+
   it("dry-runs without Resend: nothing recorded, so the emails still go out once it's set up", async () => {
     const { user, email } = await signUp();
     const now = new Date(user.createdAt!.getTime() + 60_000);
@@ -296,7 +318,7 @@ describe("weekly email", () => {
     expect(mail.html).toContain("Match racket");
     expect(mail.html).toContain("Babolat Pure Aero");
     expect(mail.text).toContain("6 days overdue");
-    expect(mail.idempotencyKey).toBe(`weekly/${due.user.id}/2026-12-03`);
+    expect(mail.idempotencyKey).toBe(`10is.app/weekly/${due.user.id}/2026-12-03`);
     expect(mail.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
 
     await runWeeklyEmail({ send: box.send, now: new Date(thursday.getTime() + HOUR), deliverable: everyone, store: null });

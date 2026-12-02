@@ -117,7 +117,9 @@ const OPEN = ["requested", "accepted", "in_progress"] as const;
 
 /** A shop's last seven days, plus what's coming. Counts only: no customer names leave the dashboard. */
 export async function shopWeek(shop: Shop, now: Date): Promise<ShopWeek> {
-  const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+  const weekAgoDate = new Date(now.getTime() - 7 * 86_400_000);
+  // Raw sql`` values skip Drizzle's date encoding; pass UTC text so a non-UTC server can't shift the window.
+  const weekAgo = weekAgoDate.toISOString();
   const mine = eq(bookings.shopId, shop.id);
   const [[week], [open], [all]] = await Promise.all([
     db
@@ -127,7 +129,7 @@ export async function shopWeek(shop: Shop, now: Date): Promise<ShopWeek> {
         revenueCents: sql<number>`coalesce(sum(${bookings.priceCents}) filter (where ${bookings.status} in ('ready','collected') and ${bookings.updatedAt} >= ${weekAgo}),0)::int`,
       })
       .from(bookings)
-      .where(and(mine, gte(bookings.updatedAt, weekAgo))),
+      .where(and(mine, gte(bookings.updatedAt, weekAgoDate))),
     db
       .select({
         waiting: sql<number>`count(*) filter (where ${bookings.status} = 'requested')::int`,

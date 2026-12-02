@@ -5,7 +5,7 @@ import { log } from "../log";
 import { emailConfig, isDeliverable } from "./config";
 import { people, playerFacts, racketHealth, shopWeek, type Audience, type Person, type RacketHealth } from "./context";
 import { codeFor, shopLink, shopifyConfigured, syncCodes, type CodeStore } from "./discount";
-import { ledgerFor, MAX_ATTEMPTS, recentlyMailed, recordSkip, sendOnce } from "./ledger";
+import { ledgerFor, recentlyMailed, recordSkip, retryable, sendOnce } from "./ledger";
 import { defaultSender, pause, type Sender } from "./send";
 import * as T from "./templates";
 import { unsubscribeHeaders, unsubscribeUrl } from "./tokens";
@@ -145,7 +145,7 @@ function common(user: User, list: "onboarding" | "weekly" | "reminders") {
   };
 }
 
-async function renderWelcome(step: WelcomeStep, person: Person, code: DiscountCode | null): Promise<{ email: T.Rendered } | { skip: string }> {
+async function renderWelcome(step: WelcomeStep, person: Person, code: DiscountCode | null, now: Date): Promise<{ email: T.Rendered } | { skip: string }> {
   const { user, shop } = person;
   const data = {
     ...common(user, "onboarding"),
@@ -179,7 +179,7 @@ async function renderWelcome(step: WelcomeStep, person: Person, code: DiscountCo
     case "stringer-share-link":
       return { email: T.stringerShareLink({ ...data, shop: shopInfo }) };
     case "stringer-walk-ins": {
-      if (shop && (await shopWeek(shop, new Date())).walkIns > 0) return { skip: "already logging walk-ins" };
+      if (shop && (await shopWeek(shop, now)).walkIns > 0) return { skip: "already logging walk-ins" };
       return { email: T.stringerWalkIns({ ...data, shop: shopInfo }) };
     }
     case "stringer-own-bag": {
@@ -206,8 +206,7 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
   const ledger = await ledgerFor(ids, ["welcome"]);
   const handled = new Map<number, Set<string>>();
   for (const row of ledger) {
-    const retryable = row.status === "failed" && row.attempts < MAX_ATTEMPTS;
-    if (retryable) continue;
+    if (retryable(row, o.now)) continue;
     if (!handled.has(row.userId)) handled.set(row.userId, new Set());
     // A step counts as done for both series: someone who opens a shop a minute after a player
     // welcome must not get the stringer welcome as well.
@@ -243,9 +242,9 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
       continue;
     }
     const meta = { userId: user.id, kind: "welcome", template: step.id, dedupeKey: welcomeKey(user.id, step.id), now: o.now };
-    const out = await renderWelcome(step, person, code);
+    const out = await renderWelcome(step, person, code, o.now);
     if ("skip" in out) {
-      await recordSkip({ ...meta, reason: out.skip });
+      if (o.send) await recordSkip({ ...meta, reason: out.skip });
       result.skipped++;
       continue;
     }
@@ -327,7 +326,7 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
   const ids = list.map((p) => p.user.id);
   const ledger = await ledgerFor(ids, ["weekly"]);
   const handled = new Set(
-    ledger.filter((r) => r.dedupeKey.endsWith(`/${slot.key}`) && !(r.status === "failed" && r.attempts < MAX_ATTEMPTS)).map((r) => r.userId),
+    ledger.filter((r) => r.dedupeKey.endsWith(`/${slot.key}`) && !retryable(r, o.now)).map((r) => r.userId),
   );
   const mailedRecently = await recentlyMailed(ids, new Date(o.now.getTime() - SPACING));
 
@@ -337,7 +336,7 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
     result.checked++;
     const meta = { userId: user.id, kind: "weekly", template: person.audience === "stringer" && person.shop ? "stringer-weekly" : "player-weekly", dedupeKey: weeklyKey(user.id, slot.key), now: o.now };
     if (mailedRecently.has(user.id)) {
-      await recordSkip({ ...meta, reason: "had another 10IS email in the last day" });
+      if (o.send) await recordSkip({ ...meta, reason: "had another 10IS email in the last day" });
       result.skipped++;
       continue;
     }

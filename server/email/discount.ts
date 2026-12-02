@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { discountCodes, type DiscountCode } from "@shared/schema";
 import { log } from "../log";
@@ -155,8 +155,10 @@ export async function syncCodes(opts: { store?: CodeStore | null; now?: Date; wa
   const pending = await db
     .select()
     .from(discountCodes)
-    .where(inArray(discountCodes.status, ["pending", "failed"]))
-    .limit(500);
+    // Newest first, and only codes still inside the welcome series: older ones can't be emailed any more.
+    .where(and(inArray(discountCodes.status, ["pending", "failed"]), gte(discountCodes.createdAt, new Date(now.getTime() - 16 * 86_400_000))))
+    .orderBy(desc(discountCodes.createdAt))
+    .limit(250);
   if (!pending.length) return { pushed: 0, live: 0 };
   // Codes we already asked for may simply be live by now; only push the ones that aren't.
   let live = 0;

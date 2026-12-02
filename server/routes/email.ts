@@ -21,6 +21,13 @@ const LIST_NAME: Record<EmailList, string> = {
   all: "all 10IS emails",
 };
 
+const DONE: Record<EmailList, string> = {
+  onboarding: "No more welcome emails.",
+  weekly: "No more weekly emails.",
+  reminders: "No more reminder emails.",
+  all: "No more emails from 10IS.",
+};
+
 async function applyUnsubscribe(userId: number, list: EmailList, on = false) {
   const patch =
     list === "onboarding"
@@ -43,11 +50,11 @@ function page(res: Response, status: number, o: { title: string; body: string })
 body{margin:0;background:${C.bg};color:${C.ink};font:16px/1.55 -apple-system,BlinkMacSystemFont,'Inter Tight','Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 main{max-width:440px;margin:0 auto;padding:40px 16px}
 .card{background:#fff;border:1px solid ${C.line};border-radius:24px;padding:28px 22px}
-.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;margin:0 0 24px 6px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;margin:0 0 24px 6px;color:${C.ink}}
 .logo small{font-weight:500;font-size:12px;color:${C.muted};margin-left:6px}
 h1{font:400 30px/1.15 'Instrument Serif',Georgia,serif;margin:0 0 12px}
 p{margin:0 0 16px;color:${C.muted}}
-button,.btn{display:block;width:100%;box-sizing:border-box;border:2px solid ${C.red};background:${C.red};color:#fff;font:600 16px/20px inherit;padding:13px 20px;border-radius:999px;cursor:pointer;text-align:center;text-decoration:none;margin:0 0 10px;font-family:inherit}
+button,.btn{display:block;width:100%;box-sizing:border-box;border:2px solid ${C.red};background:${C.red};color:#fff;font-family:inherit;font-weight:600;font-size:16px;line-height:20px;padding:13px 20px;border-radius:999px;cursor:pointer;text-align:center;text-decoration:none;margin:0 0 10px}
 button.ghost,.btn.ghost{background:#fff;color:${C.ink};border-color:${C.ink}}
 form{margin:0}
 .fine{font-size:13px;margin-top:18px}
@@ -106,7 +113,7 @@ emailRouter.post(
     }
     page(res, 200, {
       title: "Unsubscribed",
-      body: `<h1>Done. No more ${esc(LIST_NAME[t.list])}.</h1>
+      body: `<h1>Done. ${esc(DONE[t.list])}</h1>
 <p>Sorry to see them go. Changed your mind? One tap brings them back.</p>
 <form method="post" action="/email/unsubscribe?t=${token}"><input type="hidden" name="resubscribe" value="1"><button type="submit" class="ghost">Undo, keep sending them</button></form>
 <a class="btn ghost" href="${esc(emailConfig.appUrl)}/account?tab=notifications">All email settings</a>`,
