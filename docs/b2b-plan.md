@@ -170,15 +170,15 @@ The perk is meant to turn more free players into paying members. Section 6 assum
 | Line | Monthly |
 |---|---|
 | Shop Pro: 8 × $39 | $312 |
-| Partner, year-one average: (3 months × $995 + 9 months × $1,990) ÷ 12, plus 40 sample installs × $18 × 20% | ≈ $1,740 |
+| Partner, year-one average: (3 months × $995 + 9 months × $1,990) ÷ 12, plus 40 sample installs × $18 × 20% | ≈ $1,885 |
 | Sponsored: 1,425 free-plan setups × 35% fill × 8% click-through × $1.40 | ≈ $56 |
 | Affiliate: 150 click-outs × 15% conversion × $20 × 5% | ≈ $23 |
-| **B2B total** | **≈ $2,130** |
+| **B2B total** | **≈ $2,275** |
 | Player subscriptions: 150 members × $55 ÷ 12 (without the perk: 120 members, $550) | ≈ $690 |
-| **10IS revenue** | **≈ $2,820** |
+| **10IS revenue** | **≈ $2,965** |
 | Hevini margin, attributed: member orders 60 a year × $39.22 ÷ 12 ≈ $196; welcome orders 75 a year × $19.46 ÷ 12 ≈ $122 | ≈ $318 |
 | *Cautious: if half those orders would have happened anyway* | *≈ $78* |
-| **Combined contribution, 10IS + Hevini (attributed / cautious)** | **≈ $3,140 / ≈ $2,900** |
+| **Combined contribution, 10IS + Hevini (attributed / cautious)** | **≈ $3,285 / ≈ $3,045** |
 | *Discounts Hevini gives away: (60 × $20 + 75 × $10) ÷ 12* | *≈ $160* |
 
 This is a learning-stage metro. It proves bookings, samples, the perk and integrity; it doesn't pay salaries.
@@ -208,7 +208,7 @@ This is a learning-stage metro. It proves bookings, samples, the perk and integr
 *"Contribution" adds 10IS revenue to Hevini's margin on 10IS orders, so it is **not a revenue figure**. It's before salaries, marketing and 10IS's running costs, the biggest of which is the AI (every recommendation and every Club chat message is a paid AI call; not yet costed in this plan). The cautious line counts the half of coded orders that would have happened anyway as $20 given away each, and the other half as new margin.*
 
 **What the scenarios show:**
-- **Brand subscriptions are about 45% of B2B revenue in Scenario B; sponsored and affiliate together are under 10%.** The business doesn't depend on the slot that could compromise trust. (In Scenario A, one Partner brand is three-quarters of B2B revenue: one lost brand is a big dent.)
+- **Brand subscriptions are about 45% of B2B revenue in Scenario B; sponsored and affiliate together are under 10%.** The business doesn't depend on the slot that could compromise trust. (In Scenario A, one Partner brand is over four-fifths of B2B revenue: one lost brand is a big dent.)
 - **If the one-point lift is real**, 600 extra members bring $33,000 a year of subscriptions, about 1.4 times the $24,000 a year of member discounts (plus $15,000 a year of welcome discounts, which buy first orders). **If the lift is zero**, no single order loses money, but the perk is then only a cost: if *every* coded order would have happened anyway, the most it can cost in Scenario B is about $34,000 a year ($19,200 of member discounts across 2,400 members plus $15,000 of welcome discounts). That's the number to watch in Shopify's discount report.
 - **Costs to serve:** hosting and email are cents per member and Stripe takes about 3%; AI calls are the cost to measure next. The real cost is sales: about $150 of field time per signed stringer. A shop that goes Pro pays that back in about 4 months, but only about a quarter of shops go Pro, so per signed stringer it's nearer 14 months. Brand sales are founder-led on 2–3 month cycles.
 - **Upside not counted:** in-app payment for bookings (a 1–2% take on $40–$70 jobs), demo-racket programmes, international metros, and members buying from Hevini without a code (not traceable, so not counted).
