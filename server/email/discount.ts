@@ -162,7 +162,7 @@ export async function syncCodes(opts: { store?: CodeStore | null; now?: Date; wa
   let live = 0;
   const toPush: DiscountCode[] = [];
   for (const row of pending) {
-    if (row.status === "pending" && row.syncedAt && (await safeIsLive(store, row.code))) {
+    if (row.syncedAt && (await safeIsLive(store, row.code))) {
       await markLive(row.id, now);
       live++;
     } else toPush.push(row);

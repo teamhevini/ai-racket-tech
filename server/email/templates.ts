@@ -166,7 +166,7 @@ export function playerWelcome(d: WelcomeData): Rendered {
 
 export function playerAddRacket(d: WelcomeData): Rendered {
   return new Doc()
-    .eyebrow("Step 1 of 3")
+    .eyebrow("Your bag")
     .headline("Which racket are you playing?")
     .p(`${hi(d.firstName)} 10IS really starts working once it knows your frame.`)
     .p("Add it with how often you play, and we'll work out how long your strings should last. Two rackets in the bag? Add both: the free plan holds three.")
@@ -190,7 +190,7 @@ export function playerReminders(d: WelcomeData & { facts: PlayerFacts }): Render
   const f = d.facts;
   const target = f.racketCount === 0 || !f.hasJob ? `${d.appUrl}/bag` : `${d.appUrl}/account?tab=notifications`;
   return new Doc()
-    .eyebrow("Step 2 of 3")
+    .eyebrow("Restring reminders")
     .headline("When did you last restring?")
     .p(`${hi(d.firstName)} this is the bit that makes 10IS useful. Once we know when your racket was last strung, we can tell you when it's done.`)
     .steps([
@@ -212,7 +212,7 @@ export function playerReminders(d: WelcomeData & { facts: PlayerFacts }): Render
 
 export function playerStringer(d: WelcomeData & { facts: PlayerFacts }): Rendered {
   const doc = new Doc()
-    .eyebrow("Step 3 of 3")
+    .eyebrow("Your stringer")
     .headline("Your stringer, two taps away.")
     .p(`${hi(d.firstName)} last tip from us, promise.`)
     .p(
@@ -274,7 +274,7 @@ export function stringerWelcome(d: StringerWelcomeData): Rendered {
 export function stringerShareLink(d: StringerWelcomeData): Rendered {
   if (!d.shop) {
     return new Doc()
-      .eyebrow("Step 1 of 3")
+      .eyebrow("Your shop page")
       .headline("Your shop page takes five minutes.")
       .p(`${hi(d.firstName)} players can't book you until your shop page is up.`)
       .p("Add your labour price, rush fee, turnaround and opening hours. That's it. You can take bookings straight away, and walk-ins are always unlimited and free.")
@@ -290,7 +290,7 @@ export function stringerShareLink(d: StringerWelcomeData): Rendered {
   }
   const url = `${d.appUrl}/shops/${d.shop.slug}`;
   return new Doc()
-    .eyebrow("Step 2 of 3")
+    .eyebrow("Your booking link")
     .headline("Put your booking link where players look.")
     .p(`${hi(d.firstName)} ${d.shop.name} is live on 10IS. Now let your players know.`)
     .pLink("Your booking link: ", url, url.replace(/^https?:\/\//, ""))
@@ -312,7 +312,7 @@ export function stringerShareLink(d: StringerWelcomeData): Rendered {
 
 export function stringerWalkIns(d: StringerWelcomeData): Rendered {
   return new Doc()
-    .eyebrow("Step 3 of 3")
+    .eyebrow("Walk-ins")
     .headline("Turn walk-ins into regulars.")
     .p(`${hi(d.firstName)} most of your work still walks through the door. 10IS can bring those players back too.`)
     .steps([
@@ -438,7 +438,7 @@ export function stringerWeekly(d: StringerWeeklyData): Rendered {
   const w = d.week;
   const doc = new Doc()
     .eyebrow("Your shop this week")
-    .headline(`${d.shop.name}'s week.`)
+    .headline(`Your week at ${d.shop.name}.`)
     .p(
       `${hi(d.firstName)} ${
         w.waiting > 0
@@ -452,7 +452,7 @@ export function stringerWeekly(d: StringerWeeklyData): Rendered {
       { value: String(w.newBookings), label: "new bookings" },
       { value: String(w.finished), label: "jobs finished" },
       { value: money(w.revenueCents), label: "from finished jobs" },
-      { value: String(w.inQueue), label: w.waiting ? `in the queue (${w.waiting} to accept)` : "in the queue now" },
+      { value: String(w.inQueue), label: "in the queue now" },
     ]);
   if (w.customersDue > 0) {
     doc.note(
@@ -478,7 +478,7 @@ export function stringerWeekly(d: StringerWeeklyData): Rendered {
         ? `${d.shop.name}: ${w.finished} ${w.finished === 1 ? "job" : "jobs"} finished this week`
         : w.customersDue > 0
           ? `${w.customersDue} ${w.customersDue === 1 ? "customer" : "customers"} due a restring soon`
-          : `${d.shop.name}'s week on 10IS`;
+          : `Your week at ${d.shop.name}`;
   return doc.signoff("Here's to a full queue,").render(d, {
     subject,
     preheader: `${w.newBookings} new bookings · ${w.finished} finished · ${money(w.revenueCents)} · ${w.inQueue} in the queue`,
@@ -498,7 +498,7 @@ export function reminderEmail(d: ReminderData, subject: string): Rendered {
   return new Doc()
     .eyebrow("Restring reminder", L.C.red)
     .headline(d.due.length === 1 ? `${d.due[0].name} is due fresh strings.` : "Your strings are due.")
-    .p(`${hi(d.firstName)} your strings are due:`)
+    .p(`${hi(d.firstName)} here's where your strings stand:`)
     .rackets(d.due)
     .p("Fresh strings keep your feel consistent and protect your arm. When it's done, log it in 10IS and the clock starts again.")
     .button(`${d.appUrl}/bag`, "Open my bag")

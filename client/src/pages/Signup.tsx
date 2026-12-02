@@ -27,7 +27,7 @@ export default function Signup() {
     setLoading(true);
     try {
       // Coming from "list your shop" or the brand portal picks the right welcome emails.
-      const intent = next.startsWith("/shop") ? "stringer" : next.startsWith("/brand") ? "brand" : "player";
+      const intent = /^\/shop(\/|\?|$)/.test(next) ? "stringer" : /^\/brand(\/|\?|$)/.test(next) ? "brand" : "player";
       const me = await api<Me>("POST", "/api/auth/signup", { ...v, intent });
       await refreshMe(me);
       navigate(next);
@@ -82,6 +82,8 @@ export default function Signup() {
           Create account
         </Button>
         <p className="text-center text-xs text-muted">
+          We'll send a few setup tips and a weekly string check from contact@hevini.com. Unsubscribe in one tap.
+          <br />
           By joining you agree to our <Link href="/terms" className="underline">Terms</Link> and{" "}
           <Link href="/privacy" className="underline">Privacy Policy</Link>.
         </p>

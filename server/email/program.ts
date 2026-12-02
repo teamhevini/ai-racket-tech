@@ -125,6 +125,15 @@ export function dueStep(
   return null;
 }
 
+/** A step's id in both series (step N for players is step N for stringers). */
+export function sameStep(id: string): string[] {
+  for (const steps of Object.values(WELCOME_STEPS)) {
+    const i = steps.findIndex((s) => s.id === id);
+    if (i >= 0) return [WELCOME_STEPS.player[i].id, WELCOME_STEPS.stringer[i].id];
+  }
+  return [id];
+}
+
 const welcomeKey = (userId: number, step: string) => `welcome/${userId}/${step}`;
 
 function common(user: User, list: "onboarding" | "weekly" | "reminders") {
@@ -200,7 +209,9 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
     const retryable = row.status === "failed" && row.attempts < MAX_ATTEMPTS;
     if (retryable) continue;
     if (!handled.has(row.userId)) handled.set(row.userId, new Set());
-    handled.get(row.userId)!.add(row.template);
+    // A step counts as done for both series: someone who opens a shop a minute after a player
+    // welcome must not get the stringer welcome as well.
+    for (const id of sameStep(row.template)) handled.get(row.userId)!.add(id);
   }
   const mailedRecently = await recentlyMailed(ids, new Date(o.now.getTime() - SPACING));
 
@@ -370,6 +381,8 @@ export function runEmailProgram(opts: RunOpts = {}) {
 }
 
 async function runAll(opts: RunOpts) {
+  // A switch to pause the welcome series and weekly email without touching reminders or booking emails.
+  if (process.env.EMAIL_PROGRAM_PAUSED === "1") return { paused: true as const };
   const welcome = await runWelcomeSeries(opts);
   const weekly = await runWeeklyEmail(opts);
   return { welcome, weekly };

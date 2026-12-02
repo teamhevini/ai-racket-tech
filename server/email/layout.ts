@@ -73,7 +73,7 @@ export function steps(items: Array<{ title: string; body: string; done?: boolean
         ? `<td width="32" valign="top" style="padding:2px 12px 0 0"><div style="width:28px;height:28px;border-radius:14px;background:${C.grass};color:#fff;font:700 14px/28px ${SANS};text-align:center">&#10003;</div></td>`
         : `<td width="32" valign="top" style="padding:2px 12px 0 0"><div style="width:28px;height:28px;border-radius:14px;background:${C.ball};color:${C.ink};font:700 14px/28px ${SANS};text-align:center">${i + 1}</div></td>`;
       return `<tr>${badge}<td valign="top" style="padding:0 0 16px">
-<p style="margin:0 0 2px;font:600 16px/22px ${SANS};color:${C.ink}${it.done ? `;text-decoration:line-through;text-decoration-color:${C.faint}` : ""}">${esc(it.title)}</p>
+<p style="margin:0 0 2px;font:600 16px/22px ${SANS};color:${C.ink}${it.done ? `;color:${C.muted}` : ""}">${esc(it.title)}</p>
 <p style="margin:0;font:400 14px/21px ${SANS};color:${C.muted}">${esc(it.body)}</p></td></tr>`;
     })
     .join("");
@@ -221,8 +221,7 @@ ${o.body}
 /** Plain-text footer for the text version, which spam filters and some watches read. */
 export function textFooter(o: Pick<LayoutOpts, "reason" | "unsubscribe" | "settingsUrl" | "postalAddress">) {
   return [
-    "",
-    "—",
+    "\n—",
     o.reason,
     o.unsubscribe ? `${o.unsubscribe.label}: ${o.unsubscribe.url}` : "",
     `Email settings: ${o.settingsUrl}`,

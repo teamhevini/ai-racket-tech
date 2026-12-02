@@ -178,6 +178,20 @@ describe("welcome series", () => {
     expect(box.to(signupEmail)[0].html).toContain("Set up my shop");
   });
 
+  it("never sends both welcomes when a player opens a shop right after signing up", async () => {
+    const p = await signUp();
+    const box = inbox();
+    const t0 = p.user.createdAt!.getTime();
+    await runWelcomeSeries({ send: box.send, now: new Date(t0 + 60_000), store: null, deliverable: everyone });
+    expect(box.to(p.email).map((e) => e.subject)).toEqual(["Welcome to 10IS, Test"]);
+    await p.agent.post("/api/shop").send({ name: `Flip Strings ${t0}`, city: "Testville", labourCents: 2000, rushCents: 1000, turnaroundHours: 24 });
+    await runWelcomeSeries({ send: box.send, now: new Date(t0 + 5 * 60_000), store: null, deliverable: everyone });
+    expect(box.to(p.email)).toHaveLength(1);
+    // From day 2 they're on the stringer series.
+    await runWelcomeSeries({ send: box.send, now: new Date(t0 + 2 * DAY + 60_000), store: null, deliverable: everyone });
+    expect(box.to(p.email).at(-1)!.subject).toBe("Put your booking link where players look");
+  });
+
   it("leaves out brand managers, people who joined before the programme, and unsubscribed members", async () => {
     const box = inbox();
     const brandUser = await signUp();
