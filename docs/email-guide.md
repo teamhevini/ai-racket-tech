@@ -98,6 +98,12 @@ There are two kinds of code, each hanging off **one** discount in Shopify, so yo
 
 ### 1. Create the two discounts in Shopify
 
+> **Done on 2 December 2026.** Both discounts exist in the hevini.com store, exactly as below, tagged `10IS`:
+> - **10IS members**: discount ID **`1396850327692`** (for `SHOPIFY_MEMBER_DISCOUNT_ID`)
+> - **10IS welcome**: discount ID **`1396850425996`** (for `SHOPIFY_WELCOME_DISCOUNT_ID`)
+>
+> Their hidden parent codes are random and never given out; they aren't written here. Skip to step 2. The settings below are kept for reference, or for re-creating them.
+
 Shopify admin → **Discounts** → **Create discount** → **Amount off order**. Do this twice.
 
 **A. "10IS members"**

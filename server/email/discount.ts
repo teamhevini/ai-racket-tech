@@ -194,17 +194,18 @@ export const shopifyStore: CodeStore = {
 /** Look a code's id up directly (read-only; matched exactly, so a loose search can't pick the wrong code). */
 async function findCodeId(kind: CodeKind, code: string): Promise<string | null> {
   try {
+    // Checked against hevini.com's store on Admin API 2026-10 (discountNode; codeDiscountNode is deprecated).
     const data = await shopifyGraphql<{
-      codeDiscountNode: { codeDiscount: { codes?: { nodes: Array<{ id: string; code: string }> } } } | null;
+      discountNode: { discount: { codes?: { nodes: Array<{ id: string; code: string }> } } } | null;
     }>(
       `query Find($id: ID!, $q: String!) {
-        codeDiscountNode(id: $id) {
-          codeDiscount { ... on DiscountCodeBasic { codes(first: 10, query: $q) { nodes { id code } } } }
+        discountNode(id: $id) {
+          discount { ... on DiscountCodeBasic { codes(first: 10, query: $q) { nodes { id code } } } }
         }
       }`,
       { id: discountGid(kind), q: `code:${code}` },
     );
-    return data.codeDiscountNode?.codeDiscount.codes?.nodes.find((n) => n.code === code)?.id ?? null;
+    return data.discountNode?.discount.codes?.nodes.find((n) => n.code === code)?.id ?? null;
   } catch (err) {
     log(`couldn't look up ${code}: ${(err as Error).message}`, "email");
     return null;
