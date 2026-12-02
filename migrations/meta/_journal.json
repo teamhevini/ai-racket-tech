@@ -43,6 +43,13 @@
       "when": 1796204835376,
       "tag": "0005_tough_iron_lad",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796205268374,
+      "tag": "0006_wild_spot",
+      "breakpoints": true
     }
   ]
 }

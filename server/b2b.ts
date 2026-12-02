@@ -20,7 +20,9 @@ import {
   type TennisString,
 } from "@shared/schema";
 import { mentionsString } from "@shared/sponsor-fit";
-import { escapeHtml, resendSender } from "./reminder-mailer";
+import { resendSender } from "./email/send";
+import { emailConfig } from "./email/config";
+import { bookingEmail } from "./email/templates";
 import { log } from "./log";
 
 // ─── Ownership ──────────────────────────────────────────────────────────────
@@ -237,44 +239,51 @@ export async function writeJobToBag(booking: Booking, shop: Shop, strungAt: Date
 export async function notifyPlayer(booking: Booking, shop: Shop, status: BookingStatus) {
   if (!process.env.RESEND_API_KEY || !booking.customerEmail) return;
   if (!["accepted", "ready", "declined"].includes(status)) return;
-  const appUrl = process.env.APP_URL ?? "https://10is.app";
+  const appUrl = emailConfig.appUrl;
+  const common = { firstName: firstNameOf(booking.customerName), appUrl, postalAddress: emailConfig.postalAddress };
+  const eyebrow = status === "ready" ? "Ready for pickup" : status === "accepted" ? "Booking confirmed" : "Booking update";
   // Walk-ins have no 10IS account yet: their link adds the racket to a bag instead of tracking a booking.
   const walkIn = !booking.playerUserId && booking.claimCode && status !== "declined";
-  if (walkIn) {
-    const url = `${appUrl}/r/${booking.claimCode}`;
-    const line =
-      status === "ready"
-        ? `${booking.racketLabel} is strung and ready for pickup at ${shop.name}.`
-        : `${shop.name} has your ${booking.racketLabel} in the queue.`;
-    const pitch = `Add it to 10IS (free) and you'll get a reminder when these strings are past their best, with one tap to book ${shop.name} again.`;
-    try {
-      await resendSender({
-        to: booking.customerEmail,
-        subject: `${STATUS_LABEL[status]} · ${booking.racketLabel}`,
-        text: `${line}\n\n${pitch}\n${url}`,
-        html: `<p>${escapeHtml(line)}</p><p>${escapeHtml(pitch)}</p><p><a href="${url}">Add my racket to 10IS</a></p>`,
-      });
-    } catch (err) {
-      log(`booking email failed: ${(err as Error).message}`, "b2b");
-    }
-    return;
-  }
   const line =
     status === "ready"
       ? `${booking.racketLabel} is strung and ready for pickup at ${shop.name}.`
       : status === "accepted"
-        ? `${shop.name} confirmed your restring for ${booking.racketLabel}.`
+        ? walkIn
+          ? `${shop.name} has your ${booking.racketLabel} in the queue.`
+          : `${shop.name} confirmed your restring for ${booking.racketLabel}.`
         : `${shop.name} can't take this restring. Book another stringer in 10IS.`;
+  const rendered = walkIn
+    ? bookingEmail(common, {
+        subject: `${STATUS_LABEL[status]} · ${booking.racketLabel}`,
+        eyebrow,
+        headline: status === "ready" ? "Your racket is ready." : "Your racket is in the queue.",
+        lines: [line, `Add it to 10IS (free) and you'll get a reminder when these strings are past their best, with one tap to book ${shop.name} again.`],
+        button: { href: `${appUrl}/r/${booking.claimCode}`, label: "Add my racket to 10IS" },
+      })
+    : bookingEmail(common, {
+        subject: `${STATUS_LABEL[status]} · ${booking.racketLabel}`,
+        eyebrow,
+        headline: status === "ready" ? "Your racket is ready." : status === "accepted" ? "You're booked in." : "This one didn't work out.",
+        lines: [line],
+        button: status === "declined" ? { href: `${appUrl}/stringers`, label: "Find another stringer" } : { href: `${appUrl}/bookings`, label: "Track it in 10IS" },
+      });
   try {
     await resendSender({
       to: booking.customerEmail,
-      subject: `${STATUS_LABEL[status]} · ${booking.racketLabel}`,
-      text: `${line}\n\nTrack it: ${appUrl}/bookings`,
-      html: `<p>${escapeHtml(line)}</p><p><a href="${appUrl}/bookings">Track it in 10IS</a></p>`,
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
+      tags: [{ name: "category", value: "booking" }],
+      idempotencyKey: `booking/${booking.id}/${status}`,
     });
   } catch (err) {
     log(`booking email failed: ${(err as Error).message}`, "b2b");
   }
+}
+
+function firstNameOf(name: string | null | undefined) {
+  const first = (name ?? "").trim().split(/\s+/)[0];
+  return first && first.length <= 40 ? first : null;
 }
 
 export async function bookingsThisMonth(shopId: number): Promise<number> {

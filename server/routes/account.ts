@@ -18,6 +18,7 @@ import { bookings } from "@shared/schema";
 import { storage } from "../storage";
 import { brandForOwner, shopForOwner } from "../b2b";
 import { parseBody, parseId } from "./util";
+import { kickEmailProgram } from "../email/program";
 
 export const accountRouter = Router();
 
@@ -44,6 +45,8 @@ accountRouter.post(
         password: passwordSchema,
         firstName: z.string().trim().min(1, "First name is required").max(60),
         lastName: z.string().trim().min(1, "Last name is required").max(60),
+        // Where they came from (e.g. "list your shop"), so they get the right welcome emails.
+        intent: z.enum(["player", "stringer", "brand"]).optional(),
       }),
       req.body,
       res,
@@ -68,9 +71,12 @@ accountRouter.post(
         passwordHash,
         firstName: existing.firstName ?? data.firstName,
         lastName: existing.lastName ?? data.lastName,
+        signupIntent: existing.signupIntent ?? data.intent ?? null,
       });
     } else {
-      user = await storage.createUser({ ...data, passwordHash });
+      const { intent, ...fields } = data;
+      user = await storage.createUser({ ...fields, signupIntent: intent ?? null, passwordHash });
+      kickEmailProgram();
     }
     const anonRuns = req.session.anonRuns;
     await signIn(req, user);
@@ -147,6 +153,8 @@ accountRouter.get(
       ...publicUser(u),
       createdAt: u.createdAt,
       reminderEnabled: u.reminderEnabled,
+      onboardingEmails: u.onboardingEmails,
+      weeklyEmails: u.weeklyEmails,
       hasSubscription: !!u.stripeSubscriptionId,
       hasPassword: !!u.passwordHash,
     });

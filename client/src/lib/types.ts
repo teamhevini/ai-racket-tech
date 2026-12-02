@@ -126,6 +126,8 @@ export interface HistoryRun {
 export interface Profile extends Me {
   createdAt: string | null;
   reminderEnabled: boolean;
+  onboardingEmails: boolean;
+  weeklyEmails: boolean;
   hasSubscription: boolean;
   hasPassword: boolean;
 }

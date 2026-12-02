@@ -130,7 +130,7 @@ export const storage = {
     return db.select().from(users).orderBy(desc(users.createdAt));
   },
 
-  async createUser(data: { email: string; passwordHash: string; firstName?: string; lastName?: string }): Promise<User> {
+  async createUser(data: { email: string; passwordHash: string; firstName?: string; lastName?: string; signupIntent?: string | null }): Promise<User> {
     const [row] = await db
       .insert(users)
       .values({ ...data, email: data.email.toLowerCase() })

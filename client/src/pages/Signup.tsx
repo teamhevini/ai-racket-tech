@@ -26,7 +26,9 @@ export default function Signup() {
     if (!longEnough) return setError("Use at least 8 characters for your password.");
     setLoading(true);
     try {
-      const me = await api<Me>("POST", "/api/auth/signup", v);
+      // Coming from "list your shop" or the brand portal picks the right welcome emails.
+      const intent = next.startsWith("/shop") ? "stringer" : next.startsWith("/brand") ? "brand" : "player";
+      const me = await api<Me>("POST", "/api/auth/signup", { ...v, intent });
       await refreshMe(me);
       navigate(next);
     } catch (err) {

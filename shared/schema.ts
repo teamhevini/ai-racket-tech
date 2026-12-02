@@ -35,11 +35,53 @@ export const users = pgTable("users", {
   // the v2 app migrates them onto the user's rackets the first time it sees them.
   reminderFrequencyWeeks: integer("reminder_frequency_weeks").default(4),
   lastRestrungAt: timestamp("last_restrung_at"),
+  // What they came to do when they signed up ("player" | "stringer" | "brand"); picks their welcome emails.
+  signupIntent: text("signup_intent"),
+  // Marketing email preferences. Each has a one-click unsubscribe in every email it covers.
+  onboardingEmails: boolean("onboarding_emails").default(true).notNull(),
+  weeklyEmails: boolean("weekly_emails").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export type User = typeof users.$inferSelect;
+
+// ─── Email ledger: one row per email we mean to send, never two ─────────────
+// dedupe_key is unique (e.g. "welcome/42/player-welcome", "weekly/42/2026-12-03"), so a
+// second run, a second server or a retry can never send the same email twice.
+export const emailSends = pgTable(
+  "email_sends",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+    kind: text("kind").notNull(), // welcome | weekly | reminder
+    template: text("template").notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: text("status").notNull(), // sending | sent | failed | skipped
+    attempts: integer("attempts").default(0).notNull(),
+    providerId: text("provider_id"),
+    error: text("error"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    sentAt: timestamp("sent_at"),
+  },
+  (t) => [index("email_sends_user_idx").on(t.userId, t.kind)],
+);
+export type EmailSend = typeof emailSends.$inferSelect;
+
+// ─── hevini.com welcome codes: one per person, so shop sales trace back to 10IS ──
+export const discountCodes = pgTable("discount_codes", {
+  id: serial("id").primaryKey(),
+  // Kept (as null) when the account is deleted, so past hevini.com sales still count as 10IS.
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }).unique(),
+  code: text("code").notNull().unique(),
+  audience: text("audience").notNull(), // player | stringer
+  status: text("status").default("pending").notNull(), // pending | live | failed
+  error: text("error"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  syncedAt: timestamp("synced_at"),
+});
+export type DiscountCode = typeof discountCodes.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 // ─── Racket catalog ─────────────────────────────────────────────────────────
