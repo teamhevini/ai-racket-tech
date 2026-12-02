@@ -1,9 +1,13 @@
 import { Link } from "wouter";
-import { Lock } from "lucide-react";
+import { Lock, Tag } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
+import { MEMBER_PERK_SHORT } from "@shared/tiers";
 
-/** Inline, friendly upsell shown wherever a free plan hits a limit. */
+/**
+ * Inline, friendly upsell shown wherever a free plan hits a limit. Every one also carries the
+ * Hevini member perk, because it's the part of Pro that pays for itself.
+ */
 export function UpgradeCard({
   title,
   body,
@@ -34,6 +38,10 @@ export function UpgradeCard({
         <div className="min-w-0">
           <p className="font-semibold">{title}</p>
           <p className="mt-0.5 text-sm text-bg/70">{body}</p>
+          <p className="mt-2 inline-flex items-start gap-1.5 rounded-xl bg-ball px-2.5 py-1.5 text-xs font-semibold text-ball-ink">
+            <Tag className="mt-px size-3.5 shrink-0" aria-hidden />
+            <span>Pro also gets you {MEMBER_PERK_SHORT}.</span>
+          </p>
         </div>
       </div>
       <Button asChild variant="ball" size="sm" className={cn("relative shrink-0", !compact && "mt-4 w-full sm:mt-0 sm:w-auto")}>

@@ -1,3 +1,4 @@
+import type { PerkView } from "@shared/perk";
 import type {
   SavedRacket,
   SavedStringer,
@@ -130,4 +131,5 @@ export interface Profile extends Me {
   weeklyEmails: boolean;
   hasSubscription: boolean;
   hasPassword: boolean;
+  perk: PerkView;
 }

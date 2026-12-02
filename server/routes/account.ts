@@ -19,6 +19,7 @@ import { storage } from "../storage";
 import { brandForOwner, shopForOwner } from "../b2b";
 import { parseBody, parseId } from "./util";
 import { kickEmailProgram } from "../email/program";
+import { perkView } from "../perk";
 
 export const accountRouter = Router();
 
@@ -157,6 +158,7 @@ accountRouter.get(
       weeklyEmails: u.weeklyEmails,
       hasSubscription: !!u.stripeSubscriptionId,
       hasPassword: !!u.passwordHash,
+      perk: await perkView(u),
     });
   }),
 );

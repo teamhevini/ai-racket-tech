@@ -6,9 +6,11 @@ import type { UserTier } from "@shared/schema";
 import { asyncHandler, currentUser, loadUser, publicUser, requireAuth } from "../auth";
 import { storage } from "../storage";
 import { db } from "../db";
-import { brands, shops } from "@shared/schema";
+import { brands, shops, users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { parseBody } from "./util";
+import { perkView, reconcileMemberCodes, syncPerkSoon } from "../perk";
+import { shopifyConfigured } from "../email/discount";
 
 export const billingRouter = Router();
 
@@ -76,10 +78,26 @@ async function applyCheckoutSession(session: Stripe.Checkout.Session): Promise<U
   if (!userId || !tier || session.payment_status === "unpaid") return null;
   const user = await storage.getUserById(userId);
   if (!user) return null;
+  // A receipt for a subscription that has since ended (a late webhook, or an old success link) must
+  // not switch the plan, or its Hevini code, back on. Stripe is the source of truth.
+  const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+  let planStatus: string | null = null;
+  if (subId) {
+    const sub = await getStripe().subscriptions.retrieve(subId);
+    if (!["active", "trialing", "past_due"].includes(sub.status)) return null;
+    planStatus = sub.status;
+  }
   // Never downgrade Club to Pro because of an old Pro receipt.
   const nextTier: UserTier = user.tier === "club" && tier === "pro" ? "club" : tier;
+  const interval = session.metadata?.lifetime === "1" ? "once" : session.metadata?.interval === "month" ? "month" : "year";
+  const alreadyMember = user.tier !== "free";
   await storage.updateUser(user.id, {
     tier: nextTier,
+    // The Hevini perk counts from when someone started paying. Moving Pro → Club keeps that date
+    // (they've been paying all along); a once-off payment beats a subscription interval.
+    planInterval: alreadyMember && user.planInterval === "once" ? "once" : interval,
+    paidSince: alreadyMember && user.paidSince ? user.paidSince : new Date(),
+    planStatus: interval === "once" ? null : planStatus,
     stripeCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id ?? user.stripeCustomerId,
     stripeSubscriptionId:
       typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? user.stripeSubscriptionId,
@@ -112,10 +130,17 @@ billingRouter.post(
     if (String(session.metadata?.userId ?? session.client_reference_id) !== String(user.id)) {
       return res.status(403).json({ message: "This payment belongs to a different account." });
     }
-    const tier = await applyCheckoutSession(session);
-    if (!tier) return res.status(402).json({ message: "Payment isn't complete yet." });
+    // The success page runs this once, right after paying. An old receipt link opened again after the
+    // plan has been cancelled must not switch the plan (and its Hevini code) back on.
+    const stale = typeof session.created === "number" && Date.now() - session.created * 1000 > 2 * 86_400_000;
+    const tier = stale ? (user.tier === "free" ? null : user.tier) : await applyCheckoutSession(session);
+    if (!tier) return res.status(402).json({ message: stale ? "This payment link has expired. Check your plan in your account." : "Payment isn't complete yet." });
     req.user = undefined;
-    res.json({ success: true, tier, user: publicUser(await loadUser(req)) });
+    const fresh = await loadUser(req);
+    // Make the member code now so the success page can talk about it; Shopify catches up in seconds.
+    await reconcileMemberCodes({ userIds: [user.id] });
+    syncPerkSoon(user.id);
+    res.json({ success: true, tier, user: publicUser(fresh), perk: fresh ? await perkView(fresh) : null });
   }),
 );
 
@@ -138,10 +163,18 @@ billingRouter.post(
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const session = event.data.object as Stripe.Checkout.Session;
       if (session.metadata?.kind === "shop" || session.metadata?.kind === "brand") await applyBusinessCheckout(session);
-      else await applyCheckoutSession(session);
+      else if (await applyCheckoutSession(session)) syncPerkSoon(Number(session.metadata?.userId ?? session.client_reference_id));
     } else if (event.type === "customer.subscription.deleted" || event.type === "customer.subscription.updated") {
       const sub = event.data.object as Stripe.Subscription;
       const ended = event.type === "customer.subscription.deleted" || ["canceled", "unpaid", "incomplete_expired"].includes(sub.status);
+      if (!ended && !(sub.metadata?.kind === "shop" || sub.metadata?.kind === "brand")) {
+        // Still running but maybe behind on payment: the Hevini perk pauses while a payment is failing.
+        const [owner] = await db.select().from(users).where(eq(users.stripeSubscriptionId, sub.id));
+        if (owner && owner.planStatus !== sub.status) {
+          await storage.updateUser(owner.id, { planStatus: sub.status });
+          syncPerkSoon(owner.id);
+        }
+      }
       if (ended && (sub.metadata?.kind === "shop" || sub.metadata?.kind === "brand")) {
         await db.update(shops).set({ plan: "free", stripeSubscriptionId: null }).where(eq(shops.stripeSubscriptionId, sub.id));
         await db.update(brands).set({ plan: "free", stripeSubscriptionId: null }).where(eq(brands.stripeSubscriptionId, sub.id));
@@ -150,13 +183,20 @@ billingRouter.post(
         const byMeta = sub.metadata?.userId ? await storage.getUserById(Number(sub.metadata.userId)) : undefined;
         const user = byMeta ?? (await storage.getUserByStripeCustomerId(customerId));
         if (user && user.tier !== "free" && user.stripeSubscriptionId === sub.id) {
-          await storage.updateUser(user.id, { tier: "free", stripeSubscriptionId: null });
+          // The plan has ended, so the Hevini member code stops working too.
+          await storage.updateUser(user.id, { tier: "free", stripeSubscriptionId: null, planInterval: null, paidSince: null, planStatus: null });
+          syncPerkSoon(user.id);
         }
       }
     }
     res.json({ received: true });
   }),
 );
+
+/** Is hevini.com taking 10IS member codes yet? Lets the pricing page say so honestly. */
+billingRouter.get("/api/hevini", (_req, res) => {
+  res.json({ open: shopifyConfigured("member") });
+});
 
 billingRouter.post(
   "/api/account/cancel-subscription",

@@ -80,19 +80,19 @@ export function steps(items: Array<{ title: string; body: string; done?: boolean
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 12px">${rows}</table>`;
 }
 
-/** The hevini.com code, big enough to read off a phone in a shop queue. */
-export function discountBlock(opts: { code: string; percent: number; href: string; lead: string }) {
+/** A hevini.com code, big enough to read off a phone in a shop queue. */
+export function discountBlock(opts: { eyebrow: string; title: string; code: string; href: string; lead: string; fine: string }) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 24px;background:${C.ink};border-radius:20px">
 <tr><td style="padding:24px 22px 8px">
-<p style="margin:0 0 6px;font:600 12px/16px ${SANS};letter-spacing:0.08em;text-transform:uppercase;color:${C.ball}">hevini.com &middot; just for you</p>
-<p style="margin:0 0 8px;font:400 30px/34px ${SERIF};color:#FFFFFF">${opts.percent}% off your first order</p>
+<p style="margin:0 0 6px;font:600 12px/16px ${SANS};letter-spacing:0.08em;text-transform:uppercase;color:${C.ball}">${esc(opts.eyebrow)}</p>
+<p style="margin:0 0 8px;font:400 30px/34px ${SERIF};color:#FFFFFF">${esc(opts.title)}</p>
 <p style="margin:0 0 18px;font:400 14px/21px ${SANS};color:#C9CEC9">${esc(opts.lead)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td align="center" style="border:2px dashed ${C.ball};border-radius:14px;padding:14px 8px">
-<span style="font:700 24px/28px ${MONO};letter-spacing:0.12em;color:#FFFFFF">${esc(opts.code)}</span>
+<span style="font:700 ${opts.code.length > 12 ? "18px/26px" : "24px/28px"} ${MONO};letter-spacing:${opts.code.length > 12 ? "0.02em" : "0.12em"};color:#FFFFFF;word-break:break-all">${esc(opts.code)}</span>
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:8px 22px 22px">${button(opts.href, "Shop with my code", { color: C.ball, textColor: C.ink })}
-<p style="margin:-8px 0 0;font:400 12px/18px ${SANS};color:#9AA19B;text-align:center">One use, at checkout on hevini.com. The button applies it for you.</p>
+<p style="margin:-8px 0 0;font:400 12px/18px ${SANS};color:#9AA19B;text-align:center">${esc(opts.fine)}</p>
 </td></tr></table>`;
 }
 

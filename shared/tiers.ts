@@ -42,6 +42,30 @@ export function entitlementsFor(tier: UserTier, isAdmin = false): Entitlements {
   };
 }
 
+// ─── Hevini member perk (rules in shared/perk.ts) ───────────────────────────
+// Lives here, not in perk.ts, so the plan features below can use it without an import cycle.
+export const HEVINI_PERK = {
+  shopName: "hevini.com",
+  member: {
+    /** Dollars off each qualifying order. */
+    amount: 20,
+    /** Minimum order (dollars, before tax and shipping). */
+    minOrder: 100,
+    /** Shopify "usage limit" on each code: caps a leaked code at 12 orders, ever. */
+    usesPerCode: 12,
+    /** A member's code is replaced with a fresh one after this long, so 12 uses means 12 a year. */
+    codeLifeDays: 365,
+  },
+  welcome: {
+    amount: 10,
+    minOrder: 50,
+  },
+} as const;
+
+export const MEMBER_PERK_SHORT = `$${HEVINI_PERK.member.amount} off every ${HEVINI_PERK.shopName} order of $${HEVINI_PERK.member.minOrder}+`;
+export const MEMBER_PERK_LINE = `$${HEVINI_PERK.member.amount} off every Hevini order of $${HEVINI_PERK.member.minOrder} or more, for as long as you're a member`;
+export const WELCOME_PERK_SHORT = `$${HEVINI_PERK.welcome.amount} off your first ${HEVINI_PERK.shopName} order of $${HEVINI_PERK.welcome.minOrder}+`;
+
 export type BillingInterval = "month" | "year";
 
 /**
@@ -59,6 +83,7 @@ export const PLANS = {
     annualPrice: "$49",
     annualCents: 4900,
     features: [
+      MEMBER_PERK_SHORT,
       "Unlimited rackets in your bag",
       "Full restring history for every racket",
       "Every stringer near you",
@@ -74,11 +99,16 @@ export const PLANS = {
     amountCents: 1299,
     annualPrice: "$99",
     annualCents: 9900,
-    features: ["Everything in Pro", "Live AI racket technician chat", "No sponsored placements", "Priority support"],
+    features: ["Everything in Pro", MEMBER_PERK_SHORT, "Live AI racket technician chat", "No sponsored placements", "Priority support"],
   },
 } as const;
 
-/** Founder lifetime Pro: about 3x the annual price, one payment. */
+/** Monthly payments a plan needs before the member perk switches on (it must have paid at least one discount's worth). */
+export const perkPaymentsNeeded = (plan: "pro" | "club") => Math.ceil((HEVINI_PERK.member.amount * 100) / PLANS[plan].amountCents);
+const ordinal = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`);
+export const MEMBER_UNLOCK_NOTE = `Yearly, Lifetime and founder members get it from day one. Monthly plans unlock it once they've paid $${HEVINI_PERK.member.amount}: your ${ordinal(perkPaymentsNeeded("pro"))} month of Pro, or ${ordinal(perkPaymentsNeeded("club"))} of Club.`;
+
+/** Founder lifetime Pro: about 3x the annual price, one payment. Includes the Hevini member perk for good. */
 export const LIFETIME = { name: "Pro Lifetime", price: "$149", amountCents: 14900 } as const;
 
 export function planPrice(plan: "pro" | "club", interval: BillingInterval) {

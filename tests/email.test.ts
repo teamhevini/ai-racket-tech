@@ -1,32 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { getApp, makeShop, request, signUp, storage } from "./helpers";
+import { fakeStore, getApp, makeShop, request, signUp, storage } from "./helpers";
 import { db } from "../server/db";
 import { bookings, discountCodes, emailSends, users } from "../shared/schema";
 import { dueStep, runEmailProgram, runWeeklyEmail, runWelcomeSeries, weeklySlot, WELCOME_STEPS } from "../server/email/program";
 import { readUnsubscribeToken, unsubscribeToken } from "../server/email/tokens";
-import type { CodeStore } from "../server/email/discount";
 import type { OutgoingEmail } from "../server/email/send";
 import { previewEmails } from "../server/email/previews";
 import { resendSender } from "../server/email/send";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
-
-/** A pretend hevini.com Shopify store: codes go live as soon as they're added. */
-function fakeStore(opts: { live?: boolean } = {}) {
-  const added = new Set<string>();
-  const store: CodeStore & { added: Set<string> } = {
-    added,
-    async add(codes) {
-      codes.forEach((c) => added.add(c));
-    },
-    async isLive(code) {
-      return opts.live !== false && added.has(code);
-    },
-  };
-  return store;
-}
 
 function inbox() {
   const sent: OutgoingEmail[] = [];
@@ -499,7 +483,7 @@ describe("sending", () => {
 
   it("escapes anything a member typed", async () => {
     const { playerWelcome } = await import("../server/email/templates");
-    const out = playerWelcome({ firstName: `<img src=x onerror=alert(1)>`, appUrl: "https://10is.app", joined: "2 December", code: null });
+    const out = playerWelcome({ firstName: `<img src=x onerror=alert(1)>`, appUrl: "https://10is.app", joined: "2 December", code: null, member: null, heviniOpen: false });
     expect(out.html).not.toContain("<img src=x");
     expect(out.html).toContain("&lt;img");
   });

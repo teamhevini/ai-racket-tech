@@ -25,6 +25,10 @@ export function AffiliateDisclosure({ className }: { className?: string }) {
 export function OfferList({ offers, src, runId }: { offers: Offer[]; src: "recommendation" | "string-page"; runId?: number }) {
   if (!offers.length) return <p className="text-sm text-muted">No retailers list this string yet.</p>;
   return (
+    <>
+    {offers.some((o) => o.ownShop) && (
+      <p className="mb-1 text-xs text-muted">“Our own shop” is Hevini Sporting, the company that makes 10IS. It's sorted by price like every other shop.</p>
+    )}
     <ul className="divide-y divide-line">
       {offers.map((o, i) => {
         const href = `/api/go/offer/${o.id}?${runId ? `run=${runId}&` : ""}src=${src}`;
@@ -37,7 +41,14 @@ export function OfferList({ offers, src, runId }: { offers: Offer[]; src: "recom
               className="group flex min-h-[3.25rem] items-center justify-between gap-3 py-2.5"
             >
               <span className="min-w-0">
-                <span className="block truncate font-medium group-hover:underline">{o.retailer}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate font-medium group-hover:underline">{o.retailer}</span>
+                  {o.ownShop && (
+                    <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand" title="Hevini Sporting makes 10IS">
+                      Our own shop
+                    </span>
+                  )}
+                </span>
                 <span className={cn("text-xs", o.inStock ? "text-grass" : "text-faint")}>
                   {o.inStock ? (i === 0 ? "In stock · lowest price" : "In stock") : "Out of stock"}
                 </span>
@@ -52,6 +63,7 @@ export function OfferList({ offers, src, runId }: { offers: Offer[]; src: "recom
         );
       })}
     </ul>
+    </>
   );
 }
 

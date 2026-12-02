@@ -18,6 +18,7 @@ import {
   type RecommendationOutput,
 } from "@shared/schema";
 import { K_ANONYMITY } from "@shared/tiers";
+import { isHeviniShop } from "@shared/perk";
 import { buildFitContext, chooseSponsored, deepFreeze, type CandidateCampaign } from "@shared/sponsor-fit";
 import { asyncHandler, loadUser, rateLimit } from "../auth";
 import { storage } from "../storage";
@@ -26,6 +27,14 @@ import { parseBody, parseId } from "./util";
 import { onOwnDomain } from "./brands";
 
 export const marketplaceRouter = Router();
+
+/**
+ * Hevini Sporting owns 10IS. If its shop ever lists a string, the player is told so ("Our own
+ * shop") and the offer keeps its place in the price order: no boost, no hiding.
+ */
+function labelOwnShop<T extends { website: string | null }>({ website, ...o }: T) {
+  return { ...o, ownShop: isHeviniShop(website) };
+}
 
 export const newCode = () => crypto.randomBytes(9).toString("base64url");
 
@@ -65,9 +74,9 @@ marketplaceRouter.get(
       ? await db.select({ s: strings, brand: brands }).from(strings).leftJoin(brands, eq(brands.id, strings.brandId)).where(eq(strings.id, id))
       : [];
     if (!row) return res.status(404).json({ message: "String not found" });
-    // Cheapest first. Commission never changes the order.
+    // Cheapest first. Commission never changes the order, and neither does who owns the shop.
     const offers = await db
-      .select({ id: retailOffers.id, priceCents: retailOffers.priceCents, inStock: retailOffers.inStock, retailer: brands.name, retailerSlug: brands.slug })
+      .select({ id: retailOffers.id, priceCents: retailOffers.priceCents, inStock: retailOffers.inStock, retailer: brands.name, retailerSlug: brands.slug, website: brands.website })
       .from(retailOffers)
       .innerJoin(brands, eq(brands.id, retailOffers.retailerId))
       .where(and(eq(retailOffers.stringId, row.s.id), eq(brands.claimed, true)))
@@ -85,7 +94,7 @@ marketplaceRouter.get(
     res.json({
       ...row.s,
       brand: row.brand ? { name: row.brand.name, slug: row.brand.slug, verified: row.brand.claimed, accent: row.brand.accent } : null,
-      offers,
+      offers: offers.map(labelOwnShop),
       rating: rating.players >= K_ANONYMITY && rating.avg ? { avg: Math.round(rating.avg * 10) / 10, players: rating.players } : null,
       sampleShops,
     });
@@ -104,7 +113,7 @@ marketplaceRouter.get(
     const picks = await matchCatalog([output.setup.mains, output.setup.crosses].filter(Boolean).flatMap((s) => s!.exampleStrings));
     if (!picks.length) return res.json({ strings: [] });
     const offers = await db
-      .select({ id: retailOffers.id, stringId: retailOffers.stringId, priceCents: retailOffers.priceCents, inStock: retailOffers.inStock, retailer: brands.name })
+      .select({ id: retailOffers.id, stringId: retailOffers.stringId, priceCents: retailOffers.priceCents, inStock: retailOffers.inStock, retailer: brands.name, website: brands.website })
       .from(retailOffers)
       .innerJoin(brands, eq(brands.id, retailOffers.retailerId))
       .where(and(inArray(retailOffers.stringId, picks.map((p) => p.id)), eq(brands.claimed, true)))
@@ -116,7 +125,7 @@ marketplaceRouter.get(
         model: p.model,
         family: p.family,
         setPriceCents: p.setPriceCents,
-        offers: offers.filter((o) => o.stringId === p.id),
+        offers: offers.filter((o) => o.stringId === p.id).map(labelOwnShop),
       })),
     });
   }),
@@ -185,14 +194,16 @@ marketplaceRouter.post(
 
 // ─── Sponsored slot ─────────────────────────────────────────────────────────
 
-async function liveCampaigns(): Promise<CandidateCampaign[]> {
-  const rows = await db
-    .select({ c: campaigns, s: strings })
+export async function liveCampaigns(): Promise<CandidateCampaign[]> {
+  const all = await db
+    .select({ c: campaigns, s: strings, website: brands.website })
     .from(campaigns)
     .innerJoin(strings, eq(strings.id, campaigns.stringId))
     .innerJoin(brands, eq(brands.id, campaigns.brandId))
     // Only verified brands are ever served.
     .where(and(eq(campaigns.status, "active"), eq(strings.active, true), eq(brands.claimed, true)));
+  // Hevini owns 10IS, so it never buys the sponsored slot: a paid placement is always someone else's.
+  const rows = all.filter((r) => !isHeviniShop(r.website));
   if (!rows.length) return [];
   const spend = await db
     .select({ id: campaignEvents.campaignId, cents: sql<number>`coalesce(sum(${campaignEvents.costCents}),0)::int` })

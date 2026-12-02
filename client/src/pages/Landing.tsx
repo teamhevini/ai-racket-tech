@@ -7,7 +7,7 @@ import { Badge, Card } from "@/components/ui/surface";
 import { FreshnessRing } from "@/components/FreshnessRing";
 import { Mark } from "@/components/Logo";
 import type { ReminderJson } from "@/lib/types";
-import { PLANS } from "@shared/tiers";
+import { PLANS, MEMBER_PERK_SHORT } from "@shared/tiers";
 
 const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
 
@@ -341,8 +341,8 @@ export default function Landing() {
               </div>
               <h2 className="display mt-6 text-4xl leading-tight sm:text-5xl">Free to start. Pro for less than a can of balls a month.</h2>
               <p className="mt-4 max-w-md text-bg/70">
-                Setups, reminders and saved stringers are free. Pro unlocks unlimited rackets and full history for{" "}
-                {PLANS.pro.annualPrice} a year. Club adds the live AI technician for {PLANS.club.annualPrice} a year.
+                Setups, reminders and saved stringers are free. Pro unlocks unlimited rackets, full history and Hevini member pricing for{" "}
+                {PLANS.pro.annualPrice} a year: {MEMBER_PERK_SHORT}. Club adds the live AI technician for {PLANS.club.annualPrice} a year.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" variant="ball">

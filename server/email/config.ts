@@ -22,11 +22,6 @@ export const emailConfig = {
   get shopUrl() {
     return (env("HEVINI_SHOP_URL") ?? "https://hevini.com").replace(/\/$/, "");
   },
-  /** Shown in the welcome email. Must match the discount set up in the hevini.com Shopify admin. */
-  get discountPercent() {
-    const n = Number(env("HEVINI_DISCOUNT_PERCENT") ?? 15);
-    return Number.isFinite(n) && n > 0 && n < 100 ? Math.round(n) : 15;
-  },
   /** US anti-spam law (CAN-SPAM) needs a real postal address in every marketing email. */
   get postalAddress() {
     return env("COMPANY_POSTAL_ADDRESS");

@@ -11,6 +11,7 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -40,6 +41,12 @@ export const users = pgTable("users", {
   // Marketing email preferences. Each has a one-click unsubscribe in every email it covers.
   onboardingEmails: boolean("onboarding_emails").default(true).notNull(),
   weeklyEmails: boolean("weekly_emails").default(true).notNull(),
+  // How a paid member pays ("month" | "year" | "once") and since when. Decides when the Hevini
+  // member perk switches on (see shared/perk.ts). Cleared when the plan ends.
+  planInterval: text("plan_interval"),
+  paidSince: timestamp("paid_since"),
+  // Stripe's subscription status ("active", "past_due", …). The perk pauses while a payment is failing.
+  planStatus: text("plan_status"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -69,18 +76,37 @@ export const emailSends = pgTable(
 );
 export type EmailSend = typeof emailSends.$inferSelect;
 
-// ─── hevini.com welcome codes: one per person, so shop sales trace back to 10IS ──
-export const discountCodes = pgTable("discount_codes", {
-  id: serial("id").primaryKey(),
-  // Kept (as null) when the account is deleted, so past hevini.com sales still count as 10IS.
-  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }).unique(),
-  code: text("code").notNull().unique(),
-  audience: text("audience").notNull(), // player | stringer
-  status: text("status").default("pending").notNull(), // pending | live | failed
-  error: text("error"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  syncedAt: timestamp("synced_at"),
-});
+// ─── hevini.com codes: one per person, so shop sales trace back to 10IS ──────
+// kind "welcome": a one-time first-order code for every new sign-up, never revoked.
+// kind "member": the Pro/Club member code. Live only while the plan is; revoked (deleted in
+// Shopify) when it ends, and a fresh one is made when they come back. At most one active
+// code of each kind per person (the partial unique index); revoked rows stay as history.
+export const discountCodes = pgTable(
+  "discount_codes",
+  {
+    id: serial("id").primaryKey(),
+    // Kept (as null) when the account is deleted, so past hevini.com sales still count as 10IS.
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    code: text("code").notNull().unique(),
+    kind: text("kind").default("welcome").notNull(), // welcome | member
+    audience: text("audience").notNull(), // player | stringer
+    // pending → live; failed is retried. revoking → revoked once Shopify no longer accepts it.
+    status: text("status").default("pending").notNull(),
+    error: text("error"),
+    // Shopify's ids: the bulk-add job that created it, and the code itself (needed to delete it).
+    shopifyJobId: text("shopify_job_id"),
+    shopifyId: text("shopify_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    syncedAt: timestamp("synced_at"),
+    liveAt: timestamp("live_at"),
+    revokedAt: timestamp("revoked_at"),
+  },
+  (t) => [
+    uniqueIndex("discount_codes_active_idx")
+      .on(t.userId, t.kind)
+      .where(sql`${t.status} in ('pending', 'live', 'failed')`),
+  ],
+);
 export type DiscountCode = typeof discountCodes.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
