@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { getApp, makeShop, request, signUp, storage } from "./helpers";
 import { db } from "../server/db";
@@ -298,6 +298,13 @@ describe("welcome series", () => {
 describe("weekly email", () => {
   // Thursday 3 December 2026, 9am in New York.
   const thursday = new Date("2026-12-03T14:00:00Z");
+  // These players "joined" in November; count them as having agreed to the current sign-up wording.
+  beforeAll(() => {
+    process.env.WEEKLY_CONSENT_FROM = "2026-01-01T00:00:00Z";
+  });
+  afterAll(() => {
+    delete process.env.WEEKLY_CONSENT_FROM;
+  });
 
   it("goes out on the set day and hour", () => {
     expect(weeklySlot(thursday)).toMatchObject({ due: true, key: "2026-12-03" });
@@ -346,6 +353,18 @@ describe("weekly email", () => {
     expect(box.to(fresh.email)).toHaveLength(0);
     expect(box.to(empty.email)).toHaveLength(0);
     expect(box.to(longGone.email)).toHaveLength(0);
+  });
+
+  it("doesn't send it to people who only agreed to the old 'product news' wording", async () => {
+    const early = await player({ daysSinceStrung: 20 });
+    process.env.WEEKLY_CONSENT_FROM = "2026-12-03T00:00:00Z";
+    try {
+      const box = inbox();
+      await runWeeklyEmail({ send: box.send, now: thursday, deliverable: everyone, store: null });
+      expect(box.to(early.email)).toHaveLength(0);
+    } finally {
+      process.env.WEEKLY_CONSENT_FROM = "2026-01-01T00:00:00Z";
+    }
   });
 
   it("does nothing on other days", async () => {
@@ -447,7 +466,7 @@ describe("unsubscribe", () => {
     expect(mail.html).toContain("Backup");
     expect(mail.text).toContain("&c=reminders");
     expect(mail.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
-    expect(mail.idempotencyKey).toMatch(/^reminder\//);
+    expect(mail.idempotencyKey).toMatch(/^10is\.app\/reminder\//);
   });
 });
 
@@ -489,16 +508,22 @@ describe("sending", () => {
     expect(out.html).toContain("&lt;img");
   });
 
-  it("the cron endpoint needs the secret", async () => {
+  it("the cron endpoint needs the secret, and marketing email waits for a postal address", async () => {
     const app = await getApp();
     expect((await request(app).post("/api/cron/emails")).status).toBe(401);
     process.env.CRON_SECRET = "s3cret";
     try {
+      // No COMPANY_POSTAL_ADDRESS: US law says no marketing email, so the programme pauses.
+      const paused = await request(app).post("/api/cron/emails").set("Authorization", "Bearer s3cret");
+      expect(paused.status).toBe(200);
+      expect(paused.body.paused).toBe(true);
+      process.env.COMPANY_POSTAL_ADDRESS = "Hevini Sporting, 1 Court St, Testville, NY 10001";
       const res = await request(app).post("/api/cron/emails").set("Authorization", "Bearer s3cret");
       expect(res.status).toBe(200);
       expect(res.body.welcome.dryRun).toBe(true);
     } finally {
       delete process.env.CRON_SECRET;
+      delete process.env.COMPANY_POSTAL_ADDRESS;
     }
     void runEmailProgram;
   });

@@ -21,7 +21,7 @@ import {
 } from "@shared/schema";
 import { mentionsString } from "@shared/sponsor-fit";
 import { resendSender } from "./email/send";
-import { emailConfig } from "./email/config";
+import { emailConfig, scopedKey } from "./email/config";
 import { bookingEmail } from "./email/templates";
 import { log } from "./log";
 
@@ -274,7 +274,7 @@ export async function notifyPlayer(booking: Booking, shop: Shop, status: Booking
       text: rendered.text,
       html: rendered.html,
       tags: [{ name: "category", value: "booking" }],
-      idempotencyKey: `booking/${booking.id}/${status}`,
+      idempotencyKey: scopedKey(`booking/${booking.id}/${status}`),
     });
   } catch (err) {
     log(`booking email failed: ${(err as Error).message}`, "b2b");

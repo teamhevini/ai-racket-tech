@@ -1,5 +1,5 @@
 import { reminderState, describeDaysLeft } from "@shared/reminders";
-import { emailConfig } from "./email/config";
+import { emailConfig, scopedKey } from "./email/config";
 import { reminderEmail } from "./email/templates";
 import { storage } from "./storage";
 import { log } from "./log";
@@ -85,7 +85,7 @@ export async function runReminderJob(opts: { send?: MailSender; now?: Date } = {
       headers: listUnsubscribeHeaders(user.email),
       tags: [{ name: "category", value: "reminder" }],
       // One key per set of strings: a retry after a crash can't send the same reminder twice.
-      idempotencyKey: `reminder/${user.id}/${dueRackets.map(({ racket, job }) => `${racket.id}-${job?.id ?? 0}`).join(".")}`,
+      idempotencyKey: scopedKey(`reminder/${user.id}/${dueRackets.map(({ racket, job }) => `${racket.id}-${job?.id ?? 0}`).join(".")}`),
     };
 
     if (!send) {

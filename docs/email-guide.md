@@ -2,17 +2,17 @@
 
 Every email 10IS sends comes from **10IS by Hevini &lt;contact@hevini.com&gt;**, and replies land in the contact@hevini.com inbox. This guide sets that up and turns on the hevini.com welcome codes. Nothing here needs code.
 
-> **Do Part 1 before this version goes live.** Once it's deployed, *every* email (including restring reminders and booking updates) is sent as contact@hevini.com. If hevini.com isn't verified in Resend yet, Resend refuses them all and nobody gets an email.
+> **Status (3 Dec 2026):** hevini.com is verified in Resend and `RESEND_API_KEY` is set in production. **`COMPANY_POSTAL_ADDRESS` must be set in Railway** before any welcome or weekly email goes out: without it the programme stays paused (US law requires a postal address in marketing email). Reminders and booking emails don't need it.
 
 ## What gets sent
 
 | Email | Who | When | Unsubscribe |
 |---|---|---|---|
-| Welcome + personal hevini.com code | New players and stringers (different versions) | Within a minute of signing up | Welcome emails |
-| Player follow-ups: add your racket → log your last restring + reminders → book your stringer | Players | Days 2, 5 and 11 | Welcome emails |
-| Stringer follow-ups: share your booking link (or set up your shop) → log walk-ins → your own bag | Stringers | Days 2, 5 and 11 | Welcome emails |
-| Weekly string check: each racket's string health, what's due; for stringers, the shop's week | Everyone, **only if something is due or the shop was busy** | Thursdays from 8am New York time | Weekly email |
-| Restring reminder | Players with reminders on | The day strings are due | Turns off reminders |
+| Welcome + personal hevini.com code | New players and stringers who ticked the sign-up box (different versions) | Within a minute of signing up | Tips & weekly |
+| Player follow-ups: add your racket → log your last restring + reminders → book your stringer | Players who ticked the box | Days 2, 5 and 11 | Tips & weekly |
+| Stringer follow-ups: share your booking link (or set up your shop) → log walk-ins → your own bag | Stringers who ticked the box | Days 2, 5 and 11 | Tips & weekly |
+| Weekly string check: each racket's string health, what's due; for stringers, the shop's week | People who ticked the box from 3 Dec 2026 on, **only if something is due or the shop was busy** | Thursdays from 8am New York time | Tips & weekly |
+| Restring reminder | Players with reminders on | The day strings are due | Reminders |
 | Booking updates | Players and walk-ins | Accepted / ready / declined | (transactional) |
 
 Rules the programme follows on its own:
@@ -20,9 +20,9 @@ Rules the programme follows on its own:
 - **At most one marketing email a day.** A follow-up or weekly email waits (or skips the week) if the person got another one in the last day.
 - **Follow-ups are skipped** when the person has already done what the email asks (e.g. they already added a racket).
 - **Missed emails are dropped, not bunched up.** If the server was down for days, people don't get three emails at once.
-- **Only people who joined from 1 December 2026** get the welcome series. Weekly emails go to everyone with something due.
+- **Consent:** the sign-up box ("Email me setup tips, a weekly string check and member offers…") starts ticked. The welcome series goes to people who joined from 1 December 2026 with it ticked. The weekly email goes only to people who ticked it from 3 December 2026, when it got that wording; earlier ticks were for "occasional product news". Change the date with `WEEKLY_CONSENT_FROM`.
 - Brand managers and demo accounts get none of the marketing emails.
-- Every marketing email has Gmail/Yahoo/Apple Mail's **one-click unsubscribe** and a link at the bottom. Members can also switch each type off in **Account → Reminders**.
+- Every email except booking updates has Gmail/Yahoo/Apple Mail's **one-click unsubscribe** (it stops all 10IS email) and an "Unsubscribe" link at the bottom that opens the preferences page, no login needed. Members can also switch "Tips and weekly string check" and reminders on or off in **Account → Reminders**. Every send and unsubscribe shows up in **/admin → Email**.
 
 See every email with sample data: sign in as admin and open `/api/admin/emails/preview/player-welcome` (also `player-add-racket`, `player-reminders`, `player-stringer`, `stringer-welcome`, `stringer-share-link`, `stringer-walk-ins`, `stringer-own-bag`, `player-weekly`, `stringer-weekly`, `reminder`). `/api/admin/emails` shows how many of each have been sent or skipped.
 
@@ -64,7 +64,7 @@ GoDaddy adds `.hevini.com` to the name itself: type only `resend._domainkey`, `s
 |---|---|
 | `RESEND_API_KEY` | the `re_…` key |
 | `COMPANY_POSTAL_ADDRESS` | Hevini Sporting's postal address, e.g. `Hevini Sporting, 123 Main St, Suite 4, City, ST 12345` (US law requires one in marketing emails; a PO box is fine) |
-| `REMINDER_FROM_EMAIL` | **delete it** if it's there; it's no longer used |
+| `REMINDER_FROM_EMAIL` | leave it as `10IS by Hevini <contact@hevini.com>`, or delete it: this version always sends from contact@hevini.com (rename with `EMAIL_FROM`) |
 
 3. Wait for the restart, then open **/admin → Launch setup**: "Emails from contact@hevini.com" and "Postal address" should be green ticks.
 

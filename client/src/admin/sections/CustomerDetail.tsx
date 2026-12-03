@@ -119,7 +119,7 @@ export default function CustomerDetail() {
         <>
           <span className="block truncate">{p.email}</span>
           <span className="block text-xs text-muted">
-            {p.unsubscribed ? `Unsubscribed ${ago(p.unsubscribedAt)}` : [p.emailMarketing ? "News opt-in" : "No news", p.reminderEnabled ? "reminders on" : "reminders off"].join(" · ")}
+            {p.unsubscribed ? `Unsubscribed ${ago(p.unsubscribedAt)}` : [p.emailMarketing ? "Tips & weekly on" : "Tips & weekly off", p.reminderEnabled ? "reminders on" : "reminders off"].join(" · ")}
           </span>
         </>
       ),

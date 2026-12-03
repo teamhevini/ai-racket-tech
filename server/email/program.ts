@@ -77,6 +77,12 @@ export function weeklySlot(now: Date) {
   };
 }
 
+/** Checked again right before each send: someone may have unsubscribed while this run was going. */
+async function stillOptedIn(userId: number) {
+  const [u] = await db.select({ on: users.emailMarketing, off: users.unsubscribedAt }).from(users).where(eq(users.id, userId));
+  return !!u && u.on && !u.off;
+}
+
 // ─── Welcome series ─────────────────────────────────────────────────────────
 
 export interface WelcomeStep {
@@ -253,6 +259,7 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
       log(`would send ${step.id} to user ${user.id} (RESEND_API_KEY not set)`, "email");
       continue;
     }
+    if (!(await stillOptedIn(user.id))) continue;
     const status = await sendOnce(o.send, meta, {
       to: user.email,
       subject: out.email.subject,
@@ -324,7 +331,14 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
   const all = await db
     .select()
     .from(users)
-    .where(and(eq(users.emailMarketing, true), isNull(users.unsubscribedAt), lte(users.createdAt, new Date(o.now.getTime() - 3 * DAY))));
+    .where(
+      and(
+        eq(users.emailMarketing, true),
+        isNull(users.unsubscribedAt),
+        gte(users.createdAt, emailConfig.weeklyConsentFrom),
+        lte(users.createdAt, new Date(o.now.getTime() - 3 * DAY)),
+      ),
+    );
   const list = (await people(all.filter((u) => o.deliverable(u.email)))).filter((p) => p.audience !== "none");
   if (!list.length) return result;
   const ids = list.map((p) => p.user.id);
@@ -354,6 +368,7 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
       log(`would send ${meta.template} to user ${user.id} (RESEND_API_KEY not set)`, "email");
       continue;
     }
+    if (!(await stillOptedIn(user.id))) continue;
     const status = await sendOnce(o.send, meta, {
       to: user.email,
       subject: out.email.subject,
@@ -389,6 +404,11 @@ export function runEmailProgram(opts: RunOpts = {}) {
 async function runAll(opts: RunOpts) {
   // A switch to pause the welcome series and weekly email without touching reminders or booking emails.
   if (process.env.EMAIL_PROGRAM_PAUSED === "1") return { paused: true as const };
+  // US law (CAN-SPAM) needs a postal address in every marketing email. No address, no marketing email.
+  if (!emailConfig.postalAddress) {
+    log("welcome and weekly emails paused: set COMPANY_POSTAL_ADDRESS", "email");
+    return { paused: true as const, reason: "COMPANY_POSTAL_ADDRESS not set" };
+  }
   const welcome = await runWelcomeSeries(opts);
   const weekly = await runWeeklyEmail(opts);
   return { welcome, weekly };
