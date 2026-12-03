@@ -17,7 +17,7 @@ import { metric, rangeOf, rangePayload, toCsv } from "./http";
  * people who reply "stop".
  */
 
-const CATEGORY_LABEL: Record<string, string> = { marketing: "Product news", reminders: "Reminders", all: "Everything", transactional: "Account" };
+const CATEGORY_LABEL: Record<string, string> = { marketing: "Tips & weekly", reminders: "Reminders", all: "Everything", transactional: "Account" };
 const SOURCE_LABEL: Record<string, string> = {
   link: "Email link",
   "one-click": "One-click (mail app)",

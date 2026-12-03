@@ -1,3 +1,4 @@
+import { shopifyConfigured } from "../email/discount";
 import { Router } from "express";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -93,7 +94,20 @@ adminRouter.get(
       { key: "STRIPE_WEBHOOK_SECRET", label: "Stripe webhook (upgrades after payment)", ok: set("STRIPE_WEBHOOK_SECRET"), required: true },
       { key: "OPENAI_API_KEY", label: "AI recommendations and chat", ok: set("OPENAI_API_KEY") || set("AI_INTEGRATIONS_OPENAI_API_KEY"), required: true },
       { key: "GOOGLE_MAPS_API_KEY", label: "Stringer search (Google Maps)", ok: set("GOOGLE_MAPS_API_KEY"), required: true },
-      { key: "RESEND_API_KEY", label: "Emails (restring reminders, booking updates)", ok: set("RESEND_API_KEY"), required: false },
+      { key: "RESEND_API_KEY", label: "Emails from contact@hevini.com (reminders, bookings, welcome, weekly)", ok: set("RESEND_API_KEY"), required: false },
+      {
+        key: "COMPANY_POSTAL_ADDRESS",
+        label: "Postal address in email footers (US law for marketing email)",
+        ok: set("COMPANY_POSTAL_ADDRESS"),
+        required: false,
+      },
+      {
+        key: "SHOPIFY_WELCOME_DISCOUNT_ID",
+        label: "hevini.com welcome codes (Shopify)",
+        ok: shopifyConfigured(),
+        required: false,
+        note: shopifyConfigured() ? undefined : "welcome emails go out without a code until this is set",
+      },
       { key: "CRON_SECRET", label: "External reminder trigger", ok: set("CRON_SECRET"), required: false },
       { key: "AFFILIATE_POSTBACK_SECRET", label: "Retailer sale reports", ok: set("AFFILIATE_POSTBACK_SECRET"), required: false },
     ]);

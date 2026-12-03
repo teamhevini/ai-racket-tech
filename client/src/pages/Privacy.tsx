@@ -117,8 +117,14 @@ export default function Privacy() {
             <Ext href="https://policies.google.com/privacy">Google's Privacy Policy</Ext>.
           </li>
           <li>
-            <strong>Resend</strong> — delivers restring reminder emails if you turn them on. Only your email address, name and the
-            rackets that are due are shared.
+            <strong>Resend</strong> — delivers 10IS emails from contact@hevini.com: restring reminders (if you turn them on), booking
+            updates, a short welcome series and a weekly string check. Only your email address, first name and what the email says
+            (such as which rackets are due) are shared. Every marketing email has a one-tap unsubscribe.
+          </li>
+          <li>
+            <strong>Shopify</strong> — runs hevini.com. Your personal welcome code is added to the hevini.com store so it works at
+            checkout. Only the code itself is shared, not your name or email; if you use it, Hevini can see that the order came via
+            10IS.
           </li>
           <li>
             <strong>Umami Analytics</strong> — privacy-first, GDPR-compliant analytics with no cookies or personal identifiers.

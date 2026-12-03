@@ -27,7 +27,9 @@ export default function Signup() {
     if (!longEnough) return setError("Use at least 8 characters for your password.");
     setLoading(true);
     try {
-      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing });
+      // Coming from "list your shop" or the brand portal picks the right welcome emails.
+      const intent = /^\/shop(\/|\?|$)/.test(next) ? "stringer" : /^\/brand(\/|\?|$)/.test(next) ? "brand" : "player";
+      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing, intent });
       await refreshMe(me);
       navigate(next);
     } catch (err) {
@@ -79,7 +81,7 @@ export default function Signup() {
             onChange={(e) => setEmailMarketing(e.target.checked)}
             className="mt-0.5 size-4 shrink-0 rounded accent-grass"
           />
-          <span className="text-muted">Send me occasional 10IS product news</span>
+          <span className="text-muted">Email me setup tips, a weekly string check and member offers, like a hevini.com welcome code. Unsubscribe in one tap.</span>
         </label>
         {error && (
           <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">

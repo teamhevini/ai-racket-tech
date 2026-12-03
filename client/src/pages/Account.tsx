@@ -246,7 +246,7 @@ function NotificationsTab({ profile }: { profile: Profile }) {
   const news = useMutation({
     mutationFn: (emailMarketing: boolean) => api("PATCH", "/api/account/notifications", { emailMarketing }),
     onMutate: (v) => qc.setQueryData<WithNews>(profileKey, (p) => (p ? { ...p, emailMarketing: v } : p)),
-    onSuccess: (_d, v) => toast.success(v ? "Product news on" : "Product news off"),
+    onSuccess: (_d, v) => toast.success(v ? "Tips and weekly emails on" : "Tips and weekly emails off"),
     onError: (e) => {
       toast.error(errMsg(e));
       qc.invalidateQueries({ queryKey: profileKey });
@@ -263,12 +263,12 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           description={`Sent to ${profile.email}. One email per set of strings — never spam.`}
         />
       </Section>
-      <Section title="Product news">
+      <Section title="Tips and weekly string check" description="From contact@hevini.com. Every email has a one-tap unsubscribe at the bottom.">
         <Switch
           checked={!!(profile as WithNews).emailMarketing}
           onCheckedChange={(v) => news.mutate(v)}
-          label="Send me occasional 10IS product news"
-          description="New features and the odd tip. A few emails a year, unsubscribe any time."
+          label="Email me tips and a weekly string check"
+          description="A few setup tips in your first two weeks, then a weekly email only when a racket is due. Plus the odd member offer."
         />
       </Section>
       <Card className="divide-y divide-line">

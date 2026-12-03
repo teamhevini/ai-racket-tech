@@ -40,6 +40,7 @@ const ShopConsole = lazy(() => import("@/pages/shop/ShopConsole"));
 const ShopNew = lazy(() => import("@/pages/shop/ShopNew"));
 const BrandPortal = lazy(() => import("@/pages/brand/BrandPortal"));
 const BrandNew = lazy(() => import("@/pages/brand/BrandNew"));
+const Claim = lazy(() => import("@/pages/Claim"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 // The chat (and its Markdown renderer) loads after the page, never blocking first paint.
 const ChatBot = lazy(() => import("@/components/ChatBot").then((m) => ({ default: m.ChatBot })));
@@ -145,6 +146,7 @@ function PlayerRoutes() {
           <Route path="/shop/:tab?" component={ShopConsole} />
           <Route path="/brand/new" component={BrandNew} />
           <Route path="/brand" component={BrandPortal} />
+          <Route path="/r/:code" component={Claim} />
           <Route component={NotFound} />
         </Switch>
       </Suspense>

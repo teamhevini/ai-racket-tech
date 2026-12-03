@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import {
   recommendationOutputSchema,
+  type JobFeel,
   type OnboardingInputs,
   type Racket,
   type RecommendationOutput,
@@ -26,7 +27,29 @@ export function confidenceFor(input: OnboardingInputs): "high" | "medium" | "est
   return "high";
 }
 
-export function buildPrompt(input: OnboardingInputs, racketSpecs: Racket | null | undefined): string {
+/** The last restring on the player's own racket, with how they said it played. */
+export interface LastSetup {
+  mains: string | null;
+  crosses: string | null;
+  tensionMains: number | null;
+  tensionCrosses: number | null;
+  feel: JobFeel | null;
+}
+
+const FEEL_TEXT: Record<JobFeel, string> = {
+  too_firm: "too firm / harsh",
+  just_right: "just right",
+  too_soft: "too soft / not enough control",
+};
+
+function lastSetupLines(last: LastSetup | null | undefined): string {
+  if (!last || (!last.mains && last.tensionMains == null)) return "  None recorded.";
+  const strings = [last.mains, last.crosses && last.crosses !== last.mains ? last.crosses : null].filter(Boolean).join(" / ") || "Unknown string";
+  const tension = last.tensionMains != null ? `${last.tensionMains}${last.tensionCrosses != null && last.tensionCrosses !== last.tensionMains ? `/${last.tensionCrosses}` : ""} lbs` : "unknown tension";
+  return `  - ${strings} at ${tension}. Player said it played: ${last.feel ? FEEL_TEXT[last.feel] : "no check-in yet"}.`;
+}
+
+export function buildPrompt(input: OnboardingInputs, racketSpecs: Racket | null | undefined, last?: LastSetup | null): string {
 const ra = racketSpecs?.stiffnessRa;
 const pattern = racketSpecs?.stringPattern;
 const headSize = racketSpecs?.headSize;
@@ -51,6 +74,13 @@ const prompt = `
   - Play Frequency: ${input.frequency || "Unknown"} hours/week
   - String History: ${input.stringHistory || "Unknown"}
   - Tension History: ${input.tensionHistory || "Unknown"}
+  - Years Playing: ${input.experience || "Unknown"}
+  - Spin: ${input.spin || "Unknown"}
+  - Preferred Feel: ${input.feel && input.feel !== "unsure" ? input.feel : "No preference"}
+  - Preferred String Type: ${input.preferredType && input.preferredType !== "unsure" ? input.preferredType : "No preference"}
+
+  Last Setup On This Racket (from the player's history):
+${lastSetupLines(last)}
 
   Racket Specs:
   ${racketSpecs ? JSON.stringify(racketSpecs) : "Unknown Racket"}
@@ -103,9 +133,37 @@ const prompt = `
   - Frequency 5+ hrs/week: warn about poly tension-loss; recommend
     restringing every ~15–20 hours or switching to multi/hybrid for durability.
 
+  EXPERIENCE, SPIN & FEEL
+  - Under 5 years playing: do NOT recommend full polyester unless the player
+    already uses poly (string history) or asked for it; prefer multifilament,
+    synthetic gut, or a soft hybrid.
+  - Flat hitters: round, crisp strings, or a multi/hybrid; shaped poly adds little.
+  - Heavy or extreme spin: shaped or textured poly mains, unless the arm rules
+    apply (then a hybrid with soft crosses).
+  - Feel "crisp": firm, responsive co-poly (e.g. Luxilon ALU Power). "muted":
+    soft, dampened poly (e.g. Yonex Poly Tour Pro). "lively": multifilament,
+    natural gut, or a gut/poly hybrid.
+  - Preferred string type: honour it unless the arm rules forbid it. If you
+    deviate, say why in a factor.
+
+  LAST SETUP (when recorded)
+  - Felt too firm: go softer and/or 2–3 lbs lower than last time.
+  - Felt too soft / lacked control: 2 lbs higher or a firmer string.
+  - Felt just right: keep that string and tension unless the profile changed.
+
   TENSION BOUNDS (always respect)
   - Stay within the racket's recommended range: ${tMin}–${tMax} lbs.
   - Default fallbacks if unknown: Poly 45–52, Multi 52–58, Gut 52–60.
+
+  TONE
+  - Plain, specific technician voice. No emojis, no hype words ("perfect",
+    "game-changer"). Present the setup as the best place to start, not the one
+    right answer: strings are personal and the player's own feel decides.
+
+  FACTORS
+  - In "factors", list 3–6 inputs that actually moved the pick, each with what
+    it changed, e.g. { "factor": "Stiff frame (RA 69)", "effect": "Softer poly, 2 lbs lower" }.
+  - Give each alternative a one-line "why" (when to pick it over the main setup).
 
   EXPLANATION
   - In "explanation", explicitly cite at least TWO racket specs (e.g. "RA 68 +
@@ -119,47 +177,171 @@ const prompt = `
       "crosses": { "stringFamily": "String type", "exampleStrings": ["Specific Model 1"], "gauge": "16 or 17", "tension": "number as string" }
     },
     "alternatives": [ 
-      { "stringFamily": "Type", "exampleStrings": ["Model"], "gauge": "16/17", "tension": "number" }
+      { "stringFamily": "Type", "exampleStrings": ["Model"], "gauge": "16/17", "tension": "number", "why": "When to pick this instead" }
     ],
     "explanation": "Brief technician reasoning",
     "warnings": ["Health/Performance warnings"],
-    "confidenceReason": "Why this setup matches"
+    "confidenceReason": "Why this setup matches",
+    "factors": [ { "factor": "Input that mattered", "effect": "What it changed" } ]
   }
 `;
   return prompt;
 }
 
-export function fallbackRecommendation(input: OnboardingInputs, racketSpecs: Racket | null | undefined): RecommendationOutput {
-  const soft = !!input.injuryRisk && input.injuryRisk !== "none";
-  const mid = racketSpecs
-    ? String(Math.round(((racketSpecs.recTensionMin || 48) + (racketSpecs.recTensionMax || 57)) / 2))
-    : "52";
-  return {
-    setup: {
-      mains: {
-        stringFamily: soft ? "Multifilament" : "Polyester",
-        exampleStrings: soft ? ["Wilson NXT 16", "Tecnifibre X-One Biphase 16"] : ["Luxilon ALU Power 125", "Babolat RPM Blast 125"],
-        gauge: "16",
-        tension: mid,
-      },
+const POLY = {
+  crisp: ["Luxilon ALU Power 125", "Solinco Hyper-G 16L"],
+  muted: ["Yonex Poly Tour Pro 125", "Head Lynx Tour 16"],
+  spin: ["Babolat RPM Blast 125", "Solinco Hyper-G 16L"],
+  default: ["Luxilon ALU Power 125", "Babolat RPM Blast 125"],
+};
+const MULTI = ["Wilson NXT 16", "Tecnifibre X-One Biphase 16"];
+const GUT = ["Babolat VS Touch 16"];
+const SYN = ["Prince Synthetic Gut 16"];
+
+type Family = "poly" | "multi" | "gut" | "hybrid" | "synthetic";
+
+/**
+ * The rule-based pick, used when the AI technician isn't configured or fails.
+ * Deterministic: the same answers always give the same setup.
+ */
+export function fallbackRecommendation(
+  input: OnboardingInputs,
+  racketSpecs: Racket | null | undefined,
+  last?: LastSetup | null,
+): RecommendationOutput {
+  const factors: Array<{ factor: string; effect: string }> = [];
+  const ra = racketSpecs?.stiffnessRa ?? null;
+  const tMin = racketSpecs?.recTensionMin || 45;
+  const tMax = racketSpecs?.recTensionMax || 60;
+  let tension = racketSpecs ? Math.round(((racketSpecs.recTensionMin || 48) + (racketSpecs.recTensionMax || 57)) / 2) : 52;
+
+  const injured = !!input.injuryRisk && input.injuryRisk !== "none";
+  const stiff = ra != null && ra >= 68;
+  const armSafe = injured || stiff;
+  const newer = input.experience === "<2" || input.experience === "2-5";
+  const usesPoly = /poly|alu|rpm|hyper|lynx|tour|blast|co-?poly/i.test(input.stringHistory ?? "");
+  const heavySpin = input.spin === "heavy" || input.spin === "extreme";
+  const feel = input.feel && input.feel !== "unsure" ? input.feel : null;
+  const preferred = input.preferredType && input.preferredType !== "unsure" ? input.preferredType : null;
+
+  let family: Family;
+  if (preferred) {
+    family = preferred === "poly" && armSafe ? "hybrid" : preferred;
+    factors.push(
+      family === preferred
+        ? { factor: `You prefer ${preferred === "multi" ? "multifilament" : preferred}`, effect: "Kept to that string type" }
+        : { factor: injured ? "You prefer poly, but your arm needs care" : "You prefer poly, but this frame is stiff", effect: "Poly mains with soft multifilament crosses" },
+    );
+  } else if (armSafe) {
+    family = feel === "lively" ? "gut" : heavySpin && !injured ? "hybrid" : "multi";
+  } else if (newer && !usesPoly) {
+    family = heavySpin ? "hybrid" : feel === "lively" ? "multi" : "synthetic";
+  } else if (feel === "lively") {
+    family = "hybrid";
+  } else {
+    family = "poly";
+  }
+
+  if (injured) factors.push({ factor: `${input.injuryRisk![0].toUpperCase()}${input.injuryRisk!.slice(1)} trouble`, effect: "Softer strings and lower tension come first" });
+  if (stiff) factors.push({ factor: `Stiff frame (RA ${ra})`, effect: "Softer string and 2 lbs lower to protect your arm" });
+  if (newer && !preferred) {
+    factors.push(
+      usesPoly
+        ? { factor: "Under 5 years playing, already on poly", effect: "Kept poly, since you're used to it" }
+        : { factor: "Under 5 years playing", effect: "No full polyester: it's unforgiving while your strokes are still developing" },
+    );
+  }
+  if (input.spin === "flat") factors.push({ factor: "Flat hitter", effect: "Round, crisp string; shaped poly would add little" });
+  if (heavySpin) {
+    const polyMains = family === "poly" || family === "hybrid";
+    factors.push({
+      factor: "Heavy topspin",
+      effect: polyMains && !armSafe ? "Spin-friendly poly in the mains" : polyMains ? "A soft poly that still grips the ball, not a stiffer spin string" : "Spin poly held back for comfort",
+    });
+  }
+  if (feel && !armSafe) factors.push({ factor: `Likes a ${feel} feel`, effect: feel === "crisp" ? "Firm, responsive co-poly" : feel === "muted" ? "Soft, dampened poly" : "Livelier, more elastic string" });
+  if (feel === "crisp" && armSafe) factors.push({ factor: "Likes a crisp feel", effect: `Held back: a firm string would be harsh ${injured ? "on your arm" : "in this frame"}` });
+
+  const polyPick = heavySpin ? POLY.spin : feel === "crisp" ? POLY.crisp : feel === "muted" ? POLY.muted : POLY.default;
+  if (armSafe) tension -= 2;
+
+  // The player's own verdict on the last set outranks everything except the arm.
+  let keepLast: string | null = null;
+  if (last?.feel && last.tensionMains != null) {
+    if (last.feel === "too_firm") tension = Math.min(tension, Math.round(last.tensionMains) - 2);
+    else if (last.feel === "too_soft") tension = Math.round(last.tensionMains) + 2;
+    else {
+      tension = Math.round(last.tensionMains);
+      keepLast = last.mains;
+    }
+  }
+  tension = Math.max(tMin, Math.min(tMax, tension));
+  if (last?.feel && last.tensionMains != null) {
+    const diff = Math.round(tension - last.tensionMains);
+    const change = diff === 0 ? "Same tension as last time" : `${Math.abs(diff)} lbs ${diff < 0 ? "lower" : "higher"} than last time`;
+    factors.push(
+      last.feel === "just_right"
+        ? { factor: `Last set felt just right${last.mains ? ` (${last.mains})` : ""}`, effect: keepLast ? "Same string and tension again" : change }
+        : { factor: `Last set felt too ${last.feel === "too_firm" ? "firm" : "soft"} at ${last.tensionMains} lbs`, effect: change },
+    );
+  }
+  if (racketSpecs?.stringPattern && /16\s*x\s*19|16x20|16x18/i.test(racketSpecs.stringPattern) && heavySpin) {
+    factors.push({ factor: `Open ${racketSpecs.stringPattern} pattern`, effect: "Lets the strings snap back for extra spin" });
+  }
+
+  const t = String(tension);
+  const withLast = (list: string[]) => (keepLast ? [keepLast, ...list.filter((x) => x.toLowerCase() !== keepLast!.toLowerCase())].slice(0, 2) : list);
+  const setups: Record<Family, RecommendationOutput["setup"]> = {
+    poly: { mains: { stringFamily: "Polyester", exampleStrings: withLast(polyPick), gauge: "16", tension: t } },
+    multi: { mains: { stringFamily: "Multifilament", exampleStrings: withLast(MULTI), gauge: "16", tension: t } },
+    gut: { mains: { stringFamily: "Natural Gut", exampleStrings: withLast(GUT), gauge: "16", tension: t } },
+    synthetic: { mains: { stringFamily: "Synthetic Gut", exampleStrings: withLast(SYN), gauge: "16", tension: t } },
+    hybrid: {
+      mains: { stringFamily: "Polyester", exampleStrings: withLast(armSafe ? POLY.muted : polyPick), gauge: "16", tension: t },
+      crosses: { stringFamily: "Multifilament", exampleStrings: [MULTI[0]], gauge: "16", tension: String(Math.min(tMax, tension + 2)) },
     },
-    alternatives: [
-      { stringFamily: "Synthetic Gut", exampleStrings: ["Prince Synthetic Gut 16"], gauge: "16", tension: "54" },
-      { stringFamily: "Hybrid", exampleStrings: ["Luxilon ALU Power 125 / Wilson NXT 16"], gauge: "16/17", tension: "50/52" },
-    ],
-    explanation:
-      "This is a safe baseline setup for your racket. Our AI technician couldn't be reached just now — run it again in a minute for a fully personalised recommendation.",
-    warnings: ["Estimated fallback recommendation — results may vary."],
-    confidenceReason: "Fallback while the AI technician was unavailable.",
+  };
+
+  const alts: Record<Family, RecommendationOutput["alternatives"][number]> = {
+    poly: { stringFamily: "Polyester", exampleStrings: polyPick, gauge: "16", tension: String(Math.max(tMin, tension - 2)), why: "More spin and control once you want a firmer bed" },
+    multi: { stringFamily: "Multifilament", exampleStrings: MULTI, gauge: "16", tension: String(Math.min(tMax, tension + 2)), why: "Kinder on the arm and holds tension feel longer" },
+    gut: { stringFamily: "Natural Gut", exampleStrings: GUT, gauge: "16", tension: String(Math.min(tMax, tension + 2)), why: "The softest, liveliest option if budget allows" },
+    synthetic: { stringFamily: "Synthetic Gut", exampleStrings: SYN, gauge: "16", tension: "54", why: "Cheap and forgiving, good for trying a new tension" },
+    hybrid: { stringFamily: "Hybrid", exampleStrings: [`${(armSafe ? POLY.muted : polyPick)[0]} / ${MULTI[0]}`], gauge: "16/17", tension: `${Math.max(tMin, tension - 2)}/${tension}` , why: "Poly control in the mains with a softer feel" },
+  };
+  const altOrder: Record<Family, Family[]> = {
+    poly: ["hybrid", "multi"],
+    multi: armSafe ? ["gut", "hybrid"] : ["hybrid", "synthetic"],
+    gut: ["multi", "hybrid"],
+    synthetic: ["multi", "hybrid"],
+    hybrid: ["multi", armSafe ? "gut" : "poly"],
+  };
+
+  const reasons = factors.map((f) => f.effect.charAt(0).toLowerCase() + f.effect.slice(1));
+  const explanation = factors.length
+    ? `A starting point built from your answers${racketSpecs ? ` and your ${racketSpecs.brand} ${racketSpecs.model}'s specs` : ""}: ${reasons.slice(0, 3).join("; ")}. Play a few sessions, then tell us how it felt and we'll tune the next one.`
+    : "A safe, middle-of-the-road setup for your racket. Answer a few more questions for a more personal pick.";
+
+  return {
+    setup: setups[family],
+    alternatives: altOrder[family].map((f) => alts[f]),
+    explanation,
+    warnings:
+      input.frequency === "5+" && (family === "poly" || family === "hybrid")
+        ? ["Polyester loses tension fast at 5+ hours a week: plan to restring about every 3 weeks."]
+        : [],
+    confidenceReason: "Chosen by our rule-based picker while the AI technician was unavailable.",
+    factors: factors.slice(0, 8),
   };
 }
 
 export async function generateRecommendation(
   input: OnboardingInputs,
   racketSpecs: Racket | null | undefined,
+  last?: LastSetup | null,
 ): Promise<{ output: RecommendationOutput; fallback: boolean }> {
-  if (!aiConfigured()) return { output: fallbackRecommendation(input, racketSpecs), fallback: true };
-  const prompt = buildPrompt(input, racketSpecs);
+  if (!aiConfigured()) return { output: fallbackRecommendation(input, racketSpecs, last), fallback: true };
+  const prompt = buildPrompt(input, racketSpecs, last);
   const call = async () => {
     const completion = await getOpenAI().chat.completions.create({
       model: AI_MODEL,
@@ -182,5 +364,5 @@ export async function generateRecommendation(
       console.warn(`[recommend] AI attempt ${attempt} failed:`, err?.message ?? err);
     }
   }
-  return { output: fallbackRecommendation(input, racketSpecs), fallback: true };
+  return { output: fallbackRecommendation(input, racketSpecs, last), fallback: true };
 }

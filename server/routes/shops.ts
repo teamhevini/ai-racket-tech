@@ -23,7 +23,7 @@ import {
 } from "@shared/schema";
 import { FREE_SHOP_MONTHLY_BOOKINGS, SAMPLE_PLATFORM_FEE_PCT, SHOP_PLANS } from "@shared/tiers";
 import { reminderState } from "@shared/reminders";
-import { asyncHandler, currentUser, rateLimit, requireAuth } from "../auth";
+import { asyncHandler, currentUser, loadUser, rateLimit, requireAuth } from "../auth";
 import {
   NEXT_STATUS,
   bookingsThisMonth,
@@ -453,9 +453,21 @@ shopsRouter.get(
       })
       .from(bookings)
       .where(eq(bookings.shopId, shop.id));
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    const [growth] = await db
+      .select({
+        linkedCustomers: sql<number>`count(distinct ${bookings.playerUserId}) filter (where ${bookings.source} = 'walk-in')::int`,
+        remindersThisMonth: sql<number>`count(*) filter (where ${bookings.source} = 'reminder' and ${bookings.createdAt} >= ${monthStart})::int`,
+        notLinked: sql<number>`count(*) filter (where ${bookings.source} = 'walk-in' and ${bookings.playerUserId} is null and ${bookings.status} not in ('cancelled','declined'))::int`,
+      })
+      .from(bookings)
+      .where(eq(bookings.shopId, shop.id));
     res.json({
       shop,
       counts,
+      growth,
       usage: { bookingsThisMonth: await bookingsThisMonth(shop.id), limit: shop.plan === "pro" ? null : FREE_SHOP_MONTHLY_BOOKINGS },
       plans: SHOP_PLANS,
     });
@@ -574,6 +586,7 @@ shopsRouter.get(
     const [sample] = b.sampleProgramId ? await db.select().from(samplePrograms).where(eq(samplePrograms.id, b.sampleProgramId)) : [];
     res.json({
       booking: b,
+      claim: await claimInfo(b, shop, req),
       racket: racket ?? null,
       string: string ?? null,
       sample: sample ? { id: sample.id, title: sample.title, payoutCents: Math.round((sample.installFeeCents * (100 - SAMPLE_PLATFORM_FEE_PCT)) / 100) } : null,
@@ -680,9 +693,12 @@ shopsRouter.post(
         notes: data.notes,
         shareHistory: false,
         source: "walk-in",
+        claimCode: newCode(),
         statusLog: [{ status: "accepted", at: new Date().toISOString(), note: "Walk-in" }],
       })
       .returning();
+    // An email on the job means 10IS sends the racket link with the "accepted" and "ready" notes.
+    await notifyPlayer(b, shop, "accepted");
     res.status(201).json(b);
   }),
 );
@@ -989,3 +1005,170 @@ async function acceptInvite(code: string, shop: Shop, ownerUserId: number) {
     .set({ shopId: shop.id })
     .where(and(eq(savedStringers.id, invite.savedStringerId), eq(savedStringers.userId, invite.inviterUserId)));
 }
+
+
+// ═══ Walk-in customers add their racket to 10IS ═════════════════════════════
+// The stringer hands the customer a private link (text, or the "ready" email).
+// Opening it adds the racket and this job to the customer's own bag, so their
+// restring reminder fires on time and "Book a restring" goes back to this shop.
+
+const firstWord = (name: string) => name.trim().split(/\s+/)[0] || name;
+
+/** When the racket came off the machine (for back-dating the bag entry). */
+function strungAtOf(b: Booking): Date {
+  const ready = [...b.statusLog].reverse().find((e) => e.status === "ready");
+  return ready ? new Date(ready.at) : (b.updatedAt ?? b.dropOffAt);
+}
+
+/** What the stringer sees on a walk-in job: the link and a ready-to-send message. */
+async function claimInfo(b: Booking, shop: Shop, req: Request) {
+  if (b.source !== "walk-in" || ["cancelled", "declined"].includes(b.status)) return null;
+  if (b.playerUserId) return { claimed: true as const, url: null, message: null };
+  let code = b.claimCode;
+  if (!code) {
+    // Walk-ins logged before links existed get one the first time the job is opened.
+    code = newCode();
+    await db.update(bookings).set({ claimCode: code }).where(and(eq(bookings.id, b.id), sql`${bookings.claimCode} is null`));
+    [{ claimCode: code }] = (await db.select({ claimCode: bookings.claimCode }).from(bookings).where(eq(bookings.id, b.id))) as Array<{ claimCode: string }>;
+  }
+  const url = `${appUrl(req)}/r/${code}`;
+  const state = b.status === "ready" || b.status === "collected" ? "is strung and ready" : "is with us";
+  return {
+    claimed: false as const,
+    url,
+    message: `Hi ${firstWord(b.customerName)}, your ${b.racketLabel} ${state}. Add it to 10IS (free) and you'll get a reminder when the strings need changing, with one tap to book us again: ${url}\n— ${shop.name}`,
+  };
+}
+
+async function bookingByClaimCode(code: string) {
+  const [row] = await db
+    .select({ booking: bookings, shop: shops })
+    .from(bookings)
+    .innerJoin(shops, eq(shops.id, bookings.shopId))
+    .where(eq(bookings.claimCode, code.slice(0, 40)));
+  return row;
+}
+
+const claimLimit = rateLimit({ windowMs: 60 * 60_000, max: 60, key: (req) => `claim${req.ip}` });
+
+/** Public: what the customer sees when they open the link. First name only, no contact details. */
+shopsRouter.get(
+  "/api/claim/:code",
+  claimLimit,
+  asyncHandler(async (req, res) => {
+    const row = await bookingByClaimCode(String(req.params.code));
+    if (!row || ["cancelled", "declined"].includes(row.booking.status)) return res.status(404).json({ message: "This racket link isn't valid." });
+    const b = row.booking;
+    const user = await loadUser(req);
+    const done = b.status === "ready" || b.status === "collected";
+    res.json({
+      firstName: firstWord(b.customerName),
+      racketLabel: b.racketLabel,
+      mains: b.mains,
+      crosses: b.crosses,
+      gauge: b.gauge,
+      tensionMains: b.tensionMains,
+      tensionCrosses: b.tensionCrosses,
+      status: b.status,
+      strungAt: done ? strungAtOf(b) : null,
+      shop: { name: row.shop.name, slug: row.shop.slug, city: row.shop.city },
+      claimed: !!b.playerUserId,
+      mine: !!user && b.playerUserId === user.id,
+      racketId: user && b.playerUserId === user.id ? b.savedRacketId : null,
+      ownShop: !!user && row.shop.ownerUserId === user.id,
+    });
+  }),
+);
+
+/** Signed in: add the racket (and this shop's earlier jobs on it) to the customer's bag. */
+shopsRouter.post(
+  "/api/claim/:code",
+  requireAuth,
+  claimLimit,
+  asyncHandler(async (req, res) => {
+    const user = currentUser(req);
+    const data = parseBody(
+      z.object({ hoursPerWeek: z.coerce.number().min(0.5).max(40).optional().nullable(), shareHistory: z.boolean().optional() }),
+      req.body,
+      res,
+    );
+    if (!data) return;
+    const row = await bookingByClaimCode(String(req.params.code));
+    if (!row || ["cancelled", "declined"].includes(row.booking.status)) return res.status(404).json({ message: "This racket link isn't valid." });
+    const { booking, shop } = row;
+    if (booking.playerUserId === user.id) return res.json({ racketId: booking.savedRacketId });
+    if (booking.playerUserId) return res.status(409).json({ message: "This racket is already in someone's 10IS bag." });
+    if (shop.ownerUserId === user.id) return res.status(400).json({ message: "That's a job from your own shop. Send the link to your customer." });
+
+    const [racket] = await db
+      .insert(savedRackets)
+      .values({ userId: user.id, nickname: booking.racketLabel.slice(0, 60), hoursPerWeek: data.hoursPerWeek ?? null })
+      .returning();
+    const link = {
+      playerUserId: user.id,
+      savedRacketId: racket.id,
+      claimedAt: new Date(),
+      shareHistory: data.shareHistory ?? true,
+      customerEmail: booking.customerEmail ?? user.email,
+    };
+    // Only the first person to open the link gets it.
+    const [won] = await db
+      .update(bookings)
+      .set(link)
+      .where(and(eq(bookings.id, booking.id), sql`${bookings.playerUserId} is null`))
+      .returning();
+    if (!won) {
+      await db.delete(savedRackets).where(eq(savedRackets.id, racket.id));
+      return res.status(409).json({ message: "This racket is already in someone's 10IS bag." });
+    }
+
+    // Earlier walk-in jobs on the same racket for the same customer at this shop come along too.
+    const digits = (p: string | null) => (p ?? "").replace(/\D/g, "");
+    const earlier = (
+      await db
+        .select()
+        .from(bookings)
+        .where(
+          and(
+            eq(bookings.shopId, shop.id),
+            eq(bookings.source, "walk-in"),
+            sql`${bookings.playerUserId} is null`,
+            inArray(bookings.status, ["ready", "collected"]),
+            sql`lower(${bookings.racketLabel}) = lower(${booking.racketLabel})`,
+            ne(bookings.id, booking.id),
+          ),
+        )
+    ).filter(
+      (o) =>
+        o.customerName.trim().toLowerCase() === booking.customerName.trim().toLowerCase() ||
+        (digits(o.customerPhone).length >= 7 && digits(o.customerPhone) === digits(booking.customerPhone)) ||
+        (!!o.customerEmail && o.customerEmail.toLowerCase() === booking.customerEmail?.toLowerCase()),
+    );
+    for (const o of earlier) await db.update(bookings).set({ ...link, customerEmail: o.customerEmail ?? user.email }).where(eq(bookings.id, o.id));
+
+    // Write the finished jobs into the bag, oldest first, so the latest one drives the reminder.
+    const finished = [won, ...earlier.map((o) => ({ ...o, ...link }))]
+      .filter((b) => b.status === "ready" || b.status === "collected")
+      .sort((a, b) => strungAtOf(a).getTime() - strungAtOf(b).getTime());
+    for (const b of finished) {
+      const jobId = await writeJobToBag(b, shop, strungAtOf(b));
+      if (jobId) await db.update(bookings).set({ stringJobId: jobId }).where(eq(bookings.id, b.id));
+    }
+    // Still on the machine: save the shop now so it's in their stringers straight away.
+    if (!finished.length) {
+      const [has] = await db.select({ id: savedStringers.id }).from(savedStringers).where(and(eq(savedStringers.userId, user.id), eq(savedStringers.shopId, shop.id)));
+      if (!has) {
+        await db.insert(savedStringers).values({
+          userId: user.id,
+          stringerName: shop.name,
+          stringerAddress: [shop.address, shop.city].filter(Boolean).join(", ") || null,
+          phone: shop.phone,
+          email: shop.email,
+          website: shop.website,
+          shopId: shop.id,
+        });
+      }
+    }
+    res.status(201).json({ racketId: racket.id, jobs: finished.length });
+  }),
+);

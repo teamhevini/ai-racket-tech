@@ -13,7 +13,7 @@ export function getApp(opts: { demo?: boolean } = {}) {
 }
 
 let counter = 0;
-export async function signUp(opts: { tier?: UserTier } = {}) {
+export async function signUp(opts: { tier?: UserTier; emailMarketing?: boolean } = {}) {
   const app = await getApp();
   const agent = request.agent(app);
   const email = `player${Date.now()}${counter++}@example.com`;
@@ -21,7 +21,7 @@ export async function signUp(opts: { tier?: UserTier } = {}) {
     .post("/api/auth/signup")
     // Each test player signs up from its own address so the per-IP signup limit isn't the thing under test.
     .set("X-Forwarded-For", `10.${(counter >> 16) & 255}.${(counter >> 8) & 255}.${counter & 255}`)
-    .send({ email, password: "correct-horse", firstName: "Test", lastName: "Player" });
+    .send({ email, password: "correct-horse", firstName: "Test", lastName: "Player", emailMarketing: !!opts.emailMarketing });
   if (res.status !== 201) throw new Error(`signup failed: ${res.status} ${JSON.stringify(res.body)}`);
   const user = (await storage.getUserByEmail(email))!;
   if (opts.tier && opts.tier !== "free") await storage.setUserTier(user.id, opts.tier);

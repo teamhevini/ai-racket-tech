@@ -21,6 +21,7 @@ import { marketplaceRouter } from "./routes/marketplace";
 import { seedStrings, seedDemo } from "./b2b-seed";
 import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
+import { emailRouter } from "./routes/email";
 
 declare module "http" {
   interface IncomingMessage {
@@ -117,6 +118,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     }
   });
 
+  app.use(emailRouter);
   app.use(accountRouter);
   app.use(passwordResetRouter);
   app.use(emailPrefsRouter);

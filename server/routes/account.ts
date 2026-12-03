@@ -21,6 +21,7 @@ import { parseBody, parseId } from "./util";
 import { recordActivity } from "../activity";
 import { recordEmailEvent } from "../email";
 import { getStripe } from "./billing";
+import { kickEmailProgram } from "../email/program";
 
 export const accountRouter = Router();
 
@@ -47,14 +48,16 @@ accountRouter.post(
         password: passwordSchema,
         firstName: z.string().trim().min(1, "First name is required").max(60),
         lastName: z.string().trim().min(1, "Last name is required").max(60),
-        // Product news opt-in from the signup form. Off unless ticked.
+        // Welcome series + weekly string check opt-in from the signup form. Off unless ticked.
         emailMarketing: z.boolean().optional().default(false),
+        // Where they came from (e.g. "list your shop"), so they get the right welcome emails.
+        intent: z.enum(["player", "stringer", "brand"]).optional(),
       }),
       req.body,
       res,
     );
     if (!data) return;
-    const { emailMarketing, ...signupData } = data;
+    const { emailMarketing, intent, ...signupData } = data;
     const existing = await storage.getUserByEmail(data.email);
     const passwordHash = await bcrypt.hash(data.password, 12);
     let user: User;
@@ -74,13 +77,16 @@ accountRouter.post(
         passwordHash,
         firstName: existing.firstName ?? data.firstName,
         lastName: existing.lastName ?? data.lastName,
+        signupIntent: existing.signupIntent ?? intent ?? null,
       });
     } else {
-      user = await storage.createUser({ ...signupData, passwordHash });
+      user = await storage.createUser({ ...signupData, signupIntent: intent ?? null, passwordHash });
     }
     if (emailMarketing) {
       user = await storage.updateUser(user.id, { emailMarketing: true });
       await recordEmailEvent({ email: user.email, userId: user.id, kind: "subscribe", category: "marketing", source: "signup" });
+      // Send the welcome email within a minute rather than at the next five-minute run.
+      kickEmailProgram();
     }
     const anonRuns = req.session.anonRuns;
     await signIn(req, user);

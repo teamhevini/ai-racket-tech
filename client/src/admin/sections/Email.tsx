@@ -24,7 +24,7 @@ interface EmailData {
   recent: Array<{ id: number; at: string; category: string; source: string | null; userId: number | null; name: string | null; email: string | null }>;
 }
 
-const CATEGORY: Record<string, string> = { marketing: "Product news", reminders: "Reminders", all: "Everything", transactional: "Account" };
+const CATEGORY: Record<string, string> = { marketing: "Tips & weekly", reminders: "Reminders", all: "Everything", transactional: "Account" };
 const INVERT = new Set(["unsubscribes", "unsubRate"]);
 
 const tallyRows = (rows: Tally[]) => rows.map((r) => ({ key: r.key, label: r.label, value: r.value, sub: `prev ${fmt(r.prev)}` }));
