@@ -314,12 +314,108 @@ export function NumbersCheckPanel() {
   );
 }
 
+interface StripeSyncRow {
+  userId: number;
+  name: string;
+  plan: string;
+  status: "billing" | "not-billing";
+  stripeStatus: string;
+  loggedMrrCents: number | null;
+  stripeMrrCents: number;
+  action: "none" | "record-billing" | "record-not-billing";
+  linkMetadata: boolean;
+}
+
+const dollars = (c: number | null) => (c == null ? "not logged" : `$${(c / 100).toFixed(2)}/mo`);
+
+/**
+ * Plans vs Stripe: checks every paid player with a saved subscription against what
+ * Stripe actually bills, previews the fixes, and applies them on confirm. Never
+ * changes anyone's access, only the revenue log.
+ */
+export function StripeSyncPanel() {
+  const qc = useQueryClient();
+  const preview = useMutation({ mutationFn: () => api<{ available: boolean; rows: StripeSyncRow[]; changes: number }>("GET", "/api/admin/cc/stripe-sync") });
+  const apply = useMutation({
+    mutationFn: () => api<{ applied: number; rows: StripeSyncRow[] }>("POST", "/api/admin/cc/stripe-sync"),
+    onSuccess: (r) => {
+      toast.success(r.applied ? `Fixed ${r.applied} thing${r.applied === 1 ? "" : "s"}` : "Already matched Stripe");
+      qc.invalidateQueries();
+      preview.reset();
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Couldn't apply"),
+  });
+  const p = preview.data;
+  return (
+    <section className="mb-10" aria-labelledby="stripe-sync">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="stripe-sync" className="mb-1 text-lg font-semibold">
+            Plans vs Stripe
+          </h2>
+          <p className="text-sm text-muted">
+            Asks Stripe whether each paid player is really being billed, and how much, so revenue shows only real money. Nobody loses access.
+          </p>
+        </div>
+        <Button variant="secondary" onClick={() => preview.mutate()} disabled={preview.isPending}>
+          {preview.isPending ? "Asking Stripe…" : p ? "Check again" : "Check with Stripe"}
+        </Button>
+      </div>
+      {preview.isError && (
+        <p className="text-sm text-brand" role="alert">
+          {preview.error instanceof Error ? preview.error.message : "The check couldn't run."}
+        </p>
+      )}
+      {p && (
+        <Card className="divide-y divide-line">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3" role="status">
+            {p.changes ? <XCircle className="size-5 shrink-0 text-brand" /> : <CheckCircle2 className="size-5 shrink-0 text-grass" />}
+            <p className="text-sm font-medium">
+              {!p.available
+                ? "Stripe isn't connected, so there's nothing to check."
+                : p.rows.length === 0
+                ? "No paid players with a saved subscription."
+                : p.changes
+                  ? `${p.changes} account${p.changes === 1 ? "" : "s"} don't match Stripe.`
+                  : "Everything matches Stripe."}
+            </p>
+            {p.changes > 0 && (
+              <Button size="sm" className="ml-auto" onClick={() => apply.mutate()} disabled={apply.isPending}>
+                {apply.isPending ? "Fixing…" : "Fix the revenue log"}
+              </Button>
+            )}
+          </div>
+          {p.rows.map((x) => (
+            <div key={x.userId} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+              {x.action === "none" && !x.linkMetadata ? <CheckCircle2 className="size-4 shrink-0 text-grass" /> : <XCircle className="size-4 shrink-0 text-brand" />}
+              <div className="min-w-0 flex-1">
+                <p className="truncate">
+                  {x.name} <span className="text-muted">· {x.plan === "club" ? "Club" : "Pro"}</span>
+                </p>
+                <p className="text-xs text-muted">
+                  Stripe: {x.status === "billing" ? `billing ${dollars(x.stripeMrrCents)}` : `not billing (${x.stripeStatus})`}
+                  {x.linkMetadata ? " · will link the subscription to this account" : ""}
+                </p>
+              </div>
+              <p className="shrink-0 text-right text-xs tabular-nums text-muted">
+                log {dollars(x.loggedMrrCents)}
+                {x.action !== "none" && <span className="block text-brand">→ {dollars(x.stripeMrrCents)}</span>}
+              </p>
+            </div>
+          ))}
+        </Card>
+      )}
+    </section>
+  );
+}
+
 /** Setup: the launch checklist, brand verification and member roles (the old /admin page). */
 export default function Setup() {
   return (
     <div className="mx-auto max-w-4xl">
       <Integrations />
       <NumbersCheckPanel />
+      <StripeSyncPanel />
       <Businesses />
       <Members />
     </div>
