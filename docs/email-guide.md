@@ -37,7 +37,7 @@ hevini.com's DNS is at **GoDaddy** and its mailbox is **Microsoft 365**. You are
 ### 1. Add the domain in Resend
 1. https://resend.com → **Domains** → **Add domain** → type `hevini.com` → region **North Virginia (us-east-1)** → Add.
 2. Resend shows a table of records. Keep this tab open.
-3. Easiest: click **Auto configure** (it uses GoDaddy's Domain Connect, you just approve it in GoDaddy). If that works, skip to step 3 below. Otherwise add them by hand:
+3. Leave **Enable receiving** switched **off**. Turning it on asks for an MX record on `@` that would pull mail away from your Outlook inbox. Add the records by hand (below) rather than with Auto configure, so nothing else on hevini.com changes. **Done for hevini.com on 2 Dec 2026.**
 
 ### 2. Add the records in GoDaddy (by hand)
 GoDaddy → **My Products** → next to hevini.com click **DNS** → **Add New Record**, once for each row. Copy the values from Resend's table (the DKIM value is unique to you; the others are shown here so you know what to expect).
@@ -45,10 +45,10 @@ GoDaddy → **My Products** → next to hevini.com click **DNS** → **Add New R
 | # | Type | Name (Host) | Value | Priority | TTL | What it does |
 |---|---|---|---|---|---|---|
 | 1 | **TXT** | `resend._domainkey` | the long `p=MIGfMA0GCSq…` value from Resend | – | 1 hour | **DKIM**: signs every email so inboxes know it's really from hevini.com |
-| 2 | **MX** | `send` | `feedback-smtp.us-east-1.amazonses.com` | 10 | 1 hour | Where bounces go (on `send.hevini.com`, so your inbox is untouched) |
-| 3 | **TXT** | `send` | `v=spf1 include:amazonses.com ~all` | – | 1 hour | **SPF** for `send.hevini.com` |
+| 2 | **CNAME** | `send` | `send.forge.rmta.net` | – | 1 hour | **SPF** and bounces, on `send.hevini.com` so your inbox is untouched |
+| 3 | **CNAME** | `rsend` | `rsend.forge.rmta.net` | – | 1 hour | Resend's second sending record |
 
-GoDaddy adds `.hevini.com` to the name itself: type only `resend._domainkey` or `send`.
+GoDaddy adds `.hevini.com` to the name itself: type only `resend._domainkey`, `send` or `rsend`.
 
 **DMARC is already set up** (`_dmarc` TXT: `v=DMARC1; p=none; rua=mailto:contact@hevini.com`). Leave it for now. Once mail has been flowing for 2–4 weeks and the daily DMARC report emails show everything passing, tighten it by editing that record to `v=DMARC1; p=quarantine; rua=mailto:contact@hevini.com`. That stops anyone else sending email pretending to be hevini.com.
 
