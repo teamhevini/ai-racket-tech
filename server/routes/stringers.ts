@@ -4,11 +4,14 @@ import { FREE_STRINGER_RESULTS } from "@shared/tiers";
 import { asyncHandler, currentUser, loadUser, rateLimit, requireAuth } from "../auth";
 import { storage } from "../storage";
 import { parseBody, parseId } from "./util";
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "../db";
-import { shops } from "@shared/schema";
+import { savedStringers, shops, stringerInvites } from "@shared/schema";
 import { recordActivity, setHomeFromSearch } from "../activity";
-import { nearestPlace, resolvePlace } from "../geo";
+import { nearestPlace, resolvePlace, type Place } from "../geo";
+import { DEFAULT_RADIUS_MILES, MAX_RADIUS_MILES, medianPoint, mergeNearby, shopPoint, type Point } from "../nearby";
+import { publicShop, shopRatings } from "./shops";
 
 export const stringersRouter = Router();
 
@@ -29,7 +32,7 @@ class PlacesNotEnabled extends Error {}
  * Places API (New) — the only Places API Google lets new projects enable.
  * https://developers.google.com/maps/documentation/places/web-service/text-search
  */
-async function searchPlacesNew(apiKey: string, text: string, near: { lat: number; lng: number } | null): Promise<PlaceResult[]> {
+async function searchPlacesNew(apiKey: string, text: string, near: { lat: number; lng: number } | null, radius = 25000): Promise<PlaceResult[]> {
   const r = await fetch("https://places.googleapis.com/v1/places:searchText", {
     method: "POST",
     headers: {
@@ -41,7 +44,7 @@ async function searchPlacesNew(apiKey: string, text: string, near: { lat: number
     body: JSON.stringify({
       textQuery: text,
       pageSize: 20,
-      ...(near ? { locationBias: { circle: { center: { latitude: near.lat, longitude: near.lng }, radius: 25000 } } } : {}),
+      ...(near ? { locationBias: { circle: { center: { latitude: near.lat, longitude: near.lng }, radius } } } : {}),
     }),
   });
   const data: any = await r.json().catch(() => ({}));
@@ -60,11 +63,11 @@ async function searchPlacesNew(apiKey: string, text: string, near: { lat: number
 }
 
 /** Legacy Places Text Search — still used by keys created before Google retired it for new projects. */
-async function searchPlacesLegacy(apiKey: string, text: string, near: { lat: number; lng: number } | null): Promise<PlaceResult[]> {
+async function searchPlacesLegacy(apiKey: string, text: string, near: { lat: number; lng: number } | null, radius = 25000): Promise<PlaceResult[]> {
   const params = new URLSearchParams({ key: apiKey, query: text });
   if (near) {
     params.set("location", `${near.lat},${near.lng}`);
-    params.set("radius", "25000");
+    params.set("radius", String(radius));
   }
   const r = await fetch(`https://maps.googleapis.com/maps/api/place/textsearch/json?${params}`);
   if (!r.ok || !(r.headers.get("content-type") ?? "").includes("json")) throw new Error(`Places ${r.status}`);
@@ -83,12 +86,14 @@ async function searchPlacesLegacy(apiKey: string, text: string, near: { lat: num
 }
 
 /** Try Places API (New); if this key's project only has the legacy API enabled, fall back to it. */
-export async function searchPlaces(apiKey: string, text: string, near: { lat: number; lng: number } | null) {
+export async function searchPlaces(apiKey: string, text: string, near: { lat: number; lng: number } | null, radiusMeters = 25000) {
+  // Google caps a location bias at 50 km.
+  const radius = Math.min(50000, Math.max(1000, Math.round(radiusMeters)));
   try {
-    return await searchPlacesNew(apiKey, text, near);
+    return await searchPlacesNew(apiKey, text, near, radius);
   } catch (err) {
     if (!(err instanceof PlacesNotEnabled)) throw err;
-    return searchPlacesLegacy(apiKey, text, near);
+    return searchPlacesLegacy(apiKey, text, near, radius);
   }
 }
 
@@ -143,6 +148,165 @@ stringersRouter.get(
   }),
 );
 
+// ─── Near me: one list of every stringer, nearest first ─────────────────────
+
+const nearbyQuery = z.object({
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+  q: z.string().trim().max(120).optional(),
+  home: z.enum(["1"]).optional(),
+  radius: z.coerce.number().min(1).max(MAX_RADIUS_MILES).optional(),
+});
+
+const placeLabel = (p: Pick<Place, "city" | "state">) => `${p.city}, ${p.state}`;
+
+/**
+ * 10IS shops and every other stringer nearby, merged and sorted by distance.
+ * Where "here" is comes from the browser (lat/lng, used once and never stored),
+ * a typed ZIP or city, or the player's saved home area.
+ */
+stringersRouter.get(
+  "/api/stringers/nearby",
+  rateLimit({ windowMs: 60_000, max: 30 }),
+  asyncHandler(async (req, res) => {
+    const parsed = nearbyQuery.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ message: "That location doesn't look right." });
+    const { lat, lng, q, home } = parsed.data;
+    const radiusMiles = parsed.data.radius ?? DEFAULT_RADIUS_MILES;
+    const user = await loadUser(req);
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+
+    // ── Where is "here"?
+    let origin: Point | null = null;
+    let place: Place | null = null;
+    let source: "gps" | "search" | "home";
+    let label: string;
+    if (lat !== undefined && lng !== undefined) {
+      source = "gps";
+      origin = { lat, lng };
+      place = nearestPlace(lat, lng);
+      label = place ? placeLabel(place) : "your location";
+    } else if (home) {
+      source = "home";
+      if (!user?.homeCity && !user?.homeZip) return res.status(400).json({ message: "You haven't saved a home area yet." });
+      place = resolvePlace(user.homeZip ?? `${user.homeCity}, ${user.homeState ?? ""}`);
+      if (!place) return res.status(400).json({ message: "We couldn't place your home area. Update it in Account." });
+      origin = { lat: place.latitude, lng: place.longitude };
+      label = user.homeZip && !user.homeCity ? user.homeZip : placeLabel(place);
+    } else if (q && q.length >= 2) {
+      source = "search";
+      place = resolvePlace(q);
+      if (place) origin = { lat: place.latitude, lng: place.longitude };
+      label = place ? (/\b\d{5}\b/.test(q) ? `${place.city}, ${place.state} ${place.zip}` : placeLabel(place)) : q;
+    } else {
+      return res.status(400).json({ message: "Share your location or type a ZIP code or city." });
+    }
+
+    // ── Google: every stringer, not just the ones on 10IS.
+    let placesStatus: "ok" | "off" | "error" = apiKey ? "ok" : "off";
+    let googlePlaces: PlaceResult[] = [];
+    if (apiKey) {
+      try {
+        googlePlaces = origin
+          ? await searchPlaces(apiKey, "tennis racket stringing", origin, radiusMiles * 1609)
+          : await searchPlaces(apiKey, `tennis racket stringing near ${q}`, null);
+      } catch (err) {
+        console.error("[stringers] nearby search failed:", err);
+        placesStatus = "error";
+      }
+    }
+    // A typed place outside our ZIP data (or misspelt): use the middle of what Google found.
+    if (!origin) {
+      origin = medianPoint(googlePlaces.flatMap((p) => (p.geometry ? [p.geometry.location] : [])));
+      if (!origin) {
+        return res.status(404).json({ message: `We couldn't find “${q}”. Try a 5-digit ZIP code or “City, ST”.`, field: "q" });
+      }
+    }
+
+    const all = await db.select().from(shops);
+    const merged = mergeNearby({
+      origin,
+      shops: all.map((s) => ({ shop: s, point: shopPoint(s) })),
+      places: googlePlaces,
+      radiusMiles,
+      freeLimit: req.entitlements?.allStringers ? null : FREE_STRINGER_RESULTS,
+    });
+
+    // ── What this player already has: saved stringers, invites sent.
+    const savedPlaceIds = new Set<string>();
+    const savedShopIds = new Set<number>();
+    const invitedPlaceIds = new Set<string>();
+    if (user) {
+      const [mine, invites] = await Promise.all([
+        db.select({ placeId: savedStringers.stringerPlaceId, shopId: savedStringers.shopId, inviteId: stringerInvites.id })
+          .from(savedStringers)
+          .leftJoin(stringerInvites, eq(stringerInvites.savedStringerId, savedStringers.id))
+          .where(eq(savedStringers.userId, user.id)),
+        db.select({ placeId: stringerInvites.placeId })
+          .from(stringerInvites)
+          .where(and(eq(stringerInvites.inviterUserId, user.id), isNotNull(stringerInvites.placeId))),
+      ]);
+      for (const m of mine) {
+        if (m.placeId) savedPlaceIds.add(m.placeId);
+        if (m.shopId) savedShopIds.add(m.shopId);
+        if (m.placeId && m.inviteId) invitedPlaceIds.add(m.placeId);
+      }
+      for (const i of invites) if (i.placeId) invitedPlaceIds.add(i.placeId);
+    }
+
+    const shopIds = merged.items.flatMap((it) => (it.kind === "shop" ? [it.shop.id] : []));
+    const ratings = await shopRatings(shopIds);
+    const results = merged.items.map((it) =>
+      it.kind === "shop"
+        ? {
+            kind: "shop" as const,
+            key: it.key,
+            distanceMiles: it.distanceMiles,
+            saved: savedShopIds.has(it.shop.id),
+            shop: publicShop(it.shop, { rating: ratings.get(it.shop.id) ?? { avg: null, count: 0, jobs: 0 } }),
+          }
+        : {
+            kind: "place" as const,
+            key: it.key,
+            distanceMiles: it.distanceMiles,
+            saved: savedPlaceIds.has(it.place.place_id),
+            invited: invitedPlaceIds.has(it.place.place_id),
+            place: {
+              name: it.place.name,
+              address: it.place.address,
+              placeId: it.place.place_id,
+              rating: it.place.rating ?? null,
+              ratingCount: it.place.ratingCount ?? null,
+              openNow: it.place.openNow ?? null,
+            },
+          },
+    );
+
+    // City-level only, for the command centre. The coordinates are dropped here.
+    // Unlike the old search, this never sets the player's home area: that needs their say-so.
+    await recordActivity(user?.id ?? null, "stringer_search", {
+      place: place ? { city: place.city, state: place.state, zip: place.zip } : null,
+      meta: { results: merged.total, source },
+    });
+
+    res.json({
+      origin: {
+        label,
+        source,
+        // What to save as the home area if the player says yes. Only a place we could resolve.
+        saveAs: place && source !== "home" ? (source === "search" && /\b\d{5}\b/.test(q ?? "") ? place.zip : placeLabel(place)) : null,
+      },
+      radiusMiles,
+      results,
+      total: merged.total,
+      hidden: merged.hidden,
+      limited: merged.hidden > 0,
+      places: placesStatus,
+      signedIn: !!user,
+    });
+  }),
+);
+
 // ─── My stringers ───────────────────────────────────────────────────────────
 
 stringersRouter.use("/api/stringers/saved", requireAuth);
@@ -164,9 +328,16 @@ stringersRouter.get(
     const shopIds = [...new Set(list.map((s) => s.shopId).filter((x): x is number => !!x))];
     const linked = shopIds.length ? await db.select({ id: shops.id, slug: shops.slug }).from(shops).where(inArray(shops.id, shopIds)) : [];
     const slugById = new Map(linked.map((s) => [s.id, s.slug]));
+    const ids = list.map((s) => s.id);
+    const invites = ids.length
+      ? await db.select({ savedStringerId: stringerInvites.savedStringerId, placeId: stringerInvites.placeId }).from(stringerInvites).where(eq(stringerInvites.inviterUserId, user.id))
+      : [];
+    const invitedIds = new Set(invites.map((i) => i.savedStringerId).filter(Boolean));
+    const invitedPlaces = new Set(invites.map((i) => i.placeId).filter(Boolean));
     res.json(
       list.map((s) => ({
         ...s,
+        invited: invitedIds.has(s.id) || (!!s.stringerPlaceId && invitedPlaces.has(s.stringerPlaceId)),
         shopSlug: s.shopId ? slugById.get(s.shopId) ?? null : null,
         jobCount: usage.get(s.id)?.count ?? 0,
         lastJobAt: usage.get(s.id)?.last ?? null,

@@ -74,9 +74,10 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/setup/, "Get your string setup"],
   [/^\/recommendation\//, "Your string setup"],
   [/^\/bag/, "My bag"],
-  [/^\/stringers/, "Find a stringer"],
+  [/^\/stringers\/all/, "Every shop on 10IS"],
+  [/^\/stringers/, "Book a stringer near you"],
   [/^\/shops\/./, "Stringer"],
-  [/^\/shops/, "Stringers on 10IS"],
+  [/^\/shops/, "Book a stringer near you"],
   [/^\/rackets/, "Racket catalog"],
   [/^\/strings\//, "String"],
   [/^\/brands\//, "Brand"],
@@ -92,6 +93,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/unsubscribe/, "Email preferences"],
   [/^\/account/, "Account"],
   [/^\/bookings/, "My bookings"],
+  [/^\/shop\/new/, "Open your shop"],
   [/^\/shop/, "Shop console"],
   [/^\/brand/, "Brand portal"],
   [/^\/feedback/, "Feedback"],
@@ -123,6 +125,7 @@ function PlayerRoutes() {
           <Route path="/recommendation/:runId" component={RecommendationPage} />
           <Route path="/feedback" component={Feedback} />
           <Route path="/stringers" component={Stringers} />
+          <Route path="/stringers/all" component={Shops} />
           <Route path="/rackets" component={Rackets} />
           <Route path="/pricing" component={Pricing} />
           <Route path="/payment-success" component={PaymentSuccess} />
@@ -137,7 +140,8 @@ function PlayerRoutes() {
           <Route path="/terms" component={Terms} />
           <Route path="/business" component={Business} />
           <Route path="/how-we-rank" component={HowWeRank} />
-          <Route path="/shops" component={Shops} />
+          {/* One finder: /shops (old links, reminders, "book this setup") opens the same nearby list. */}
+          <Route path="/shops" component={Stringers} />
           <Route path="/shops/:slug" component={ShopProfile} />
           <Route path="/bookings" component={Bookings} />
           <Route path="/strings/:id" component={StringDetail} />

@@ -1,4 +1,5 @@
 import { InstallApp } from "@/components/InstallApp";
+import { JoinedStringers } from "@/features/market/JoinedStringers";
 import * as React from "react";
 import { lazy, Suspense } from "react";
 import { Link } from "wouter";
@@ -56,6 +57,7 @@ function Dashboard() {
         </h1>
       </header>
 
+      <JoinedStringers className="mb-6" />
       <InstallApp dismissible className="mb-6" />
 
       {bag.isLoading ? (
@@ -135,7 +137,7 @@ function Dashboard() {
             <p className="mt-1 text-sm text-muted">Tuned to your frame, swing and arm.</p>
           </Card>
         </Link>
-        <Link href="/stringers" className="group">
+        <Link href={stringers.data?.length ? "/stringers?tab=mine" : "/stringers"} className="group">
           <Card className="h-full p-5 transition-all duration-300 ease-spring group-hover:-translate-y-0.5 group-hover:shadow-lift">
             <span className="grid size-10 place-items-center rounded-full bg-grass-soft text-grass">
               <MapPin className="size-5" />
@@ -144,7 +146,7 @@ function Dashboard() {
               {stringers.data?.length ? `My stringers (${stringers.data.length})` : "Find a stringer"}
             </h3>
             <p className="mt-1 text-sm text-muted">
-              {stringers.data?.length ? "Call, book or get directions in a tap." : "Search nearby and save the ones you trust."}
+              {stringers.data?.length ? "Call, book or get directions in a tap." : "Every stringer near you, nearest first. Book in two taps."}
             </p>
           </Card>
         </Link>
