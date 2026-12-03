@@ -92,10 +92,10 @@ describe("stringer search capture", () => {
     expect(ev.city).toBeTruthy();
     const stored = JSON.stringify(ev);
     expect(stored).not.toMatch(/39\.73|104\.99|"lat"|"lng"/);
-    // Signed-in search with no home area sets one, marked as from search.
+    // Searching never saves a home area: that takes the player's say-so (the "Save as home area?" prompt).
     const u = (await storage.getUserById(user.id))!;
-    expect(u.homeState).toBe("CO");
-    expect(u.locationSource).toBe("search");
+    expect(u.homeState).toBeNull();
+    expect(u.locationSource).toBeNull();
   });
 
   it("never overrides a home area the player entered", async () => {
@@ -107,11 +107,10 @@ describe("stringer search capture", () => {
     const u = (await storage.getUserById(user.id))!;
     expect(u).toMatchObject({ homeCity: "Portland", homeState: "OR", homeZip: "97214", locationSource: "entered" });
 
-    // A later search updates an area that came from a search.
+    // Nor does it set one for a player who has none.
     const other = await signUp();
-    await other.agent.get("/api/stringers/search").query({ query: "Miami, FL" }).set("X-Forwarded-For", fromIp());
     await other.agent.get("/api/stringers/search").query({ query: "Seattle, WA" }).set("X-Forwarded-For", fromIp());
-    expect((await storage.getUserById(other.user.id))!).toMatchObject({ homeCity: "Seattle", homeState: "WA", locationSource: "search" });
+    expect((await storage.getUserById(other.user.id))!).toMatchObject({ homeCity: null, locationSource: null });
   });
 
   it("still records a search it can't place", async () => {

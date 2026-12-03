@@ -30,6 +30,8 @@ const PERKS = [
 ];
 
 interface InviteInfo {
+  /** The player who sent it is the one looking. */
+  mine?: boolean;
   inviterFirstName: string | null;
   stringerName: string;
   address: string | null;
@@ -107,7 +109,7 @@ export default function ShopNew() {
     },
   });
 
-  if (me.shop && validInvite) return <LinkExistingShop code={inviteCode!} invite={validInvite} shopName={me.shop.name} />;
+  if (me.shop && validInvite && !validInvite.mine) return <LinkExistingShop code={inviteCode!} invite={validInvite} shopName={me.shop.name} />;
   if (me.shop) return <Redirect to="/shop" />;
 
   const fieldError = (f: string) => (error instanceof ApiError && error.field === f ? error.message : null);
@@ -117,7 +119,13 @@ export default function ShopNew() {
     <Page>
       <div className="grid gap-6 sm:gap-10 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-16">
         <section className="animate-fade-up lg:pt-6">
-          {validInvite && (
+          {validInvite?.mine && (
+            <p className="mb-5 max-w-lg rounded-2xl bg-surface-2 px-4 py-3 text-sm leading-relaxed text-muted">
+              <span className="font-semibold text-ink">This is the invite you sent.</span> It's what {validInvite.stringerName || "your stringer"} will see.
+              Send the link to them; opening a shop here yourself won't link it.
+            </p>
+          )}
+          {validInvite && !validInvite.mine && (
             <div className="mb-5 flex max-w-lg items-start gap-3 rounded-2xl bg-grass-soft px-4 py-3.5 text-grass">
               <UserRoundCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
               <p className="text-sm leading-relaxed">

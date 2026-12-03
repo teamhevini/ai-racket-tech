@@ -1,5 +1,5 @@
 {
-  "id": "1a65056e-6368-4742-b899-bcb33931f0e9",
+  "id": "b4f4ebb4-611f-4744-950b-782ceffda8bb",
   "prevId": "240788ec-17be-430b-b4e7-dde0f9525088",
   "version": "7",
   "dialect": "postgresql",
@@ -2645,7 +2645,23 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "shops_place_id_idx": {
+          "name": "shops_place_id_idx",
+          "columns": [
+            {
+              "expression": "place_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "shops_owner_user_id_users_id_fk": {
           "name": "shops_owner_user_id_users_id_fk",
@@ -3117,6 +3133,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "stringer_invites_inviter_place_idx": {
+          "name": "stringer_invites_inviter_place_idx",
+          "columns": [
+            {
+              "expression": "inviter_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "place_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}

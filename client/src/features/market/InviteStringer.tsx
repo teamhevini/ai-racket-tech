@@ -2,7 +2,7 @@ import * as React from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Copy, MessageCircle, MessageSquare, Send } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { api, ApiError } from "@/lib/api";
@@ -91,6 +91,7 @@ export function InviteStringerSheet({
   onInvited?: () => void;
 }) {
   const [copied, setCopied] = React.useState(false);
+  const [, navigate] = useLocation();
   const who: InviteTarget = target ?? { savedStringerId: savedStringerId! };
   const isPlace = "place" in who;
   const invite = useMutation({
@@ -102,7 +103,17 @@ export function InviteStringerSheet({
       if ("place" in who) rememberInvited(who.place.placeId);
       onInvited?.();
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Couldn't create the invite. Try again."),
+    onError: (e) => {
+      // They've joined since the list loaded: no invite needed, go and book them.
+      if (e instanceof ApiError && e.status === 409) {
+        toast.success(e.message, { description: e.slug ? "Opening their page so you can book." : undefined });
+        onOpenChange(false);
+        if (e.slug) navigate(`/shops/${e.slug}?book=1`);
+        return;
+      }
+      toast.error(e instanceof ApiError ? e.message : "Couldn't create the invite. Try again.");
+      onOpenChange(false);
+    },
   });
 
   React.useEffect(() => {

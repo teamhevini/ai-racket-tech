@@ -445,7 +445,8 @@ export const shops = pgTable("shops", {
   /** Google Places id of this shop's listing, learned when it opened from a player's invite. Lets "near me" show it once. */
   placeId: text("place_id"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+  // One shop per Google listing. Nulls don't collide, so every shop without one is fine.
+}, (t) => [uniqueIndex("shops_place_id_idx").on(t.placeId)]);
 
 // ─── Brands: string companies, racket brands and retailers ──────────────────
 export const brands = pgTable("brands", {
@@ -685,7 +686,12 @@ export const stringerInvites = pgTable(
     opens: integer("opens").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [index("stringer_invites_inviter_idx").on(t.inviterUserId), index("stringer_invites_place_idx").on(t.placeId)],
+  (t) => [
+    index("stringer_invites_inviter_idx").on(t.inviterUserId),
+    index("stringer_invites_place_idx").on(t.placeId),
+    // One invite per player per place. Signed-out invites (null inviter) never collide.
+    uniqueIndex("stringer_invites_inviter_place_idx").on(t.inviterUserId, t.placeId),
+  ],
 );
 export type StringerInvite = typeof stringerInvites.$inferSelect;
 

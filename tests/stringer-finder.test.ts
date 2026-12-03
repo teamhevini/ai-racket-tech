@@ -79,6 +79,39 @@ describe("mergeNearby", () => {
     expect(items.filter((i) => i.kind === "shop")).toHaveLength(2);
   });
 
+  it("uses a shop's own Google pin for its distance when Google lists it", () => {
+    const { items } = mergeNearby({
+      origin: PDX,
+      shops: [shop(1, "Zip Centre Shop", 45.6, -122.6, "gp-pin")], // ZIP centre ~7 mi away
+      places: [place("gp-pin", "Zip Centre Shop", 45.516, -122.679)], // the real door, next to the origin
+      radiusMiles: 30,
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0].kind).toBe("shop");
+    expect(items[0].distanceMiles!).toBeLessThan(0.5);
+  });
+
+  it("a shop just outside the radius still absorbs its own Google listing (no Invite card for a 10IS shop)", () => {
+    const { items } = mergeNearby({
+      origin: PDX,
+      shops: [shop(1, "Edge Shop", 45.95, -122.68, "gp-edge")], // ZIP centre ~30.4 mi away
+      places: [place("gp-edge", "Edge Shop", 45.9, -122.68)], // its door ~26.9 mi away
+      radiusMiles: 30,
+    });
+    expect(items.map((i) => i.kind)).toEqual(["shop"]);
+  });
+
+  it("taking a rival's name hides nothing more than 3 miles off and never moves a shop up", () => {
+    const { items } = mergeNearby({
+      origin: PDX,
+      shops: [shop(1, "Joe's Stringing", 45.6, -122.6)], // a copycat ~7 mi out
+      places: [place("gp-joe", "Joe's Stringing", 45.52, -122.68)], // the real Joe, next door
+      radiusMiles: 30,
+    });
+    expect(items.map((i) => i.kind)).toEqual(["place", "shop"]);
+    expect(items[1].distanceMiles!).toBeGreaterThan(5);
+  });
+
   it("drops anything beyond the radius and shops we can't place", () => {
     const { items } = mergeNearby({
       origin: PDX,
@@ -359,5 +392,66 @@ describe("inviting a nearby stringer without saving them", () => {
     expect(own.status).toBe(201);
     const [inv] = await db.select().from(stringerInvites).where(eq(stringerInvites.code, code));
     expect(inv.acceptedAt).toBeNull();
+  });
+});
+
+describe("invite safety (review pass 2)", () => {
+  it("a shop can't claim another stringer's listing, or the players who invited them, through a forged invite", async () => {
+    const tag = uniq("Rival");
+    const joe = { placeId: `${tag}-joe`, name: `${tag} Joe's Stringing`, address: "5 Net St, Portland, OR 97214, USA" };
+    const player = await signUp();
+    await player.agent.post("/api/stringers/invites").send(joe);
+
+    // A rival makes its own invite to Joe's listing (signed out) and links it to its shop.
+    const app = await getApp();
+    const forged = (await request(app).post("/api/stringers/invites").set("X-Forwarded-For", fromIp()).send(joe)).body.code;
+    const rival = await openShop({ name: `${tag} Rival Racquets`, zip: "97214" });
+    expect((await rival.agent.post(`/api/shop/invites/${forged}/accept`)).status).toBe(200);
+
+    const [row] = await db.select().from(shops).where(eq(shops.id, rival.shop.id));
+    expect(row.placeId).toBeNull();
+    expect((await player.agent.get("/api/stringers/saved")).body).toHaveLength(0);
+    expect((await player.agent.get("/api/invites/joined")).body).toHaveLength(0);
+    // Joe still shows as Joe, to invite.
+    stubPlaces([{ id: joe.placeId, name: joe.name, lat: 45.515, lng: -122.64 }]);
+    const rs = (await player.agent.get("/api/stringers/nearby?q=97214")).body.results as Result[];
+    expect(rs.some((r) => r.kind === "place" && r.place!.placeId === joe.placeId)).toBe(true);
+  });
+
+  it("one player, one invite, one email: list-then-save-then-invite reuses the same link", async () => {
+    const tag = uniq("Once");
+    const mail: OutgoingEmail[] = [];
+    setSenderForTests(async (m) => {
+      mail.push(m);
+    });
+    const place = { placeId: `${tag}-gp`, name: `${tag} Once Strings`, address: "9 Ace Ave, Portland, OR 97214, USA" };
+    const p = await signUp();
+    const fromList = (await p.agent.post("/api/stringers/invites").send(place)).body.code;
+    const saved = (await p.agent.post("/api/stringers/saved").send({ stringerName: place.name, stringerPlaceId: place.placeId, stringerAddress: place.address })).body;
+    const fromCard = (await p.agent.post(`/api/stringers/saved/${saved.id}/invite`)).body.code;
+    expect(fromCard).toBe(fromList);
+    // Two quick taps don't make two invites.
+    const [a, b] = await Promise.all([p.agent.post("/api/stringers/invites").send(place), p.agent.post("/api/stringers/invites").send(place)]);
+    expect(a.body.code).toBe(fromList);
+    expect(b.body.code).toBe(fromList);
+
+    await openShop({ name: place.name, zip: "97214", inviteCode: fromList });
+    expect(mail.filter((m) => m.to === p.email)).toHaveLength(1);
+    expect((await p.agent.get("/api/invites/joined")).body).toHaveLength(1);
+    expect((await p.agent.get("/api/stringers/saved")).body).toHaveLength(1);
+    // Already linked: a new invite is refused with the shop to book.
+    const again = await p.agent.post("/api/stringers/invites").send({ ...place, placeId: `${tag}-other-listing` });
+    expect(again.status).toBe(200); // a different listing is a different stringer
+    const linked = await p.agent.post("/api/stringers/invites").send(place);
+    expect(linked.status).toBe(409);
+    expect(linked.body.slug).toBeTruthy();
+  });
+
+  it("tells the inviter when they open their own link", async () => {
+    const p = await signUp();
+    const code = (await p.agent.post("/api/stringers/invites").send({ placeId: uniq("own"), name: "Own Link Strings" })).body.code;
+    expect((await p.agent.get(`/api/invites/${code}`)).body.mine).toBe(true);
+    const app = await getApp();
+    expect((await request(app).get(`/api/invites/${code}`)).body.mine).toBe(false);
   });
 });

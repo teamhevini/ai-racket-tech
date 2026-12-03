@@ -8,7 +8,7 @@ import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
 import { savedStringers, shops, stringerInvites } from "@shared/schema";
-import { recordActivity, setHomeFromSearch } from "../activity";
+import { recordActivity } from "../activity";
 import { nearestPlace, resolvePlace, type Place } from "../geo";
 import { DEFAULT_RADIUS_MILES, MAX_RADIUS_MILES, medianPoint, mergeNearby, shopPoint, type Point } from "../nearby";
 import { publicShop, shopRatings } from "./shops";
@@ -113,6 +113,7 @@ stringersRouter.get(
 
     // Note where people look for stringers (city/state/ZIP only; coordinates are
     // dropped here and never stored). Never allowed to break or slow the search.
+    // It never saves the player's home area: that needs their say-so.
     const user = await loadUser(req);
     const captured = (async (n: number) => {
       try {
@@ -121,7 +122,6 @@ stringersRouter.get(
           place: place ? { city: place.city, state: place.state, zip: place.zip } : null,
           meta: { results: n },
         });
-        if (user && place) await setHomeFromSearch(user, place);
       } catch (err) {
         console.error("[stringers] search capture failed:", err);
       }

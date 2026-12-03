@@ -78,7 +78,7 @@ export function medianPoint(points: Point[]): Point | null {
 /**
  * Merge 10IS shops and Google results into one list, nearest first.
  *
- * - A Google result that is a 10IS shop (same place id, or same name within a few
+ * - A Google result that is a 10IS shop (same place id, or same name within 3
  *   miles) shows once, as the shop, so the player gets a Book button.
  * - Everything beyond the radius is dropped; shops we can't place are left out.
  * - `freeLimit` caps the stringers that aren't on 10IS (the player's plan, never
@@ -92,10 +92,10 @@ export function mergeNearby<S extends { id: number; name: string; placeId?: stri
   freeLimit?: number | null;
 }): { items: NearbyItem<S>[]; total: number; hidden: number } {
   const { origin, radiusMiles } = opts;
-  const shops = opts.shops
+  // Every shop we can place, so a shop whose ZIP sits just outside the radius still absorbs its own Google listing.
+  const placeable = opts.shops
     .filter((s): s is { shop: S; point: Point } => !!s.point)
-    .map((s) => ({ ...s, d: origin ? distanceMiles(origin, s.point) : Infinity }))
-    .filter((s) => s.d <= radiusMiles);
+    .map((s) => ({ ...s, d: origin ? distanceMiles(origin, s.point) : Infinity }));
 
   // A shop's own Google listing pins it more exactly than its ZIP does.
   const pinned = new Map<number, number>();
@@ -108,17 +108,22 @@ export function mergeNearby<S extends { id: number; name: string; placeId?: stri
     const pt = loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lng) ? { lat: loc.lat, lng: loc.lng } : null;
     const d = origin && pt ? distanceMiles(origin, pt) : null;
     if (d !== null && d > radiusMiles) continue;
-    const match = shops.find(
-      (s) => (s.shop.placeId && s.shop.placeId === p.place_id) || (sameName(s.shop.name, p.name) && (!pt || distanceMiles(pt, s.point) < 8)),
-    );
-    if (match) {
-      if (d !== null && !pinned.has(match.shop.id)) pinned.set(match.shop.id, d);
+    // Linked by place id (set only when a shop verifiably opened from that listing): use Google's exact pin.
+    const linked = placeable.find((s) => !!s.shop.placeId && s.shop.placeId === p.place_id);
+    if (linked) {
+      if (d !== null && !pinned.has(linked.shop.id)) pinned.set(linked.shop.id, d);
       continue;
     }
+    // Same name very close by: the same shop, shown once. Its distance stays its own (by ZIP), so taking
+    // another stringer's name can hide nothing far away and never moves a shop up the list.
+    if (pt && placeable.some((s) => sameName(s.shop.name, p.name) && distanceMiles(pt, s.point) < 3)) continue;
     placeItems.push({ kind: "place", key: `place:${p.place_id}`, distanceMiles: d === null ? null : round(d), place: p });
   }
+  const shops = placeable
+    .map((s) => ({ ...s, d: pinned.get(s.shop.id) ?? s.d }))
+    .filter((s) => s.d <= radiusMiles);
   const items: NearbyItem<S>[] = [
-    ...shops.map((s) => ({ kind: "shop" as const, key: `shop:${s.shop.id}`, distanceMiles: round(pinned.get(s.shop.id) ?? s.d), shop: s.shop })),
+    ...shops.map((s) => ({ kind: "shop" as const, key: `shop:${s.shop.id}`, distanceMiles: round(s.d), shop: s.shop })),
     ...placeItems,
   ];
 

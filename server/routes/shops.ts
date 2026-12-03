@@ -44,6 +44,7 @@ import { newCode } from "./marketplace";
 import { parseBody, parseId } from "./util";
 import { normaliseState, resolvePlace } from "../geo";
 import { parseUsAddress } from "@shared/address";
+import { distanceMiles, sameName, shopPoint } from "../nearby";
 import { mailer } from "../email";
 import { emailConfig, scopedKey } from "../email/config";
 import { stringerJoined } from "../email/templates";
@@ -956,6 +957,25 @@ async function shopForPlace(placeId: string | null | undefined) {
   return shop;
 }
 
+/**
+ * Insert an invite. Two quick taps can race to create the same (player, place) invite;
+ * the unique index keeps one, and the loser just reads it back.
+ */
+async function insertInvite(values: typeof stringerInvites.$inferInsert) {
+  try {
+    const [row] = await db.insert(stringerInvites).values(values).returning();
+    return row;
+  } catch (err) {
+    if (!values.inviterUserId || !values.placeId) throw err;
+    const [row] = await db
+      .select()
+      .from(stringerInvites)
+      .where(and(eq(stringerInvites.inviterUserId, values.inviterUserId), eq(stringerInvites.placeId, values.placeId)));
+    if (!row) throw err;
+    return row;
+  }
+}
+
 shopsRouter.post(
   "/api/stringers/saved/:id/invite",
   requireAuth,
@@ -967,12 +987,20 @@ shopsRouter.post(
     if (!stringer) return res.status(404).json({ message: "Stringer not found" });
     if (stringer.shopId) return res.status(409).json({ message: `${stringer.stringerName} already takes bookings on 10IS.` });
     let [invite] = await db.select().from(stringerInvites).where(eq(stringerInvites.savedStringerId, stringer.id));
-    if (!invite) {
+    // Invited from the nearby list before saving: same stringer, same invite (one email when they join).
+    if (!invite && stringer.stringerPlaceId) {
       [invite] = await db
-        .insert(stringerInvites)
-        .values({ code: newCode(), inviterUserId: user.id, savedStringerId: stringer.id, placeId: stringer.stringerPlaceId })
-        .returning();
+        .select()
+        .from(stringerInvites)
+        .where(and(eq(stringerInvites.inviterUserId, user.id), eq(stringerInvites.placeId, stringer.stringerPlaceId)));
+      if (invite && !invite.savedStringerId) {
+        [invite] = await db.update(stringerInvites).set({ savedStringerId: stringer.id }).where(eq(stringerInvites.id, invite.id)).returning();
+      }
     }
+    if (!invite) {
+      invite = await insertInvite({ code: newCode(), inviterUserId: user.id, savedStringerId: stringer.id, placeId: stringer.stringerPlaceId });
+    }
+    if (invite.acceptedAt) return res.status(409).json({ message: `${stringer.stringerName} already takes bookings on 10IS.` });
     const url = `${appUrl(req)}/shop/new?invite=${invite.code}`;
     res.json({
       code: invite.code,
@@ -1018,19 +1046,20 @@ shopsRouter.post(
           .select()
           .from(savedStringers)
           .where(and(eq(savedStringers.userId, user.id), eq(savedStringers.stringerPlaceId, data.placeId)));
+        if (saved?.shopId) {
+          const [linkedShop] = await db.select({ name: shops.name, slug: shops.slug }).from(shops).where(eq(shops.id, saved.shopId));
+          if (linkedShop) return res.status(409).json({ message: `${linkedShop.name} already takes bookings on 10IS.`, slug: linkedShop.slug });
+        }
         if (saved) [invite] = await db.select().from(stringerInvites).where(eq(stringerInvites.savedStringerId, saved.id));
         if (!invite) {
-          [invite] = await db
-            .insert(stringerInvites)
-            .values({
-              code: newCode(),
-              inviterUserId: user.id,
-              savedStringerId: saved && !saved.shopId ? saved.id : null,
-              placeId: data.placeId,
-              placeName: data.name,
-              placeAddress: data.address ?? null,
-            })
-            .returning();
+          invite = await insertInvite({
+            code: newCode(),
+            inviterUserId: user.id,
+            savedStringerId: saved?.id ?? null,
+            placeId: data.placeId,
+            placeName: data.name,
+            placeAddress: data.address ?? null,
+          });
         }
       }
     } else {
@@ -1101,7 +1130,10 @@ shopsRouter.get(
     const parts = parseUsAddress(rawAddress);
     // A ZIP-less "Portland, OR" still tells us the state; fill the city from the ZIP when only that is known.
     const zipPlace = parts.zip ? resolvePlace(parts.zip) : null;
+    const viewer = await loadUser(req);
     res.json({
+      /** The player opened their own link (to check it): the page says so instead of "X invited you". */
+      mine: !!viewer && viewer.id === row.invite.inviterUserId,
       inviterFirstName: row.invite.inviterUserId ? firstNameOf(inviter) : null,
       stringerName: name,
       address: parts.street,
@@ -1128,9 +1160,25 @@ shopsRouter.post(
 );
 
 /**
+ * Is this shop really the Google listing the invite points at? Anyone can create an
+ * invite to any listing, so we only believe it when the shop's name matches the
+ * listing's and its ZIP is near the listing's address. Otherwise one shop could
+ * claim a rival's listing (and the players who invited the rival).
+ */
+function shopIsPlace(shop: Shop, name: string | null | undefined, address: string | null | undefined): boolean {
+  if (!name || !sameName(shop.name, name)) return false;
+  const here = shopPoint(shop);
+  const zip = parseUsAddress(address).zip;
+  const there = zip ? resolvePlace(zip) : null;
+  if (!here || !there) return false;
+  return distanceMiles(here, { lat: there.latitude, lng: there.longitude }) <= 10;
+}
+
+/**
  * A stringer opened their shop from an invite (or linked an existing one).
- * Link every player who invited this stringer, not just the one whose link was
- * used: they all get the shop in "My stringers", a Book button and an email.
+ * The player whose link was used is always linked. When the shop verifiably is
+ * the invited listing, every other player who invited that listing is linked too:
+ * they all get the shop in "My stringers", a Book button and one email each.
  */
 async function acceptInvite(code: string, shop: Shop, ownerUserId: number) {
   const [invite] = await db.select().from(stringerInvites).where(eq(stringerInvites.code, code));
@@ -1138,12 +1186,22 @@ async function acceptInvite(code: string, shop: Shop, ownerUserId: number) {
 
   const [savedOfInvite] = invite.savedStringerId ? await db.select().from(savedStringers).where(eq(savedStringers.id, invite.savedStringerId)) : [];
   const placeId = invite.placeId ?? savedOfInvite?.stringerPlaceId ?? null;
-  if (placeId && !shop.placeId && !(await shopForPlace(placeId))) {
-    await db.update(shops).set({ placeId }).where(eq(shops.id, shop.id));
+  const verified =
+    !!placeId &&
+    shopIsPlace(shop, invite.placeName ?? savedOfInvite?.stringerName, invite.placeAddress ?? savedOfInvite?.stringerAddress) &&
+    (!shop.placeId || shop.placeId === placeId) &&
+    !(await shopForPlace(placeId).then((s) => s && s.id !== shop.id));
+  if (verified && !shop.placeId) {
+    try {
+      await db.update(shops).set({ placeId }).where(eq(shops.id, shop.id));
+    } catch (err) {
+      // Another shop claimed it a moment ago (unique index): leave both as they are.
+      console.error("[invites] place link skipped:", err);
+    }
   }
 
-  // This invite, plus any other open invite to the same place (from other players).
-  const others = placeId
+  // This invite, plus (only when verified) every other open invite to the same listing.
+  const others = verified
     ? await db
         .select({ invite: stringerInvites })
         .from(stringerInvites)
@@ -1158,6 +1216,7 @@ async function acceptInvite(code: string, shop: Shop, ownerUserId: number) {
     : [];
   const all = [invite, ...others.map((o) => o.invite)].filter((i) => i.inviterUserId !== ownerUserId);
 
+  const emailed = new Set<number>();
   for (const inv of all) {
     const [won] = await db
       .update(stringerInvites)
@@ -1165,7 +1224,13 @@ async function acceptInvite(code: string, shop: Shop, ownerUserId: number) {
       .where(and(eq(stringerInvites.id, inv.id), sql`${stringerInvites.acceptedAt} is null`))
       .returning();
     if (!won || !inv.inviterUserId) continue;
-    await linkSavedStringer(inv, shop, placeId);
+    await linkSavedStringer(inv, shop, verified ? placeId : null);
+    // One email per player, however many invites they sent to this stringer.
+    if (emailed.has(inv.inviterUserId)) {
+      await db.update(stringerInvites).set({ joinSeenAt: new Date(), joinEmailedAt: new Date() }).where(eq(stringerInvites.id, won.id));
+      continue;
+    }
+    emailed.add(inv.inviterUserId);
     await emailInviterJoined(won, shop);
   }
 }

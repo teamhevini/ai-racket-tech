@@ -182,6 +182,7 @@ function NearMe({ carry }: { carry: string }) {
   const [inviting, setInviting] = React.useState<NearbyPlaceResult | null>(null);
   const [justInvited, setJustInvited] = React.useState<Set<string>>(() => locallyInvited());
   const [dismissedSave, setDismissedSave] = React.useState<string | null>(null);
+  const [addingOwn, setAddingOwn] = React.useState(false);
 
   // Where to start, without ever popping the browser's location prompt unasked:
   // a place in the link → the saved home area → last time on this device → location already allowed.
@@ -341,7 +342,7 @@ function NearMe({ carry }: { carry: string }) {
             <>
               We looked around <span className="font-medium text-ink">{data.origin.label}</span>
               {data.places !== "ok" ? " for shops on 10IS" : ""}. {radius < WIDE_RADIUS ? "Try a wider area, or" : "Try"} a nearby city. Club pro shops often
-              string too: ask at the front desk, then add them here and invite them.
+              string too: ask at the front desk, then add them and invite them to 10IS.
             </>
           }
           action={
@@ -354,6 +355,11 @@ function NearMe({ carry }: { carry: string }) {
               <Button variant="secondary" onClick={() => setEditing(true)}>
                 <Search /> Another place
               </Button>
+              {signedIn && (
+                <Button variant="ghost" onClick={() => setAddingOwn(true)}>
+                  <Plus /> Add a stringer you know
+                </Button>
+              )}
             </div>
           }
         />
@@ -414,10 +420,16 @@ function NearMe({ carry }: { carry: string }) {
           onInvited={() => {
             const id = inviting.place.placeId;
             setJustInvited((s) => new Set(s).add(id));
-            if (url) qc.invalidateQueries({ queryKey: [url] });
+            // Mark it in the cached list; refetching would cost another Google search.
+            if (url)
+              qc.setQueryData<NearbyResponse>([url], (d) =>
+                d ? { ...d, results: d.results.map((r) => (r.kind === "place" && r.place.placeId === id ? { ...r, invited: true } : r)) } : d,
+              );
           }}
         />
       )}
+
+      <StringerForm open={addingOwn} onOpenChange={setAddingOwn} />
 
       <StringerForm
         open={!!saving}

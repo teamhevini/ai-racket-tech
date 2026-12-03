@@ -34,7 +34,7 @@ export function JoinedStringers({ className }: { className?: string }) {
           </p>
           <Button asChild size="sm" className="self-start sm:self-auto">
             <Link href={`/shops/${j.shop.slug}?book=1`} onClick={() => seen.mutate(j.id)}>
-              <CalendarCheck /> Book {j.shop.name.split(/\s+/)[0]}
+              <CalendarCheck /> Book now
             </Link>
           </Button>
           <button
