@@ -15,6 +15,8 @@ const RecommendationPage = lazy(() => import("@/pages/RecommendationPage"));
 const Feedback = lazy(() => import("@/pages/Feedback"));
 const Stringers = lazy(() => import("@/pages/Stringers"));
 const Rackets = lazy(() => import("@/pages/Rackets"));
+const RacketPage = lazy(() => import("@/pages/RacketPage"));
+const CityStringers = lazy(() => import("@/pages/CityStringers"));
 const Pricing = lazy(() => import("@/pages/Pricing"));
 const PaymentSuccess = lazy(() => import("@/pages/PaymentSuccess"));
 const Login = lazy(() => import("@/pages/Login"));
@@ -75,9 +77,11 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/recommendation\//, "Your string setup"],
   [/^\/bag/, "My bag"],
   [/^\/stringers\/all/, "Every shop on 10IS"],
+  [/^\/stringers\/[a-z]{2}\//, "Tennis racket stringing near you"],
   [/^\/stringers/, "Book a stringer near you"],
   [/^\/shops\/./, "Stringer"],
   [/^\/shops/, "Book a stringer near you"],
+  [/^\/rackets\/./, "Racket specs and string tension"],
   [/^\/rackets/, "Racket catalog"],
   [/^\/strings\//, "String"],
   [/^\/brands\//, "Brand"],
@@ -100,14 +104,25 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/payment-success/, "Payment complete"],
 ];
 
+/**
+ * The server sends each page's real title and canonical (server/seo). On the first
+ * load we keep them; when the app navigates, we set a sensible title and point the
+ * canonical at the new URL so it never claims to be a different page.
+ */
+const landedOn = typeof window !== "undefined" ? window.location.pathname : "";
 function PageTitle() {
   const [location] = useLocation();
   useEffect(() => {
+    // Still on the page the server rendered: its title and canonical are already right.
+    if (location === landedOn && document.querySelector('meta[name="x-seo"]')) return;
     const t = TITLES.find(([re]) => re.test(location))?.[1];
     document.title = !t ? "Page not found · 10IS" : t.startsWith("10IS") ? t : `${t} · 10IS`;
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = `https://10is.app${location === "/shops" ? "/stringers" : location}`;
   }, [location]);
   return null;
 }
+
 
 function PlayerRoutes() {
   return (
@@ -126,7 +141,9 @@ function PlayerRoutes() {
           <Route path="/feedback" component={Feedback} />
           <Route path="/stringers" component={Stringers} />
           <Route path="/stringers/all" component={Shops} />
+          <Route path="/stringers/:state/:city" component={CityStringers} />
           <Route path="/rackets" component={Rackets} />
+          <Route path="/rackets/:id" component={RacketPage} />
           <Route path="/pricing" component={Pricing} />
           <Route path="/payment-success" component={PaymentSuccess} />
           <Route path="/login" component={Login} />

@@ -12,6 +12,8 @@ import { UpgradeCard } from "@/components/UpgradeCard";
 import { useMe } from "@/hooks/use-me";
 import type { CatalogRacket } from "@/lib/types";
 import { FREE_CATALOG_PER_BRAND } from "@shared/tiers";
+import { stringGuidance } from "@shared/string-guidance";
+import { racketPath } from "@shared/seo-paths";
 import { cn } from "@/lib/utils";
 
 type Sort = "featured" | "name" | "stiffness" | "weight" | "head";
@@ -33,22 +35,6 @@ function brandOrder(a: string, b: string) {
   return a.localeCompare(b);
 }
 
-/** Plain-English string guidance from frame specs (carried over from v1). */
-function stringGuidance(ra: number | null, headSize: number | null) {
-  const recs: { type: string; reason: string }[] = [];
-  if (ra != null) {
-    if (ra < 60) recs.push({ type: "Natural gut or multifilament", reason: "Low-stiffness frame — lively strings keep the feel responsive and arm-friendly." });
-    else if (ra <= 67) recs.push({ type: "Polyester or a gut/poly hybrid", reason: "Mid-range stiffness suits both control-oriented poly and hybrid setups." });
-    else recs.push({ type: "Soft multifilament or arm-friendly poly", reason: "Stiff frame — softer strings reduce the shock sent to your arm." });
-  }
-  if (headSize != null) {
-    if (headSize < 95) recs.push({ type: "Higher tension, control strings", reason: "Small head — a tighter bed gives precision and feel." });
-    else if (headSize <= 100) recs.push({ type: "Balanced tension, versatile setup", reason: "Mid head size suits most strings at standard tension." });
-    else if (headSize <= 107) recs.push({ type: "Mid tension, power strings", reason: "Midplus head — slightly lower tension boosts the natural launch." });
-    else recs.push({ type: "Low tension, power strings", reason: "Large head — a looser bed enlarges the sweet spot." });
-  }
-  return recs;
-}
 
 export default function Rackets() {
   const { ent, signedIn } = useMe();
@@ -242,7 +228,7 @@ export default function Rackets() {
   );
 }
 
-function StiffnessBar({ ra }: { ra: number | null }) {
+export function StiffnessBar({ ra }: { ra: number | null }) {
   if (ra == null) return null;
   // RA 50 (very soft) → 75 (very stiff)
   const pct = Math.max(4, Math.min(100, ((ra - 50) / 25) * 100));
@@ -313,8 +299,8 @@ function RacketCard({ racket: r, onOpen }: { racket: CatalogRacket; onOpen?: () 
               Get a setup <ArrowRight />
             </Link>
           </Button>
-          <Button size="sm" variant="ghost" onClick={onOpen}>
-            Details
+          <Button asChild size="sm" variant="ghost">
+            <Link href={racketPath(r)}>Specs</Link>
           </Button>
         </div>
       )}
@@ -359,6 +345,11 @@ function RacketSheet({
             <Button asChild size="lg" className="w-full">
               <Link href={`/setup?racketId=${r.id}`} onClick={onClose}>
                 Get a string setup for this racket <ArrowRight />
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" className="w-full">
+              <Link href={racketPath(r)} onClick={onClose}>
+                Full specs and tension guide
               </Link>
             </Button>
             {signedIn && (

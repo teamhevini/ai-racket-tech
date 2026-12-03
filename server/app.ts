@@ -22,6 +22,7 @@ import { seedStrings, seedDemo } from "./b2b-seed";
 import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
+import { registerSeoFiles } from "./seo/render";
 
 declare module "http" {
   interface IncomingMessage {
@@ -133,6 +134,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.use(shopsRouter);
   app.use(brandsRouter);
   app.use(marketplaceRouter);
+  registerSeoFiles(app);
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ message: "Not found" });
