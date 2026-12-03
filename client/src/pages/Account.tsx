@@ -1,5 +1,6 @@
 import { InstallApp } from "@/components/InstallApp";
 import { HomeLocation } from "@/features/account/HomeLocation";
+import { OpenYourShopCard } from "@/features/market/OpenYourShop";
 import * as React from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -511,6 +512,10 @@ export default function Account() {
         {tab === "history" && <HistoryTab />}
         {tab === "data" && <DataTab />}
       </div>
+
+      {!me.shop && (
+        <OpenYourShopCard className="mt-8" body="Free on 10IS. Players nearby book you, and your own rackets stay in this account." />
+      )}
 
       <Card className="mt-8 divide-y divide-line">
         {me.isAdmin && (

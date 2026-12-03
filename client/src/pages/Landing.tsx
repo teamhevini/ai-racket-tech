@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Link } from "wouter";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Bell, CalendarPlus, Check, History, MapPin, Phone, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Bell, CalendarPlus, Check, History, MapPin, Phone, Sparkles, Star, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/surface";
 import { FreshnessRing } from "@/components/FreshnessRing";
@@ -260,6 +260,15 @@ export default function Landing() {
                 <Link href="/signup">Join free</Link>
               </Button>
             </div>
+            <Link
+              href="/shop/new"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-semibold text-ink underline-offset-4 hover:underline"
+            >
+              <span className="grid size-7 place-items-center rounded-full bg-ball text-ball-ink">
+                <Wrench className="size-3.5" />
+              </span>
+              String rackets? Open your shop on 10IS <ArrowRight className="size-4" />
+            </Link>
             <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="size-4 text-grass" /> 60-second setup
@@ -328,6 +337,34 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ── For stringers ── */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-24">
+        <motion.div {...fadeUp}>
+          <Card className="grid gap-6 p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+            <div>
+              <p className="eyebrow">For stringers</p>
+              <h2 className="display mt-3 text-4xl leading-tight sm:text-5xl">
+                Players near you are <em className="text-brand">looking</em>.
+              </h2>
+              <p className="mt-3 max-w-md leading-relaxed text-muted">
+                Open your shop on 10IS from your phone in two minutes. Players nearby book you, see live status, and come back when their reminder fires. Free to
+                start, no card.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Button asChild size="lg" variant="ink">
+                <Link href="/shop/new">
+                  <Wrench /> Open your shop
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="ghost">
+                <Link href="/business">How it works for shops</Link>
+              </Button>
+            </div>
+          </Card>
+        </motion.div>
+      </section>
+
       {/* ── Hevini + pricing teaser ── */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-24">
         <motion.div {...fadeUp} className="relative overflow-hidden rounded-3xl bg-ink p-8 text-bg sm:p-12">
@@ -376,6 +413,9 @@ export default function Landing() {
         </Link>
         <Link href="/pricing" className="hover:text-ink">
           Pricing
+        </Link>
+        <Link href="/business" className="hover:text-ink">
+          For business
         </Link>
         <Link href="/privacy" className="hover:text-ink">
           Privacy

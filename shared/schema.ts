@@ -442,8 +442,11 @@ export const shops = pgTable("shops", {
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
   isDemo: boolean("is_demo").default(false).notNull(),
+  /** Google Places id of this shop's listing, learned when it opened from a player's invite. Lets "near me" show it once. */
+  placeId: text("place_id"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+  // One shop per Google listing. Nulls don't collide, so every shop without one is fine.
+}, (t) => [uniqueIndex("shops_place_id_idx").on(t.placeId)]);
 
 // ─── Brands: string companies, racket brands and retailers ──────────────────
 export const brands = pgTable("brands", {
@@ -667,14 +670,28 @@ export const stringerInvites = pgTable(
   {
     id: serial("id").primaryKey(),
     code: text("code").notNull().unique(),
-    inviterUserId: integer("inviter_user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-    savedStringerId: integer("saved_stringer_id").references(() => savedStringers.id, { onDelete: "cascade" }).notNull().unique(),
+    /** Null when a signed-out visitor sent it: the link still works, nobody is told when they join. */
+    inviterUserId: integer("inviter_user_id").references(() => users.id, { onDelete: "cascade" }),
+    /** Set when the player invited a stringer from "My stringers". */
+    savedStringerId: integer("saved_stringer_id").references(() => savedStringers.id, { onDelete: "cascade" }).unique(),
+    /** Set when the player invited a nearby result straight from search (no save needed). */
+    placeId: text("place_id"),
+    placeName: text("place_name"),
+    placeAddress: text("place_address"),
     acceptedShopId: integer("accepted_shop_id").references(() => shops.id, { onDelete: "set null" }),
     acceptedAt: timestamp("accepted_at"),
+    /** When the inviter was emailed that their stringer joined, and when they saw it in the app. */
+    joinEmailedAt: timestamp("join_emailed_at"),
+    joinSeenAt: timestamp("join_seen_at"),
     opens: integer("opens").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [index("stringer_invites_inviter_idx").on(t.inviterUserId)],
+  (t) => [
+    index("stringer_invites_inviter_idx").on(t.inviterUserId),
+    index("stringer_invites_place_idx").on(t.placeId),
+    // One invite per player per place. Signed-out invites (null inviter) never collide.
+    uniqueIndex("stringer_invites_inviter_place_idx").on(t.inviterUserId, t.placeId),
+  ],
 );
 export type StringerInvite = typeof stringerInvites.$inferSelect;
 

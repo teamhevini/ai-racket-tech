@@ -27,6 +27,7 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
     { id: "stringer-welcome", name: "Stringer welcome (day 0)", email: T.stringerWelcome({ ...welcome, shop }) },
     { id: "stringer-share-link", name: "Stringer: share your booking link (day 2)", email: T.stringerShareLink({ ...welcome, shop }) },
     { id: "stringer-walk-ins", name: "Stringer: walk-ins (day 5)", email: T.stringerWalkIns({ ...welcome, shop }) },
+    { id: "stringer-joined", name: "Player: the stringer you invited joined", email: T.stringerJoined({ ...base, shop: { ...shop, city: "Portland" } }) },
     { id: "stringer-own-bag", name: "Stringer: your own bag (day 11)", email: T.stringerOwnBag({ ...welcome, shop, facts: fresh }) },
     {
       id: "player-weekly",

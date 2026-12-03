@@ -524,3 +524,23 @@ export function bookingEmail(
     reason: "You're getting this because of a restring booked through 10IS.",
   });
 }
+
+// ─── Your stringer joined (transactional) ───────────────────────────────────
+
+export function stringerJoined(d: Common & { shop: { name: string; slug: string; city: string | null } }): Rendered {
+  const book = `${d.appUrl}/shops/${d.shop.slug}?book=1`;
+  return new Doc()
+    .eyebrow("Your invite worked")
+    .headline(`${d.shop.name} is on 10IS.`)
+    .p(
+      `You invited them, and they've opened their shop${d.shop.city ? ` in ${d.shop.city}` : ""}. They're in your stringers now, so your next restring is two taps: pick a day, drop it off, and watch it go from queue to ready.`,
+    )
+    .button(book, `Book ${d.shop.name}`)
+    .p("Thanks for bringing them on. Every stringer who joins makes 10IS better for the players around you.", { muted: true, small: true })
+    .signoff()
+    .render(d, {
+      subject: `${d.shop.name} joined 10IS. You can book them now`,
+      preheader: `You invited ${d.shop.name}. Your next restring is two taps.`,
+      reason: "You're getting this because you invited this stringer to 10IS.",
+    });
+}
