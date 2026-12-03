@@ -530,7 +530,9 @@ export const bookings = pgTable(
     rating: integer("rating"),
     source: text("source").default("app").notNull(), // app | reminder | sample | walk-in | profile
     // Walk-ins get a private link so the customer can add the racket to their own 10IS bag.
-    claimCode: text("claim_code").unique(),
+    // Unique via an index, not a constraint: drizzle-kit push stops to ask "truncate the table?"
+    // when adding a unique constraint to a table with rows, which hangs the deploy.
+    claimCode: text("claim_code"),
     claimedAt: timestamp("claimed_at"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
@@ -538,6 +540,7 @@ export const bookings = pgTable(
   (t) => [
     index("bookings_shop_idx").on(t.shopId),
     index("bookings_player_idx").on(t.playerUserId),
+    uniqueIndex("bookings_claim_code_idx").on(t.claimCode),
   ],
 );
 

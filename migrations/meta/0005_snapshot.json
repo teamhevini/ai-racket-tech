@@ -1,5 +1,5 @@
 {
-  "id": "83a10aff-4ef1-4f3c-8bb5-2fcf28d5f362",
+  "id": "240788ec-17be-430b-b4e7-dde0f9525088",
   "prevId": "6464907a-644c-460c-afc3-e8101b62df82",
   "version": "7",
   "dialect": "postgresql",
@@ -547,6 +547,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "bookings_claim_code_idx": {
+          "name": "bookings_claim_code_idx",
+          "columns": [
+            {
+              "expression": "claim_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -617,15 +632,7 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "bookings_claim_code_unique": {
-          "name": "bookings_claim_code_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "claim_code"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
