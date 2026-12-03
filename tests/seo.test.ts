@@ -6,7 +6,9 @@ import { eq } from "drizzle-orm";
 import { getApp, request, signUp } from "./helpers";
 import { db } from "../server/db";
 import { rackets, shops, strings } from "../shared/schema";
-import { seoHtml, sitemapUrls } from "../server/seo/render";
+import { assertSeoTemplate, seoHtml, sitemapUrls } from "../server/seo/render";
+import { BUSINESS_FAQ } from "../shared/business-faq";
+import { vi } from "vitest";
 import { cityFaq } from "../shared/city-faq";
 import { racketPath } from "../shared/seo-paths";
 
@@ -71,8 +73,13 @@ describe("per-page SEO from the server", () => {
     }
     // The old finder URL points search engines at the one finder.
     expect(canonical((await get("/shops?book=1")).text)).toBe("https://10is.app/stringers");
-    // Trailing slash is the same page.
-    expect(canonical((await get("/pricing/")).text)).toBe("https://10is.app/pricing");
+    // One URL per page: trailing slashes and upper-case city addresses 301 to the normal form.
+    const slash = await get("/pricing/?utm=x");
+    expect(slash.status).toBe(301);
+    expect(slash.headers.location).toBe("/pricing?utm=x");
+    const upper = await get("/stringers/OR/Portland");
+    expect(upper.status).toBe(301);
+    expect(upper.headers.location).toBe("/stringers/or/portland");
   });
 
   it("unknown pages are real 404s, private pages are noindex", async () => {
@@ -169,8 +176,9 @@ describe("rackets and strings", () => {
     const page = await get(pretty);
     expect(page.status).toBe(200);
     expect(canonical(page.text)).toBe(`https://10is.app${pretty}`);
-    const [product] = ofType(page.text, "Product");
-    expect(product).toMatchObject({ name: `${target.brand} ${target.model}`, brand: { name: target.brand }, category: "Tennis racket" });
+    // No Product markup for rackets (we don't sell them; Product without offers is flagged invalid).
+    expect(ofType(page.text, "Product")).toHaveLength(0);
+    expect(page.text).toContain(`<h1>${target.brand} ${target.model}</h1>`);
     if (target.recTensionMin) expect(ofType(page.text, "FAQPage")[0].mainEntity[0].name).toContain("What tension");
     expect((await get("/rackets")).text).toContain(`href="${pretty}"`);
   });
@@ -180,7 +188,14 @@ describe("rackets and strings", () => {
     const [s] = await db.select().from(strings).where(eq(strings.active, true)).limit(1);
     const page = await get(`/strings/${s.id}`);
     expect(page.status).toBe(200);
-    const [product] = ofType(page.text, "Product");
+    const api0 = (await request(await web()).get(`/api/strings/${s.id}`)).body;
+    const products = ofType(page.text, "Product");
+    // Product only when Google accepts it: real offers or a real rating.
+    if (!api0.offers.length && !api0.rating) {
+      expect(products).toHaveLength(0);
+      return;
+    }
+    const [product] = products;
     expect(product.name).toBe(`${s.brandName} ${s.model}`);
     expect(product.additionalProperty[0]).toMatchObject({ name: "Type", value: s.family });
     // Any rating in the structured data is exactly what the page shows players (k-anonymous), nothing invented.
@@ -189,7 +204,7 @@ describe("rackets and strings", () => {
     else expect(product).not.toHaveProperty("aggregateRating");
     process.env.SEED_DEMO = "1";
     try {
-      expect(ofType((await get(`/strings/${s.id}`)).text, "Product")[0]).not.toHaveProperty("aggregateRating");
+      expect(ofType((await get(`/strings/${s.id}`)).text, "Product")[0] ?? {}).not.toHaveProperty("aggregateRating");
     } finally {
       delete process.env.SEED_DEMO;
     }
@@ -217,6 +232,10 @@ describe("sitemap and robots", () => {
 
     const robotsTxt = (await request(await web()).get("/robots.txt")).text;
     expect(robotsTxt).toContain("Allow: /shop/new");
+    // Google renders pages with JavaScript: the public data they load must not be blocked...
+    for (const api of ["/api/rackets/", "/api/stringers/city/", "/api/shops", "/api/strings"]) expect(robotsTxt).toContain(`Allow: ${api}`);
+    // ...but the JSON itself is never indexed.
+    expect((await request(await web()).get("/api/rackets/search")).headers["x-robots-tag"]).toBe("noindex");
     expect(robotsTxt).toContain("Disallow: /account");
     expect(robotsTxt).toContain("Sitemap: https://10is.app/sitemap.xml");
   });
@@ -229,5 +248,51 @@ describe("sitemap and robots", () => {
       delete process.env.GOOGLE_SITE_VERIFICATION;
     }
     expect((await get("/")).text).not.toContain("google-site-verification");
+  });
+});
+
+describe("review pass 2", () => {
+  it("the business FAQ in structured data is exactly the one on the page", async () => {
+    const faq = ofType((await get("/business")).text, "FAQPage")[0];
+    expect(faq.mainEntity.map((q: { name: string; acceptedAnswer: { text: string } }) => ({ q: q.name, a: q.acceptedAnswer.text }))).toEqual(BUSINESS_FAQ);
+  });
+
+  it("a suburb near a shop renders but isn't its own indexed page; a city with a shop in it is", async () => {
+    await openShop({ name: `Suburb Test ${n++}`, zip: "97205" });
+    await openShop({ name: `Oswego Test ${n++}`, zip: "97035" });
+    const suburb = await get("/stringers/or/beaverton");
+    expect(suburb.status).toBe(200);
+    expect(robots(suburb.text)).toBe("noindex,follow");
+    expect(suburb.text).toContain("Suburb Test"); // still useful to the person who typed it
+    expect(robots((await get("/stringers/or/lake-oswego")).text)).toMatch(/^index/);
+  });
+
+  it("a database blip never marks pages noindex: crawlers get 503 to retry, people get the app", async () => {
+    const { db: database } = await import("../server/db");
+    const spy = vi.spyOn(database, "select").mockImplementation(() => {
+      throw new Error("db down");
+    });
+    try {
+      const bot = await get("/stringers");
+      expect(bot.status).toBe(503);
+      expect(bot.headers["retry-after"]).toBe("120");
+      expect(bot.headers["x-robots-tag"]).toBeUndefined();
+      expect(robots(bot.text)).toBeNull();
+      const person = await request(await web()).get("/stringers").set("User-Agent", "Mozilla/5.0 (iPhone)");
+      expect(person.status).toBe(200);
+      expect(person.text).toContain('<div id="root"></div>');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("refuses to start with a template that lost its markers", () => {
+    expect(() => assertSeoTemplate("<html><head><title>x</title></head><body><div id=root></div></body></html>")).toThrow(/markers/);
+    expect(() => assertSeoTemplate(TEMPLATE)).not.toThrow();
+  });
+
+  it("a protocol-relative path is just a path", async () => {
+    const r = await get("//evil.example/rackets");
+    expect(r.status).toBe(404);
   });
 });

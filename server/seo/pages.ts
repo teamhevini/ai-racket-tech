@@ -6,6 +6,7 @@ import { racketFaq, racketSpecs, racketTension } from "@shared/racket-faq";
 import { FREE_SHOP_MONTHLY_BOOKINGS, K_ANONYMITY, PLANS } from "@shared/tiers";
 import { CITY_RADIUS_MILES, cityFacts, cityPage, listCities } from "./cities";
 import { cityFaq, usdShort as usd } from "@shared/city-faq";
+import { BUSINESS_FAQ } from "@shared/business-faq";
 
 /**
  * What search engines (and link previews) get for each URL, before any JavaScript:
@@ -211,12 +212,6 @@ const STATIC: Record<string, () => SeoPage> = {
   "/terms": () => page({ title: "Terms of service | 10IS", description: "The terms for using 10IS.", canonical: "/terms", body: shell(`<h1>Terms of service</h1>${footerLinks()}`) }),
 };
 
-const BUSINESS_FAQ = [
-  { q: "Is 10IS free for stringing shops?", a: `Yes. The Shop plan is free for your first ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings every month, with unlimited walk-ins. Shop Pro adds unlimited bookings and insights.` },
-  { q: "Do Shop Pro shops rank higher?", a: "No. Players see stringers nearest first. Shop Pro buys tools, not position, and the badge never changes the order." },
-  { q: "Can a brand pay to be the recommended string?", a: "No. The recommendation is made before any commercial data is looked at, and no plan, budget or partnership changes it." },
-  { q: "Is there a contract?", a: "No. Paid plans are monthly and cancel any time from your console." },
-];
 
 /** Signed-in, transactional or one-off pages: rendered for people, kept out of search. */
 const PRIVATE = [
@@ -403,16 +398,8 @@ async function racketPage(param: string): Promise<SeoPage> {
     description: `${name}: ${[r.headSize ? `${r.headSize} sq in head` : "", r.stringPattern ? `${r.stringPattern} pattern` : "", r.weightUnstrung ? `${r.weightUnstrung} g` : "", r.stiffnessRa ? `RA ${r.stiffnessRa}` : ""].filter(Boolean).join(", ")}${tension ? `. Recommended tension ${tension}` : ""}. Get a free string setup for it.`,
     canonical: path,
     ogType: "product",
+    // No Product markup: we don't sell rackets, and Product without offers or reviews is flagged invalid.
     jsonLd: [
-      {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name,
-        brand: { "@type": "Brand", name: r.brand },
-        category: "Tennis racket",
-        ...(r.year ? { releaseDate: String(r.year) } : {}),
-        additionalProperty: shown.map(([k, v]) => ({ "@type": "PropertyValue", name: k, value: v })),
-      },
       crumbs([["10IS", "/"], ["Rackets", "/rackets"], [name, path]]),
       ...(qa.length ? [faqLd(qa)] : []),
     ],
@@ -456,7 +443,8 @@ async function stringPage(param: string): Promise<SeoPage> {
     canonical: stringPath(s),
     ogType: "product",
     jsonLd: [
-      {
+      // Product only when there's something Google accepts with it: real offers or a real rating.
+      ...(prices.length || rated ? [{
         "@context": "https://schema.org",
         "@type": "Product",
         name,
@@ -473,7 +461,7 @@ async function stringPage(param: string): Promise<SeoPage> {
           ? { offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: (Math.min(...prices) / 100).toFixed(2), highPrice: (Math.max(...prices) / 100).toFixed(2), offerCount: prices.length } }
           : {}),
         ...(rated ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rated.avg, ratingCount: rated.n, bestRating: 5, worstRating: 1 } } : {}),
-      },
+      }] : []),
       crumbs([["10IS", "/"], ...(row.brand && !row.brand.isDemo ? [[row.brand.name, brandPath(row.brand)] as [string, string]] : []), [name, stringPath(s)]]),
     ],
     body: shell(

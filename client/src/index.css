@@ -191,3 +191,28 @@
     break-inside: avoid;
   }
 }
+
+/* Server-rendered content for search engines and first paint (server/seo). The app replaces it
+   on load; this keeps it roughly where the app's own content lands so the page doesn't jump. */
+.seo-ssr {
+  padding-top: calc(4rem + 2.5rem);
+  min-height: 100dvh;
+  color: rgb(var(--ink));
+  line-height: 1.6;
+}
+.seo-ssr h1 {
+  font-family: "Instrument Serif", serif;
+  font-size: 2.75rem;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.seo-ssr h2 {
+  font-weight: 600;
+  margin-top: 2rem;
+}
+.seo-ssr ul {
+  margin: 1rem 0;
+}
+.seo-ssr a {
+  text-decoration: underline;
+}

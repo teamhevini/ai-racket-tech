@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "../db";
 import { brands, rackets, shops, strings } from "@shared/schema";
 import { brandPath, racketPath, shopPath, stringPath } from "@shared/seo-paths";
-import { NOT_FOUND, SITE, esc, seoFor, type SeoPage } from "./pages";
+import { SITE, esc, seoFor, type SeoPage } from "./pages";
 import { listCities } from "./cities";
 
 /**
@@ -54,6 +54,22 @@ export function headFor(p: SeoPage, path = ""): string {
     .join("\n");
 }
 
+/** The template as it ships (default head), for when the per-page step can't run. */
+const stripSeoMarkers = (t: string) => t.replace("<!--seo:head-->", "").replace("<!--/seo:head-->", "").replace("<!--seo:body-->", "");
+
+export function normalisePath(path: string): string {
+  let p = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  if (/^\/(stringers\/[A-Za-z]{2}\/[^/]+|shops\/[^/]+)$/.test(p)) p = p.toLowerCase();
+  return p;
+}
+
+/** Fails loudly at startup if a build step ever strips the markers (every page would silently claim to be the homepage). */
+export function assertSeoTemplate(t: string) {
+  if (!t.includes("<!--seo:head-->") || !t.includes("<!--/seo:head-->") || !t.includes("<!--seo:body-->")) {
+    throw new Error("index.html is missing the <!--seo:...--> markers; per-page SEO would be lost.");
+  }
+}
+
 export function injectSeo(template: string, p: SeoPage, path = ""): string {
   return template
     .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, () => headFor(p, path))
@@ -64,22 +80,36 @@ export function injectSeo(template: string, p: SeoPage, path = ""): string {
 export function seoHtml(template: (req: Request) => Promise<string>) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
-    // Mounted at "*", so read the path from the original URL, not req.path.
+    // Mounted at "*", so read the path from the original URL (never parsed as a URL: "//host/x" stays a path).
+    const rawPath = req.originalUrl.split("?")[0].split("#")[0] || "/";
+    if (rawPath.startsWith("/api/")) return next();
     let path: string;
     try {
-      path = decodeURI(new URL(req.originalUrl, "http://x").pathname);
+      path = decodeURIComponent(rawPath);
     } catch {
       path = "/__bad__";
     }
-    if (path.startsWith("/api/")) return next();
+    // One URL per page: no trailing slash, lower-case city and shop addresses.
+    const normal = normalisePath(path);
+    if (normal !== path && !path.startsWith("//")) {
+      const qs = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+      return res.redirect(301, encodeURI(normal) + qs);
+    }
     try {
       let page: SeoPage;
       try {
         page = await seoFor(path);
       } catch (err) {
-        // SEO must never take a page down: serve the plain shell instead.
+        // Never let a database blip mark the site noindex. People get the working app (it fetches
+        // its own data); crawlers get a 503, which tells them to come back, not to drop the page.
         console.error("[seo] failed for", path, err);
-        page = { ...NOT_FOUND(), status: 200, title: "10IS", body: "" };
+        const bot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|preview/i.test(req.get("user-agent") ?? "");
+        res.setHeader("Retry-After", "120");
+        return res
+          .status(bot ? 503 : 200)
+          .setHeader("Cache-Control", "no-store")
+          .type("html")
+          .send(stripSeoMarkers(await template(req)));
       }
       if (page.redirect) {
         const qs = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
@@ -144,6 +174,14 @@ export function registerSeoFiles(app: Express) {
 export const ROBOTS = `User-agent: *
 Allow: /
 Allow: /shop/new
+# Public data the pages load when Google renders them. Never indexed themselves (X-Robots-Tag: noindex).
+Allow: /api/rackets/
+Allow: /api/strings
+Allow: /api/brands
+Allow: /api/shops
+Allow: /api/stringers/city/
+Allow: /api/stringers/cities
+Allow: /api/auth/me
 Disallow: /admin
 Disallow: /account
 Disallow: /bag

@@ -41,8 +41,25 @@ interface Placed {
   state: string;
 }
 
-/** Real, placeable shops (never demo listings), each with the US city it sits in. */
+/**
+ * Real, placeable shops (never demo listings), each with the US city it sits in.
+ * Cached briefly: every city page, the sitemap and the finder read it, and anyone
+ * can request any number of city URLs. A new shop shows up within a minute.
+ */
+let cache: { at: number; list: Promise<Placed[]> } | null = null;
+const CACHE_MS = 60_000;
+export function clearCityCache() {
+  cache = null;
+}
 async function placedShops(): Promise<Placed[]> {
+  if (process.env.NODE_ENV !== "test" && cache && Date.now() - cache.at < CACHE_MS) return cache.list;
+  const list = loadPlacedShops();
+  cache = { at: Date.now(), list };
+  list.catch(() => (cache = null));
+  return list;
+}
+
+async function loadPlacedShops(): Promise<Placed[]> {
   const rows = await db.select().from(shops);
   const out: Placed[] = [];
   for (const s of rows) {
@@ -68,8 +85,8 @@ function byDistance(from: Point, list: Placed[], radius: number): CityShop[] {
 }
 
 /** Every city with a 10IS shop in it: the indexable city pages. */
-export async function listCities(): Promise<Array<{ city: string; state: string; path: string; shops: number }>> {
-  const placed = await placedShops();
+export async function listCities(given?: Placed[]): Promise<Array<{ city: string; state: string; path: string; shops: number }>> {
+  const placed = given ?? (await placedShops());
   const map = new Map<string, { city: string; state: string; path: string; shops: number }>();
   for (const p of placed) {
     const path = cityPath(p);
@@ -92,7 +109,7 @@ export async function cityPage(stateParam: string, citySlug: string): Promise<Ci
   if (!place) return null;
   const point = { lat: place.latitude, lng: place.longitude };
   const list = byDistance(point, placed, CITY_RADIUS_MILES);
-  const cities = await listCities();
+  const cities = await listCities(placed);
   const nearby = cities
     .filter((c) => !(c.state === state && slugify(c.city) === citySlug))
     .map((c) => {
@@ -109,7 +126,9 @@ export async function cityPage(stateParam: string, citySlug: string): Promise<Ci
     path: cityPath({ city: name, state }),
     point,
     shops: list,
-    indexable: list.length > 0,
+    // Only cities a 10IS shop is actually in. A suburb that merely has one nearby is not its own page
+    // (no near-identical "doorway" pages); it still renders for the person who typed it, as noindex.
+    indexable: list.length > 0 && cities.some((x) => x.path === cityPath({ city: name, state })),
     nearby,
   };
 }

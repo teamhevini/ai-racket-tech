@@ -119,6 +119,12 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     }
   });
 
+  // Pages load public API data when search engines render them (robots.txt allows those reads);
+  // the JSON itself never belongs in search results.
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex");
+    next();
+  });
   app.use(emailRouter);
   app.use(accountRouter);
   app.use(passwordResetRouter);
