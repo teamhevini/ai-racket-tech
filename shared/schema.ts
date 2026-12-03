@@ -44,16 +44,56 @@ export const users = pgTable("users", {
   homeZip: text("home_zip"),
   locationSource: text("location_source"), // entered | search | shop
   locationUpdatedAt: timestamp("location_updated_at"),
-  // Product news emails. Off unless the player opts in (existing accounts never opted in).
+  // Marketing emails: the welcome series and the weekly string check. Off unless the player
+  // opts in (the sign-up box starts ticked; accounts from before it existed never opted in).
   emailMarketing: boolean("email_marketing").default(false).notNull(),
   // Set when the person unsubscribes from everything via an email link.
   unsubscribedAt: timestamp("unsubscribed_at"),
   lastSeenAt: timestamp("last_seen_at"),
+  // What they came to do when they signed up ("player" | "stringer" | "brand"); picks their welcome emails.
+  signupIntent: text("signup_intent"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export type User = typeof users.$inferSelect;
+
+// ─── Email ledger: one row per email we mean to send, never two ─────────────
+// dedupe_key is unique (e.g. "welcome/42/player-welcome", "weekly/42/2026-12-03"), so a
+// second run, a second server or a retry can never send the same email twice.
+export const emailSends = pgTable(
+  "email_sends",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+    kind: text("kind").notNull(), // welcome | weekly | reminder
+    template: text("template").notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: text("status").notNull(), // sending | sent | failed | skipped
+    attempts: integer("attempts").default(0).notNull(),
+    providerId: text("provider_id"),
+    error: text("error"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    sentAt: timestamp("sent_at"),
+  },
+  (t) => [index("email_sends_user_idx").on(t.userId, t.kind)],
+);
+export type EmailSend = typeof emailSends.$inferSelect;
+
+// ─── hevini.com welcome codes: one per person, so shop sales trace back to 10IS ──
+export const discountCodes = pgTable("discount_codes", {
+  id: serial("id").primaryKey(),
+  // Kept (as null) when the account is deleted, so past hevini.com sales still count as 10IS.
+  userId: integer("user_id").references(() => users.id, { onDelete: "set null" }).unique(),
+  code: text("code").notNull().unique(),
+  audience: text("audience").notNull(), // player | stringer
+  status: text("status").default("pending").notNull(), // pending | live | failed
+  error: text("error"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  syncedAt: timestamp("synced_at"),
+});
+export type DiscountCode = typeof discountCodes.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 // ─── Racket catalog ─────────────────────────────────────────────────────────
@@ -192,6 +232,8 @@ export const stringJobs = pgTable(
     tensionCrosses: real("tension_crosses"),
     price: real("price"),
     rating: integer("rating"), // 1–5, how the job played
+    // The player's check-in a week or two after stringing; feeds the next recommendation.
+    feel: text("feel"), // "too_firm" | "just_right" | "too_soft"
     notes: text("notes"),
     // Set when the job came from a 10IS booking.
     bookingId: integer("booking_id"),
@@ -270,6 +312,10 @@ export const savedStringerInputSchema = z.object({
 });
 export type SavedStringerInput = z.input<typeof savedStringerInputSchema>;
 
+/** How a fresh set of strings played, asked after a few sessions. */
+export const JOB_FEELS = ["too_firm", "just_right", "too_soft"] as const;
+export type JobFeel = (typeof JOB_FEELS)[number];
+
 export const stringJobInputSchema = z.object({
   strungAt: z.coerce.date({ invalid_type_error: "Pick the date it was strung" }).refine(
     (d) => d.getTime() <= Date.now() + 24 * 60 * 60 * 1000,
@@ -284,6 +330,7 @@ export const stringJobInputSchema = z.object({
   tensionCrosses: optionalNumber(20, 90),
   price: optionalNumber(0, 1000),
   rating: optionalNumber(1, 5).transform((v) => (v === null ? null : Math.round(v))),
+  feel: z.enum(JOB_FEELS).nullable().optional(),
   notes: optionalText(1000),
 });
 export type StringJobInput = z.input<typeof stringJobInputSchema>;
@@ -314,6 +361,11 @@ export const onboardingInputsSchema = z.object({
   frequency: z.enum(["1-2", "3-4", "5+"]).optional(), // hours per week
   stringHistory: z.string().max(300).optional(),
   tensionHistory: z.string().max(100).optional(),
+  // Added after player feedback: years played, how much spin, preferred feel and string type.
+  experience: z.enum(["<2", "2-5", "5-10", "10+"]).optional(),
+  spin: z.enum(["flat", "moderate", "heavy", "extreme"]).optional(),
+  feel: z.enum(["crisp", "muted", "lively", "unsure"]).optional(),
+  preferredType: z.enum(["poly", "hybrid", "multi", "gut", "unsure"]).optional(),
 });
 
 export type OnboardingInputs = z.infer<typeof onboardingInputsSchema>;
@@ -324,6 +376,8 @@ export const stringSetupSchema = z.object({
   exampleStrings: z.array(z.string()),
   gauge: z.string(),
   tension: z.union([z.string(), z.number()]).transform((val) => String(val)),
+  // One line on why this option is worth trying (alternatives).
+  why: z.string().max(240).optional(),
 });
 
 export const recommendationOutputSchema = z.object({
@@ -335,6 +389,8 @@ export const recommendationOutputSchema = z.object({
   explanation: z.string(),
   warnings: z.array(z.string()),
   confidenceReason: z.string(),
+  // "Show the working": each input that moved the pick, and what it changed.
+  factors: z.array(z.object({ factor: z.string().max(80), effect: z.string().max(200) })).max(8).optional(),
 });
 
 export type RecommendationOutput = z.infer<typeof recommendationOutputSchema>;
@@ -473,6 +529,9 @@ export const bookings = pgTable(
     stringJobId: integer("string_job_id"),
     rating: integer("rating"),
     source: text("source").default("app").notNull(), // app | reminder | sample | walk-in | profile
+    // Walk-ins get a private link so the customer can add the racket to their own 10IS bag.
+    claimCode: text("claim_code").unique(),
+    claimedAt: timestamp("claimed_at"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },
@@ -758,7 +817,7 @@ export const walkInInputSchema = bookingInputSchema
   .omit({ savedRacketId: true, shareHistory: true, recommendationRunId: true, sampleProgramId: true, affiliateCode: true, source: true })
   .extend({
     customerName: z.string().trim().min(1, "Customer name is required").max(80),
-    customerEmail: optionalText(160),
+    customerEmail: optionalText(160).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "That email doesn't look right"),
     customerPhone: optionalText(40),
     racketLabel: z.string().trim().min(1, "Which racket?").max(120),
     dropOffAt: z.coerce.date().optional(),

@@ -1,7 +1,10 @@
 import { reminderState, describeDaysLeft } from "@shared/reminders";
+import { emailConfig } from "./email/config";
+import { reminderEmail } from "./email/templates";
 import { storage } from "./storage";
 import { log } from "./log";
-import { escapeHtml, listUnsubscribeHeaders, mailer, recordEmailEvent, resendMail, unsubscribeUrl } from "./email";
+import { listUnsubscribeHeaders, mailer, recordEmailEvent, resendMail, unsubscribeUrl, type MailMessage, type MailSender } from "./email";
+export { escapeHtml } from "./email";
 
 /**
  * Emails players whose strings are due. Runs on a timer in production and can be
@@ -13,22 +16,12 @@ import { escapeHtml, listUnsubscribeHeaders, mailer, recordEmailEvent, resendMai
  * files work regardless.
  */
 
-export interface ReminderEmail {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  headers?: Record<string, string>;
-}
+export type { MailMessage as ReminderEmail, MailSender as Sender } from "./email";
+export const resendSender: MailSender = resendMail;
 
-export type Sender = (email: ReminderEmail) => Promise<void>;
-
-export const resendSender: Sender = resendMail;
-
-export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
+export async function runReminderJob(opts: { send?: MailSender; now?: Date } = {}) {
   const send = opts.send ?? mailer();
   const now = opts.now ?? new Date();
-  const appUrl = process.env.APP_URL ?? "https://10is.app";
   const users = await storage.getUsersWithEmailReminders();
   let due = 0;
   let sent = 0;
@@ -62,21 +55,37 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
     if (dueRackets.length === 0) continue;
     due += dueRackets.length;
 
-    const unsubscribe = unsubscribeUrl(user.email, "reminders");
-    const name = user.firstName ? `Hi ${user.firstName},` : "Hi,";
-    const lines = dueRackets.map(({ racket, state }) => `• ${racket.nickname} — ${describeDaysLeft(state.daysLeft)}`);
-    const email: ReminderEmail = {
+    const subject =
+      dueRackets.length === 1 ? `Time to restring ${dueRackets[0].racket.nickname}` : `${dueRackets.length} rackets are due a restring`;
+    const rendered = reminderEmail(
+      {
+        firstName: user.firstName?.trim() || null,
+        appUrl: emailConfig.appUrl,
+        postalAddress: emailConfig.postalAddress,
+        unsubscribe: { url: unsubscribeUrl(user.email, "reminders"), list: "reminders" },
+        due: dueRackets.map(({ racket, state, job }) => ({
+          id: racket.id,
+          name: racket.nickname,
+          detail: [racket.brand, racket.model].filter(Boolean).join(" ") || job?.mains || null,
+          status: state.status,
+          daysLeft: state.daysLeft,
+          freshness: state.freshness,
+          label: describeDaysLeft(state.daysLeft),
+          remindersOn: true,
+          strungAt: job?.strungAt ?? null,
+        })),
+      },
+      subject,
+    );
+    const email: MailMessage = {
       to: user.email,
-      subject:
-        dueRackets.length === 1 ? `Time to restring ${dueRackets[0].racket.nickname}` : `${dueRackets.length} rackets are due a restring`,
-      text: `${name}\n\nYour strings are due:\n${lines.join("\n")}\n\nFresh strings keep your feel consistent and protect your arm. When it's done, log it in 10IS: ${appUrl}/bag\n\nTurn these emails off any time: ${unsubscribe}`,
-      html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0E1411">
-<p>${escapeHtml(name)}</p><p>Your strings are due:</p>
-<ul>${dueRackets.map(({ racket, state }) => `<li><strong>${escapeHtml(racket.nickname)}</strong> — ${describeDaysLeft(state.daysLeft)}</li>`).join("")}</ul>
-<p>Fresh strings keep your feel consistent and protect your arm.</p>
-<p><a href="${appUrl}/bag" style="display:inline-block;background:#C8102E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Open my bag</a></p>
-<p style="color:#5E665F;font-size:12px">You're getting this because restring reminders are on. <a href="${unsubscribe}">Unsubscribe</a> · <a href="${appUrl}/account?tab=notifications">Email settings</a>.</p></div>`,
+      subject,
+      text: rendered.text,
+      html: rendered.html,
       headers: listUnsubscribeHeaders(user.email),
+      tags: [{ name: "category", value: "reminder" }],
+      // One key per set of strings: a retry after a crash can't send the same reminder twice.
+      idempotencyKey: `reminder/${user.id}/${dueRackets.map(({ racket, job }) => `${racket.id}-${job?.id ?? 0}`).join(".")}`,
     };
 
     if (!send) {

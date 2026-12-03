@@ -19,12 +19,41 @@ type Playstyle = NonNullable<OnboardingInputs["playstyle"]>;
 type Swing = NonNullable<OnboardingInputs["swingSpeed"]>;
 type Injury = NonNullable<OnboardingInputs["injuryRisk"]>;
 type Freq = NonNullable<OnboardingInputs["frequency"]>;
+type Experience = NonNullable<OnboardingInputs["experience"]>;
+type Spin = NonNullable<OnboardingInputs["spin"]>;
+type Feel = NonNullable<OnboardingInputs["feel"]>;
+type StringType = NonNullable<OnboardingInputs["preferredType"]>;
 
 const LEVELS = [
   { v: "beginner", label: "Beginner", hint: "Learning the strokes" },
   { v: "intermediate", label: "Intermediate", hint: "Consistent rallies, club matches" },
   { v: "advanced", label: "Advanced", hint: "Competitive league or tournaments" },
   { v: "professional", label: "Pro / elite", hint: "College, ITF, coaching" },
+];
+const EXPERIENCE: Array<{ v: Experience; label: string }> = [
+  { v: "<2", label: "Under 2 years" },
+  { v: "2-5", label: "2–5 years" },
+  { v: "5-10", label: "5–10 years" },
+  { v: "10+", label: "10+ years" },
+];
+const SPINS: Array<{ v: Spin; label: string; hint: string }> = [
+  { v: "flat", label: "Flat", hint: "Drives through the ball, low net clearance" },
+  { v: "moderate", label: "Some spin", hint: "Topspin when I need it" },
+  { v: "heavy", label: "Lots of spin", hint: "Heavy topspin on most shots" },
+  { v: "extreme", label: "Every ball, full whip", hint: "High, kicking balls from the baseline" },
+];
+const FEELS: Array<{ v: Feel; label: string; hint: string }> = [
+  { v: "crisp", label: "Crisp and firm", hint: "I want to feel the ball leave the strings" },
+  { v: "muted", label: "Soft and muted", hint: "Dampened, easy on the arm" },
+  { v: "lively", label: "Lively and powerful", hint: "Pocketing, easy depth" },
+  { v: "unsure", label: "Not sure", hint: "Pick for me" },
+];
+const STRING_TYPES: Array<{ v: StringType; label: string }> = [
+  { v: "poly", label: "Poly" },
+  { v: "hybrid", label: "Hybrid" },
+  { v: "multi", label: "Multifilament" },
+  { v: "gut", label: "Natural gut" },
+  { v: "unsure", label: "Not sure" },
 ];
 const PLAYSTYLES: Array<{ v: Playstyle; label: string; hint: string }> = [
   { v: "baseliner", label: "Baseliner", hint: "Heavy topspin from the back" },
@@ -51,16 +80,19 @@ const FREQS: Array<{ v: Freq; label: string }> = [
   { v: "5+", label: "5+ hours" },
 ];
 
-type StepId = "racket" | "level" | "playstyle" | "goals" | "swing" | "injury" | "frequency" | "history";
+type StepId = "racket" | "level" | "experience" | "playstyle" | "spin" | "goals" | "feel" | "swing" | "injury" | "frequency" | "history";
 const STEPS: Array<{ id: StepId; title: string; sub?: string }> = [
   { id: "racket", title: "Which racket are we stringing?", sub: "Frame specs change everything — stiffness, pattern, head size." },
   { id: "level", title: "How would you describe your level?" },
+  { id: "experience", title: "How long have you played?", sub: "Full polyester is hard on developing strokes, so this matters." },
   { id: "playstyle", title: "How do you like to play?" },
+  { id: "spin", title: "How much spin do you hit?", sub: "Two players can swing equally fast and still need different strings." },
   { id: "goals", title: "What do you want more of?", sub: "Pick up to three." },
+  { id: "feel", title: "How do you like strings to feel?" },
   { id: "swing", title: "How fast do you swing?" },
   { id: "injury", title: "Any arm trouble?", sub: "We'll protect your arm before anything else." },
   { id: "frequency", title: "How much do you play each week?" },
-  { id: "history", title: "What are you using now?", sub: "Optional — it helps us tune the tension." },
+  { id: "history", title: "What are you using now?", sub: "Optional, but it helps us tune the string and tension." },
 ];
 
 interface State {
@@ -69,7 +101,11 @@ interface State {
   savedRacketId: number | null;
   unknownRacket: boolean;
   level: string;
+  experience?: Experience;
   playstyle?: Playstyle;
+  spin?: Spin;
+  feel?: Feel;
+  preferredType?: StringType;
   goals: string[];
   swingSpeed?: Swing;
   injuryRisk?: Injury;
@@ -153,7 +189,11 @@ export default function Setup() {
         racketId: state.racketId,
         savedRacketId: state.savedRacketId,
         level: state.level || undefined,
+        experience: state.experience,
         playstyle: state.playstyle,
+        spin: state.spin,
+        feel: state.feel,
+        preferredType: state.preferredType,
         goals: state.goals.length ? state.goals : undefined,
         swingSpeed: state.swingSpeed,
         injuryRisk: state.injuryRisk ?? "none",
@@ -183,8 +223,14 @@ export default function Setup() {
         return !!state.racketId || !!state.savedRacketId || state.unknownRacket;
       case "level":
         return !!state.level;
+      case "experience":
+        return !!state.experience;
       case "playstyle":
         return !!state.playstyle;
+      case "spin":
+        return !!state.spin;
+      case "feel":
+        return !!state.feel;
       case "goals":
         return state.goals.length > 0;
       case "swing":
@@ -326,6 +372,30 @@ function StepBody({
           onPick={(v) => pickAndAdvance({ level: v })}
         />
       );
+    case "experience":
+      return (
+        <OptionList
+          options={EXPERIENCE.map((e) => ({ value: e.v, label: e.label }))}
+          value={state.experience}
+          onPick={(v) => pickAndAdvance({ experience: v as Experience })}
+        />
+      );
+    case "spin":
+      return (
+        <OptionList
+          options={SPINS.map((x) => ({ value: x.v, label: x.label, hint: x.hint }))}
+          value={state.spin}
+          onPick={(v) => pickAndAdvance({ spin: v as Spin })}
+        />
+      );
+    case "feel":
+      return (
+        <OptionList
+          options={FEELS.map((f) => ({ value: f.v, label: f.label, hint: f.hint }))}
+          value={state.feel}
+          onPick={(v) => pickAndAdvance({ feel: v as Feel })}
+        />
+      );
     case "playstyle":
       return (
         <OptionList
@@ -384,6 +454,24 @@ function StepBody({
     case "history":
       return (
         <div className="space-y-4">
+          <div>
+            <p className="mb-2.5 text-sm font-medium">String type you prefer</p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="String type you prefer">
+              {STRING_TYPES.map((t) => {
+                const on = state.preferredType === t.v;
+                return (
+                  <Chip
+                    key={t.v}
+                    selected={on}
+                    className="px-4 py-2.5"
+                    onClick={() => setState((s) => ({ ...s, preferredType: on ? undefined : t.v }))}
+                  >
+                    {t.label}
+                  </Chip>
+                );
+              })}
+            </div>
+          </div>
           <Field label="Current string" optional>
             <Input
               value={state.stringHistory}

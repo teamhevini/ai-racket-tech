@@ -1,0 +1,416 @@
+import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { db } from "../db";
+import { discountCodes, savedStringers, shops, users, type DiscountCode, type User } from "@shared/schema";
+import { log } from "../log";
+import { emailConfig, isDeliverable } from "./config";
+import { people, playerFacts, racketHealth, shopWeek, type Audience, type Person, type RacketHealth } from "./context";
+import { codeFor, shopLink, shopifyConfigured, syncCodes, type CodeStore } from "./discount";
+import { ledgerFor, recentlyMailed, recordSkip, retryable, sendOnce } from "./ledger";
+import { pause, type Sender } from "./send";
+import { listUnsubscribeHeaders, mailer, recordEmailEvent, unsubscribeUrl } from "../email";
+import * as T from "./templates";
+
+/**
+ * The 10IS email programme: a welcome series for new members and a weekly email.
+ *
+ * Runs every few minutes inside the server (and on POST /api/cron/emails). Each run
+ * works out what is due *now* from the database, so it's safe to run as often as you
+ * like, from as many places as you like: the ledger lets each email out exactly once.
+ */
+
+const DAY = 86_400_000;
+const HOUR = 3_600_000;
+
+export interface RunOpts {
+  send?: Sender | null;
+  now?: Date;
+  /** Shopify, or a stand-in in tests. null = codes aren't synced to a store. */
+  store?: CodeStore | null;
+  /** Who can receive mail. Defaults to skipping example.com and other dead addresses. */
+  deliverable?: (email: string) => boolean;
+  /** Gap between sends, to stay under Resend's rate limit. */
+  pauseMs?: number;
+  /** Shopify adds codes in the background; how long to wait between checks. */
+  codeWaitMs?: number;
+  /** Send the weekly email now even if it isn't the weekly slot (admin test runs). */
+  forceWeekly?: boolean;
+}
+
+function resolve(opts: RunOpts) {
+  const send = opts.send === undefined ? mailer() : opts.send;
+  return {
+    send,
+    now: opts.now ?? new Date(),
+    store: opts.store,
+    deliverable: opts.deliverable ?? isDeliverable,
+    pauseMs: opts.pauseMs ?? (opts.send === undefined && send ? 600 : 0),
+    codeWaitMs: opts.codeWaitMs,
+  };
+}
+
+// ─── Dates in the programme's time zone ─────────────────────────────────────
+
+function zoned(now: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: emailConfig.timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+    weekday: "short",
+  }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)!.value;
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  return { date: `${get("year")}-${get("month")}-${get("day")}`, hour: Number(get("hour")), weekday };
+}
+
+const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: emailConfig.timeZone, ...o }).format(d);
+
+/** Is it the weekly email's day and hour? The key names this week's send, e.g. "2026-12-03". */
+export function weeklySlot(now: Date) {
+  const z = zoned(now);
+  return {
+    due: z.weekday === emailConfig.weeklyDay && z.hour >= emailConfig.weeklyHour,
+    key: z.date,
+    tag: `Weekly · ${fmt(now, { weekday: "short", day: "numeric", month: "short" })}`,
+  };
+}
+
+// ─── Welcome series ─────────────────────────────────────────────────────────
+
+export interface WelcomeStep {
+  id: string;
+  /** Days after signing up. */
+  day: number;
+  /** How long after its day the step may still go out (e.g. the server was down). After that it's dropped. */
+  graceDays: number;
+}
+
+export const WELCOME_STEPS: Record<Exclude<Audience, "none">, WelcomeStep[]> = {
+  player: [
+    { id: "player-welcome", day: 0, graceDays: 3 },
+    { id: "player-add-racket", day: 2, graceDays: 2 },
+    { id: "player-reminders", day: 5, graceDays: 2 },
+    { id: "player-stringer", day: 11, graceDays: 3 },
+  ],
+  stringer: [
+    { id: "stringer-welcome", day: 0, graceDays: 3 },
+    { id: "stringer-share-link", day: 2, graceDays: 2 },
+    { id: "stringer-walk-ins", day: 5, graceDays: 2 },
+    { id: "stringer-own-bag", day: 11, graceDays: 3 },
+  ],
+};
+
+/** If an existing customer reaches a step having already done what it asks, we don't send it. */
+const SERIES_DAYS = 16;
+/** A new stringer's code is usually live in seconds; if the store is slow, wait this long before sending without it. */
+const CODE_WAIT = HOUR;
+/** At most one marketing email per person per day. */
+const SPACING = 20 * HOUR;
+
+/** The step a person should get now, if any. Earlier steps that were missed are dropped, not bunched up. */
+export function dueStep(
+  audience: Exclude<Audience, "none">,
+  joinedAt: Date,
+  now: Date,
+  handled: Set<string>,
+): WelcomeStep | null {
+  for (const step of WELCOME_STEPS[audience]) {
+    const due = joinedAt.getTime() + step.day * DAY;
+    if (now.getTime() < due) return null;
+    if (now.getTime() >= due + step.graceDays * DAY) continue;
+    if (!handled.has(step.id)) return step;
+  }
+  return null;
+}
+
+/** A step's id in both series (step N for players is step N for stringers). */
+export function sameStep(id: string): string[] {
+  for (const steps of Object.values(WELCOME_STEPS)) {
+    const i = steps.findIndex((s) => s.id === id);
+    if (i >= 0) return [WELCOME_STEPS.player[i].id, WELCOME_STEPS.stringer[i].id];
+  }
+  return [id];
+}
+
+const welcomeKey = (userId: number, step: string) => `welcome/${userId}/${step}`;
+
+function common(user: User, list: "marketing" | "reminders") {
+  return {
+    firstName: user.firstName?.trim() || null,
+    appUrl: emailConfig.appUrl,
+    postalAddress: emailConfig.postalAddress,
+    unsubscribe: { url: unsubscribeUrl(user.email, list), list },
+  };
+}
+
+async function renderWelcome(step: WelcomeStep, person: Person, code: DiscountCode | null, now: Date): Promise<{ email: T.Rendered } | { skip: string }> {
+  const { user, shop } = person;
+  const data = {
+    ...common(user, "marketing"),
+    joined: fmt(user.createdAt ?? new Date(), { day: "numeric", month: "long" }),
+    code:
+      code && code.status === "live"
+        ? { code: code.code, percent: emailConfig.discountPercent, href: shopLink(code.code, step.id.endsWith("welcome") ? "10is-welcome" : "10is-welcome-reminder") }
+        : null,
+  };
+  const shopInfo = shop ? { name: shop.name, slug: shop.slug } : null;
+  switch (step.id) {
+    case "player-welcome":
+      return { email: T.playerWelcome(data) };
+    case "player-add-racket": {
+      const facts = await playerFacts(user);
+      if (facts.racketCount > 0) return { skip: "already added a racket" };
+      return { email: T.playerAddRacket(data) };
+    }
+    case "player-reminders": {
+      const facts = await playerFacts(user);
+      if (facts.hasJob && facts.remindersOn) return { skip: "reminders already set up" };
+      return { email: T.playerReminders({ ...data, facts }) };
+    }
+    case "player-stringer": {
+      const facts = await playerFacts(user);
+      if (facts.bookings > 0) return { skip: "already booked through 10IS" };
+      return { email: T.playerStringer({ ...data, facts }) };
+    }
+    case "stringer-welcome":
+      return { email: T.stringerWelcome({ ...data, shop: shopInfo }) };
+    case "stringer-share-link":
+      return { email: T.stringerShareLink({ ...data, shop: shopInfo }) };
+    case "stringer-walk-ins": {
+      if (shop && (await shopWeek(shop, now)).walkIns > 0) return { skip: "already logging walk-ins" };
+      return { email: T.stringerWalkIns({ ...data, shop: shopInfo }) };
+    }
+    case "stringer-own-bag": {
+      const facts = await playerFacts(user);
+      if (facts.racketCount > 0 && facts.hasJob && facts.remindersOn) return { skip: "own bag already set up" };
+      return { email: T.stringerOwnBag({ ...data, shop: shopInfo, facts }) };
+    }
+  }
+  return { skip: `unknown step ${step.id}` };
+}
+
+export async function runWelcomeSeries(opts: RunOpts = {}) {
+  const o = resolve(opts);
+  const since = new Date(Math.max(emailConfig.programStart.getTime(), o.now.getTime() - SERIES_DAYS * DAY));
+  const recent = await db
+    .select()
+    .from(users)
+    // Only people who asked for tips (the sign-up box) and haven't unsubscribed from everything.
+    .where(and(eq(users.emailMarketing, true), isNull(users.unsubscribedAt), gte(users.createdAt, since), lte(users.createdAt, o.now)));
+  const list = (await people(recent.filter((u) => o.deliverable(u.email)))).filter((p) => p.audience !== "none");
+  const result = { candidates: 0, sent: 0, skipped: 0, failed: 0, waitingForCode: 0, dryRun: !o.send };
+  if (!list.length) return result;
+
+  const ids = list.map((p) => p.user.id);
+  const ledger = await ledgerFor(ids, ["welcome"]);
+  const handled = new Map<number, Set<string>>();
+  for (const row of ledger) {
+    if (retryable(row, o.now)) continue;
+    if (!handled.has(row.userId)) handled.set(row.userId, new Set());
+    // A step counts as done for both series: someone who opens a shop a minute after a player
+    // welcome must not get the stringer welcome as well.
+    for (const id of sameStep(row.template)) handled.get(row.userId)!.add(id);
+  }
+  const mailedRecently = await recentlyMailed(ids, new Date(o.now.getTime() - SPACING));
+
+  const due: Array<{ person: Person; step: WelcomeStep }> = [];
+  for (const person of list) {
+    const step = dueStep(person.audience as "player" | "stringer", person.user.createdAt!, o.now, handled.get(person.user.id) ?? new Set());
+    if (!step) continue;
+    if (step.day > 0 && mailedRecently.has(person.user.id)) continue;
+    due.push({ person, step });
+  }
+  result.candidates = due.length;
+  if (!due.length) return result;
+
+  // Every new member gets their own hevini.com code; push new ones to the store before emailing them.
+  const codes = new Map<number, DiscountCode>();
+  for (const { person, step } of due) {
+    if (step.day === 0) await codeFor(person.user.id, person.audience as "player" | "stringer", o.now);
+  }
+  await syncCodes({ store: o.store, now: o.now, waitMs: o.codeWaitMs });
+  const rows = await db.select().from(discountCodes).where(inArray(discountCodes.userId, ids));
+  for (const r of rows) codes.set(r.userId!, r);
+  const storeOn = o.store === undefined ? shopifyConfigured() : !!o.store;
+
+  for (const { person, step } of due) {
+    const user = person.user;
+    const code = codes.get(user.id) ?? null;
+    if (step.day === 0 && storeOn && code?.status !== "live" && o.now.getTime() - user.createdAt!.getTime() < CODE_WAIT) {
+      result.waitingForCode++;
+      continue;
+    }
+    const meta = { userId: user.id, kind: "welcome", template: step.id, dedupeKey: welcomeKey(user.id, step.id), now: o.now };
+    const out = await renderWelcome(step, person, code, o.now);
+    if ("skip" in out) {
+      if (o.send) await recordSkip({ ...meta, reason: out.skip });
+      result.skipped++;
+      continue;
+    }
+    if (!o.send) {
+      log(`would send ${step.id} to user ${user.id} (RESEND_API_KEY not set)`, "email");
+      continue;
+    }
+    const status = await sendOnce(o.send, meta, {
+      to: user.email,
+      subject: out.email.subject,
+      html: out.email.html,
+      text: out.email.text,
+      headers: listUnsubscribeHeaders(user.email),
+      tags: [
+        { name: "category", value: "welcome" },
+        { name: "step", value: step.id },
+      ],
+    });
+    if (status === "sent") {
+      result.sent++;
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "sent", category: "marketing", source: step.id, at: o.now });
+    }
+    if (status === "failed") result.failed++;
+    await pause(o.pauseMs);
+  }
+  return result;
+}
+
+// ─── Weekly email ───────────────────────────────────────────────────────────
+
+/** Only rackets with reminders on, due within two weeks or overdue by up to eight (older than that, it's likely retired). */
+export function worthMentioning(r: RacketHealth) {
+  return r.remindersOn && r.daysLeft !== null && r.daysLeft <= 14 && r.daysLeft >= -56;
+}
+
+const weeklyKey = (userId: number, slot: string) => `weekly/${userId}/${slot}`;
+
+async function favouriteStringer(userId: number) {
+  const rows = await db
+    .select({ name: savedStringers.stringerName, slug: shops.slug })
+    .from(savedStringers)
+    .leftJoin(shops, eq(shops.id, savedStringers.shopId))
+    .where(eq(savedStringers.userId, userId))
+    .orderBy(savedStringers.createdAt);
+  const onTenis = rows.find((r) => r.slug);
+  const pick = onTenis ?? rows[0];
+  return pick ? { name: onTenis ? pick.name : pick.name, slug: pick.slug ?? null } : null;
+}
+
+/** Build this week's email for one person, or say why there's nothing worth sending. */
+export async function buildWeekly(person: Person, now: Date, slot: { key: string; tag: string }): Promise<{ email: T.Rendered } | { skip: string }> {
+  const { user, shop } = person;
+  const base = { ...common(user, "marketing"), tag: slot.tag, weekKey: slot.key };
+  const rackets = await racketHealth(user.id, now);
+  const due = rackets.filter(worthMentioning).sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
+
+  if (person.audience === "stringer" && shop) {
+    const week = await shopWeek(shop, now);
+    const busy = week.newBookings + week.finished + week.inQueue + week.customersDue > 0;
+    if (!busy && !due.length) return { skip: "quiet week, nothing due" };
+    return {
+      email: T.stringerWeekly({ ...base, shop: { name: shop.name, slug: shop.slug, plan: shop.plan }, week, own: { rackets, due } }),
+    };
+  }
+  if (!due.length) return { skip: rackets.length ? "no strings due within two weeks" : "no rackets" };
+  return { email: T.playerWeekly({ ...base, rackets, due, stringer: await favouriteStringer(user.id) }) };
+}
+
+export async function runWeeklyEmail(opts: RunOpts = {}) {
+  const o = resolve(opts);
+  const slot = weeklySlot(o.now);
+  const result = { slot: slot.key, due: slot.due || !!opts.forceWeekly, checked: 0, sent: 0, skipped: 0, failed: 0, dryRun: !o.send };
+  if (!result.due) return result;
+
+  // New members are in their welcome week; give them a few days before the weekly starts.
+  const all = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.emailMarketing, true), isNull(users.unsubscribedAt), lte(users.createdAt, new Date(o.now.getTime() - 3 * DAY))));
+  const list = (await people(all.filter((u) => o.deliverable(u.email)))).filter((p) => p.audience !== "none");
+  if (!list.length) return result;
+  const ids = list.map((p) => p.user.id);
+  const ledger = await ledgerFor(ids, ["weekly"]);
+  const handled = new Set(
+    ledger.filter((r) => r.dedupeKey.endsWith(`/${slot.key}`) && !retryable(r, o.now)).map((r) => r.userId),
+  );
+  const mailedRecently = await recentlyMailed(ids, new Date(o.now.getTime() - SPACING));
+
+  for (const person of list) {
+    const user = person.user;
+    if (handled.has(user.id)) continue;
+    result.checked++;
+    const meta = { userId: user.id, kind: "weekly", template: person.audience === "stringer" && person.shop ? "stringer-weekly" : "player-weekly", dedupeKey: weeklyKey(user.id, slot.key), now: o.now };
+    if (mailedRecently.has(user.id)) {
+      if (o.send) await recordSkip({ ...meta, reason: "had another 10IS email in the last day" });
+      result.skipped++;
+      continue;
+    }
+    const out = await buildWeekly(person, o.now, slot);
+    if ("skip" in out) {
+      if (o.send) await recordSkip({ ...meta, reason: out.skip });
+      result.skipped++;
+      continue;
+    }
+    if (!o.send) {
+      log(`would send ${meta.template} to user ${user.id} (RESEND_API_KEY not set)`, "email");
+      continue;
+    }
+    const status = await sendOnce(o.send, meta, {
+      to: user.email,
+      subject: out.email.subject,
+      html: out.email.html,
+      text: out.email.text,
+      headers: listUnsubscribeHeaders(user.email),
+      tags: [{ name: "category", value: "weekly" }],
+    });
+    if (status === "sent") {
+      result.sent++;
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "sent", category: "marketing", source: meta.template, at: o.now });
+    }
+    if (status === "failed") result.failed++;
+    await pause(o.pauseMs);
+  }
+  return result;
+}
+
+// ─── Schedule ───────────────────────────────────────────────────────────────
+
+let running: Promise<unknown> | null = null;
+
+/** One full pass: welcome series, then the weekly email. Overlapping calls share the same run. */
+export function runEmailProgram(opts: RunOpts = {}) {
+  if (running) return running as Promise<Awaited<ReturnType<typeof runAll>>>;
+  const p = runAll(opts).finally(() => {
+    running = null;
+  });
+  running = p;
+  return p;
+}
+
+async function runAll(opts: RunOpts) {
+  // A switch to pause the welcome series and weekly email without touching reminders or booking emails.
+  if (process.env.EMAIL_PROGRAM_PAUSED === "1") return { paused: true as const };
+  const welcome = await runWelcomeSeries(opts);
+  const weekly = await runWeeklyEmail(opts);
+  return { welcome, weekly };
+}
+
+const TICK = 5 * 60_000;
+
+export function startEmailSchedule() {
+  const tick = () => runEmailProgram().catch((err) => console.error("[email] programme run failed:", err));
+  setTimeout(tick, 90_000).unref();
+  setInterval(tick, TICK).unref();
+}
+
+let kickTimer: NodeJS.Timeout | null = null;
+
+/** Called right after a signup so the welcome email lands within a minute, not at the next tick. */
+export function kickEmailProgram() {
+  if (process.env.NODE_ENV !== "production" || kickTimer) return;
+  // A short wait lets a new stringer's shop exist first, so they get the stringer welcome.
+  kickTimer = setTimeout(() => {
+    kickTimer = null;
+    runEmailProgram().catch((err) => console.error("[email] programme run failed:", err));
+  }, 45_000);
+  kickTimer.unref();
+}

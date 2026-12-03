@@ -1,9 +1,10 @@
 import crypto from "crypto";
 import { emailEvents } from "@shared/schema";
 import { db } from "./db";
+import { resendSender, type OutgoingEmail as OutgoingMessage, type Sender } from "./email/send";
 
 /**
- * Shared mail helper: sends through Resend when RESEND_API_KEY is set, records every
+ * Shared mail helper: sends through Resend (from contact@hevini.com) when RESEND_API_KEY is set, records every
  * send in email_events, and signs the unsubscribe links every non-transactional
  * email carries (RFC 8058 one-click headers included).
  */
@@ -12,30 +13,12 @@ export type EmailCategory = "transactional" | "reminders" | "marketing";
 export type PrefCategory = "marketing" | "reminders" | "all";
 export const PREF_CATEGORIES: PrefCategory[] = ["marketing", "reminders", "all"];
 
-export interface MailMessage {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  headers?: Record<string, string>;
-}
-export type MailSender = (email: MailMessage) => Promise<void>;
+/** One message. Idempotency keys and tags pass through to Resend. */
+export type MailMessage = OutgoingMessage;
+export type MailSender = Sender;
 
-export const resendMail: MailSender = async (email) => {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.REMINDER_FROM_EMAIL ?? "10IS <reminders@10is.app>",
-      to: email.to,
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
-      ...(email.headers && Object.keys(email.headers).length ? { headers: email.headers } : {}),
-    }),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
-};
+/** Every email goes out as "10IS by Hevini <contact@hevini.com>", replies to contact@hevini.com. */
+export const resendMail: MailSender = resendSender;
 
 let testSender: MailSender | null = null;
 /** Tests capture outgoing mail here instead of calling Resend. Pass null to reset. */

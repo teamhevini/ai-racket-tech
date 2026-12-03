@@ -36,6 +36,13 @@
       "when": 1796062675866,
       "tag": "0004_command_centre",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796273746312,
+      "tag": "0005_square_otto_octavius",
+      "breakpoints": true
     }
   ]
 }

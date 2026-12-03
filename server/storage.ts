@@ -27,7 +27,7 @@ import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 
 type SavedRacketData = Partial<Omit<SavedRacket, "id" | "userId" | "createdAt">> & { nickname?: string };
 type SavedStringerData = Partial<Omit<SavedStringer, "id" | "userId" | "createdAt">> & { stringerName?: string };
-type StringJobData = Omit<StringJob, "id" | "userId" | "savedRacketId" | "createdAt" | "bookingId" | "stringId"> & Partial<Pick<StringJob, "bookingId" | "stringId">>;
+type StringJobData = Omit<StringJob, "id" | "userId" | "savedRacketId" | "createdAt" | "bookingId" | "stringId" | "feel"> & Partial<Pick<StringJob, "bookingId" | "stringId" | "feel">>;
 
 const featuredFirst = sql`(${rackets.brand} = 'Hevini') DESC, ${rackets.brand}, ${rackets.model}`;
 
@@ -130,7 +130,7 @@ export const storage = {
     return db.select().from(users).orderBy(desc(users.createdAt));
   },
 
-  async createUser(data: { email: string; passwordHash: string; firstName?: string; lastName?: string }): Promise<User> {
+  async createUser(data: { email: string; passwordHash: string; firstName?: string; lastName?: string; signupIntent?: string | null }): Promise<User> {
     const [row] = await db
       .insert(users)
       .values({ ...data, email: data.email.toLowerCase() })

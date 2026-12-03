@@ -23,11 +23,12 @@ import { UpgradeCard } from "@/components/UpgradeCard";
 import { JobForm } from "@/features/JobForm";
 import { RacketForm } from "@/features/RacketForm";
 import { BookRestringButton } from "@/features/market/BookRestring";
-import { useDeleteJob, useDeleteRacket, useRacket, useSaveRacket } from "@/hooks/use-bag";
+import { useDeleteJob, useDeleteRacket, useRacket, useSaveJob, useSaveRacket } from "@/hooks/use-bag";
 import { useMe } from "@/hooks/use-me";
 import { formatDate, money, racketName, setupLabel, tensionLabel } from "@/lib/format";
 import type { RacketDetail as Detail } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import type { JobFeel } from "@shared/schema";
 
 type HistoryEntry = Detail["history"][number];
 
@@ -189,6 +190,8 @@ export default function RacketDetail() {
           )}
         </div>
       </section>
+
+      {latest && <FeelCheckIn job={latest} />}
 
       {/* Reminder settings */}
       <Card className="mt-4 p-5">
@@ -363,6 +366,7 @@ function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit:
           </Badge>
         )}
         {entry.price != null && <Badge>{money(entry.price)}</Badge>}
+        {entry.feel && <Badge tone={entry.feel === "just_right" ? "grass" : "clay"}>{FEEL_LABEL[entry.feel as JobFeel]}</Badge>}
         {entry.rating != null && (
           <Badge tone="ball">
             <Star className="size-3 fill-current" /> {entry.rating}/5
@@ -378,5 +382,71 @@ function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit:
       </div>
       {entry.notes && <p className="mt-3 text-sm leading-relaxed text-muted">{entry.notes}</p>}
     </div>
+  );
+}
+
+const FEEL_LABEL: Record<JobFeel, string> = {
+  too_firm: "Felt too firm",
+  just_right: "Felt just right",
+  too_soft: "Felt too soft",
+};
+
+const DAY = 86_400_000;
+
+/**
+ * A week or so after stringing, ask how the strings play. The answer feeds the
+ * next setup for this racket (softer, firmer, or the same again).
+ */
+function FeelCheckIn({ job }: { job: { id: number; strungAt: string; feel: string | null; mains: string | null } }) {
+  const save = useSaveJob();
+  const skipKey = `10is:feel-skip:${job.id}`;
+  const [skipped, setSkipped] = React.useState(() => {
+    try {
+      // "Not yet" snoozes the question for five days rather than hiding it for good.
+      return Date.now() - Number(localStorage.getItem(skipKey) ?? 0) < 5 * DAY;
+    } catch {
+      return false;
+    }
+  });
+  const days = (Date.now() - new Date(job.strungAt).getTime()) / DAY;
+  if (job.feel || skipped || days < 3 || days > 60) return null;
+
+  async function answer(feel: JobFeel) {
+    try {
+      await save.mutateAsync({ jobId: job.id, data: { feel } });
+      toast.success("Thanks, noted", {
+        description: feel === "just_right" ? "Your next setup will keep what's working." : "Your next setup for this racket will adjust for it.",
+      });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }
+
+  return (
+    <Card className="mt-4 p-5">
+      <p className="font-semibold">{job.mains ? `How's your ${job.mains} playing?` : "How are these strings playing?"}</p>
+      <p className="mt-1 text-sm text-muted">One tap. We use it to tune your next setup for this racket.</p>
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {(["too_firm", "just_right", "too_soft"] as const).map((f) => (
+          <Button key={f} variant={f === "just_right" ? "primary" : "secondary"} size="sm" disabled={save.isPending} onClick={() => answer(f)}>
+            {f === "too_firm" ? "Too firm" : f === "just_right" ? "Just right" : "Too soft"}
+          </Button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="mt-3 text-sm text-muted underline-offset-4 hover:underline"
+        onClick={() => {
+          try {
+            localStorage.setItem(skipKey, String(Date.now()));
+          } catch {
+            /* private mode: hide for this visit only */
+          }
+          setSkipped(true);
+        }}
+      >
+        Haven't played on them yet
+      </button>
+    </Card>
   );
 }

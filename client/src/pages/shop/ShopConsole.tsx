@@ -1,7 +1,7 @@
 import { InstallApp } from "@/components/InstallApp";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Redirect, useParams } from "wouter";
-import { Store } from "lucide-react";
+import { BellRing, Store } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, Skeleton } from "@/components/ui/surface";
@@ -121,6 +121,8 @@ export default function ShopConsole() {
         </ul>
       </nav>
 
+      {tab.key === "queue" && q.data.growth && <Growth {...q.data.growth} />}
+
       {/* No transform on the queue wrapper: it would trap the fixed walk-in button. */}
       <div key={tabKey} className={tabKey === "queue" ? undefined : "animate-fade-up"}>
         {tabKey === "queue" && <Queue />}
@@ -130,5 +132,35 @@ export default function ShopConsole() {
         {tabKey === "billing" && <Billing data={q.data} />}
       </div>
     </Page>
+  );
+}
+
+/** What 10IS is bringing back to this shop: the answer to "why would I use this?" */
+function Growth({ linkedCustomers, remindersThisMonth, notLinked }: NonNullable<ShopMe["growth"]>) {
+  if (!linkedCustomers && !remindersThisMonth && !notLinked) return null;
+  const items: Array<[number, string]> = [
+    [remindersThisMonth, remindersThisMonth === 1 ? "booking from a 10IS reminder this month" : "bookings from 10IS reminders this month"],
+    [linkedCustomers, linkedCustomers === 1 ? "walk-in customer on 10IS" : "walk-in customers on 10IS"],
+  ];
+  return (
+    <section aria-label="Customers coming back through 10IS" className="mb-5 rounded-2xl bg-grass/10 p-4 ring-1 ring-grass/25">
+      <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <BellRing className="size-4 text-grass" /> Coming back through 10IS
+      </p>
+      <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+        {items.map(([n, label]) => (
+          <div key={label} className="flex items-baseline gap-1.5">
+            <dt className="sr-only">{label}</dt>
+            <dd className="font-mono text-2xl font-bold tabular">{n}</dd>
+            <span className="text-sm text-muted">{label}</span>
+          </div>
+        ))}
+      </dl>
+      {notLinked > 0 && (
+        <p className="mt-2 text-sm text-muted">
+          {notLinked} walk-in {notLinked === 1 ? "job isn't" : "jobs aren't"} linked yet. Open one and send the customer their racket link.
+        </p>
+      )}
+    </section>
   );
 }
