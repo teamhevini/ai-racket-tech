@@ -29,6 +29,27 @@
       "when": 1795643936772,
       "tag": "0003_mean_raider",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796167944411,
+      "tag": "0004_silent_callisto",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796204835376,
+      "tag": "0005_tough_iron_lad",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796205268374,
+      "tag": "0006_wild_spot",
+      "breakpoints": true
     }
   ]
 }

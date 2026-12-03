@@ -3,7 +3,7 @@ import { z } from "zod";
 import { insertFeedbackSchema, onboardingInputsSchema } from "@shared/schema";
 import { asyncHandler, loadUser, rateLimit } from "../auth";
 import { storage } from "../storage";
-import { confidenceFor, generateRecommendation } from "../recommend-engine";
+import { confidenceFor, generateRecommendation, type LastSetup } from "../recommend-engine";
 import { parseBody, parseId } from "./util";
 import { recordRecommendationSignals } from "../b2b";
 
@@ -47,12 +47,18 @@ recommendRouter.post(
     const user = req.user;
     const racket = input.racketId ? await storage.getRacket(input.racketId) : undefined;
     let savedRacketId: number | null = null;
+    let last: LastSetup | null = null;
     if (input.savedRacketId && user) {
       const saved = await storage.getSavedRacket(input.savedRacketId, user.id);
-      if (saved) savedRacketId = saved.id;
+      if (saved) {
+        savedRacketId = saved.id;
+        // How the last set on this racket played: the most useful signal we have.
+        const [job] = await storage.getStringJobsForRacket(saved.id, user.id);
+        if (job) last = { mains: job.mains, crosses: job.crosses, tensionMains: job.tensionMains, tensionCrosses: job.tensionCrosses, feel: (job.feel as LastSetup["feel"]) ?? null };
+      }
     }
     const confidence = confidenceFor(input);
-    const { output, fallback } = await generateRecommendation(input, racket);
+    const { output, fallback } = await generateRecommendation(input, racket, last);
     const run = await storage.createRecommendationRun({
       racketId: racket?.id ?? null,
       racketLabel: racket ? `${racket.brand} ${racket.model}` : null,

@@ -1,4 +1,8 @@
 import { reminderState, describeDaysLeft } from "@shared/reminders";
+import { defaultSender, type OutgoingEmail, type Sender } from "./email/send";
+import { emailConfig } from "./email/config";
+import { reminderEmail } from "./email/templates";
+import { unsubscribeHeaders, unsubscribeUrl } from "./email/tokens";
 import { storage } from "./storage";
 import { log } from "./log";
 
@@ -12,34 +16,11 @@ import { log } from "./log";
  * files work regardless.
  */
 
-export interface ReminderEmail {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-}
-
-export type Sender = (email: ReminderEmail) => Promise<void>;
-
-export const resendSender: Sender = async (email) => {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.REMINDER_FROM_EMAIL ?? "10IS <reminders@10is.app>",
-      to: email.to,
-      subject: email.subject,
-      text: email.text,
-      html: email.html,
-    }),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
-};
-
+export type { OutgoingEmail as ReminderEmail, Sender } from "./email/send";
+export { resendSender } from "./email/send";
 export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
-  const send = opts.send ?? (process.env.RESEND_API_KEY ? resendSender : null);
+  const send = opts.send ?? defaultSender();
   const now = opts.now ?? new Date();
-  const appUrl = process.env.APP_URL ?? "https://10is.app";
   const users = await storage.getUsersWithEmailReminders();
   let due = 0;
   let sent = 0;
@@ -71,19 +52,37 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
     if (dueRackets.length === 0) continue;
     due += dueRackets.length;
 
-    const name = user.firstName ? `Hi ${user.firstName},` : "Hi,";
-    const lines = dueRackets.map(({ racket, state }) => `• ${racket.nickname} — ${describeDaysLeft(state.daysLeft)}`);
-    const email: ReminderEmail = {
+    const subject =
+      dueRackets.length === 1 ? `Time to restring ${dueRackets[0].racket.nickname}` : `${dueRackets.length} rackets are due a restring`;
+    const rendered = reminderEmail(
+      {
+        firstName: user.firstName?.trim() || null,
+        appUrl: emailConfig.appUrl,
+        postalAddress: emailConfig.postalAddress,
+        unsubscribe: { url: unsubscribeUrl(user.id, "reminders"), list: "reminders" },
+        due: dueRackets.map(({ racket, state, job }) => ({
+          id: racket.id,
+          name: racket.nickname,
+          detail: [racket.brand, racket.model].filter(Boolean).join(" ") || job?.mains || null,
+          status: state.status,
+          daysLeft: state.daysLeft,
+          freshness: state.freshness,
+          label: describeDaysLeft(state.daysLeft),
+          remindersOn: true,
+          strungAt: job?.strungAt ?? null,
+        })),
+      },
+      subject,
+    );
+    const email: OutgoingEmail = {
       to: user.email,
-      subject:
-        dueRackets.length === 1 ? `Time to restring ${dueRackets[0].racket.nickname}` : `${dueRackets.length} rackets are due a restring`,
-      text: `${name}\n\nYour strings are due:\n${lines.join("\n")}\n\nFresh strings keep your feel consistent and protect your arm. When it's done, log it in 10IS: ${appUrl}/bag\n\nTurn these emails off any time: ${appUrl}/account?tab=notifications`,
-      html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0E1411">
-<p>${escapeHtml(name)}</p><p>Your strings are due:</p>
-<ul>${dueRackets.map(({ racket, state }) => `<li><strong>${escapeHtml(racket.nickname)}</strong> — ${describeDaysLeft(state.daysLeft)}</li>`).join("")}</ul>
-<p>Fresh strings keep your feel consistent and protect your arm.</p>
-<p><a href="${appUrl}/bag" style="display:inline-block;background:#C8102E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Open my bag</a></p>
-<p style="color:#5E665F;font-size:12px">You're getting this because restring reminders are on. <a href="${appUrl}/account?tab=notifications">Turn them off</a>.</p></div>`,
+      subject,
+      text: rendered.text,
+      html: rendered.html,
+      headers: unsubscribeHeaders(user.id, "reminders"),
+      tags: [{ name: "category", value: "reminder" }],
+      // One key per set of strings: a retry after a crash can't send the same reminder twice.
+      idempotencyKey: `reminder/${user.id}/${dueRackets.map(({ racket, job }) => `${racket.id}-${job?.id ?? 0}`).join(".")}`,
     };
 
     if (!send) {
@@ -103,7 +102,7 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
   return { checkedUsers: users.length, dueRackets: due, emailsSent: sent };
 }
 
-function escapeHtml(s: string) {
+export function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 

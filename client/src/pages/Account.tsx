@@ -242,6 +242,16 @@ function NotificationsTab({ profile }: { profile: Profile }) {
     },
   });
 
+  const prefs = useMutation({
+    mutationFn: (patch: Partial<Pick<Profile, "onboardingEmails" | "weeklyEmails">>) => api("PATCH", "/api/account/email-preferences", patch),
+    onMutate: (patch) => qc.setQueryData<Profile>(profileKey, (p) => (p ? { ...p, ...patch } : p)),
+    onSuccess: () => toast.success("Email settings saved"),
+    onError: (e) => {
+      toast.error(errMsg(e));
+      qc.invalidateQueries({ queryKey: profileKey });
+    },
+  });
+
   return (
     <div className="space-y-4">
       <Section title="Restring reminders" description="Every racket in your bag has its own schedule, based on how much you play and what you strung it with.">
@@ -251,6 +261,22 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           label="Email me when strings are due"
           description={`Sent to ${profile.email}. One email per set of strings — never spam.`}
         />
+      </Section>
+      <Section title="Emails from 10IS" description="From contact@hevini.com. Every one has a one-tap unsubscribe at the bottom.">
+        <div className="space-y-4">
+          <Switch
+            checked={profile.weeklyEmails}
+            onCheckedChange={(v) => prefs.mutate({ weeklyEmails: v })}
+            label="Weekly string check"
+            description="Once a week: your string health and what's due. Skipped when there's nothing worth saying."
+          />
+          <Switch
+            checked={profile.onboardingEmails}
+            onCheckedChange={(v) => prefs.mutate({ onboardingEmails: v })}
+            label="Getting-started tips"
+            description="A few short emails in your first two weeks to help you set up."
+          />
+        </div>
       </Section>
       <Card className="divide-y divide-line">
         {[

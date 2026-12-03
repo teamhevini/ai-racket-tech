@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Gauge, History, Lock, Mail, MonitorPlay, Phone, ShieldOff, Sparkles, Zap } from "lucide-react";
+import { BellRing, Check, Copy, Gauge, History, Lock, Mail, MessageSquare, MonitorPlay, Phone, Send, ShieldOff, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Textarea, UnitInput } from "@/components/ui/field";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
@@ -98,9 +98,15 @@ export function JobSheet({ id, onClose, onMachine }: { id: number | null; onClos
                 {!b.customerPhone && !b.customerEmail && <p className="text-sm text-muted">No contact details on this job.</p>}
               </div>
               <p className="mt-2 text-xs text-muted">
-                {b.playerUserId ? "Booked through the 10IS app — status changes reach them automatically." : "Walk-in customer."}
+                {b.source === "walk-in"
+                  ? b.playerUserId
+                    ? "Walk-in who added this racket to 10IS. Status changes reach them automatically."
+                    : "Walk-in customer."
+                  : "Booked through the 10IS app. Status changes reach them automatically."}
               </p>
             </section>
+
+            {d.claim && <ClaimLink claim={d.claim} booking={b} />}
 
             <Timeline booking={b} />
             <HistorySection detail={d} />
@@ -306,6 +312,59 @@ function HistorySection({ detail }: { detail: JobDetail }) {
           <Lock className="size-3.5" /> Full history appears here when an app player shares it.
         </p>
       )}
+    </section>
+  );
+}
+
+/** Walk-ins: send the customer a link that puts this racket in their 10IS bag, so reminders bring them back here. */
+function ClaimLink({ claim, booking }: { claim: NonNullable<JobDetail["claim"]>; booking: Booking }) {
+  const [copied, setCopied] = React.useState(false);
+  if (claim.claimed) {
+    return (
+      <p className="flex items-center gap-2 rounded-2xl bg-grass/10 px-4 py-3 text-sm">
+        <BellRing className="size-4 shrink-0 text-grass" /> On 10IS: {booking.customerName.split(" ")[0]} gets a reminder when it's due, and rebooking comes back to you.
+      </p>
+    );
+  }
+  const first = booking.customerName.split(" ")[0];
+  const canShare = typeof navigator !== "undefined" && !!navigator.share;
+  const sms = booking.customerPhone ? `sms:${booking.customerPhone.replace(/[^\d+]/g, "")}?&body=${encodeURIComponent(claim.message)}` : null;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(claim.message);
+      setCopied(true);
+      toast.success("Copied", { description: `Paste it into a text or WhatsApp to ${first}.` });
+    } catch {
+      toast.error("Couldn't copy. Select the message and copy it yourself.");
+    }
+  };
+  return (
+    <section className="rounded-2xl bg-surface-2/70 p-4">
+      <p className="flex items-center gap-1.5 text-sm font-semibold">
+        <BellRing className="size-4 text-grass" /> Bring {first} back on time
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">
+        Send {first} their racket link. They get a reminder when these strings are past their best, with one tap to book you again.
+        {booking.customerEmail ? " It's also in their “ready” email." : ""}
+      </p>
+      <p className="mt-3 select-all whitespace-pre-line rounded-xl bg-surface p-3 text-sm leading-relaxed ring-1 ring-line">{claim.message}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {sms && (
+          <Button asChild className="h-12">
+            <a href={sms}>
+              <MessageSquare /> Text {first}
+            </a>
+          </Button>
+        )}
+        {canShare && (
+          <Button variant={sms ? "outline" : "primary"} className="h-12" onClick={() => navigator.share({ text: claim.message }).catch(() => {})}>
+            <Send /> Share
+          </Button>
+        )}
+        <Button variant="outline" className="h-12" onClick={copy}>
+          {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
+        </Button>
+      </div>
     </section>
   );
 }
