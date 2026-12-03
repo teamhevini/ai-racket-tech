@@ -109,12 +109,14 @@ const TITLES: Array<[RegExp, string]> = [
  * load we keep them; when the app navigates, we set a sensible title and point the
  * canonical at the new URL so it never claims to be a different page.
  */
-const landedOn = typeof window !== "undefined" ? window.location.pathname : "";
+const servedFor = typeof document !== "undefined" ? document.querySelector<HTMLMetaElement>('meta[name="x-seo"]')?.content ?? null : null;
 function PageTitle() {
   const [location] = useLocation();
   useEffect(() => {
-    // Still on the page the server rendered: its title and canonical are already right.
-    if (location === landedOn && document.querySelector('meta[name="x-seo"]')) return;
+    // Still on the page the server rendered for: its title and canonical are already right.
+    const here = location.length > 1 ? location.replace(/\/+$/, "") : location;
+    const served = servedFor && servedFor.length > 1 ? servedFor.replace(/\/+$/, "") : servedFor;
+    if (served !== null && served === here) return;
     const t = TITLES.find(([re]) => re.test(location))?.[1];
     document.title = !t ? "Page not found · 10IS" : t.startsWith("10IS") ? t : `${t} · 10IS`;
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');

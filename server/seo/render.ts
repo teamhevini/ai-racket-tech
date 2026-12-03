@@ -19,14 +19,15 @@ const ldJson = (o: object) => JSON.stringify(o).replace(/</g, "\\u003c").replace
 const verify = (name: string, token: string | undefined) =>
   token && /^[\w-]{8,120}$/.test(token.trim()) ? `<meta name="${name}" content="${esc(token.trim())}" />` : "";
 
-export function headFor(p: SeoPage): string {
+export function headFor(p: SeoPage, path = ""): string {
   const url = p.canonical ? `${SITE}${p.canonical}` : null;
   const image = p.ogImage ?? `${SITE}/og.png`;
   return [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
-    // Tells the client not to overwrite the server's title on first load.
-    `<meta name="x-seo" content="1" />`,
+    // Which path this head was made for. The client keeps the server's title only on that path
+    // (the offline service worker can serve a cached copy of another page).
+    `<meta name="x-seo" content="${esc(path)}" />`,
     p.index ? `<meta name="robots" content="index,follow,max-image-preview:large" />` : `<meta name="robots" content="noindex,follow" />`,
     url ? `<link rel="canonical" href="${esc(url)}" />` : "",
     `<meta property="og:site_name" content="10IS" />`,
@@ -53,9 +54,9 @@ export function headFor(p: SeoPage): string {
     .join("\n");
 }
 
-export function injectSeo(template: string, p: SeoPage): string {
+export function injectSeo(template: string, p: SeoPage, path = ""): string {
   return template
-    .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, () => headFor(p))
+    .replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->/, () => headFor(p, path))
     .replace("<!--seo:body-->", () => p.body);
 }
 
@@ -84,7 +85,7 @@ export function seoHtml(template: (req: Request) => Promise<string>) {
         const qs = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
         return res.redirect(301, page.redirect + qs);
       }
-      const html = injectSeo(await template(req), page);
+      const html = injectSeo(await template(req), page, path);
       res.status(page.status).setHeader("Cache-Control", "no-cache");
       if (!page.index) res.setHeader("X-Robots-Tag", "noindex");
       res.type("html").send(html);

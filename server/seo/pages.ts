@@ -169,7 +169,7 @@ const STATIC: Record<string, () => SeoPage> = {
     }),
   "/business": () =>
     page({
-      title: "Tennis stringing shop software: free bookings & job queue | 10IS for Business",
+      title: "Tennis stringing shop software, free | 10IS for Business",
       description: `Take restring bookings online, run your queue one-handed and see every customer's racket history. Free for ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month. Shops can't pay to rank higher.`,
       canonical: "/business",
       jsonLd: [crumbs([["10IS", "/"], ["For business", "/business"]]), faqLd(BUSINESS_FAQ)],
