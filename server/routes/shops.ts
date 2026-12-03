@@ -87,6 +87,7 @@ export function publicShop(s: Shop, extra: Record<string, unknown> = {}) {
     bio: s.bio,
     address: s.address,
     city: s.city,
+    state: s.state,
     phone: s.phone,
     email: s.email,
     website: s.website,

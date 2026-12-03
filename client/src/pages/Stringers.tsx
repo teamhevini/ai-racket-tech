@@ -146,6 +146,8 @@ export default function Stringers() {
 
       {tab === "near" ? <NearMe carry={carry} /> : signedIn ? <MyStringers /> : <SignedOutMine />}
 
+      <CityLinks />
+
       <div className="mt-12 grid gap-3 sm:grid-cols-2">
         <Link href="/stringers/all" className="group">
           <Card className="flex h-full items-center gap-4 p-4 transition-all duration-300 ease-spring group-hover:shadow-lift">
@@ -162,6 +164,24 @@ export default function Stringers() {
         <OpenYourShopCard />
       </div>
     </Page>
+  );
+}
+
+/** "Stringers by city": every city with a 10IS shop, so each city page is one tap (and one link) away. */
+function CityLinks() {
+  const cities = useQuery<Array<{ city: string; state: string; path: string; shops: number }>>({ queryKey: ["/api/stringers/cities"], staleTime: 10 * 60_000 });
+  if (!cities.data?.length) return null;
+  return (
+    <section className="mt-12">
+      <h2 className="eyebrow mb-3">Stringers by city</h2>
+      <div className="flex flex-wrap gap-2">
+        {cities.data.map((c) => (
+          <Link key={c.path} href={c.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-card ring-1 ring-line hover:ring-ink/20">
+            {c.city}, {c.state}
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -551,7 +571,7 @@ function Distance({ d }: { d: number | null }) {
   return <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold tabular text-ink">{label}</span>;
 }
 
-function ShopResultCard({ result, carry }: { result: NearbyShopResult; carry: string }) {
+export function ShopResultCard({ result, carry }: { result: NearbyShopResult; carry: string }) {
   const s = result.shop;
   const profile = `/shops/${s.slug}`;
   const book = `${profile}?${carry || "book=1"}`;

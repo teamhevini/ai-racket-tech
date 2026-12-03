@@ -22,6 +22,7 @@ import { seedStrings, seedDemo } from "./b2b-seed";
 import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
+import { registerSeoFiles } from "./seo/render";
 
 declare module "http" {
   interface IncomingMessage {
@@ -118,6 +119,12 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     }
   });
 
+  // Pages load public API data when search engines render them (robots.txt allows those reads);
+  // the JSON itself never belongs in search results.
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex");
+    next();
+  });
   app.use(emailRouter);
   app.use(accountRouter);
   app.use(passwordResetRouter);
@@ -133,6 +140,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.use(shopsRouter);
   app.use(brandsRouter);
   app.use(marketplaceRouter);
+  registerSeoFiles(app);
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ message: "Not found" });

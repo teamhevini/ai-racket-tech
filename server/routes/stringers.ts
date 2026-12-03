@@ -12,6 +12,7 @@ import { recordActivity } from "../activity";
 import { nearestPlace, resolvePlace, type Place } from "../geo";
 import { DEFAULT_RADIUS_MILES, MAX_RADIUS_MILES, medianPoint, mergeNearby, shopPoint, type Point } from "../nearby";
 import { publicShop, shopRatings } from "./shops";
+import { CITY_RADIUS_MILES, cityFacts, cityPage, listCities } from "../seo/cities";
 
 export const stringersRouter = Router();
 
@@ -303,6 +304,40 @@ stringersRouter.get(
       limited: merged.hidden > 0,
       places: placesStatus,
       signedIn: !!user,
+    });
+  }),
+);
+
+// ─── Stringers by city (public pages that search engines index) ──────────────
+
+/** Cities with a 10IS shop in them. */
+stringersRouter.get(
+  "/api/stringers/cities",
+  asyncHandler(async (_req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json(await listCities());
+  }),
+);
+
+/** One city: its 10IS shops nearest first (never by plan), the facts behind its FAQ, nearby cities. */
+stringersRouter.get(
+  "/api/stringers/city/:state/:city",
+  asyncHandler(async (req, res) => {
+    const c = await cityPage(String(req.params.state), String(req.params.city).toLowerCase());
+    if (!c) return res.status(404).json({ message: "We couldn't find that city." });
+    const ratings = await shopRatings(c.shops.map((x) => x.shop.id));
+    res.json({
+      city: c.city,
+      state: c.state,
+      stateName: c.stateName,
+      path: c.path,
+      radiusMiles: CITY_RADIUS_MILES,
+      facts: cityFacts(c.shops),
+      nearby: c.nearby,
+      shops: c.shops.map((x) => ({
+        distanceMiles: x.distanceMiles,
+        shop: publicShop(x.shop, { rating: ratings.get(x.shop.id) ?? { avg: null, count: 0, jobs: 0 } }),
+      })),
     });
   }),
 );

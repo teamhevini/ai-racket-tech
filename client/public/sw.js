@@ -4,7 +4,7 @@
  * - built assets (hashed, immutable): cache first;
  * - the API and anything cross-origin: never cached, always live.
  */
-const VERSION = "10is-v1";
+const VERSION = "10is-v2";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/favicon.svg", "/manifest.webmanifest"];
@@ -39,13 +39,22 @@ self.addEventListener("fetch", (event) => {
       fetch(req)
         .then((res) => {
           // Keep the latest app shell so the app still opens with no signal (e.g. at a club with no reception).
+          // Each page has its own title and content now, so keep each under its own path (the last few).
           if (res.ok && res.type === "basic") {
             const copy = res.clone();
-            caches.open(SHELL).then((c) => c.put("/", copy));
+            caches.open(SHELL).then(async (c) => {
+              await c.put(url.pathname, copy);
+              const keys = await c.keys();
+              for (const k of keys.slice(0, Math.max(0, keys.length - 25))) await c.delete(k);
+            });
           }
           return res;
         })
-        .catch(async () => (await caches.match("/", { cacheName: SHELL })) || caches.match("/offline.html")),
+        .catch(async () => {
+          const c = await caches.open(SHELL);
+          // This page if we have it, else any page we have (the app routes itself), else the offline page.
+          return (await c.match(url.pathname)) || (await c.match("/")) || (await c.keys().then((k) => (k.length ? c.match(k[k.length - 1]) : undefined))) || caches.match("/offline.html");
+        }),
     );
     return;
   }

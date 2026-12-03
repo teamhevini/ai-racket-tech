@@ -9,6 +9,8 @@ export interface MarketShop {
   tagline: string | null;
   bio?: string | null;
   city: string | null;
+  /** Two-letter US state, from the shop's ZIP. */
+  state?: string | null;
   address: string | null;
   phone: string | null;
   email?: string | null;
