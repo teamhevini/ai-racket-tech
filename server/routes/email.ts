@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { desc, eq, sql } from "drizzle-orm";
-import { asyncHandler, requireAdmin } from "../auth";
+import { asyncHandler, currentUser, rateLimit, requireAdmin } from "../auth";
+import { mailer } from "../email";
+import { pause } from "../email/send";
+import { emailConfig } from "../email/config";
 import { db } from "../db";
 import { discountCodes, emailSends, users } from "@shared/schema";
 import { runEmailProgram } from "../email/program";
@@ -66,5 +69,41 @@ emailRouter.get(
     const csv = ["code,audience,status,created_at,member_email", ...rows.map((r) => [r.code, r.audience, r.status, r.createdAt, r.email ?? "(account deleted)"].map(cell).join(","))].join("\n");
     res.setHeader("Content-Disposition", 'attachment; filename="10is-hevini-codes.csv"');
     res.type("text/csv").send(csv);
+  }),
+);
+
+/**
+ * Sends every email design, with sample data, to the signed-in admin's own address, so the
+ * team can see them in a real inbox (Gmail, Apple Mail, Outlook) before members do.
+ * Only ever goes to the admin who pressed the button. Marked "[Test]" and never logged as a send.
+ */
+emailRouter.post(
+  "/api/admin/emails/send-test",
+  requireAdmin,
+  rateLimit({ windowMs: 10 * 60_000, max: 3 }),
+  asyncHandler(async (req, res) => {
+    const send = mailer();
+    if (!send) return res.status(503).json({ message: "Email isn't set up: RESEND_API_KEY is missing." });
+    const to = currentUser(req).email;
+    const stamp = Date.now();
+    let sent = 0;
+    const failed: string[] = [];
+    for (const p of previewEmails()) {
+      try {
+        await send({
+          to,
+          subject: `[Test] ${p.email.subject}`,
+          html: p.email.html,
+          text: p.email.text,
+          tags: [{ name: "category", value: "test" }],
+          idempotencyKey: `${emailConfig.keyScope}/test/${stamp}/${p.id}`,
+        });
+        sent++;
+      } catch (err) {
+        failed.push(`${p.name}: ${(err as Error).message.slice(0, 120)}`);
+      }
+      await pause(process.env.NODE_ENV === "test" ? 0 : 600);
+    }
+    res.json({ to, sent, failed });
   }),
 );

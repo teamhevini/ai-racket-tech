@@ -470,6 +470,29 @@ describe("unsubscribe", () => {
   });
 });
 
+describe("test sends", () => {
+  it("sends every design to the admin who asked, and only to them", async () => {
+    const app = await getApp();
+    const { setSenderForTests } = await import("../server/email");
+    const box = inbox();
+    setSenderForTests(box.send);
+    try {
+      const player = await signUp();
+      expect((await player.agent.post("/api/admin/emails/send-test")).status).toBe(403);
+      const admin = await signUp();
+      await db.update(users).set({ isAdmin: true }).where(eq(users.id, admin.user.id));
+      const res = await admin.agent.post("/api/admin/emails/send-test");
+      expect(res.status).toBe(200);
+      expect(res.body.sent).toBe(previewEmails().length);
+      expect(box.sent.every((e) => e.to === admin.email && e.subject.startsWith("[Test] "))).toBe(true);
+      expect(box.sent).toHaveLength(previewEmails().length);
+    } finally {
+      setSenderForTests(null);
+    }
+    void app;
+  });
+});
+
 describe("sending", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

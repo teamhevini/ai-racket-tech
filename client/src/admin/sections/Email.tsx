@@ -83,6 +83,45 @@ function SuppressForm() {
   );
 }
 
+/** Sends every email design to the signed-in admin, to check them in a real inbox. */
+function SendTests() {
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  async function go() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<{ to: string; sent: number; failed: string[] }>("POST", "/api/admin/emails/send-test");
+      setMsg({
+        ok: r.failed.length === 0,
+        text: r.failed.length ? `Sent ${r.sent} to ${r.to}. Failed: ${r.failed.join("; ")}` : `Sent all ${r.sent} designs to ${r.to}. They arrive marked [Test].`,
+      });
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Couldn't send." });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted">Every 10IS email (welcome series, weekly, reminder) with sample data, sent to your own inbox.</p>
+      <button
+        type="button"
+        onClick={go}
+        disabled={busy}
+        className="h-10 rounded-lg bg-ink px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-50"
+      >
+        {busy ? "Sending… (about 10 seconds)" : "Email me every design"}
+      </button>
+      {msg && (
+        <p className={msg.ok ? "text-xs text-grass" : "text-xs text-brand"} role={msg.ok ? "status" : "alert"}>
+          {msg.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Email() {
   const q = useCc<EmailData>("/api/admin/cc/email");
   const href = useCcHref();
@@ -144,6 +183,10 @@ export default function Email() {
           <SuppressForm />
         </Panel>
       </div>
+
+      <Panel title="Test emails">
+        <SendTests />
+      </Panel>
 
       <Panel title="Recent unsubscribes" subtitle="Newest first, in range">
         <Table
