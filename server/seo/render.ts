@@ -130,7 +130,7 @@ export function seoHtml(template: (req: Request) => Promise<string>) {
 
 const STATIC_URLS = [
   "/", "/stringers", "/setup", "/rackets", "/strings", ...GUIDES.map((g) => `/strings/best/${g.slug}`), "/tools/string-tension", "/tools/restring-frequency",
-  "/shop/new", "/business", "/pricing", "/stringers/all", "/how-we-rank", "/about", "/privacy", "/terms",
+  "/shop/new", "/business", "/pricing", "/stringers/all", "/how-we-rank", "/about", "/contact", "/privacy", "/terms",
 ];
 
 export async function sitemapUrls(): Promise<string[]> {
@@ -186,6 +186,7 @@ Allow: /api/shops
 Allow: /api/stringers/city/
 Allow: /api/stringers/cities
 Allow: /api/auth/me
+Allow: /api/company
 Disallow: /admin
 Disallow: /account
 Disallow: /bag

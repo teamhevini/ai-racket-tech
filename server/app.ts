@@ -24,6 +24,7 @@ import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
 import { registerSeoFiles } from "./seo/render";
 import { runPickupReminders } from "./email/pickup";
+import { registerTrustRoutes, securityHeaders } from "./trust";
 
 declare module "http" {
   interface IncomingMessage {
@@ -80,25 +81,8 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     }),
   );
 
-  app.use((_req, res, next) => {
-    res.setHeader(
-      "Content-Security-Policy",
-      [
-        "default-src 'self'",
-        `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://umami-production-e10c.up.railway.app`,
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: https:",
-        `connect-src 'self'${isProd ? "" : " ws: wss:"} https://api.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://umami-production-e10c.up.railway.app`,
-        "frame-src https://js.stripe.com https://hooks.stripe.com",
-        "base-uri 'self'",
-        "form-action 'self' https://checkout.stripe.com",
-      ].join("; "),
-    );
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    next();
-  });
+  app.use(securityHeaders);
+  registerTrustRoutes(app);
 
   app.use((req, res, next) => {
     if (!req.path.startsWith("/api")) return next();

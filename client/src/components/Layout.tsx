@@ -9,7 +9,6 @@ import { useMe } from "@/hooks/use-me";
 import { useTheme } from "@/hooks/use-theme";
 import { useBag } from "@/hooks/use-bag";
 import { cn } from "@/lib/utils";
-import { SUPPORT_EMAIL } from "@shared/contact";
 
 type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match?: (p: string) => boolean };
 
@@ -224,6 +223,7 @@ function SignedOutMenu() {
     { href: "/business", label: "10IS for business" },
     { href: "/how-we-rank", label: "How we rank stringers" },
     { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
   ];
   return (
     <>
@@ -280,7 +280,7 @@ function Footer() {
           <Link href="/how-we-rank" className="hover:text-ink">How we rank</Link>
           <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           <Link href="/terms" className="hover:text-ink">Terms</Link>
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-ink">Contact</a>
+          <Link href="/contact" className="hover:text-ink">Contact</Link>
         </nav>
       </div>
     </footer>
