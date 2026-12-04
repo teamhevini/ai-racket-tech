@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ExternalLink, MapPin } from "lucide-react";
@@ -11,6 +12,39 @@ import { racketFaq, racketSpecs } from "@shared/racket-faq";
 import { stringGuidance } from "@shared/string-guidance";
 import { StiffnessBar } from "@/pages/Rackets";
 import NotFound from "@/pages/not-found";
+
+const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
+
+/** The 3D frame, loaded only when it scrolls near the screen (three.js is a big download on 4G). */
+function RacketIn3D({ r }: { r: CatalogRacket }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [near, setNear] = React.useState(false);
+  // Stable props, so a background refetch doesn't rebuild the 3D scene.
+  const racket = React.useMemo(() => ({ brand: r.brand, model: r.model, beamWidth: r.beamWidth }), [r.brand, r.model, r.beamWidth]);
+  const specs = React.useMemo(() => ({ headSize: r.headSize, pattern: r.stringPattern }), [r.headSize, r.stringPattern]);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="mt-8 h-[20rem] sm:h-[24rem]">
+      {near && (
+        <React.Suspense fallback={null}>
+          <HoloRacket
+            compact
+            showLabels={false}
+            className="h-full"
+            racket={racket}
+            specs={specs}
+          />
+        </React.Suspense>
+      )}
+    </div>
+  );
+}
 
 /**
  * A racket's public page: published specs, the recommended tension, what to string
@@ -76,6 +110,8 @@ export default function RacketPage() {
           </Link>
         </Button>
       </div>
+
+      <RacketIn3D key={r.id} r={r} />
 
       {guidance.length > 0 && (
         <section className="mt-10">

@@ -17,6 +17,7 @@ import {
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  NeutralToneMapping,
   PerspectiveCamera,
   PMREMGenerator,
   Raycaster,
@@ -33,6 +34,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import swooshUrl from "@/assets/Hevini_08_Signature.png";
 import { cn } from "@/lib/utils";
+import { resolveFrameProfile, type FrameLivery, type FrameProfile, type HeadShape, type RacketLike } from "@shared/frame-profiles";
 
 /**
  * The Hevini Solution One, built to its tech pack (Verinno artwork 2026-04-28):
@@ -42,6 +44,10 @@ import { cn } from "@/lib/utils";
  *
  * Everything is modelled in centimetres with the butt at y = 0.
  * Drag to spin, tap the strings to pluck them; labels follow the frame.
+ *
+ * Pass `racket` (brand, model, beam width) to draw that frame instead: its head shape,
+ * length, beam taper and colourway come from shared/frame-profiles.ts. Without it the
+ * component draws the Hevini Solution One, exactly as on the landing page.
  */
 
 export interface HoloSpecs {
@@ -59,7 +65,7 @@ type Label = { id: string; title: string; value: string; anchor: Vector3 };
 
 // ─── Tech pack dimensions (cm) ──────────────────────────────────────────────
 const LENGTH = 68.6; // 27 in
-const BEAM_DEPTH = 2.15; // PS97 box beam, ~21.5 mm
+const BEAM_DEPTH = 2.15; // PS97 box beam, ~21.5 mm (other frames: profile.beamMm)
 const BEAM_WIDTH = 1.18; // in-plane hoop width
 const BEAM_RADIUS = 0.46; // soft corners, not boxy
 const GRIP_TOP = 17.4;
@@ -67,12 +73,52 @@ const BUTT = 0.62;
 const PMS_355C = "#009639";
 const PAINT = "#f3f3f0";
 
-function headDims(headSize: number) {
-  // PS97 centreline semi-axes; scale with the square root of the head area.
+/**
+ * Head outlines as superellipses: exponent 2 is an ellipse, higher squares it off
+ * (Yonex isometric). `tear` widens the top and narrows the bridge (teardrop).
+ */
+const SHAPES: Record<HeadShape, { nTop: number; nBot: number; tear: number }> = {
+  oval: { nTop: 2, nBot: 2, tear: 0 },
+  round: { nTop: 2, nBot: 2, tear: 0 },
+  teardrop: { nTop: 2.1, nBot: 2, tear: 0.07 },
+  isometric: { nTop: 2.75, nBot: 2.3, tear: 0.02 },
+};
+
+const spow = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
+
+function outline(profile: FrameProfile) {
+  const s = SHAPES[profile.head];
+  const nBot = profile.bridge === "flat" ? Math.max(s.nBot, 2.5) : s.nBot;
+  const pure = s.nTop === 2 && nBot === 2 && s.tear === 0;
+  return (deg: number, rx: number, ry: number, cy: number) => {
+    const a = (deg * Math.PI) / 180;
+    const sn = Math.sin(a), c = Math.cos(a);
+    if (pure) return new Vector3(sn * rx, cy + c * ry, 0);
+    const e = 2 / (c >= 0 ? s.nTop : nBot);
+    return new Vector3(rx * spow(sn, e) * (1 + s.tear * c), cy + ry * spow(c, e), 0);
+  };
+}
+
+/**
+ * Frame geometry: length, head semi-axes and centre, and the head outline as a function
+ * of the angle from the crown. The head keeps the PS97's area scaled by head size, so a
+ * squarer or wider outline is shorter, not bigger.
+ */
+function frameGeom(profile: FrameProfile, headSize: number) {
+  const length = profile.lengthIn === 27 ? LENGTH : 27.5 * 2.54;
+  const shape = outline(profile);
+  let area = 0; // area of the unit outline, relative to a unit circle
+  const N = 720;
+  for (let i = 0; i < N; i++) {
+    const p = shape((i / N) * 360, 1, 1, 0), q = shape(((i + 1) / N) * 360, 1, 1, 0);
+    area += p.x * q.y - q.x * p.y;
+  }
+  const f = profile.hevini ? 1 : Math.abs(area) / 2 / Math.PI;
   const k = Math.sqrt((headSize || 97) / 97);
-  const rx = 13.15 * k;
-  const ry = 17.35 * k;
-  return { rx, ry, cy: LENGTH - BEAM_WIDTH / 2 - ry };
+  const ry = Math.sqrt((13.15 * 17.35) / (f * profile.aspect)) * k;
+  const rx = profile.aspect * ry;
+  const cy = length - BEAM_WIDTH / 2 - ry;
+  return { length, rx, ry, cy, at: (deg: number) => shape(deg, rx, ry, cy) };
 }
 
 function parsePattern(p?: string | null) {
@@ -428,20 +474,22 @@ function armTexture(side: "left" | "right", lengthCm: number, visible: number, p
 }
 
 /** Black grip with the diagonal overgrip wrap (period ~2.6 cm). */
-function gripTexture(lengthCm: number, perimeter: number) {
+function gripTexture(lengthCm: number, perimeter: number, color = "#1c1c1c") {
   const W = 1024, H = 256;
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#1c1c1c";
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, W, H);
   ctx.setTransform(W / lengthCm, 0, 0, H / perimeter, 0, 0);
   const period = 2.6;
   const slope = 0.55; // wrap angle
+  const n = parseInt(color.slice(1), 16);
+  const light = ((n >> 16) & 255) + ((n >> 8) & 255) + (n & 255) > 450;
   for (let s = -perimeter * 2; s < lengthCm + perimeter * 2; s += period) {
-    // Overlap edge: a dark seam with a slightly lighter ridge beside it.
-    ctx.strokeStyle = "#000000";
+    // Overlap edge: a dark seam with a slightly lighter ridge beside it (softer on a white grip).
+    ctx.strokeStyle = light ? "rgba(0,0,0,0.16)" : "#000000";
     ctx.lineWidth = 0.16;
     ctx.beginPath();
     ctx.moveTo(s, 0);
@@ -488,9 +536,185 @@ function markTexture(swoosh: HTMLImageElement | null, opts: { bg?: string; ink: 
   return tex;
 }
 
+// ─── Other brands: colourway painted from the frame profile ─────────────────
+
+type Face = "back" | "outer" | "front" | "inner";
+
+const rgb = (h: string) => {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const hex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+function mix(a: string, b: string, t: number) {
+  if (t <= 0) return a;
+  if (t >= 1) return b;
+  const x = rgb(a), y = rgb(b);
+  return hex(x.map((v, i) => v + (y[i] - v) * t));
+}
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Body colour at height h (0 butt … 1 tip), from the base paint and the bands. */
+function bandAt(L: FrameLivery, h: number) {
+  let c = L.base;
+  const fade = Math.max(0.002, L.fade ?? 0.004);
+  for (const [a, b, col] of L.bands ?? []) {
+    const w = clamp01((h - a) / fade + 0.5) * clamp01((b - h) / fade + 0.5);
+    c = mix(c, col, w);
+  }
+  return c;
+}
+
+/** Paint colour at height h on one face of the beam: face overrides win in the head and throat. */
+function liveryAt(L: FrameLivery, h: number, face: Face) {
+  const c = bandAt(L, h);
+  if (h < 0.3) return c;
+  if (face === "outer" && L.edge && h >= (L.edgeFrom ?? 0.3)) return L.edge;
+  if (face === "inner" && L.inner) return L.inner;
+  if (face === "front" && L.front) return L.front;
+  if (face === "back" && L.back) return L.back;
+  return c;
+}
+
+/** Where each face starts and ends around a rounded-rect beam profile (v, 0..1 from the back centre). */
+function faceBounds(hw: number, hd: number, r: number) {
+  const a = hw - r, b = hd - r, arc = (Math.PI * r) / 2;
+  const P = 4 * a + 4 * b + 4 * arc;
+  const q1 = (a + arc / 2) / P;
+  const q2 = (a + arc + 2 * b + arc / 2) / P;
+  return [
+    [0, q1, "back"],
+    [q1, q2, "outer"],
+    [q2, 1 - q2, "front"],
+    [1 - q2, 1 - q1, "inner"],
+    [1 - q1, 1, "back"],
+  ] as Array<[number, number, Face]>;
+}
+
+/** Deterministic camo blotches (Solinco Blackout v2), in cm. */
+function camo(ctx: CanvasRenderingContext2D, lengthCm: number, perimeter: number, color: string) {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  ctx.fillStyle = color;
+  for (let x = 0; x < lengthCm; x += 1.4) {
+    ctx.beginPath();
+    ctx.ellipse(x + rnd() * 1.4, rnd() * perimeter, 0.5 + rnd() * 1.1, 0.25 + rnd() * 0.5, rnd() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/**
+ * A beam's paint: each column is coloured by its height on the racket, each row by the
+ * face of the beam it wraps. The hoop also gets the bumper, grommet strip and holes, and
+ * a plain brand-name label on both sides (no logos).
+ */
+function liveryTexture(
+  curve: CatmullRomCurve3,
+  lengthCm: number,
+  perimeter: number,
+  racketLength: number,
+  L: FrameLivery,
+  faces: Array<[number, number, Face]>,
+  hoop: { depth: number; label: string | null } | null,
+) {
+  const pxU = Math.min(18, 2048 / lengthCm);
+  const W = Math.ceil(lengthCm * pxU), H = 256;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  const COLS = Math.min(W, 480);
+  const P = new Vector3();
+  for (let i = 0; i < COLS; i++) {
+    curve.getPointAt((i + 0.5) / COLS, P);
+    const h = P.y / racketLength;
+    const x0 = Math.floor((i / COLS) * W), x1 = Math.ceil(((i + 1) / COLS) * W);
+    for (const [v0, v1, face] of faces) {
+      ctx.fillStyle = liveryAt(L, h, face);
+      ctx.fillRect(x0, Math.floor(v0 * H), x1 - x0, Math.ceil((v1 - v0) * H) + 1);
+    }
+  }
+  ctx.setTransform(pxU, 0, 0, H / perimeter, 0, 0);
+  if (L.camo) camo(ctx, lengthCm, perimeter, L.camo);
+  if (hoop) {
+    const outer = perimeter * 0.25, inner = perimeter * 0.75;
+    const faceH = hoop.depth - BEAM_RADIUS * 2 + 0.5;
+    const top = lengthCm / 2; // the hoop starts at the bottom of the bridge
+    const bumperHalf = 14;
+    ctx.fillStyle = L.bumper;
+    ctx.fillRect(top - bumperHalf, outer - faceH * 0.7, bumperHalf * 2, faceH * 1.4);
+    const step = 1.42;
+    for (let k = -Math.floor(top / step); k <= Math.floor(top / step); k++) {
+      const sPos = top + k * step;
+      ctx.fillStyle = "#050505";
+      ctx.beginPath();
+      ctx.ellipse(sPos, outer, 0.18, 0.18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(sPos, inner, 0.1, 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (hoop.label) {
+      // 3 and 9 o'clock on the outer face, reading along the beam, between the holes.
+      ctx.font = `600 0.5px "Helvetica Neue", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = L.text;
+      const spaced = hoop.label.split("").join(" ");
+      for (const at of [lengthCm * 0.27, lengthCm * 0.73]) ctx.fillText(spaced, at, outer - faceH * 0.32);
+    }
+  }
+  return toTexture(c);
+}
+
+/** Paint finishes, as physical material settings. */
+function finishParams(L: FrameLivery) {
+  switch (L.finish) {
+    case "matte":
+      return { roughness: 0.62, metalness: 0, clearcoat: 0.08, clearcoatRoughness: 0.6 };
+    case "metallic":
+      return { roughness: 0.34, metalness: 0.45, clearcoat: 0.7, clearcoatRoughness: 0.18 };
+    case "pearl":
+      return { roughness: 0.36, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.15, sheen: 0.6, sheenRoughness: 0.4, sheenColor: "#dfe8ff" };
+    case "shift":
+      return { roughness: 0.4, metalness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.2, sheen: 0.4, sheenRoughness: 0.3, sheenColor: L.shift ?? "#ffffff" };
+    default:
+      return { roughness: 0.3, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.12 };
+  }
+}
+
+/** Where a straight line crosses a closed polygon: [min, max] along the other axis. */
+function span(poly: Vector2[], axis: "x" | "y", v: number): [number, number] {
+  let lo = Infinity, hi = -Infinity;
+  const o = axis === "x" ? "y" : "x";
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    if ((p[axis] - v) * (q[axis] - v) > 0 || p[axis] === q[axis]) continue;
+    const t = (v - p[axis]) / (q[axis] - p[axis]);
+    const w = p[o] + (q[o] - p[o]) * t;
+    lo = Math.min(lo, w);
+    hi = Math.max(hi, w);
+  }
+  return [lo, hi];
+}
+
 // ─── Component ──────────────────────────────────────────────────────────────
 
-export default function HoloRacket({ specs, className, compact }: { specs: HoloSpecs; className?: string; compact?: boolean }) {
+export default function HoloRacket({
+  specs,
+  className,
+  compact,
+  racket,
+  showLabels = true,
+}: {
+  specs: HoloSpecs;
+  className?: string;
+  compact?: boolean;
+  /** The frame to draw. Omit for the Hevini Solution One; null or unknown draws a neutral frame. */
+  racket?: RacketLike | null;
+  /** Spec callouts around the frame; off where the page already lists the specs. */
+  showLabels?: boolean;
+}) {
   const wrap = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const labelRefs = React.useRef<Record<string, HTMLDivElement | null>>({});
@@ -502,7 +726,13 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
 
   const headSize = specs.headSize ?? 97;
   const pat = parsePattern(specs.pattern);
-  const { rx, ry, cy } = headDims(headSize);
+  const brandIn = racket === undefined ? "Hevini" : racket?.brand ?? "";
+  const modelIn = racket === undefined ? "Solution 1" : racket?.model ?? "";
+  const beamIn = racket?.beamWidth ?? null;
+  const profile = React.useMemo(() => resolveFrameProfile({ brand: brandIn, model: modelIn, beamWidth: beamIn }), [brandIn, modelIn, beamIn]);
+  const geom = React.useMemo(() => frameGeom(profile, headSize), [profile, headSize]);
+  const { rx, ry, cy } = geom;
+  const name = profile.hevini ? "Hevini Solution One" : `${brandIn} ${modelIn}`.trim() || "tennis";
 
   const labels: Label[] = React.useMemo(() => {
     const t = specs.tension;
@@ -517,8 +747,9 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     if (specs.balance) out.push({ id: "balance", title: "Balance", value: specs.balance, anchor: new Vector3(0, 32.5, 0) });
     if (specs.weight) out.push({ id: "weight", title: "Weight", value: `${specs.weight} g`, anchor: new Vector3(0, 9, 1.5) });
     if (specs.stiffness) out.push({ id: "ra", title: "Stiffness", value: `${specs.stiffness} RA`, anchor: new Vector3(rx * 0.55, cy - ry * 0.85, 0) });
+    if (!showLabels) return [];
     return compact || narrow ? out.slice(0, 4) : out;
-  }, [specs, headSize, pat.mains, pat.crosses, rx, ry, cy, compact, narrow]);
+  }, [specs, headSize, pat.mains, pat.crosses, rx, ry, cy, compact, narrow, showLabels]);
 
   React.useEffect(() => {
     if (!webglOK()) {
@@ -532,7 +763,9 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
 
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = ACESFilmicToneMapping;
+    // Neutral tone mapping keeps paint colours true (ACES washes out yellows and reds); the
+    // Hevini keeps the look it was tuned with.
+    renderer.toneMapping = profile.hevini ? ACESFilmicToneMapping : NeutralToneMapping;
     renderer.toneMappingExposure = isLight() ? 1.0 : 1.08;
     renderer.outputColorSpace = SRGBColorSpace;
 
@@ -559,22 +792,29 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     // Pivot at the racket's middle; geometry is built with the butt at y = 0.
     const racket = new Group();
     const body = new Group();
-    body.position.y = -LENGTH / 2;
+    body.position.y = -geom.length / 2;
     racket.add(body);
     scene.add(racket);
     const disposables: Array<{ dispose: () => void }> = [envTex, pmrem];
 
-    // ── Frame, built like the real thing: one closed oval hoop (its bottom is the bridge),
-    // and two straight throat arms that curve into the hoop at the shoulders and run inside it.
-    const hoop = (deg: number) => {
-      const a = (deg * Math.PI) / 180;
-      return new Vector3(Math.sin(a) * rx, cy + Math.cos(a) * ry, 0);
+    // Beam depth (cm): thickest at the shoulders on tapered frames, constant on box beams.
+    const tipD = profile.beamMm.tip / 10, shD = profile.beamMm.shoulder / 10, thD = profile.beamMm.throat / 10;
+    const hoopDepth = (fromCrownDeg: number) => {
+      const t = clamp01(fromCrownDeg / 105);
+      return tipD + (shD - tipD) * t * t * (3 - 2 * t);
     };
+
+    // ── Frame, built like the real thing: one closed hoop (its bottom is the bridge),
+    // and two straight throat arms that curve into the hoop at the shoulders and run inside it.
+    const hoop = geom.at;
     const hoopPts: Vector3[] = [];
     for (let d = 180; d < 540; d += 3) hoopPts.push(hoop(d)); // starts at the bottom of the bridge
     const hoopCurve = new CatmullRomCurve3(hoopPts, true, "centripetal");
     const beam = roundedRect(BEAM_WIDTH / 2, BEAM_DEPTH / 2, BEAM_RADIUS, 36);
-    const hoopGeo = sweep(hoopCurve, () => beam.pts, 360, (p) => new Vector2(p.x / rx, (p.y - cy) / ry).normalize());
+    const hoopProfile = profile.hevini
+      ? () => beam.pts
+      : (f: number) => roundedRect(BEAM_WIDTH / 2, hoopDepth(Math.abs(1 - 2 * f) * 180) / 2, BEAM_RADIUS, 36).pts;
+    const hoopGeo = sweep(hoopCurve, hoopProfile, 360, (p) => new Vector2(p.x / rx, (p.y - cy) / ry).normalize());
     normaliseU(hoopGeo.geo, hoopGeo.length);
 
     const SHOULDER = 152; // where an arm reaches the hoop (deg from the crown)
@@ -595,7 +835,10 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
       const sPos = hoopAtStart ? (1 - f) * len : f * len;
       const t = Math.min(1, Math.max(0, (sPos - (armVisible - 0.6)) / 2.4));
       const k = 1 - 0.07 * t * t * (3 - 2 * t);
-      return roundedRect((BEAM_WIDTH / 2) * k, (BEAM_DEPTH / 2) * k, BEAM_RADIUS * k, 36).pts;
+      // Tapered frames: throat depth at the collar, growing to the shoulder depth at the hoop.
+      const u = clamp01(sPos / armVisible);
+      const depth = profile.hevini ? BEAM_DEPTH : thD + (hoopDepth(SHOULDER) - thD) * u * u * (3 - 2 * u);
+      return roundedRect((BEAM_WIDTH / 2) * k, (depth / 2) * k, BEAM_RADIUS * k, 36).pts;
     };
     const outwardArm = (p: Vector3) => new Vector2(p.x, p.y - 30).normalize();
     const makeArm = (curve: CatmullRomCurve3, hoopAtStart: boolean) => {
@@ -607,12 +850,32 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     const leftArm = makeArm(leftCurve, false);
     const rightArm = makeArm(armCurve(1), true);
 
-    const paintParams = { color: PAINT, roughness: 0.5, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.55, sheen: 0.15, sheenRoughness: 0.8 };
-    const hoopMat = new MeshPhysicalMaterial({ ...paintParams, map: hoopTexture(hoopGeo.length, beam.perimeter) });
-    const leftMat = new MeshPhysicalMaterial({ ...paintParams, map: armTexture("left", leftArm.length, armVisible, beam.perimeter) });
-    const rightMat = new MeshPhysicalMaterial({ ...paintParams, map: armTexture("right", rightArm.length, armVisible, beam.perimeter) });
+    const L = profile.livery;
+    let hoopMat: MeshPhysicalMaterial, leftMat: MeshPhysicalMaterial, rightMat: MeshPhysicalMaterial, bridgeMat: MeshPhysicalMaterial;
+    if (profile.hevini) {
+      const paintParams = { color: PAINT, roughness: 0.5, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.55, sheen: 0.15, sheenRoughness: 0.8 };
+      hoopMat = new MeshPhysicalMaterial({ ...paintParams, map: hoopTexture(hoopGeo.length, beam.perimeter) });
+      leftMat = new MeshPhysicalMaterial({ ...paintParams, map: armTexture("left", leftArm.length, armVisible, beam.perimeter) });
+      rightMat = new MeshPhysicalMaterial({ ...paintParams, map: armTexture("right", rightArm.length, armVisible, beam.perimeter) });
+      bridgeMat = new MeshPhysicalMaterial(paintParams);
+    } else {
+      // Other frames: the colourway from the profile, painted by height and beam face.
+      const fin = finishParams(L);
+      const midDepth = (tipD + shD) / 2;
+      const faces = faceBounds(BEAM_WIDTH / 2, midDepth / 2, BEAM_RADIUS);
+      const per = roundedRect(BEAM_WIDTH / 2, midDepth / 2, BEAM_RADIUS, 8).perimeter;
+      const paint = (curve: CatmullRomCurve3, len: number, isHoop: boolean) =>
+        new MeshPhysicalMaterial({
+          ...fin,
+          color: "#ffffff",
+          map: liveryTexture(curve, len, per, geom.length, L, faces, isHoop ? { depth: tipD, label: profile.label } : null),
+        });
+      hoopMat = paint(hoopCurve, hoopGeo.length, true);
+      leftMat = paint(leftCurve, leftArm.length, false);
+      rightMat = paint(armCurve(1), rightArm.length, false);
+      bridgeMat = new MeshPhysicalMaterial({ ...fin, color: bandAt(L, (GRIP_TOP + 6) / geom.length) });
+    }
     body.add(new Mesh(hoopGeo.geo, hoopMat), new Mesh(leftArm.geo, leftMat), new Mesh(rightArm.geo, rightMat));
-    const bridgeMat = new MeshPhysicalMaterial(paintParams);
 
     // Shaft collar: the white neck where the arms meet the handle.
     const collarTop = GRIP_TOP + 3.4;
@@ -653,8 +916,9 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     for (let y = yTop - 0.4; y >= yBottom + 0.4; y -= 0.4) web.lineTo(-innerX(y), y);
     web.closePath();
     const bev = 0.42;
-    const webGeo = new ExtrudeGeometry(web, { depth: BEAM_DEPTH - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: 0.05, bevelSegments: 4, curveSegments: 20 });
-    webGeo.translate(0, 0, -(BEAM_DEPTH - bev * 2) / 2);
+    const webDepth = profile.hevini ? BEAM_DEPTH : thD;
+    const webGeo = new ExtrudeGeometry(web, { depth: webDepth - bev * 2, bevelEnabled: true, bevelThickness: bev, bevelSize: 0.05, bevelSegments: 4, curveSegments: 20 });
+    webGeo.translate(0, 0, -(webDepth - bev * 2) / 2);
     body.add(new Mesh(webGeo, bridgeMat));
 
     // Grip with the diagonal overgrip.
@@ -662,7 +926,7 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     const gripProf = octagon(1.62, 1.5, 0.52, 48);
     const grip = sweep(gripCurve, () => gripProf.pts, 40, () => new Vector2(1, 0));
     normaliseU(grip.geo, grip.length);
-    const gripTex = gripTexture(grip.length, gripProf.perimeter);
+    const gripTex = gripTexture(grip.length, gripProf.perimeter, profile.hevini ? undefined : L.grip);
     const gripMat = new MeshStandardMaterial({ color: "#ffffff", map: gripTex, bumpMap: gripTex, bumpScale: 1.2, roughness: 0.86 });
     body.add(new Mesh(grip.geo, gripMat));
     // Finishing tape at the top of the grip.
@@ -672,7 +936,9 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     body.add(new Mesh(tape.geo, tapeMat));
 
     // Octagonal butt cap with the mark on its end.
-    const capMat = new MeshStandardMaterial({ color: "#141414", roughness: 0.55 });
+    const capMat = profile.hevini
+      ? new MeshStandardMaterial({ color: "#141414", roughness: 0.55 })
+      : new MeshStandardMaterial({ color: L.cap, roughness: 0.85, envMapIntensity: 0.25 }); // no grazing glare on the end
     const cap = new Mesh(new CylinderGeometry(1.9, 1.84, BUTT, 8, 1), capMat);
     cap.rotation.y = Math.PI / 8;
     cap.position.y = BUTT / 2;
@@ -683,27 +949,56 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     const ryIn = ry - BEAM_WIDTH / 2 + 0.05;
     const R = 0.072; // 1.30 mm gauge (drawn a hair thick so it reads at hero size)
     const weave = 0.075;
-    const mainsX = Array.from({ length: pat.mains }, (_, i) => -rxIn * 0.87 + (i / (pat.mains - 1)) * rxIn * 1.74);
-    const crossY = Array.from({ length: pat.crosses }, (_, j) => cy - ryIn * 0.89 + (j / (pat.crosses - 1)) * ryIn * 1.8);
-    const halfH = (x: number) => ryIn * Math.sqrt(Math.max(0, 1 - (x / rxIn) ** 2));
-    const halfW = (y: number) => rxIn * Math.sqrt(Math.max(0, 1 - ((y - cy) / ryIn) ** 2));
+    // The string bed's edge: the analytic ellipse for the Hevini, else the hoop's inner face traced.
+    const inner: Vector2[] = [];
+    if (!profile.hevini) {
+      const k = BEAM_WIDTH / 2 - 0.05;
+      for (let d = 0; d < 360; d += 2) {
+        const p = hoop(d), a = hoop(d - 1), b = hoop(d + 1);
+        const tx = b.x - a.x, ty = b.y - a.y, tl = Math.hypot(tx, ty) || 1;
+        inner.push(new Vector2(p.x + (ty / tl) * k, p.y - (tx / tl) * k)); // clockwise from the crown: inward is the right-hand normal
+      }
+    }
+    const spanY = (x: number): [number, number] => {
+      if (profile.hevini) {
+        const h = ryIn * Math.sqrt(Math.max(0, 1 - (x / rxIn) ** 2));
+        return [cy - h, cy + h];
+      }
+      return span(inner, "x", x);
+    };
+    const spanX = (y: number): [number, number] => {
+      if (profile.hevini) {
+        const w = rxIn * Math.sqrt(Math.max(0, 1 - ((y - cy) / ryIn) ** 2));
+        return [-w, w];
+      }
+      return span(inner, "y", y);
+    };
+    let bedW = rxIn, bedLo = cy - ryIn, bedHi = cy + ryIn;
+    if (!profile.hevini) {
+      bedW = Math.max(...inner.map((p) => p.x));
+      bedLo = Math.min(...inner.map((p) => p.y));
+      bedHi = Math.max(...inner.map((p) => p.y));
+    }
+    const bedC = (bedLo + bedHi) / 2, bedH = (bedHi - bedLo) / 2;
+    const mainsX = Array.from({ length: pat.mains }, (_, i) => -bedW * 0.87 + (i / (pat.mains - 1)) * bedW * 1.74);
+    const crossY = Array.from({ length: pat.crosses }, (_, j) => bedC - bedH * 0.89 + (j / (pat.crosses - 1)) * bedH * 1.8);
     const stringGeos: BufferGeometry[] = [];
     mainsX.forEach((x, i) => {
-      const h = halfH(x) + 0.3;
-      const pts = [new Vector3(x, cy - h, 0)];
+      const [lo, hi] = spanY(x);
+      const pts = [new Vector3(x, lo - 0.3, 0)];
       crossY.forEach((y, j) => {
-        if (Math.abs(y - cy) < h - 0.4) pts.push(new Vector3(x, y, (i + j) % 2 ? weave : -weave));
+        if (y > lo + 0.1 && y < hi - 0.1) pts.push(new Vector3(x, y, (i + j) % 2 ? weave : -weave));
       });
-      pts.push(new Vector3(x, cy + h, 0));
+      pts.push(new Vector3(x, hi + 0.3, 0));
       stringGeos.push(new TubeGeometry(new CatmullRomCurve3(pts), pts.length * 3, R, 5, false));
     });
     crossY.forEach((y, j) => {
-      const w = halfW(y) + 0.3;
-      const pts = [new Vector3(-w, y, 0)];
+      const [lo, hi] = spanX(y);
+      const pts = [new Vector3(lo - 0.3, y, 0)];
       mainsX.forEach((x, i) => {
-        if (Math.abs(x) < w - 0.4) pts.push(new Vector3(x, y, (i + j) % 2 ? -weave : weave));
+        if (x > lo + 0.1 && x < hi - 0.1) pts.push(new Vector3(x, y, (i + j) % 2 ? -weave : weave));
       });
-      pts.push(new Vector3(w, y, 0));
+      pts.push(new Vector3(hi + 0.3, y, 0));
       stringGeos.push(new TubeGeometry(new CatmullRomCurve3(pts), pts.length * 3, R, 5, false));
     });
     const stringGeo = mergeGeometries(stringGeos)!;
@@ -724,8 +1019,8 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     body.add(new Mesh(stringGeo, stringMat));
 
     // Invisible string bed for tap detection.
-    const bedShape = new Shape();
-    bedShape.absellipse(0, cy, rxIn, ryIn, 0, Math.PI * 2, false, 0);
+    const bedShape = profile.hevini ? new Shape() : new Shape(inner);
+    if (profile.hevini) bedShape.absellipse(0, cy, rxIn, ryIn, 0, Math.PI * 2, false, 0);
     const bed = new Mesh(new ShapeGeometry(bedShape, 48), new MeshBasicMaterial({ visible: false, side: DoubleSide }));
     body.add(bed);
 
@@ -734,11 +1029,18 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     const buttMat = new MeshStandardMaterial({ roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2 });
     const throatMark = new Mesh(new CircleGeometry(0.62, 40), throatMat);
     throatMark.position.set(0, GRIP_TOP + 1.55, 1.48 - 0.36 * 0.42 + 0.02);
-    body.add(throatMark);
     const buttMark = new Mesh(new CircleGeometry(1.72, 8), buttMat);
     buttMark.rotation.set(Math.PI / 2, 0, Math.PI / 8);
     buttMark.position.y = -0.005;
-    body.add(buttMark);
+    // Only the Hevini carries its mark; other brands' marks are not reproduced.
+    if (profile.hevini) body.add(throatMark, buttMark);
+    const plainButtMat = new MeshStandardMaterial({ color: L.cap, roughness: 0.85, envMapIntensity: 0.25 });
+    if (!profile.hevini) {
+      const plainButt = new Mesh(new CircleGeometry(1.72, 8), plainButtMat);
+      plainButt.rotation.set(Math.PI / 2, 0, Math.PI / 8);
+      plainButt.position.y = -0.005;
+      body.add(plainButt);
+    }
     const paintMarks = (img: HTMLImageElement | null) => {
       throatMat.map?.dispose();
       buttMat.map?.dispose();
@@ -750,10 +1052,10 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
     const swoosh = new Image();
     swoosh.decoding = "async";
     swoosh.onload = () => paintMarks(swoosh);
-    swoosh.src = swooshUrl;
+    if (profile.hevini) swoosh.src = swooshUrl;
 
     for (const m of [hoopMat, leftMat, rightMat]) disposables.push(m.map!, m);
-    disposables.push(bridgeMat, gripMat, gripTex, tapeMat, capMat, stringMat, throatMat, buttMat);
+    disposables.push(bridgeMat, gripMat, gripTex, tapeMat, capMat, stringMat, throatMat, buttMat, plainButtMat);
 
     // ── Interaction
     // ?racketView=front|left|right|back|top pins a tech-pack angle (used to check the model against the artwork).
@@ -769,9 +1071,10 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
       const w = el.clientWidth, h = el.clientHeight;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // Fit the whole racket (68.6 cm tall, ~28 cm wide) with a little air.
-      const fitH = (LENGTH * 1.12) / 2 / Math.tan((camera.fov * Math.PI) / 360);
-      const fitW = (34 / camera.aspect) / Math.tan((camera.fov * Math.PI) / 360);
+      // Fit the whole racket (68.6 cm tall, ~28 cm wide) with a little air, and room for the callouts.
+      const air = labels.length ? 1.12 : 1.1;
+      const fitH = (geom.length * air) / 2 / Math.tan((camera.fov * Math.PI) / 360);
+      const fitW = ((labels.length ? 34 : 24) / camera.aspect) / Math.tan((camera.fov * Math.PI) / 360);
       camera.position.z = Math.max(fitH, fitW);
       camera.updateProjectionMatrix();
     };
@@ -925,9 +1228,10 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
     };
-  }, [labels, rx, ry, cy, pat.mains, pat.crosses]);
+  }, [labels, profile, geom, rx, ry, cy, pat.mains, pat.crosses]);
 
   if (!ok) {
+    if (!labels.length) return null;
     return (
       <div className={cn("grid place-items-center rounded-3xl bg-surface-2/50 p-6 text-center", className)}>
         <dl className="grid grid-cols-2 gap-3 text-left">
@@ -947,7 +1251,7 @@ export default function HoloRacket({ specs, className, compact }: { specs: HoloS
       {/* Soft studio backdrop and a contact shadow, so the white frame reads on light and dark pages. */}
       <div aria-hidden className="pointer-events-none absolute inset-[10%] rounded-full bg-[radial-gradient(closest-side,rgb(var(--ink)/0.07),transparent)] blur-2xl" />
       <div aria-hidden className="pointer-events-none absolute bottom-[3%] left-1/2 h-5 w-1/4 -translate-x-1/2 rounded-full bg-black/25 blur-xl" />
-      <canvas ref={canvasRef} className="relative h-full w-full cursor-grab touch-pan-y active:cursor-grabbing" aria-label="3D Hevini Solution One racket. Drag to spin, tap the strings." role="img" />
+      <canvas ref={canvasRef} className="relative h-full w-full cursor-grab touch-pan-y active:cursor-grabbing" aria-label={`3D ${name} racket. Drag to spin, tap the strings.`} role="img" />
       <svg ref={lineRef} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
         <path fill="none" stroke="rgb(var(--ink) / 0.35)" strokeWidth={1} strokeDasharray="3 3" />
         {labels.map((l) => (

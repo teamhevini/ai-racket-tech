@@ -1,0 +1,405 @@
+/**
+ * Frame profiles: what a catalog racket looks like, for the 3D holo racket.
+ *
+ * One renderer draws every frame from a profile: head shape, length, beam taper and a
+ * colourway. Profiles are matched by brand + model family, with a per-brand default and
+ * a neutral fallback, so every racket in the catalog (and any racket typed in by hand)
+ * resolves to something sensible.
+ *
+ * Colours and proportions only. No logos, wordmarks or artwork are reproduced; the only
+ * text drawn on a non-Hevini frame is the brand name in a plain sans-serif.
+ *
+ * Colourways come from manufacturer and retailer listings (Tennis Warehouse, Babolat,
+ * Head, Wilson, Yonex, Solinco, Diadem pages), checked 2026-12. Hex values are estimates
+ * from photos and colour names. Families marked `guess: true` had no reliable listing
+ * and use the brand's house colours instead.
+ */
+
+export type HeadShape = "oval" | "teardrop" | "isometric" | "round";
+export type Finish = "matte" | "gloss" | "metallic" | "pearl" | "shift";
+
+export interface FrameLivery {
+  /** Main paint colour. */
+  base: string;
+  /** Colour bands by height: [from, to, colour], 0 = butt, 1 = tip. Later bands win. */
+  bands?: Array<[number, number, string]>;
+  /** Width of the fade between bands, as a fraction of length (0 = hard edge). */
+  fade?: number;
+  /** Outer side faces (where a frame usually carries its graphics), from `edgeFrom` up. */
+  edge?: string;
+  edgeFrom?: number;
+  /** Inner face (towards the strings). */
+  inner?: string;
+  /** Front / back face overrides, for "flip" frames that differ face to face. */
+  front?: string;
+  back?: string;
+  /** Hand-applied camo blotches (Solinco Blackout v2). */
+  camo?: string;
+  finish: Finish;
+  /** Second colour seen at grazing angles, for colour-shift paint. */
+  shift?: string;
+  bumper: string;
+  grip: string;
+  cap: string;
+  /** Ink for the small brand-name label. */
+  text: string;
+}
+
+export interface FrameProfile {
+  /** Family key, e.g. "babolat/pure-aero-2023". Brand defaults end in "/default". */
+  id: string;
+  /** Human name of the family, e.g. "Babolat Pure Aero (2023)". */
+  family: string;
+  brand: string;
+  /** Plain brand-name label drawn on the frame's sides; null for none. */
+  label: string | null;
+  head: HeadShape;
+  /** Width / length of the head, centreline. The Hevini PS97 is 0.758. */
+  aspect: number;
+  /** Bridge: "arched" follows the head curve, "flat" squares it off. */
+  bridge: "arched" | "flat";
+  lengthIn: 27 | 27.5;
+  /** Beam depth in mm at the tip, the shoulders (3 and 9 o'clock to the throat) and the throat arms. */
+  beamMm: { tip: number; shoulder: number; throat: number };
+  livery: FrameLivery;
+  /** The Hevini Solution 1 keeps its own tech-pack artwork. */
+  hevini?: boolean;
+  /** No reliable colourway found; brand house colours used. */
+  guess?: boolean;
+}
+
+// ─── Colour helpers ─────────────────────────────────────────────────────────
+
+const BLACK = "#141414";
+const WHITE = "#f4f4f2";
+
+type Family = {
+  id: string;
+  family: string;
+  match: RegExp;
+  head?: HeadShape;
+  aspect?: number;
+  bridge?: "arched" | "flat";
+  livery: Partial<FrameLivery> & Pick<FrameLivery, "base">;
+  guess?: boolean;
+};
+
+type Brand = {
+  key: string;
+  name: string;
+  /** Matches the brand as stored in the catalog or typed by a player. */
+  match: RegExp;
+  head: HeadShape;
+  aspect: number;
+  bridge: "arched" | "flat";
+  /** House colours, used for families without their own entry. */
+  livery: Partial<FrameLivery> & Pick<FrameLivery, "base">;
+  families: Family[];
+};
+
+/** Lower half black: the throat, bridge and lower hoop of most modern frames. */
+const lowerBlack = (to = 0.5, c = BLACK): [number, number, string] => [0, to, c];
+
+const BRANDS: Brand[] = [
+  {
+    key: "wilson",
+    name: "Wilson",
+    match: /^wilson\b/i,
+    head: "oval",
+    aspect: 0.76,
+    bridge: "arched",
+    livery: { base: BLACK, edge: "#c8102e" },
+    families: [
+      { id: "defyer", family: "Defyer", match: /\bdefyer\b/i, livery: { base: "#d7261e", bands: [lowerBlack(0.46)], edge: BLACK, edgeFrom: 0.62, finish: "gloss" } },
+      { id: "blade-v8", family: "Blade (v8)", match: /\bblade\b.*\bv8\b/i, livery: { base: "#2f5a3e", bands: [lowerBlack(0.42)], finish: "shift", shift: "#b0703f", inner: BLACK } },
+      { id: "blade-v9", family: "Blade (v9)", match: /\bblade\b/i, livery: { base: "#1f4a3a", bands: [lowerBlack(0.42)], inner: BLACK, edge: "#24584a", finish: "matte" } },
+      { id: "clash-v2", family: "Clash (v2)", match: /\bclash\b/i, aspect: 0.78, livery: { base: "#c8102e", bands: [lowerBlack(0.5)], edge: "#1a1a1a", edgeFrom: 0.55, finish: "gloss" } },
+      { id: "pro-staff-v14", family: "Pro Staff (v14)", match: /\bpro ?staff\b/i, aspect: 0.74, livery: { base: "#151515", edge: "#7a2e2a", edgeFrom: 0.5, finish: "shift", shift: "#8a6438" } },
+      { id: "ultra-v4", family: "Ultra (v4)", match: /\bultra\b/i, aspect: 0.78, livery: { base: "#1e5bc6", bands: [lowerBlack(0.48)], finish: "metallic" } },
+      { id: "shift", family: "Shift", match: /\bshift\b/i, livery: { base: "#f2f4f7", edge: "#cfe3f2", inner: "#dfe8ee", finish: "pearl", grip: "#f0f0ee", bumper: "#d8d8d8", text: "#8a96a3" } },
+      { id: "burn", family: "Burn", match: /\bburn\b/i, aspect: 0.78, livery: { base: "#f26a1b", bands: [lowerBlack(0.5)], finish: "gloss" } },
+    ],
+  },
+  {
+    key: "babolat",
+    name: "Babolat",
+    match: /^babolat\b/i,
+    head: "teardrop",
+    aspect: 0.77,
+    bridge: "flat",
+    livery: { base: "#0072ce", inner: BLACK, finish: "gloss" },
+    families: [
+      { id: "pure-aero-rafa", family: "Pure Aero Rafa", match: /\bpure aero\b.*\brafa\b/i, livery: { base: "#f5e000", bands: [lowerBlack(0.6), [0.3, 0.46, "#6a2c91"]], fade: 0.03, finish: "gloss" } },
+      { id: "pure-aero-2026", family: "Pure Aero (2026)", match: /\bpure aero\b.*\b2026\b/i, livery: { base: "#6e7378", bands: [lowerBlack(0.44), [0.86, 1.01, "#e5f21a"]], fade: 0.04, edge: "#e5f21a", edgeFrom: 0.5, finish: "metallic" } },
+      { id: "pure-aero", family: "Pure Aero (2023)", match: /\bpure aero\b/i, livery: { base: "#f5e000", bands: [lowerBlack(0.6)], fade: 0.035, inner: BLACK, finish: "gloss" } },
+      { id: "pure-drive-2025", family: "Pure Drive (Gen 11, 2025)", match: /\bpure drive\b.*\b(gen ?11|2025)\b/i, livery: { base: "#2f6fb5", bands: [lowerBlack(0.52, "#0e1f3d")], fade: 0.05, inner: "#0e1f3d", finish: "metallic" } },
+      { id: "pure-drive", family: "Pure Drive (2021)", match: /\bpure drive\b/i, livery: { base: "#0072ce", bands: [lowerBlack(0.4)], inner: BLACK, finish: "gloss" } },
+      { id: "pure-strike-vs", family: "Pure Strike VS", match: /\bpure strike\b.*\bvs\b/i, livery: { base: "#b8bcc2", bands: [lowerBlack(0.46)], edge: "#d2232a", edgeFrom: 0.55, finish: "metallic" } },
+      { id: "pure-strike", family: "Pure Strike (Gen 4)", match: /\bpure strike\b/i, head: "oval", aspect: 0.76, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#d2232a", edgeFrom: 0.52, finish: "gloss", text: BLACK } },
+    ],
+  },
+  {
+    key: "head",
+    name: "Head",
+    match: /^head\b/i,
+    head: "oval",
+    aspect: 0.77,
+    bridge: "arched",
+    livery: { base: BLACK, edge: WHITE },
+    families: [
+      { id: "speed-legend", family: "Speed Legend", match: /\bspeed\b.*\blegend\b/i, livery: { base: "#111111", edge: "#2a2a2a", finish: "gloss" } },
+      { id: "speed-2026", family: "Speed (2026)", match: /\bspeed\b.*\b2026\b/i, livery: { base: "#f3f1ec", bands: [lowerBlack(0.55, "#1c2230")], fade: 0.06, finish: "pearl", text: "#1c2230" } },
+      { id: "speed", family: "Speed (2024)", match: /\bspeed\b/i, livery: { base: "#f2f2f2", bands: [lowerBlack(0.56, "#111111")], edge: "#111111", edgeFrom: 0.8, finish: "gloss", text: "#111111" } },
+      { id: "radical", family: "Radical (2023)", match: /\bradical\b/i, livery: { base: "#f26b21", bands: [lowerBlack(0.5, "#1b2a4a")], inner: "#1b2a4a", finish: "gloss" } },
+      { id: "gravity-2025", family: "Gravity (2025)", match: /\bgravity\b.*\b2025\b/i, aspect: 0.8, livery: { base: "#111111", front: "#2a4da8", finish: "shift", shift: "#5b7ad8" } },
+      { id: "gravity", family: "Gravity (2023)", match: /\bgravity\b/i, aspect: 0.8, livery: { base: "#111111", front: "#5b2a86", edge: "#2a1640", finish: "gloss" } },
+      { id: "extreme-2026", family: "Extreme (2026)", match: /\bextreme\b.*\b2026\b/i, livery: { base: "#f0e600", bands: [lowerBlack(0.55)], fade: 0.08, finish: "metallic" } },
+      { id: "extreme-2024", family: "Extreme (2024)", match: /\bextreme\b.*\b2024\b/i, livery: { base: "#e6f000", bands: [lowerBlack(0.5)], edge: "#d9cfb4", edgeFrom: 0.78, finish: "gloss" } },
+      { id: "extreme", family: "Extreme (2022)", match: /\bextreme\b/i, livery: { base: "#e8e000", bands: [lowerBlack(0.5)], edge: "#8a9a5b", edgeFrom: 0.55, finish: "gloss" } },
+      { id: "boom-2026", family: "Boom (2026)", match: /\bboom\b.*\b2026\b/i, livery: { base: "#ff6f61", bands: [lowerBlack(0.5)], finish: "gloss" } },
+      { id: "boom", family: "Boom (2024)", match: /\bboom\b/i, livery: { base: "#151515", edge: "#ff6f61", edgeFrom: 0.42, bands: [[0.88, 1.01, "#ff6f61"]], finish: "gloss" } },
+      { id: "prestige", family: "Prestige (2023)", match: /\bprestige\b/i, head: "teardrop", aspect: 0.73, livery: { base: "#6e0f1a", bands: [lowerBlack(0.48)], fade: 0.04, finish: "gloss" } },
+    ],
+  },
+  {
+    key: "yonex",
+    name: "Yonex",
+    match: /^yonex\b/i,
+    head: "isometric",
+    aspect: 0.79,
+    bridge: "arched",
+    livery: { base: "#1b3e9c", bands: [lowerBlack(0.46)] },
+    families: [
+      { id: "ezone-2025", family: "EZONE (2025)", match: /\bezone\b.*\b2025\b/i, livery: { base: "#0a7cff", bands: [lowerBlack(0.46)], inner: BLACK, finish: "gloss" } },
+      { id: "ezone", family: "EZONE (2022)", match: /\bezone\b/i, livery: { base: "#1b3e9c", bands: [lowerBlack(0.46)], edge: "#2f78c8", edgeFrom: 0.6, finish: "gloss" } },
+      { id: "vcore-pro", family: "VCORE Pro", match: /\bvcore pro\b/i, livery: { base: "#2e4d3a", bands: [lowerBlack(0.46)], finish: "matte" } },
+      { id: "vcore-8", family: "VCORE (8th gen)", match: /\bvcore\b.*\b(8th|2026)\b/i, livery: { base: "#9b111e", bands: [lowerBlack(0.46)], finish: "metallic" } },
+      { id: "vcore", family: "VCORE (2023)", match: /\bvcore\b/i, livery: { base: "#c8102e", bands: [lowerBlack(0.46)], finish: "gloss" } },
+      { id: "percept", family: "Percept (2023)", match: /\bpercept\b/i, livery: { base: "#4b5320", bands: [lowerBlack(0.46)], finish: "matte" } },
+    ],
+  },
+  {
+    key: "dunlop",
+    name: "Dunlop",
+    match: /^dunlop\b/i,
+    head: "oval",
+    aspect: 0.77,
+    bridge: "arched",
+    livery: { base: "#d0202e", bands: [lowerBlack(0.5)] },
+    families: [
+      { id: "cx", family: "CX", match: /\bcx\b/i, livery: { base: "#d0202e", bands: [lowerBlack(0.5)], finish: "gloss" } },
+      { id: "fx", family: "FX", match: /\bfx\b/i, livery: { base: "#1f5fbf", bands: [lowerBlack(0.5)], finish: "gloss" } },
+      { id: "sx", family: "SX", match: /\bsx\b/i, livery: { base: "#f2e600", bands: [lowerBlack(0.5)], finish: "gloss" } },
+    ],
+  },
+  {
+    key: "tecnifibre",
+    name: "Tecnifibre",
+    match: /^tecnifibre\b/i,
+    head: "oval",
+    aspect: 0.76,
+    bridge: "arched",
+    livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#1f3a93", edgeFrom: 0.55, text: BLACK },
+    families: [
+      { id: "tf40", family: "TF40", match: /\btf40\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48, "#1f3a93")], edge: "#d2232a", edgeFrom: 0.6, finish: "gloss", text: "#1f3a93" } },
+      { id: "t-fight", family: "T-Fight", match: /\bt-?fight\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#d2232a", edgeFrom: 0.62, inner: "#1f3a93", finish: "gloss", text: BLACK } },
+      { id: "tf-x1", family: "TF-X1", match: /\btf-?x1\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#1f5fbf", edgeFrom: 0.55, finish: "gloss", text: BLACK } },
+      { id: "tempo", family: "Tempo (Iga)", match: /\btempo\b/i, livery: { base: WHITE, bands: [[0.3, 0.48, "#2bb3a8"]], edge: "#2bb3a8", edgeFrom: 0.55, finish: "gloss", grip: "#f0f0ee", text: "#1d7f77" } },
+    ],
+  },
+  {
+    key: "prince",
+    name: "Prince",
+    match: /^prince\b/i,
+    head: "oval",
+    aspect: 0.78,
+    bridge: "arched",
+    livery: { base: BLACK, edge: "#f07d1a", edgeFrom: 0.5 },
+    families: [
+      { id: "phantom", family: "Phantom", match: /\bphantom\b/i, head: "round", aspect: 0.8, livery: { base: "#1f7a4a", bands: [lowerBlack(0.48)], finish: "gloss" } },
+      { id: "ats-textreme", family: "ATS Textreme Tour", match: /\bats\b.*\btextreme\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#f07d1a", edgeFrom: 0.58, finish: "gloss", text: BLACK } },
+      { id: "textreme-tour", family: "Textreme Tour (2022)", match: /\btextreme\b/i, guess: true, livery: { base: BLACK, edge: "#f07d1a", edgeFrom: 0.5, finish: "gloss" } },
+      { id: "ripstick", family: "Ripstick", match: /\bripstick\b/i, livery: { base: "#c8202a", bands: [lowerBlack(0.5)], finish: "gloss" } },
+      { id: "beast", family: "Beast", match: /\bbeast\b/i, guess: true, livery: { base: BLACK, edge: "#c8202a", edgeFrom: 0.5, finish: "gloss" } },
+    ],
+  },
+  {
+    key: "solinco",
+    name: "Solinco",
+    match: /^solinco\b/i,
+    head: "oval",
+    aspect: 0.77,
+    bridge: "arched",
+    livery: { base: "#121212", finish: "matte" },
+    families: [
+      { id: "blackout-v2", family: "Blackout (v2)", match: /\bblackout\b.*\bv2\b/i, livery: { base: "#121212", camo: "#3a3a3a", finish: "matte" } },
+      { id: "blackout", family: "Blackout", match: /\bblackout\b/i, livery: { base: "#121212", edge: "#1e1e1e", finish: "matte", text: "#4a4a4a" } },
+      { id: "whiteout", family: "Whiteout", match: /\bwhiteout\b/i, livery: { base: WHITE, bands: [lowerBlack(0.44)], finish: "gloss", grip: "#f0f0ee", text: BLACK } },
+    ],
+  },
+  {
+    key: "volkl",
+    name: "Völkl",
+    match: /^v[oö]lkl\b/i,
+    head: "oval",
+    aspect: 0.77,
+    bridge: "arched",
+    livery: { base: BLACK, edge: "#f2d500", edgeFrom: 0.5 },
+    families: [
+      { id: "c10", family: "C10 Pro", match: /\bc10\b/i, livery: { base: BLACK, edge: "#f2d500", edgeFrom: 0.5, finish: "gloss" } },
+      { id: "v-cell-8", family: "V-Cell 8", match: /\bv-?cell 8\b/i, livery: { base: "#c8202a", bands: [lowerBlack(0.5)], finish: "gloss" } },
+      { id: "v-cell-10", family: "V-Cell 10", match: /\bv-?cell 10\b/i, livery: { base: "#f2d500", bands: [lowerBlack(0.5)], finish: "gloss" } },
+    ],
+  },
+  {
+    key: "prokennex",
+    name: "ProKennex",
+    match: /^pro ?kennex\b/i,
+    head: "oval",
+    aspect: 0.77,
+    bridge: "arched",
+    livery: { base: BLACK, edge: "#2e8b3a", edgeFrom: 0.5 },
+    families: [
+      { id: "ki-q-tour", family: "Ki Q+ Tour", match: /\bki q\+? ?tour\b/i, livery: { base: BLACK, edge: "#2e8b3a", edgeFrom: 0.5, finish: "gloss" } },
+      { id: "black-ace", family: "Black Ace", match: /\bblack ace\b/i, livery: { base: BLACK, edge: "#c8202a", edgeFrom: 0.5, finish: "gloss" } },
+      { id: "ki-q-5", family: "Ki Q+ 5", match: /\bki q\+? ?5\b/i, livery: { base: BLACK, edge: "#e8e8e8", edgeFrom: 0.5, finish: "gloss" } },
+      { id: "ki-15", family: "Ki 15", match: /\bki 15\b/i, livery: { base: "#2a5db0", edge: "#e8e8e8", edgeFrom: 0.5, bands: [lowerBlack(0.42)], finish: "gloss" } },
+    ],
+  },
+  {
+    key: "diadem",
+    name: "Diadem",
+    match: /^diadem\b/i,
+    head: "oval",
+    aspect: 0.77,
+    bridge: "arched",
+    livery: { base: BLACK, edge: "#1b9aaa", edgeFrom: 0.5 },
+    families: [{ id: "elevate", family: "Elevate", match: /\belevate\b/i, livery: { base: "#2b5c9e", bands: [lowerBlack(0.48)], finish: "metallic" } }],
+  },
+  { key: "slazenger", name: "Slazenger", match: /^slazenger\b/i, head: "oval", aspect: 0.77, bridge: "arched", livery: { base: "#1c2a4a", edge: "#e8e8e8", edgeFrom: 0.5 }, families: [] },
+  { key: "gamma", name: "Gamma", match: /^gamma\b/i, head: "oval", aspect: 0.77, bridge: "arched", livery: { base: BLACK, edge: "#c8202a", edgeFrom: 0.5 }, families: [] },
+  { key: "pacific", name: "Pacific", match: /^pacific\b/i, head: "oval", aspect: 0.77, bridge: "arched", livery: { base: BLACK, edge: "#9aa0a6", edgeFrom: 0.5 }, families: [] },
+];
+
+const LIVERY_DEFAULTS: Omit<FrameLivery, "base"> = {
+  finish: "gloss",
+  bumper: "#1b1b1b",
+  grip: "#1c1c1c",
+  cap: "#141414",
+  text: "#f2f2f2",
+};
+
+/** Text ink that reads on the base paint, unless the family sets one. */
+function inkFor(base: string) {
+  const n = parseInt(base.slice(1), 16);
+  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return lum > 150 ? "#141414" : "#f2f2f2";
+}
+
+/** Beam depth in mm from the catalog's "21mm", "23/26/23mm" or "23-26mm". */
+export function parseBeam(beamWidth?: string | null): FrameProfile["beamMm"] {
+  const nums = String(beamWidth ?? "")
+    .match(/\d+(\.\d+)?/g)
+    ?.map(Number)
+    .filter((n) => n >= 15 && n <= 35);
+  if (!nums?.length) return { tip: 22, shoulder: 22, throat: 22 };
+  if (nums.length === 1) return { tip: nums[0], shoulder: nums[0], throat: nums[0] };
+  if (nums.length === 2) return { tip: nums[0], shoulder: nums[1], throat: nums[0] };
+  return { tip: nums[0], shoulder: nums[1], throat: nums[2] };
+}
+
+/** Plus / XL / 27.5 frames are half an inch longer. */
+const isLong = (model: string) => /\b(plus|xl|xtd|27\.5)\b|\b100\+/i.test(model);
+
+const HEVINI: FrameProfile = {
+  id: "hevini/solution-1",
+  family: "Hevini Solution 1",
+  brand: "Hevini",
+  label: null,
+  head: "oval",
+  aspect: 13.15 / 17.35,
+  bridge: "arched",
+  lengthIn: 27,
+  beamMm: { tip: 21.5, shoulder: 21.5, throat: 21.5 },
+  livery: { ...LIVERY_DEFAULTS, base: "#f3f3f0", finish: "matte", text: "#111111" },
+  hevini: true,
+};
+
+/** Neutral graphite frame for a racket we can't place. */
+const GENERIC_LIVERY: FrameLivery = { ...LIVERY_DEFAULTS, base: "#2b2e33", edge: "#8d949c", edgeFrom: 0.5, finish: "metallic" };
+
+export interface RacketLike {
+  brand?: string | null;
+  model?: string | null;
+  beamWidth?: string | null;
+}
+
+/** Find the brand in the brand field, or at the start of a free-text label ("Wilson Blade 98"). */
+function findBrand(brand: string, model: string): { b: Brand | null; model: string } {
+  const b = BRANDS.find((x) => x.match.test(brand.trim()));
+  if (b) return { b, model };
+  const text = `${brand} ${model}`.trim();
+  for (const x of BRANDS) {
+    const m = text.match(new RegExp(x.match.source.replace("^", "(?:^|\\s)"), "i"));
+    if (m) return { b: x, model: text.slice((m.index ?? 0) + m[0].length) };
+  }
+  return { b: null, model: text };
+}
+
+/**
+ * The frame profile for a racket. Never throws: Hevini's own frame keeps its tech-pack
+ * look, known families get their colourway, other rackets of a known brand get the brand
+ * default, and anything else a neutral graphite frame.
+ */
+export function resolveFrameProfile(r: RacketLike | null | undefined): FrameProfile {
+  const brandIn = String(r?.brand ?? "");
+  const modelIn = String(r?.model ?? "");
+  const beamMm = parseBeam(r?.beamWidth);
+  const lengthIn: 27 | 27.5 = isLong(modelIn) ? 27.5 : 27;
+
+  if (/^hevini\b/i.test(brandIn.trim()) || /^hevini\b/i.test(modelIn.trim())) {
+    return HEVINI;
+  }
+
+  const { b, model } = findBrand(brandIn, modelIn);
+  if (!b) {
+    return {
+      id: "generic/default",
+      family: "Generic frame",
+      brand: brandIn.trim() || "",
+      label: null,
+      head: "oval",
+      aspect: 0.77,
+      bridge: "arched",
+      lengthIn,
+      beamMm,
+      livery: GENERIC_LIVERY,
+      guess: true,
+    };
+  }
+
+  const fam = b.families.find((f) => f.match.test(model));
+  // A family's colourway replaces the brand's house colours outright (no leaking edge stripes).
+  const liv = fam ? fam.livery : b.livery;
+  // The label sits on the outer face, so its ink contrasts with the edge colour when there is one.
+  const livery: FrameLivery = { ...LIVERY_DEFAULTS, text: inkFor(liv.edge ?? liv.base), ...liv };
+  // Babolat 98s have red grommets over the crown.
+  if (fam?.id === "pure-drive-2025" && /\b98\b/.test(model)) livery.bumper = "#b3121c";
+
+  return {
+    id: `${b.key}/${fam?.id ?? "default"}`,
+    family: `${b.name} ${fam?.family ?? "frame"}`,
+    brand: b.name,
+    label: b.name.toUpperCase(),
+    head: fam?.head ?? b.head,
+    aspect: fam?.aspect ?? b.aspect,
+    bridge: fam?.bridge ?? b.bridge,
+    lengthIn,
+    beamMm,
+    livery,
+    guess: fam ? fam.guess : true,
+  };
+}
+
+/** For tests and docs: every brand and family key the resolver knows. */
+export const FRAME_FAMILIES = BRANDS.map((b) => ({ brand: b.name, key: b.key, families: b.families.map((f) => `${b.key}/${f.id}`) }));
