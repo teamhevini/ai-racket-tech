@@ -23,6 +23,7 @@ import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
 import { registerSeoFiles } from "./seo/render";
+import { runPickupReminders } from "./email/pickup";
 
 declare module "http" {
   interface IncomingMessage {
@@ -113,7 +114,9 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
       if (!process.env.CRON_SECRET || req.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
         return res.status(401).json({ message: "Unauthorized" });
       }
-      res.json(await runReminderJob());
+      const reminders = await runReminderJob();
+      const pickup = await runPickupReminders();
+      res.json({ ...reminders, pickup });
     } catch (err) {
       next(err);
     }

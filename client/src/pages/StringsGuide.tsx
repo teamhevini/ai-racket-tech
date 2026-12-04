@@ -55,7 +55,7 @@ export default function StringsGuide() {
       />
 
       <p className="eyebrow mb-2">Best strings for</p>
-      <div className="mb-6 flex flex-wrap gap-2" aria-label="String guides">
+      <nav className="mb-6 flex flex-wrap gap-2" aria-label="String guides">
         {GUIDES.map((g) => (
           <Link
             key={g.slug}
@@ -69,7 +69,7 @@ export default function StringsGuide() {
             {g.key === "comfort" ? "A sore arm" : RATINGS.find(([k]) => k === g.key)![1]}
           </Link>
         ))}
-      </div>
+      </nav>
 
       {q.isLoading ? (
         <div className="grid gap-3 md:grid-cols-2">
@@ -143,7 +143,7 @@ function ByFamily({ all }: { all: CatalogString[] }) {
   return (
     <>
       <p className="eyebrow mb-2">Type</p>
-      <div className="mb-5 flex flex-wrap gap-2" aria-label="String type">
+      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="String type">
         <Chip selected={!family} onClick={() => setFamily(null)}>
           All types
         </Chip>

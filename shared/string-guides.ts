@@ -89,6 +89,6 @@ export function guideFaq(g: Guide, top: GuideString[]): Array<{ q: string; a: st
   const names = top.slice(0, 3).map((s) => `${s.brandName} ${s.model}`);
   return [
     ...(names.length ? [{ q: `${g.title.replace(/^Best|^Most/, (m) => (m === "Most" ? "What are the most" : "What are the best"))}?`, a: `By 10IS ratings: ${names.join(", ")}. ${g.tip}` }] : []),
-    { q: "How are these strings ranked?", a: "By 10IS's own ratings for each quality, from 1 to 10. Brands can't pay to be listed or to move up." },
+    { q: "How are these strings ranked?", a: "By 10IS's own ratings for each quality, from 1 to 10. Ties go to the more comfortable string, then alphabetical order. Brands can't pay to be listed or to move up." },
   ];
 }

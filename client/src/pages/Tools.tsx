@@ -17,14 +17,14 @@ export default function Tools() {
   const tension = location.startsWith("/tools/string-tension");
   return (
     <Page narrow>
-      <div className="mb-6 flex flex-wrap gap-2" aria-label="Calculators">
+      <nav className="mb-6 flex flex-wrap gap-2" aria-label="Calculators">
         <ToolLink href="/tools/string-tension" active={tension}>
           Tension calculator
         </ToolLink>
         <ToolLink href="/tools/restring-frequency" active={!tension}>
           Restring calculator
         </ToolLink>
-      </div>
+      </nav>
       {tension ? <TensionTool /> : <FrequencyTool />}
       <Faq items={tension ? TENSION_FAQ : FREQUENCY_FAQ} />
       <div className="mt-10 grid gap-3 sm:grid-cols-2">
@@ -156,9 +156,9 @@ function Choice<T extends string>({ label, value, onChange, options }: { label: 
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">{label}</p>
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={label}>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label={label}>
         {options.map(([v, l]) => (
-          <Chip key={v} selected={value === v} onClick={() => onChange(v)} className="min-h-11" role="radio" aria-checked={value === v}>
+          <Chip key={v} selected={value === v} onClick={() => onChange(v)} className="min-h-11">
             {l}
           </Chip>
         ))}

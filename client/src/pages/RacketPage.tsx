@@ -63,6 +63,14 @@ export default function RacketPage() {
       <div className="mt-4">
         <StiffnessBar ra={r.stiffnessRa} />
       </div>
+      {r.recTensionMin && r.recTensionMax ? (
+        <Link
+          href={`/tools/string-tension?min=${r.recTensionMin}&max=${r.recTensionMax}`}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
+        >
+          Work out your exact tension for it <ArrowRight className="size-4" />
+        </Link>
+      ) : null}
 
       <div className="mt-6 flex flex-col gap-2 sm:flex-row">
         <Button asChild size="lg">
@@ -70,11 +78,6 @@ export default function RacketPage() {
             Get a free string setup for it <ArrowRight />
           </Link>
         </Button>
-        {r.recTensionMin && r.recTensionMax ? (
-          <Button asChild size="lg" variant="secondary">
-            <Link href={`/tools/string-tension?min=${r.recTensionMin}&max=${r.recTensionMax}`}>Tension calculator</Link>
-          </Button>
-        ) : null}
         <Button asChild size="lg" variant="secondary">
           <Link href="/stringers">
             <MapPin /> Find a stringer near me

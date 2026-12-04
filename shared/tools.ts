@@ -36,8 +36,12 @@ export interface TensionResult {
 export const lbsToKg = (lbs: number) => Math.round(lbs * 0.4536 * 10) / 10;
 
 export function recommendTension(i: TensionInput): TensionResult {
-  const min = i.min && i.min >= 30 && i.min <= 80 ? i.min : 50;
-  const max = i.max && i.max >= min && i.max <= 85 ? i.max : Math.max(min, 60);
+  const ok = (n: number | null | undefined) => (n && n >= 30 && n <= 85 ? n : null);
+  let lo = ok(i.min);
+  let hi = ok(i.max);
+  if (lo && hi && lo > hi) [lo, hi] = [hi, lo]; // typed the wrong way round
+  const min = lo ?? (hi ? hi - 10 : 50);
+  const max = hi ?? (lo ? lo + 10 : 60);
   const reasons: string[] = [];
   let t = (min + max) / 2;
   reasons.push(`Start in the middle of the racket's range (${min}–${max} lbs): ${round(t)} lbs.`);
@@ -75,7 +79,13 @@ export function recommendTension(i: TensionInput): TensionResult {
   const crossDrop = i.string === "polyester" || i.string === "hybrid" ? 2 : 0;
   const crosses = clamp(mains - crossDrop, min - 7, max);
   if (crossDrop) reasons.push("Crosses 2 lbs below the mains is a common stringer default with poly.");
-  if (mains < min) reasons.push(`That's below the printed ${min} lbs minimum, which is normal for poly. Ask your stringer if you're unsure.`);
+  if (mains < min) {
+    reasons.push(
+      i.string === "polyester" || i.string === "hybrid"
+        ? `That's below the printed ${min} lbs minimum, which is normal for poly. Ask your stringer if you're unsure.`
+        : `That's below the printed ${min} lbs minimum. Ask your stringer before going that low.`,
+    );
+  }
   return { mains, crosses, range: { min, max }, reasons };
 }
 

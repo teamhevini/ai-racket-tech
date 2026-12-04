@@ -17,6 +17,7 @@ import { bookingEmail } from "./templates";
  */
 
 export const PICKUP_AFTER_DAYS = 3;
+export const PICKUP_MAX_DAYS = 10;
 const DAY = 86_400_000;
 
 /** When the job was marked ready (the last "ready" entry in its log). */
@@ -40,8 +41,9 @@ export async function runPickupReminders(opts: { send?: MailSender | null; now?:
   for (const { booking, shop, user } of rows) {
     const since = readySince(booking.statusLog);
     if (!since || now.getTime() - since.getTime() < PICKUP_AFTER_DAYS * DAY) continue;
-    // Too old to be useful (or already collected and never marked): don't nag.
-    if (now.getTime() - since.getTime() > 30 * DAY) continue;
+    // Too old to be useful, and likely collected but never marked. Also keeps the first run after
+    // this ships from emailing every long-stale "ready" booking at once.
+    if (now.getTime() - since.getTime() > PICKUP_MAX_DAYS * DAY) continue;
     if (shop.isDemo || user.unsubscribedAt) continue;
     due++;
     if (!send) continue;
@@ -64,7 +66,8 @@ export async function runPickupReminders(opts: { send?: MailSender | null; now?:
     const status = await sendOnce(
       send,
       { userId: user.id, kind: "booking", template: "pickup-reminder", dedupeKey: `pickup/${booking.id}`, now },
-      { to: booking.customerEmail ?? user.email, subject: rendered.subject, text: rendered.text, html: rendered.html, tags: [{ name: "category", value: "booking" }] },
+      // The account's current address (they may have changed it since booking).
+      { to: user.email, subject: rendered.subject, text: rendered.text, html: rendered.html, tags: [{ name: "category", value: "booking" }] },
     );
     if (status === "sent") {
       sent++;

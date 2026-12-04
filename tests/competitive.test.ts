@@ -9,7 +9,7 @@ import { bookings, strings } from "../shared/schema";
 import { seoHtml, sitemapUrls } from "../server/seo/render";
 import { GUIDES, guideFaq, rankForGuide } from "../shared/string-guides";
 import { FREQUENCY_FAQ, TENSION_FAQ, lbsToKg, recommendTension, restringFrequency } from "../shared/tools";
-import { restringIntervalDays } from "../shared/reminders";
+import { detectMaterial, restringIntervalDays } from "../shared/reminders";
 import { runPickupReminders, readySince } from "../server/email/pickup";
 import type { OutgoingEmail } from "../server/email/send";
 
@@ -149,5 +149,46 @@ describe("uncollected racket nudge", () => {
   it("reads when the job was marked ready", () => {
     expect(readySince([{ status: "ready", at: "2026-01-02T00:00:00Z" }, { status: "collected", at: "2026-01-05T00:00:00Z" }])?.toISOString()).toBe("2026-01-02T00:00:00.000Z");
     expect(readySince([{ status: "requested", at: "2026-01-02T00:00:00Z" }])).toBeNull();
+  });
+});
+
+describe("review pass 2 fixes", () => {
+  it("every catalogue string gets the right restring interval from its name", async () => {
+    await getApp();
+    const all = await db.select().from(strings).where(eq(strings.active, true));
+    for (const s of all) {
+      if (s.brandName === "Northline" || s.family === "hybrid") continue;
+      const want = s.family === "polyester" || s.family === "co-polyester" ? "poly" : "soft";
+      expect(detectMaterial(`${s.brandName} ${s.model}`), `${s.brandName} ${s.model}`).toBe(want);
+    }
+  });
+
+  it("the tension calculator copes with ranges typed backwards or half-filled, and only calls sub-range normal for poly", () => {
+    const base = { goal: "balanced" as const, swing: "medium" as const, armPain: false };
+    expect(recommendTension({ ...base, string: "multifilament", min: 60, max: 50 }).range).toEqual({ min: 50, max: 60 });
+    expect(recommendTension({ ...base, string: "multifilament", min: 62, max: null }).range).toEqual({ min: 62, max: 72 });
+    expect(recommendTension({ ...base, string: "multifilament", min: null, max: 58 }).range).toEqual({ min: 48, max: 58 });
+    const soft = recommendTension({ ...base, string: "multifilament", armPain: true, goal: "power", swing: "slow", min: 55, max: 56 });
+    expect(soft.reasons.join(" ")).not.toMatch(/normal for poly/);
+  });
+
+  it("the cron endpoint runs the pickup nudge too, and a long-stale ready booking is left alone", async () => {
+    process.env.CRON_SECRET = "test-cron";
+    try {
+      const res = await request(await getApp()).post("/api/cron/reminders").set("Authorization", "Bearer test-cron");
+      expect(res.status).toBe(200);
+      expect(res.body.pickup).toEqual(expect.objectContaining({ due: expect.any(Number) }));
+    } finally {
+      delete process.env.CRON_SECRET;
+    }
+    const { shop } = await makeShop();
+    const p = await signUp();
+    const racket = (await p.agent.post("/api/bag/rackets").send({ nickname: "Old" })).body;
+    const b = (await p.agent.post(`/api/shops/${shop.slug}/bookings`).send({ savedRacketId: racket.id, dropOffAt: new Date(Date.now() + 86_400_000).toISOString() })).body;
+    const at = new Date(Date.now() - 20 * 86_400_000).toISOString();
+    await db.update(bookings).set({ status: "ready", statusLog: [{ status: "ready", at }] }).where(eq(bookings.id, b.id));
+    const mail: OutgoingEmail[] = [];
+    await runPickupReminders({ send: async (m) => void mail.push(m) });
+    expect(mail.some((m) => m.to === p.email)).toBe(false);
   });
 });
