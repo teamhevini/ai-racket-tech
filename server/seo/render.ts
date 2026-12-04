@@ -127,7 +127,7 @@ export function seoHtml(template: (req: Request) => Promise<string>) {
 
 // ─── sitemap.xml and robots.txt ─────────────────────────────────────────────
 
-const STATIC_URLS = ["/", "/stringers", "/setup", "/rackets", "/shop/new", "/business", "/pricing", "/stringers/all", "/how-we-rank", "/about", "/privacy", "/terms"];
+const STATIC_URLS = ["/", "/stringers", "/setup", "/rackets", "/shop/new", "/business", "/pricing", "/stringers/all", "/how-we-rank", "/about", "/contact", "/privacy", "/terms"];
 
 export async function sitemapUrls(): Promise<string[]> {
   const [shopRows, racketRows, stringRows, brandRows, cities] = await Promise.all([
@@ -182,6 +182,7 @@ Allow: /api/shops
 Allow: /api/stringers/city/
 Allow: /api/stringers/cities
 Allow: /api/auth/me
+Allow: /api/company
 Disallow: /admin
 Disallow: /account
 Disallow: /bag

@@ -14,6 +14,7 @@ import type { CatalogRacket } from "@/lib/types";
 import { FREE_CATALOG_PER_BRAND } from "@shared/tiers";
 import { stringGuidance } from "@shared/string-guidance";
 import { racketPath } from "@shared/seo-paths";
+import { COMPANY_URL } from "@shared/contact";
 import { cn } from "@/lib/utils";
 
 type Sort = "featured" | "name" | "stiffness" | "weight" | "head";
@@ -359,7 +360,7 @@ function RacketSheet({
             )}
             {r.brand === "Hevini" && r.model === "Solution 1" && (
               <Button asChild variant="danger" className="w-full">
-                <a href="https://hevinisporting.com" target="_blank" rel="noopener noreferrer">
+                <a href={COMPANY_URL} target="_blank" rel="noopener noreferrer">
                   Get the Hevini Solution 1 <ExternalLink />
                 </a>
               </Button>
