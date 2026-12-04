@@ -247,8 +247,7 @@ export default function Landing() {
               <em className="text-brand">dialled in.</em>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
-              The right strings and tension for your frame, your game and your arm — then a living history of every restring, and a nudge
-              before your strings go dead.
+              The right strings for your racket, and the nearest stringer to put them in. Free, nothing to download.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
