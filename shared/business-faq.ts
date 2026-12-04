@@ -25,6 +25,10 @@ export const BUSINESS_FAQ: Array<{ q: string; a: string }> = [
     a: `A brand funds a number of free restrings with its string at partner shops. Players claim one from the shop's page; the brand pays the install fee, and the stringer keeps ${stringerShare}% of it. Every sample is labelled as brand-funded, and ratings from sampled players are marked as such.`,
   },
   {
+    q: "Do my customers need to download an app?",
+    a: "No. 10IS works in any phone browser, and players can add it to their home screen in one tap. Your booking page is a normal link you can share by text, on Instagram or on your Google profile, and it shows up in search.",
+  },
+  {
     q: "Is there a contract?",
     a: "No. Paid plans are monthly and cancel any time from your console. Sponsored budgets have a monthly cap you set, and you only pay for clicks on placements we actually showed.",
   },

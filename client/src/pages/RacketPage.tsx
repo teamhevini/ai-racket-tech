@@ -70,6 +70,11 @@ export default function RacketPage() {
             Get a free string setup for it <ArrowRight />
           </Link>
         </Button>
+        {r.recTensionMin && r.recTensionMax ? (
+          <Button asChild size="lg" variant="secondary">
+            <Link href={`/tools/string-tension?min=${r.recTensionMin}&max=${r.recTensionMax}`}>Tension calculator</Link>
+          </Button>
+        ) : null}
         <Button asChild size="lg" variant="secondary">
           <Link href="/stringers">
             <MapPin /> Find a stringer near me

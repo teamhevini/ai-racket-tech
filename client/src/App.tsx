@@ -17,6 +17,8 @@ const Stringers = lazy(() => import("@/pages/Stringers"));
 const Rackets = lazy(() => import("@/pages/Rackets"));
 const RacketPage = lazy(() => import("@/pages/RacketPage"));
 const CityStringers = lazy(() => import("@/pages/CityStringers"));
+const StringsGuide = lazy(() => import("@/pages/StringsGuide"));
+const Tools = lazy(() => import("@/pages/Tools"));
 const Pricing = lazy(() => import("@/pages/Pricing"));
 const PaymentSuccess = lazy(() => import("@/pages/PaymentSuccess"));
 const Login = lazy(() => import("@/pages/Login"));
@@ -83,7 +85,11 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/shops/, "Book a stringer near you"],
   [/^\/rackets\/./, "Racket specs and string tension"],
   [/^\/rackets/, "Racket catalog"],
+  [/^\/strings\/best\//, "Tennis string guide"],
+  [/^\/strings$/, "Tennis strings compared"],
   [/^\/strings\//, "String"],
+  [/^\/tools\/string-tension/, "String tension calculator"],
+  [/^\/tools\/restring-frequency/, "How often to restring"],
   [/^\/brands\//, "Brand"],
   [/^\/pricing/, "Pricing"],
   [/^\/business/, "10IS for business"],
@@ -163,7 +169,11 @@ function PlayerRoutes() {
           <Route path="/shops" component={Stringers} />
           <Route path="/shops/:slug" component={ShopProfile} />
           <Route path="/bookings" component={Bookings} />
+          <Route path="/strings" component={StringsGuide} />
+          <Route path="/strings/best/:topic" component={StringsGuide} />
           <Route path="/strings/:id" component={StringDetail} />
+          <Route path="/tools/string-tension" component={Tools} />
+          <Route path="/tools/restring-frequency" component={Tools} />
           <Route path="/brands/:slug" component={BrandProfile} />
           <Route path="/shop/new" component={ShopNew} />
           <Route path="/shop/:tab?" component={ShopConsole} />

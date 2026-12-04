@@ -27,6 +27,17 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
     { id: "stringer-welcome", name: "Stringer welcome (day 0)", email: T.stringerWelcome({ ...welcome, shop }) },
     { id: "stringer-share-link", name: "Stringer: share your booking link (day 2)", email: T.stringerShareLink({ ...welcome, shop }) },
     { id: "stringer-walk-ins", name: "Stringer: walk-ins (day 5)", email: T.stringerWalkIns({ ...welcome, shop }) },
+    {
+      id: "pickup-reminder",
+      name: "Player: racket ready but not collected (day 3)",
+      email: T.bookingEmail(base, {
+        subject: "Your Match racket is waiting at Baseline Strings",
+        eyebrow: "Ready for pickup",
+        headline: "Your racket is still waiting.",
+        lines: ["Baseline Strings finished your Match racket 3 days ago and it's ready to collect at 1 Court Rd, Portland.", "Can't make it? Call them on (503) 555-0100."],
+        button: { href: `${appUrl}/bookings`, label: "See my booking" },
+      }),
+    },
     { id: "stringer-joined", name: "Player: the stringer you invited joined", email: T.stringerJoined({ ...base, shop: { ...shop, city: "Portland" } }) },
     { id: "stringer-own-bag", name: "Stringer: your own bag (day 11)", email: T.stringerOwnBag({ ...welcome, shop, facts: fresh }) },
     {
