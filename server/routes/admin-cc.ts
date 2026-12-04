@@ -10,6 +10,7 @@ import { registerEngagement } from "../admin/engagement";
 import { registerEmail } from "../admin/email";
 import { registerInvestors } from "../admin/investors";
 import { registerReconcile } from "../admin/reconcile";
+import { registerStripeSync } from "../admin/stripe-sync";
 
 /**
  * The command centre API. Every route lives under /api/admin/cc and sits behind
@@ -45,3 +46,4 @@ registerEngagement(adminCcRouter);
 registerEmail(adminCcRouter);
 registerInvestors(adminCcRouter);
 registerReconcile(adminCcRouter);
+registerStripeSync(adminCcRouter);
