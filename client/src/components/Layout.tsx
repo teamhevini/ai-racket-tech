@@ -217,6 +217,8 @@ function SignedOutMenu() {
   React.useEffect(() => setOpen(false), [location]);
   const links = [
     { href: "/rackets", label: "Racket catalog" },
+    { href: "/strings", label: "Tennis strings compared" },
+    { href: "/tools/string-tension", label: "String tension calculator" },
     { href: "/pricing", label: "Pricing" },
     { href: "/business", label: "10IS for business" },
     { href: "/how-we-rank", label: "How we rank stringers" },
@@ -272,6 +274,8 @@ function Footer() {
         <nav className="flex flex-wrap gap-6" aria-label="Footer">
           <Link href="/about" className="hover:text-ink">About</Link>
           <Link href="/pricing" className="hover:text-ink">Pricing</Link>
+          <Link href="/strings" className="hover:text-ink">Strings</Link>
+          <Link href="/tools/string-tension" className="hover:text-ink">Tension calculator</Link>
           <Link href="/business" className="hover:text-ink">For business</Link>
           <Link href="/how-we-rank" className="hover:text-ink">How we rank</Link>
           <Link href="/privacy" className="hover:text-ink">Privacy</Link>

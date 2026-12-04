@@ -39,9 +39,26 @@ const POLY_HINTS = [
   "ghost",
   "barb",
   "outlast",
+  "revolution",
+  "hawk",
+  "sonic pro",
+  "moto",
+  "firestorm",
+  "focus hex",
+  "cyclone",
+  "big hitter",
+  "solstice",
+  "max power",
+  "pro line",
+  "rough",
+  "luxilon smart",
+  "tour xc",
 ];
 
-const SOFT_HINTS = ["multi", "gut", "nxt", "x-one", "xone", "synthetic", "vs touch", "velocity", "triax", "nrg", "hybrid"];
+const SOFT_HINTS = [
+  "multi", "gut", "nxt", "x-one", "xone", "synthetic", "vs touch", "velocity", "triax", "nrg", "hybrid",
+  "addiction", "x-natural", "rexis", "sensation", "reflex", "premier touch", "live wire", "hdmx", "xcel", "vanquish", "evolution", "touch vs", "rip control",
+];
 
 export type StringMaterial = "poly" | "soft" | "unknown";
 

@@ -3,6 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "../db";
 import { brands, rackets, shops, strings } from "@shared/schema";
 import { brandPath, racketPath, shopPath, stringPath } from "@shared/seo-paths";
+import { GUIDES } from "@shared/string-guides";
 import { SITE, esc, seoFor, type SeoPage } from "./pages";
 import { listCities } from "./cities";
 
@@ -127,7 +128,10 @@ export function seoHtml(template: (req: Request) => Promise<string>) {
 
 // ─── sitemap.xml and robots.txt ─────────────────────────────────────────────
 
-const STATIC_URLS = ["/", "/stringers", "/setup", "/rackets", "/shop/new", "/business", "/pricing", "/stringers/all", "/how-we-rank", "/about", "/contact", "/privacy", "/terms"];
+const STATIC_URLS = [
+  "/", "/stringers", "/setup", "/rackets", "/strings", ...GUIDES.map((g) => `/strings/best/${g.slug}`), "/tools/string-tension", "/tools/restring-frequency",
+  "/shop/new", "/business", "/pricing", "/stringers/all", "/how-we-rank", "/about", "/contact", "/privacy", "/terms",
+];
 
 export async function sitemapUrls(): Promise<string[]> {
   const [shopRows, racketRows, stringRows, brandRows, cities] = await Promise.all([

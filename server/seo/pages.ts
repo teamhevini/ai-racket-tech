@@ -7,6 +7,8 @@ import { FREE_SHOP_MONTHLY_BOOKINGS, K_ANONYMITY, PLANS } from "@shared/tiers";
 import { CITY_RADIUS_MILES, cityFacts, cityPage, listCities } from "./cities";
 import { cityFaq, usdShort as usd } from "@shared/city-faq";
 import { BUSINESS_FAQ } from "@shared/business-faq";
+import { GUIDES, guideBySlug, guideFaq, rankForGuide } from "@shared/string-guides";
+import { FREQUENCY_FAQ, TENSION_FAQ } from "@shared/tools";
 import { companyInfo } from "../trust";
 
 /**
@@ -109,6 +111,9 @@ function footerLinks(extra: string[] = []) {
     a("/stringers", "Find a tennis stringer near you"),
     a("/setup", "Free string and tension setup"),
     a("/rackets", "Racket catalog"),
+    a("/strings", "Tennis strings compared"),
+    a("/tools/string-tension", "String tension calculator"),
+    a("/tools/restring-frequency", "How often to restring"),
     a("/shop/new", "Open your stringing shop"),
     a("/business", "10IS for business"),
     a("/pricing", "Pricing"),
@@ -530,6 +535,82 @@ async function brandPage(slug: string): Promise<SeoPage> {
   });
 }
 
+
+// ─── Strings, guides and free tools ─────────────────────────────────────────
+
+async function activeStrings() {
+  return db.select().from(strings).where(eq(strings.active, true)).orderBy(asc(strings.brandName), asc(strings.model));
+}
+
+async function stringsIndexPage(): Promise<SeoPage> {
+  const list = await activeStrings();
+  const byFamily = new Map<string, typeof list>();
+  for (const s of list) byFamily.set(s.family, [...(byFamily.get(s.family) ?? []), s]);
+  return page({
+    title: `Tennis strings compared: ${list.length} strings rated for comfort, spin & control | 10IS`,
+    description: `Compare ${list.length} tennis strings from Luxilon, Babolat, Solinco, Yonex, Wilson, Head, Tecnifibre and more, rated for comfort, spin, control, power and durability. Brands can't pay to rank.`,
+    canonical: "/strings",
+    jsonLd: [
+      crumbs([["10IS", "/"], ["Strings", "/strings"]]),
+      { "@context": "https://schema.org", "@type": "ItemList", itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}${stringPath(x)}`, name: `${x.brandName} ${x.model}` })) },
+    ],
+    body: shell(
+      `<h1>Tennis strings compared</h1><p>${list.length} strings rated by 10IS for comfort, spin, control, power and durability. Brands can't pay to be listed or to move up.</p><h2>Guides</h2>${ul(
+        GUIDES.map((g) => a(`/strings/best/${g.slug}`, g.title)),
+      )}${[...byFamily.entries()].map(([fam, xs]) => `<h2>${esc(fam[0].toUpperCase() + fam.slice(1))}</h2>${ul(xs.map((x) => a(stringPath(x), `${x.brandName} ${x.model}`)))}`).join("")}${footerLinks()}`,
+    ),
+  });
+}
+
+async function guidePage(slug: string): Promise<SeoPage> {
+  const g = guideBySlug(slug);
+  if (!g) return NOT_FOUND();
+  const top = rankForGuide(await activeStrings(), g.key);
+  const qa = guideFaq(g, top);
+  const path = `/strings/best/${g.slug}`;
+  return page({
+    title: `${g.title} | 10IS`,
+    description: clip(`${g.intro} Our top picks: ${top.slice(0, 3).map((x) => `${x.brandName} ${x.model}`).join(", ")}.`, 160),
+    canonical: path,
+    jsonLd: [
+      crumbs([["10IS", "/"], ["Strings", "/strings"], [g.h1, path]]),
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: g.title,
+        itemListOrder: "https://schema.org/ItemListOrderDescending",
+        itemListElement: top.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}${stringPath(x)}`, name: `${x.brandName} ${x.model}` })),
+      },
+      faqLd(qa),
+    ],
+    body: shell(
+      `<h1>${esc(g.h1)}</h1><p>${esc(g.intro)}</p><p>${esc(g.tip)}</p><ol>${top.map((x) => `<li>${a(stringPath(x), `${x.brandName} ${x.model}`)} (${esc(x.family)})</li>`).join("")}</ol>${faqHtml(qa)}<h2>More guides</h2>${ul(
+        GUIDES.filter((o) => o.slug !== g.slug).map((o) => a(`/strings/best/${o.slug}`, o.title)),
+      )}${footerLinks()}`,
+    ),
+  });
+}
+
+function toolPage(kind: "tension" | "frequency"): SeoPage {
+  const tension = kind === "tension";
+  const path = tension ? "/tools/string-tension" : "/tools/restring-frequency";
+  const qa = tension ? TENSION_FAQ : FREQUENCY_FAQ;
+  const title = tension ? "Tennis string tension calculator: what tension should I use?" : "How often should I restring my tennis racket? Calculator";
+  return page({
+    title: `${title} | 10IS`,
+    description: tension
+      ? "Free tennis string tension calculator. Enter your racket's range, string type, swing and goals, and get a mains and crosses tension with the reasons why, in lbs and kg."
+      : "Free restring calculator: how often to restring your tennis racket based on hours played and string type, with the reasons why. Polyester lasts about 20 hours of play.",
+    canonical: path,
+    jsonLd: [
+      crumbs([["10IS", "/"], [tension ? "String tension calculator" : "Restring calculator", path]]),
+      { "@context": "https://schema.org", "@type": "WebApplication", name: title, url: `${SITE}${path}`, applicationCategory: "SportsApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+      faqLd(qa),
+    ],
+    body: shell(`<h1>${esc(title)}</h1>${faqHtml(qa)}<p>${a("/setup", "Get a full string setup for your racket")}</p>${footerLinks()}`),
+  });
+}
+
 // ─── Router ─────────────────────────────────────────────────────────────────
 
 /** The SEO page for a request path (no query string). Never throws: a failure falls back to the plain app shell. */
@@ -545,7 +626,11 @@ export async function seoFor(rawPath: string): Promise<SeoPage> {
   if ((m = /^\/shops\/([^/]+)$/.exec(path))) return shopPage(decodeURIComponent(m[1]));
   if (path === "/rackets") return racketsPage();
   if ((m = /^\/rackets\/([^/]+)$/.exec(path))) return racketPage(m[1]);
+  if (path === "/strings") return stringsIndexPage();
+  if ((m = /^\/strings\/best\/([a-z-]+)$/.exec(path))) return guidePage(m[1]);
   if ((m = /^\/strings\/([^/]+)$/.exec(path))) return stringPage(m[1]);
+  if (path === "/tools/string-tension") return toolPage("tension");
+  if (path === "/tools/restring-frequency") return toolPage("frequency");
   if ((m = /^\/brands\/([^/]+)$/.exec(path))) return brandPage(decodeURIComponent(m[1]));
   if (PRIVATE.some((re) => re.test(path))) return noindex("10IS");
   return NOT_FOUND();
