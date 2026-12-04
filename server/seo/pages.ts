@@ -7,6 +7,7 @@ import { FREE_SHOP_MONTHLY_BOOKINGS, K_ANONYMITY, PLANS } from "@shared/tiers";
 import { CITY_RADIUS_MILES, cityFacts, cityPage, listCities } from "./cities";
 import { cityFaq, usdShort as usd } from "@shared/city-faq";
 import { BUSINESS_FAQ } from "@shared/business-faq";
+import { companyInfo } from "../trust";
 
 /**
  * What search engines (and link previews) get for each URL, before any JavaScript:
@@ -65,15 +66,32 @@ const faqLd = (qa: Array<{ q: string; a: string }>) => ({
 const faqHtml = (qa: Array<{ q: string; a: string }>) =>
   qa.length ? `<section><h2>Questions</h2>${qa.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}</section>` : "";
 
-const organization = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "@id": ORG_ID,
-  name: SITE_NAME,
-  url: SITE,
-  logo: `${SITE}/icons/icon-512.png`,
-  parentOrganization: { "@type": "Organization", name: "Hevini Sporting", url: "https://hevinisporting.com" },
-  sameAs: ["https://hevinisporting.com"],
+/** Who runs 10IS and how to reach them. The address appears only once COMPANY_POSTAL_ADDRESS is set. */
+const organization = () => {
+  const company = companyInfo();
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: SITE_NAME,
+    url: SITE,
+    logo: `${SITE}/icons/icon-512.png`,
+    email: company.email,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: company.email,
+      url: `${SITE}/contact`,
+      availableLanguage: ["English"],
+    },
+    parentOrganization: {
+      "@type": "Organization",
+      name: company.name,
+      url: company.website,
+      ...(company.postalAddress ? { address: company.postalAddress } : {}),
+    },
+    sameAs: [company.website],
+  };
 };
 
 const website = {
@@ -96,6 +114,7 @@ function footerLinks(extra: string[] = []) {
     a("/pricing", "Pricing"),
     a("/how-we-rank", "How we rank"),
     a("/about", "About 10IS"),
+    a("/contact", "Contact"),
     ...extra,
   ])}</nav>`;
 }
@@ -123,7 +142,7 @@ const STATIC: Record<string, () => SeoPage> = {
         "Get the right strings and tension for your racket, your game and your arm. Track every restring, get reminded when strings go dead, and book a stringer near you.",
       canonical: "/",
       jsonLd: [
-        organization,
+        organization(),
         website,
         {
           "@context": "https://schema.org",
@@ -205,9 +224,27 @@ const STATIC: Record<string, () => SeoPage> = {
       title: "About 10IS by Hevini Sporting",
       description: "10IS is a tennis app by Hevini Sporting: string setups tuned to your racket and arm, restring reminders, and stringers near you.",
       canonical: "/about",
-      jsonLd: [organization, crumbs([["10IS", "/"], ["About", "/about"]])],
+      jsonLd: [organization(), crumbs([["10IS", "/"], ["About", "/about"]])],
       body: shell(`<h1>About 10IS</h1><p>10IS is built by Hevini Sporting for players who want their strings right and their stringer close.</p>${footerLinks()}`),
     }),
+  "/contact": () => {
+    const company = companyInfo();
+    return page({
+      title: "Contact 10IS | Hevini Sporting",
+      description: `10IS is run by ${company.name}. Email ${company.email} about your account, billing, refunds or a booking, or to report a security issue.`,
+      canonical: "/contact",
+      jsonLd: [
+        organization(),
+        { "@context": "https://schema.org", "@type": "ContactPage", url: `${SITE}/contact`, name: "Contact 10IS", about: { "@id": ORG_ID } },
+        crumbs([["10IS", "/"], ["Contact", "/contact"]]),
+      ],
+      body: shell(
+        `<h1>Contact 10IS</h1><p>10IS is built and run by ${esc(company.name)} (${a(company.website, company.website.replace(/^https:\/\//, ""))}). Email ${a(`mailto:${company.email}`, company.email)} about your account, billing, refunds or a booking.</p>${
+          company.postalAddress ? `<p>Postal address: ${esc(company.postalAddress)}</p>` : ""
+        }<p>Paid plans are billed by Stripe and can be cancelled any time from your account; see the ${a("/terms#refunds", "refund policy")}.</p>${footerLinks()}`,
+      ),
+    });
+  },
   "/privacy": () => page({ title: "Privacy policy | 10IS", description: "How 10IS handles your data: what we keep, why, and how to export or delete it.", canonical: "/privacy", body: shell(`<h1>Privacy policy</h1>${footerLinks()}`) }),
   "/terms": () => page({ title: "Terms of service | 10IS", description: "The terms for using 10IS.", canonical: "/terms", body: shell(`<h1>Terms of service</h1>${footerLinks()}`) }),
 };

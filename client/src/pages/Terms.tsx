@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Page } from "@/components/Layout";
 import { SUPPORT_EMAIL } from "@shared/contact";
 import { proseClass } from "@/components/ui/prose";
@@ -5,6 +6,11 @@ import { proseClass } from "@/components/ui/prose";
 const Mail = () => <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
 
 export default function Terms() {
+  // Links like /terms#refunds (from the contact page) land on that section.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
   return (
     <Page narrow className="pb-16">
       <p className="eyebrow mb-3">Legal</p>
@@ -68,7 +74,7 @@ export default function Terms() {
         </ul>
         <p>Prices are in USD and may be subject to applicable taxes.</p>
 
-        <h2>5. Refunds</h2>
+        <h2 id="refunds">5. Refunds</h2>
         <ul>
           <li>
             <strong>Subscriptions (Pro, Club and business plans)</strong> — You may cancel at any time. Cancellation takes effect at the end
