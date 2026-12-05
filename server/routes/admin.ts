@@ -4,7 +4,9 @@ import { Router } from "express";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
-import { brands, users } from "@shared/schema";
+import { brands, shops, users } from "@shared/schema";
+import { recordActivity } from "../activity";
+import { clearCityCache } from "../seo/cities";
 import { invalidateCatalog } from "../b2b";
 import { asyncHandler, currentUser, requireAdmin } from "../auth";
 import { storage } from "../storage";
@@ -169,5 +171,66 @@ adminRouter.patch(
     const [updated] = await db.update(brands).set(patch).where(eq(brands.id, brand.id)).returning();
     invalidateCatalog();
     res.json(updated);
+  }),
+);
+
+// ─── Shops: listing switches ────────────────────────────────────────────────
+
+/** Every real shop, A to Z, with its two listing switches. */
+adminRouter.get(
+  "/api/admin/shops",
+  asyncHandler(async (_req, res) => {
+    const rows = await db
+      .select({
+        id: shops.id,
+        slug: shops.slug,
+        name: shops.name,
+        city: shops.city,
+        state: shops.state,
+        zip: shops.zip,
+        email: shops.email,
+        plan: shops.plan,
+        listed: shops.listed,
+        affiliatedWith10is: shops.affiliatedWith10is,
+        createdAt: shops.createdAt,
+        ownerEmail: users.email,
+      })
+      .from(shops)
+      .leftJoin(users, eq(users.id, shops.ownerUserId))
+      .where(eq(shops.isDemo, false))
+      .orderBy(shops.name);
+    res.json(rows);
+  }),
+);
+
+/**
+ * Flip a shop's switches.
+ * - listed: false hides it from every public list and page; the owner's dashboard, bookings and history stay.
+ * - affiliatedWith10is: true labels it "Run by the team behind 10IS" wherever players see it.
+ *   A label only: it never changes order (distance), plan limits or what free players see.
+ */
+adminRouter.patch(
+  "/api/admin/shops/:id",
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id);
+    const data = parseBody(z.object({ listed: z.boolean().optional(), affiliatedWith10is: z.boolean().optional() }).strict(), req.body, res);
+    if (!data) return;
+    const [shop] = id ? await db.select().from(shops).where(eq(shops.id, id)) : [];
+    if (!shop) return res.status(404).json({ message: "Shop not found" });
+    const patch: Partial<typeof shops.$inferInsert> = {};
+    if (data.listed !== undefined && data.listed !== shop.listed) patch.listed = data.listed;
+    if (data.affiliatedWith10is !== undefined && data.affiliatedWith10is !== shop.affiliatedWith10is) patch.affiliatedWith10is = data.affiliatedWith10is;
+    if (!Object.keys(patch).length) return res.json({ id: shop.id, listed: shop.listed, affiliatedWith10is: shop.affiliatedWith10is });
+    const [updated] = await db.update(shops).set(patch).where(eq(shops.id, shop.id)).returning();
+    clearCityCache();
+    await recordActivity(currentUser(req).id, "admin_shop_update", {
+      meta: {
+        shopId: shop.id,
+        shopName: shop.name,
+        ...(patch.listed !== undefined ? { listed: patch.listed } : {}),
+        ...(patch.affiliatedWith10is !== undefined ? { affiliatedWith10is: patch.affiliatedWith10is } : {}),
+      },
+    });
+    res.json({ id: updated.id, listed: updated.listed, affiliatedWith10is: updated.affiliatedWith10is });
   }),
 );

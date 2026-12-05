@@ -83,8 +83,9 @@ export function medianPoint(points: Point[]): Point | null {
  * - Everything beyond the radius is dropped; shops we can't place are left out.
  * - `freeLimit` caps the stringers that aren't on 10IS (the player's plan, never
  *   the shop's). Shops on 10IS always show, so a free player can always book.
+ * - A shop an admin has hidden (`listed: false`) never shows.
  */
-export function mergeNearby<S extends { id: number; name: string; placeId?: string | null }>(opts: {
+export function mergeNearby<S extends { id: number; name: string; placeId?: string | null; listed?: boolean }>(opts: {
   origin: Point | null;
   shops: Array<{ shop: S; point: Point | null }>;
   places: NearbyPlaceInput[];
@@ -94,7 +95,7 @@ export function mergeNearby<S extends { id: number; name: string; placeId?: stri
   const { origin, radiusMiles } = opts;
   // Every shop we can place, so a shop whose ZIP sits just outside the radius still absorbs its own Google listing.
   const placeable = opts.shops
-    .filter((s): s is { shop: S; point: Point } => !!s.point)
+    .filter((s): s is { shop: S; point: Point } => !!s.point && s.shop.listed !== false)
     .map((s) => ({ ...s, d: origin ? distanceMiles(origin, s.point) : Infinity }));
 
   // A shop's own Google listing pins it more exactly than its ZIP does.

@@ -59,9 +59,16 @@
       "breakpoints": true
     },
     {
+      "idx": 8,
+      "version": "7",
+      "when": 1796506755164,
+      "tag": "0008_shop_listing_controls",
+      "breakpoints": true
+    },
+    {
       "idx": 9,
       "version": "7",
-      "when": 1796506568297,
+      "when": 1796510096533,
       "tag": "0009_hevini_member_perk",
       "breakpoints": true
     }
