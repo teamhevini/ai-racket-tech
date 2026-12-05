@@ -21,6 +21,8 @@ export interface MarketShop {
   acceptingBookings: boolean;
   pro: boolean;
   isDemo: boolean;
+  /** Run by the team behind 10IS (Hevini): always labelled, never ranked on. */
+  affiliatedWith10is?: boolean;
   certifications: string | null;
   machine: string | null;
   openingHours: string | null;
@@ -40,6 +42,8 @@ export interface SampleProgram {
 export interface ShopDetail extends MarketShop {
   popularStrings: Array<{ id: number; brandName: string; model: string; family: string }>;
   samplePrograms: SampleProgram[];
+  /** False only when the owner or an admin is looking: the shop is hidden from every public list. */
+  listed?: boolean;
 }
 
 export interface CatalogString {

@@ -13,10 +13,11 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { api, ApiError } from "@/lib/api";
 import { fromDateInput, racketName, toDateInput } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { RunBy10isBadge } from "./bits";
 import { cents, stringName, type BookingPrefill, type CatalogString, type MarketShop, type StringDetailResponse } from "./types";
 
 export type BookingSheetShop = Pick<MarketShop, "slug" | "name" | "labourCents" | "rushCents" | "turnaroundHours"> &
-  Partial<Pick<MarketShop, "acceptingBookings">>;
+  Partial<Pick<MarketShop, "acceptingBookings" | "affiliatedWith10is">>;
 
 type StringChoice =
   | { kind: "none" }
@@ -175,6 +176,7 @@ export function BookingSheet({
     return (
       <Sheet open={open} onOpenChange={onOpenChange} title={title} description="Join free to book and track your restring.">
         <div className="space-y-3 pb-2">
+          {shop.affiliatedWith10is && <RunBy10isBadge />}
           <p className="text-[0.9375rem] leading-relaxed text-muted">
             Your account keeps the booking, live status from the shop, and the racket's string history in one place.
           </p>
@@ -219,6 +221,11 @@ export function BookingSheet({
       }
     >
       <div className="space-y-7">
+        {shop.affiliatedWith10is && (
+          <div>
+            <RunBy10isBadge />
+          </div>
+        )}
         {sample && prefill?.sampleTitle && (
           <div className="flex gap-3 rounded-2xl bg-ball/25 px-4 py-3 text-sm">
             <Gift className="mt-0.5 size-4 shrink-0" />

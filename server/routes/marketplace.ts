@@ -81,7 +81,7 @@ marketplaceRouter.get(
       .from(samplePrograms)
       .innerJoin(sampleProgramShops, eq(sampleProgramShops.programId, samplePrograms.id))
       .innerJoin(shops, eq(shops.id, sampleProgramShops.shopId))
-      .where(and(eq(samplePrograms.stringId, row.s.id), eq(samplePrograms.status, "active")));
+      .where(and(eq(samplePrograms.stringId, row.s.id), eq(samplePrograms.status, "active"), eq(shops.listed, true)));
     res.json({
       ...row.s,
       brand: row.brand ? { name: row.brand.name, slug: row.brand.slug, verified: row.brand.claimed, accent: row.brand.accent } : null,

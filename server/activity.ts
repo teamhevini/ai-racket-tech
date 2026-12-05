@@ -12,7 +12,9 @@ export type ActivityKind =
   | "location_set"
   | "unsubscribe"
   | "resubscribe"
-  | "plan_change";
+  | "plan_change"
+  /** An admin flipped a shop's listing switches (hidden / run by the 10IS team). */
+  | "admin_shop_update";
 
 /**
  * Record something a person did, for the command centre. Never throws: analytics

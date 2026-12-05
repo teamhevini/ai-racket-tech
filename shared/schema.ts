@@ -444,6 +444,17 @@ export const shops = pgTable("shops", {
   isDemo: boolean("is_demo").default(false).notNull(),
   /** Google Places id of this shop's listing, learned when it opened from a player's invite. Lets "near me" show it once. */
   placeId: text("place_id"),
+  /**
+   * Admin switch. Off = the shop is left out of every public list (nearby, city
+   * pages, sitemap, directory) and its page isn't indexed. The owner keeps their
+   * dashboard; bookings and history stay. Used for shops outside the US.
+   */
+  listed: boolean("listed").default(true).notNull(),
+  /**
+   * Admin switch. On = the shop is run by the team behind 10IS (Hevini), and players
+   * see that wherever it appears. Disclosure only: it never changes order or limits.
+   */
+  affiliatedWith10is: boolean("affiliated_with_10is").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   // One shop per Google listing. Nulls don't collide, so every shop without one is fine.
 }, (t) => [uniqueIndex("shops_place_id_idx").on(t.placeId)]);

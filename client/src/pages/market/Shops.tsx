@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/field";
 import { Badge, Card, EmptyState, PageHeader, Skeleton } from "@/components/ui/surface";
 import { useMe } from "@/hooks/use-me";
 import { useDebounce } from "@/hooks/use-debounce";
-import { DemoBadge, RatingInline, VerifiedShopBadge } from "@/features/market/bits";
+import { DemoBadge, RatingInline, RunBy10isBadge, VerifiedShopBadge } from "@/features/market/bits";
 import { ACTIVE_STATUSES, cents, prefillFromSearch, bookingQuery, turnaroundLabel, type MarketShop, type PlayerBooking } from "@/features/market/types";
 
 export default function Shops() {
@@ -130,6 +130,7 @@ function ShopCard({ shop, href }: { shop: MarketShop; href: string }) {
           {shop.pro && <VerifiedShopBadge />}
           {shop.acceptingBookings ? <Badge tone="grass">Taking bookings</Badge> : <Badge>Not taking bookings</Badge>}
           {shop.isDemo && <DemoBadge />}
+          {shop.affiliatedWith10is && <RunBy10isBadge />}
         </div>
         <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-line pt-4 text-sm [&_dt]:flex [&_dt]:items-center [&_dt]:gap-1 [&_dt]:text-xs [&_dt]:text-muted">
           <div>

@@ -267,7 +267,9 @@ brandsRouter.get(
     res.json({
       unlocked: brand.plan === "partner",
       programs: progs.map((p) => ({ ...p, shops: counts.get(p.id) ?? 0, stats: stats.find((s) => s.id === p.id) ?? null })),
-      shops: (await db.select({ id: shops.id, name: shops.name, city: shops.city, plan: shops.plan }).from(shops)).filter((s) => s.plan === "pro"),
+      shops: (await db.select({ id: shops.id, name: shops.name, city: shops.city, plan: shops.plan, listed: shops.listed }).from(shops))
+        .filter((s) => s.plan === "pro" && s.listed)
+        .map(({ listed: _listed, ...s }) => s),
     });
   }),
 );
@@ -284,7 +286,7 @@ brandsRouter.post(
     const { shopIds, ...rest } = data;
     const [p] = await db.insert(samplePrograms).values({ ...rest, brandId: brand.id }).returning();
     if (shopIds?.length) {
-      const pro = await db.select({ id: shops.id }).from(shops).where(eq(shops.plan, "pro"));
+      const pro = await db.select({ id: shops.id }).from(shops).where(and(eq(shops.plan, "pro"), eq(shops.listed, true)));
       const allowed = new Set(pro.map((x) => x.id));
       const ids = shopIds.filter((id) => allowed.has(id));
       if (ids.length) await db.insert(sampleProgramShops).values(ids.map((shopId) => ({ programId: p.id, shopId }))).onConflictDoNothing();
