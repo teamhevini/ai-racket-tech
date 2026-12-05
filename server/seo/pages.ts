@@ -305,8 +305,13 @@ function shopLd(s: Shop, rating?: { avg: number | null; count: number }) {
   };
 }
 
+/** Disclosure for a shop run by the team behind 10IS (Hevini). Shown, never ranked on. */
+export const RUN_BY_10IS = "Run by the team behind 10IS";
+
 const shopLine = (s: Shop, extra = "") =>
-  `${a(shopPath(s), s.name)}${s.city ? `, ${esc(s.city)}` : ""}: from ${usd(s.labourCents)} labour, ${turnaround(s.turnaroundHours)} turnaround${extra}`;
+  `${a(shopPath(s), s.name)}${s.city ? `, ${esc(s.city)}` : ""}: from ${usd(s.labourCents)} labour, ${turnaround(s.turnaroundHours)} turnaround${extra}${
+    s.affiliatedWith10is ? ` · <strong>${RUN_BY_10IS}</strong>` : ""
+  }`;
 
 async function stringersPage(): Promise<SeoPage> {
   const cities = await listCities();
@@ -324,7 +329,7 @@ async function stringersPage(): Promise<SeoPage> {
 }
 
 async function allShopsPage(): Promise<SeoPage> {
-  const rows = (await db.select().from(shops).orderBy(asc(shops.name))).filter((s) => !s.isDemo);
+  const rows = (await db.select().from(shops).orderBy(asc(shops.name))).filter((s) => !s.isDemo && s.listed);
   return page({
     title: "Every tennis stringing shop on 10IS, A to Z",
     description: `${rows.length || "All"} stringing shops that take bookings through 10IS, with labour prices and turnaround. Listed A to Z; shops can't pay to rank higher.`,
@@ -340,6 +345,10 @@ async function allShopsPage(): Promise<SeoPage> {
 async function shopPage(slug: string): Promise<SeoPage> {
   const [s] = await db.select().from(shops).where(eq(shops.slug, slug.toLowerCase()));
   if (!s) return NOT_FOUND();
+  // Hidden by an admin (e.g. outside the US): gone from search, no details shown.
+  if (!s.listed) {
+    return { ...noindex(`${s.name} · 10IS`, 404), body: shell(`<h1>${esc(s.name)}</h1><p>This shop isn't listed on 10IS.</p><p>${a("/stringers", "Find a stringer near you")}</p>${footerLinks()}`) };
+  }
   const rating = (await ratingsFor([s.id])).get(s.id);
   const where = [s.city, s.state].filter(Boolean).join(", ");
   const cityLink = s.city && s.state ? cityPath({ city: s.city, state: s.state }) : null;
@@ -357,7 +366,7 @@ async function shopPage(slug: string): Promise<SeoPage> {
           crumbs([["10IS", "/"], ["Stringers", "/stringers"], ...(cityLink && s.city ? [[`${s.city}, ${s.state}`, cityLink] as [string, string]] : []), [s.name, shopPath(s)]]),
         ],
     body: shell(
-      `<h1>${esc(s.name)}</h1>${s.tagline ? `<p>${esc(s.tagline)}</p>` : ""}${s.bio ? `<p>${esc(s.bio)}</p>` : ""}${ul(
+      `<h1>${esc(s.name)}</h1>${s.affiliatedWith10is ? `<p><strong>${RUN_BY_10IS}.</strong> Listed by distance like every other shop.</p>` : ""}${s.tagline ? `<p>${esc(s.tagline)}</p>` : ""}${s.bio ? `<p>${esc(s.bio)}</p>` : ""}${ul(
         [
           `Labour from ${usd(s.labourCents)} per racket, plus string`,
           `Usual turnaround: ${turnaround(s.turnaroundHours)}`,

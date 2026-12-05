@@ -79,6 +79,144 @@ export function Integrations() {
   );
 }
 
+interface AdminShop {
+  id: number;
+  slug: string;
+  name: string;
+  city: string | null;
+  state: string | null;
+  zip: string | null;
+  email: string | null;
+  plan: string;
+  listed: boolean;
+  affiliatedWith10is: boolean;
+  ownerEmail: string | null;
+}
+
+/**
+ * Two switches per shop.
+ * Listed: off hides the shop from nearby, city pages, the sitemap and search; the owner keeps their dashboard.
+ * Run by the 10IS team: labels the shop for players. A label only: order stays distance, limits stay the same.
+ */
+export function ShopListings() {
+  const qc = useQueryClient();
+  const q = useQuery<AdminShop[]>({ queryKey: ["/api/admin/shops"] });
+  const [filter, setFilter] = React.useState("");
+  const update = useMutation({
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: Partial<Pick<AdminShop, "listed" | "affiliatedWith10is">>;
+    }) => api("PATCH", `/api/admin/shops/${id}`, body),
+    onSuccess: () => {
+      toast.success("Shop updated");
+      qc.invalidateQueries({ queryKey: ["/api/admin/shops"] });
+    },
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "Update failed"),
+  });
+  const all = q.data ?? [];
+  const f = filter.trim().toLowerCase();
+  const list = f
+    ? all.filter((s) =>
+        [s.name, s.city, s.state, s.ownerEmail, s.email].some((x) =>
+          x?.toLowerCase().includes(f),
+        ),
+      )
+    : all;
+  const hidden = all.filter((s) => !s.listed).length;
+  const ours = all.filter((s) => s.affiliatedWith10is).length;
+  return (
+    <section className="mb-10" aria-labelledby="shop-listings">
+      <h2 id="shop-listings" className="mb-1 text-lg font-semibold">
+        Shop listings
+      </h2>
+      <p className="mb-4 text-sm text-muted">
+        Hide a shop that shouldn't be listed (outside the US, say): it leaves
+        every public list and page, and its owner keeps their dashboard and
+        history. Label any shop run by the team behind 10IS; the label never
+        moves it up a list. {hidden ? `${hidden} hidden.` : ""}{" "}
+        {ours ? `${ours} run by us.` : ""}
+      </p>
+      {all.length > 6 && (
+        <div className="relative mb-3">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint"
+            aria-hidden
+          />
+          <Input
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Find a shop"
+            aria-label="Find a shop"
+            className="h-10 pl-9"
+          />
+        </div>
+      )}
+      {q.isLoading && <Skeleton className="h-32" />}
+      {!q.isLoading && !all.length && (
+        <p className="text-sm text-muted">No shops yet.</p>
+      )}
+      {list.length > 0 && (
+        <Card className="divide-y divide-line">
+          {list.map((s) => (
+            <div
+              key={s.id}
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+            >
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-1.5 font-medium">
+                  {s.name}
+                  {!s.listed && <Badge>Hidden</Badge>}
+                  {s.affiliatedWith10is && (
+                    <Badge tone="neutral">Run by the 10IS team</Badge>
+                  )}
+                </p>
+                <p className="break-all text-xs text-muted">
+                  {[s.city, s.state, s.zip].filter(Boolean).join(", ") ||
+                    "no location"}{" "}
+                  · {s.plan} · {s.ownerEmail ?? "no owner"} · /shops/{s.slug}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant={s.listed ? "outline" : "primary"}
+                  disabled={update.isPending}
+                  aria-pressed={!s.listed}
+                  onClick={() =>
+                    update.mutate({ id: s.id, body: { listed: !s.listed } })
+                  }
+                >
+                  {s.listed ? "Hide from listings" : "Show in listings"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant={s.affiliatedWith10is ? "primary" : "outline"}
+                  disabled={update.isPending}
+                  aria-pressed={s.affiliatedWith10is}
+                  onClick={() =>
+                    update.mutate({
+                      id: s.id,
+                      body: { affiliatedWith10is: !s.affiliatedWith10is },
+                    })
+                  }
+                >
+                  {s.affiliatedWith10is
+                    ? "Remove 10IS-team label"
+                    : "Label: run by 10IS team"}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </Card>
+      )}
+    </section>
+  );
+}
+
 /** Brands and retailers waiting to be verified, so sponsored placements and buy links can go live. */
 export function Businesses() {
   const qc = useQueryClient();
@@ -314,13 +452,14 @@ export function NumbersCheckPanel() {
   );
 }
 
-/** Setup: the launch checklist, brand verification and member roles (the old /admin page). */
+/** Setup: the launch checklist, brand verification, shop listing switches and member roles (the old /admin page). */
 export default function Setup() {
   return (
     <div className="mx-auto max-w-4xl">
       <Integrations />
       <NumbersCheckPanel />
       <Businesses />
+      <ShopListings />
       <Members />
     </div>
   );

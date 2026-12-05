@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { useMe } from "@/hooks/use-me";
 import { BookingSheet } from "@/features/market/BookingSheet";
-import { DemoBadge, RatingInline, VerifiedShopBadge } from "@/features/market/bits";
+import { DemoBadge, RatingInline, RunBy10isBadge, VerifiedShopBadge } from "@/features/market/bits";
 import {
   cents,
   mergePrefill,
@@ -103,6 +103,8 @@ export default function ShopProfile() {
             {s.pro && <VerifiedShopBadge />}
             {s.acceptingBookings ? <Badge tone="ball">Taking bookings</Badge> : <Badge>Not taking online bookings</Badge>}
             {s.isDemo && <DemoBadge />}
+            {s.affiliatedWith10is && <RunBy10isBadge />}
+            {s.listed === false && <Badge>Hidden from listings · only you can see this page</Badge>}
           </div>
           <h1 className="display break-words text-[2.75rem] leading-[0.98] sm:text-6xl">{s.name}</h1>
           {s.tagline && <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-bg/75">{s.tagline}</p>}

@@ -401,6 +401,7 @@ export function registerCustomers(r: Router) {
         password_reset: "Reset password",
         unsubscribe: "Unsubscribed",
         resubscribe: "Resubscribed",
+        admin_shop_update: "Changed a shop's listing (admin)",
       };
       for (const x of actRows) {
         // Signup and plan changes come from their own sources below/above.

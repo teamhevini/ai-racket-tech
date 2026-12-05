@@ -1,5 +1,5 @@
 import * as React from "react";
-import { BadgeCheck, FlaskConical, Star } from "lucide-react";
+import { BadgeCheck, FlaskConical, Info, Star } from "lucide-react";
 import { Badge } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +19,19 @@ export function VerifiedShopBadge() {
   return (
     <Badge tone="grass">
       <BadgeCheck className="size-3.5" /> Verified shop
+    </Badge>
+  );
+}
+
+/**
+ * Disclosure for a shop run by the team behind 10IS (Hevini). Shown wherever a
+ * player sees the shop; it never changes where the shop sits in a list.
+ */
+export const RUN_BY_10IS = "Run by the team behind 10IS";
+export function RunBy10isBadge() {
+  return (
+    <Badge tone="neutral" title="This shop is run by Hevini, the company behind 10IS. It's listed by distance like every other shop.">
+      <Info className="size-3.5" /> {RUN_BY_10IS}
     </Badge>
   );
 }
