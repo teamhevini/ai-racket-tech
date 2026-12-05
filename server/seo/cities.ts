@@ -42,7 +42,7 @@ interface Placed {
 }
 
 /**
- * Real, placeable shops (never demo listings), each with the US city it sits in.
+ * Real, placeable, listed shops (never demo listings or ones an admin hid), each with the US city it sits in.
  * Cached briefly: every city page, the sitemap and the finder read it, and anyone
  * can request any number of city URLs. A new shop shows up within a minute.
  */
@@ -63,7 +63,7 @@ async function loadPlacedShops(): Promise<Placed[]> {
   const rows = await db.select().from(shops);
   const out: Placed[] = [];
   for (const s of rows) {
-    if (s.isDemo) continue;
+    if (s.isDemo || !s.listed) continue;
     const point = shopPoint(s);
     if (!point) continue;
     const place = (s.zip && resolvePlace(s.zip)) || (s.city ? resolvePlace(s.state ? `${s.city}, ${s.state}` : s.city) : null);

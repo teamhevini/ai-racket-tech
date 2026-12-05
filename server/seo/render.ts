@@ -135,7 +135,7 @@ const STATIC_URLS = [
 
 export async function sitemapUrls(): Promise<string[]> {
   const [shopRows, racketRows, stringRows, brandRows, cities] = await Promise.all([
-    db.select({ slug: shops.slug, isDemo: shops.isDemo }).from(shops).orderBy(asc(shops.slug)),
+    db.select({ slug: shops.slug, isDemo: shops.isDemo, listed: shops.listed }).from(shops).orderBy(asc(shops.slug)),
     db.select({ id: rackets.id, brand: rackets.brand, model: rackets.model }).from(rackets).orderBy(asc(rackets.id)),
     db.select({ id: strings.id }).from(strings).where(eq(strings.active, true)).orderBy(asc(strings.id)),
     db.select({ id: brands.id, slug: brands.slug, isDemo: brands.isDemo, about: brands.about }).from(brands).orderBy(asc(brands.slug)),
@@ -147,7 +147,7 @@ export async function sitemapUrls(): Promise<string[]> {
   return [
     ...STATIC_URLS,
     ...cities.map((c) => c.path),
-    ...shopRows.filter((s) => !s.isDemo).map(shopPath),
+    ...shopRows.filter((s) => !s.isDemo && s.listed).map(shopPath),
     ...racketRows.map(racketPath),
     ...stringRows.map(stringPath),
     ...brandRows.filter((b) => !b.isDemo && (brandsWithStrings.has(b.id) || !!b.about)).map(brandPath),

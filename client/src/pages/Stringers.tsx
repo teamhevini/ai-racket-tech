@@ -37,7 +37,7 @@ import { useMe } from "@/hooks/use-me";
 import { InviteStringerButton, InviteStringerSheet, locallyInvited } from "@/features/market/InviteStringer";
 import { JoinedStringers } from "@/features/market/JoinedStringers";
 import { OpenYourShopCard } from "@/features/market/OpenYourShop";
-import { DemoBadge, RatingInline } from "@/features/market/bits";
+import { DemoBadge, RatingInline, RunBy10isBadge } from "@/features/market/bits";
 import { ACTIVE_STATUSES, bookingQuery, cents, prefillFromSearch, turnaroundLabel, type PlayerBooking } from "@/features/market/types";
 import {
   DEFAULT_RADIUS,
@@ -595,6 +595,7 @@ export function ShopResultCard({ result, carry }: { result: NearbyShopResult; ca
           </Badge>
         )}
         {s.isDemo && <DemoBadge />}
+        {s.affiliatedWith10is && <RunBy10isBadge />}
         <RatingInline rating={s.rating} />
       </div>
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">

@@ -100,6 +100,8 @@ export function publicShop(s: Shop, extra: Record<string, unknown> = {}) {
     acceptingBookings: s.acceptingBookings,
     pro: s.plan === "pro",
     isDemo: s.isDemo,
+    /** Run by the team behind 10IS (Hevini). Players always see this; it never changes order or limits. */
+    affiliatedWith10is: s.affiliatedWith10is,
     ...extra,
   };
 }
@@ -125,7 +127,7 @@ shopsRouter.get(
   "/api/shops",
   asyncHandler(async (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase().slice(0, 60) : "";
-    let rows = await db.select().from(shops).orderBy(shops.name);
+    let rows = await db.select().from(shops).where(eq(shops.listed, true)).orderBy(shops.name);
     if (q) rows = rows.filter((s) => [s.name, s.city, s.address].some((f) => f?.toLowerCase().includes(q)));
     const ratings = await shopRatings(rows.map((r) => r.id));
     // Sorted by name and distance-free for now. Never by plan: paying doesn't buy rank.
@@ -138,6 +140,11 @@ shopsRouter.get(
   asyncHandler(async (req, res) => {
     const [shop] = await db.select().from(shops).where(eq(shops.slug, String(req.params.slug).toLowerCase()));
     if (!shop) return res.status(404).json({ message: "Shop not found" });
+    // Hidden by an admin: only its owner (and admins) can still open it.
+    if (!shop.listed) {
+      const viewer = await loadUser(req);
+      if (!viewer || (viewer.id !== shop.ownerUserId && !viewer.isAdmin)) return res.status(404).json({ message: "Shop not found" });
+    }
     const ratings = await shopRatings([shop.id]);
     const popular = await db
       .select({ id: strings.id, brandName: strings.brandName, model: strings.model, family: strings.family, n: sql<number>`count(*)::int` })
@@ -166,6 +173,8 @@ shopsRouter.get(
       publicShop(shop, {
         rating: ratings.get(shop.id) ?? { avg: null, count: 0, jobs: 0 },
         popularStrings: popular.filter((p) => p.n >= 2).map(({ n: _n, ...p }) => p),
+        // Only ever false for the owner or an admin (everyone else gets a 404).
+        listed: shop.listed,
         samplePrograms: programs.filter((p) => p.unitsLeft > 0),
       }),
     );
@@ -182,7 +191,7 @@ shopsRouter.post(
     const data = parseBody(bookingInputSchema, req.body, res);
     if (!data) return;
     const [shop] = await db.select().from(shops).where(eq(shops.slug, String(req.params.slug).toLowerCase()));
-    if (!shop) return res.status(404).json({ message: "Shop not found" });
+    if (!shop || !shop.listed) return res.status(404).json({ message: "Shop not found" });
     if (shop.ownerUserId === user.id) return res.status(400).json({ message: "That's your own shop — add it as a walk-in from your queue." });
     if (!shop.acceptingBookings) return res.status(409).json({ message: `${shop.name} isn't taking online bookings right now.` });
     if (shop.plan === "free" && (await bookingsThisMonth(shop.id)) >= FREE_SHOP_MONTHLY_BOOKINGS) {
@@ -360,7 +369,8 @@ shopsRouter.get(
         .limit(1);
       lastShop = b?.shop;
     }
-    res.json({ shop: lastShop ? publicShop(lastShop) : null, prefill, invitable });
+    // A shop an admin hid can't take new bookings; send them to the directory instead.
+    res.json({ shop: lastShop?.listed ? publicShop(lastShop) : null, prefill, invitable });
   }),
 );
 

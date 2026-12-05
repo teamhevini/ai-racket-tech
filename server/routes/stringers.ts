@@ -224,7 +224,8 @@ stringersRouter.get(
       }
     }
 
-    const all = await db.select().from(shops);
+    // Hidden shops (admin switch) never reach the list; mergeNearby drops them too.
+    const all = await db.select().from(shops).where(eq(shops.listed, true));
     const merged = mergeNearby({
       origin,
       shops: all.map((s) => ({ shop: s, point: shopPoint(s) })),
@@ -361,7 +362,10 @@ stringersRouter.get(
     }
     // Stringers who are on 10IS can be booked in-app; the card needs their shop address.
     const shopIds = [...new Set(list.map((s) => s.shopId).filter((x): x is number => !!x))];
-    const linked = shopIds.length ? await db.select({ id: shops.id, slug: shops.slug }).from(shops).where(inArray(shops.id, shopIds)) : [];
+    // A hidden shop has no public page to link to; the saved stringer and its history stay.
+    const linked = shopIds.length
+      ? await db.select({ id: shops.id, slug: shops.slug }).from(shops).where(and(inArray(shops.id, shopIds), eq(shops.listed, true)))
+      : [];
     const slugById = new Map(linked.map((s) => [s.id, s.slug]));
     const ids = list.map((s) => s.id);
     const invites = ids.length
