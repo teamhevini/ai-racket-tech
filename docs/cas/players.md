@@ -21,7 +21,7 @@ All true on `main` today:
 - **Paid plans:** Pro $6.99/month or $49/year; Club $12.99/month or $99/year (adds the live AI technician chat). Both are ad-free.
 
 **Don't say yet** (see the index, "Before you start"):
-- **The Hevini member perk** ($20 off every hevini.com order of $100+ for Pro and Club) and the **$10 welcome code** are on the unmerged branch `claude/hevini-perk-d22ed5`. Today's `main` still sends a percentage welcome code, and hevini.com is still behind a password. Promote the perk only once that branch is merged and hevini.com is open.
+- **The Hevini member perk** ($20 off every hevini.com order of $100+ for Pro and Club) and the **$10 welcome code** are on the unmerged branch `claude/hevini-perk-d22ed5`. Today's `main` still sends a percentage welcome code, and hevini.com is still behind a password. The perk can go live before the store opens: members see "Coming soon" and their codes wait in 10IS until the Shopify settings are added. Until hevini.com opens, mention the perk as "from the day the shop opens" and never print a code someone can't use.
 - **Free sample restrings from brands.** The feature exists, but no brand programme is running.
 - **"Invite a friend" rewards.** There's no player-to-player referral feature yet (section 9).
 
@@ -181,13 +181,13 @@ So this isn't a list of buyers. It's a list of people who chose to put their han
 
 1. **What did the application form promise?** Open the ambassador form they filled in. If it said they'd get Hevini news or offers, or had a box to tick, you're on solid ground. If it said nothing about email, US law (CAN-SPAM) still lets you send a commercial email with a clear opt-out, but say in the first line why they're getting it. **Shopify doesn't record their country.** If the form had a box agreeing to marketing, email every subscribed contact. If it didn't, email only the applicants you can confirm are in the US (a US phone number or address on the application), because UK, EU and Canadian law require consent (see the index, legal section).
 2. **Send from Shopify Email** (Shopify → Marketing). It only sends to "subscribed" contacts, adds the unsubscribe link and the postal address, and honours unsubscribes for you. Exclude the `resend-exclude` tag.
-3. **Merge and deploy the perk branch, open hevini.com, and set the postal address** in Railway first. The email promises the codes, so they must work on the day it lands.
+3. **Merge and deploy the perk branch first.** hevini.com can stay behind its password: the email below doesn't hand out a code, it says the member discount starts when the shop opens. (The postal address is already set in Railway, so 10IS's welcome email goes out.) If Shopify Email won't send while the store is locked, export only the **subscribed** contacts, minus `resend-exclude`, and send the same email as a Resend broadcast with its unsubscribe link and the postal address in the footer.
 4. **Send in batches** of about 200 a day, and watch the unsubscribe and spam rate after the first batch. Pause if spam complaints go above 0.1% (Gmail's target; 0.3% is its hard limit).
 
 ### The email
 
 **From:** Hevini · **Reply-to:** the Hevini contact inbox (the same address 10IS emails come from)
-**Subject:** Your racket, set up properly (and $10 off at Hevini)
+**Subject:** Your racket, set up properly
 **Preview line:** You applied to be a Hevini ambassador. Here's the app we built for players like you.
 
 > Hi [first name],
@@ -196,9 +196,7 @@ So this isn't a list of buyers. It's a list of people who chose to put their han
 >
 > **10IS** sets up the right string and tension for your racket and the way you play, reminds you when your strings are due, and shows the nearest stringers. Nothing to download: it runs in your phone's browser.
 >
-> **Join free and get $10 off your first hevini.com order of $50 or more.** Your own code arrives in your welcome email (keep the email box ticked when you sign up).
->
-> **Go Pro or Club and get $20 off every hevini.com order of $100 or more,** up to 12 orders a year, for as long as you're a member. Pro is $49 a year: three orders and it has paid for itself. On yearly plans the member price starts on day one. (Monthly Pro unlocks it from your third month, monthly Club from your second.)
+> **Pro and Club members will get $20 off every hevini.com order of $100 or more** from the day the Hevini shop opens, up to 12 orders a year, for as long as they're members. Join now and your code will be waiting.
 >
 > **[Set up my racket →]** 10is.app/setup?utm_source=hevini&utm_medium=email&utm_campaign=ambassadors-launch
 >
@@ -211,13 +209,12 @@ So this isn't a list of buyers. It's a list of people who chose to put their han
 >
 > *You're getting this because you applied to the Hevini ambassador programme. [Unsubscribe] · Hevini Sporting, [postal address]*
 
-**If you must send before hevini.com opens:** replace the two code paragraphs with: "Members get $20 off every hevini.com order of $100 or more from the day the shop opens. Join now and your code will be waiting." Keep everything else.
+**When hevini.com opens,** send one short note to everyone who signed up: their codes are live (the $10 welcome code and the member code arrive by email automatically once the Shopify settings are in Railway). Don't resend the launch email.
 
 **Follow-up (7 days later, only to people who opened but didn't sign up, max one):**
 **Subject:** "What strings does your racket want?"
 
 > Quick one: tell 10IS your racket and how you play, and it'll tell you the string, the tension and why, in about a minute. 10is.app/setup?utm_source=hevini&utm_medium=email&utm_campaign=ambassadors-followup
-> Your $10 Hevini code comes with your welcome email.
 
 **Measure it:** visits by `utm_campaign` in Umami; signups in /admin → Customers on the send days; Shopify → Analytics → "Sales by discount" for `10IS-` codes; replies from people who want to be ambassadors.
 

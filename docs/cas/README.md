@@ -28,19 +28,19 @@ What the playbooks build on, checked in the code, the live site and the Shopify 
 - **The product is live and US-only.** Addresses, ZIP codes and city pages only work for the US. The terms are governed by Maryland law.
 - **Shops:** the live directory has four. *Wheaton Stringing* (Silver Spring, MD) and *Strings* (Carmel, IN) are independent stringers. *Vini Strings* (Severna Park, MD) uses Hevini's own email address. *The Stringing Room* is in Liverpool, England, but the app filed it as Liverpool, New York.
 - **Growth so far** is almost all social media, so players are spread across the country, while shops are in Maryland and Indiana.
-- **hevini.com is still behind a password.** It has 938 contacts and no orders. Almost all of the contacts are ambassador applicants imported on 20 November.
+- **hevini.com is still behind a password, and stays that way for now.** CAS works around it: nothing sends players to a locked shop. It has 938 contacts and no orders. Almost all of the contacts are ambassador applicants imported on 20 November.
 - **The Hevini member perk** ($20 off $100+ for Pro and Club, $10 off a first $50+ order for free sign-ups) is on the unmerged branch `claude/hevini-perk-d22ed5`. `main` still sends a percentage welcome code.
 
-### Before you start: six things to fix
+### Before you start: the fixes (updated 5 December 2026)
 
 | # | Fix | Why | Who |
 |---|---|---|---|
-| 1 | **Disclose or delete "Vini Strings"** | An unlabelled shop run from Hevini's own inbox, in your home town, looks like Hevini favouring itself, the exact thing rule 3 forbids. If it's a real shop of yours, say on its shop page that it's run by the founder of 10IS (the perk branch labels Hevini's retail offers "Our own shop" the same way), and say so in every pitch near it. If it's a test, delete it. | You, today |
-| 2 | **Fix the Liverpool listing** | A UK shop on a US city page (`/stringers/ny/liverpool`) is wrong and is being indexed by Google. Hide the shop until 10IS supports the UK. | Small code or data fix |
-| 3 | **Set `COMPANY_POSTAL_ADDRESS` in Railway** | Without it the welcome and weekly emails stay paused (US law requires an address in marketing email), and those emails are the player retention engine. | You, 2 minutes |
-| 4 | **Merge the perk branch and open hevini.com** (in that order, on the same day; see `docs/email-guide.md` Part 2 on that branch) | The Hevini list email in the player playbook promises those codes. | Code + you |
-| 5 | **Record where each signup came from** | The app can't tell you today (section 7). | Small build |
-| 6 | **List invited stringers in /admin** | Players' invites record which stringers they asked for, but the dashboard doesn't show them. They're your warmest stringer leads. | Small build |
+| 1 | **Label or hide "Vini Strings"** | An unlabelled shop run from Hevini's own inbox, in your home town, looks like Hevini favouring itself, the exact thing rule 3 forbids. A build in progress adds a "Run by the team behind 10IS" switch in /admin. If it's a real shop of yours, turn the label on and say so in every pitch near it; if it's a test, hide it. | Build in progress, then you flip the switch |
+| 2 | **Hide the Liverpool listing** | A UK shop on a US city page (`/stringers/ny/liverpool`) is wrong and is being indexed by Google. The same build adds a "hide from listings" switch; hide it until 10IS supports the UK. | Same build, then you flip the switch |
+| 3 | ~~Set `COMPANY_POSTAL_ADDRESS`~~ | **Done.** It's set in Railway and shows on 10is.app/contact and in email footers. | Done |
+| 4 | **Merge the perk branch** (hevini.com can stay locked) | Members see "Coming soon" and codes wait in 10IS until the Shopify settings are added on the day the store opens (`docs/email-guide.md` Part 2). Until it's merged, `main`'s welcome email still hands out a percentage code for a shop that's locked, so merge this first. The Hevini list email no longer promises a code that works today. | PR being brought up to date |
+| 5 | **Record where each signup came from** | The app can't tell you today (section 7). | PR #18, ready to merge |
+| 6 | **List invited stringers in /admin** | Players' invites record which stringers they asked for, but the dashboard doesn't show them. They're your warmest stringer leads. | PR #18, ready to merge |
 
 ---
 
