@@ -16,6 +16,7 @@ import {
 } from "./facts";
 import { metric, rangeOf, rangePayload, toCsv } from "./http";
 import type { ResolvedRange } from "@shared/admin-range";
+import { NO_SOURCE } from "@shared/signup-source";
 
 /**
  * Customers: every signup, filterable and exportable, plus a per-account detail page
@@ -37,6 +38,8 @@ interface Derived {
   bookingsReceived: Map<number, number>;
   shopById: Map<number, Facts["shops"][number]>;
   brandById: Map<number, Facts["brands"][number]>;
+  /** Saved a racket with reminders on, and reminder emails are on for the account. */
+  activated: Set<number>;
 }
 
 const bump = (m: Map<number, number>, k: number | null | undefined) => {
@@ -64,7 +67,13 @@ function derive(f: Facts): Derived {
     bump(bookingsMade, b.playerUserId);
     bump(bookingsReceived, shopOwner.get(b.shopId));
   }
+  const activated = new Set<number>();
+  for (const r of f.rackets) {
+    const u = f.userById.get(r.userId);
+    if (r.reminderEnabled && u?.reminderEnabled && !u.unsubscribedAt) activated.add(r.userId);
+  }
   return {
+    activated,
     lastActive,
     runs,
     rackets,
@@ -88,6 +97,8 @@ function filtersOf(req: Request) {
     q: (q.q ?? "").trim().toLowerCase().slice(0, 100),
     type,
     plan: (q.plan ?? "").trim().slice(0, 40) || null,
+    // "none" = accounts with no recorded source. Compared as a plain string, never used in SQL.
+    source: (q.source ?? "").trim().toLowerCase().slice(0, 80) || null,
     inRangeOnly: q.inRange === "1" || q.inRange === "true",
     admins: q.admins === "1" || q.admins === "true",
     sort,
@@ -109,6 +120,7 @@ function matches(u: FactUser, fl: Filters, range: ResolvedRange, d: Derived): bo
     if (fl.plan === "free" ? u.plan !== "free" : fl.plan === "paid" ? u.plan === "free" : fl.plan.includes(":") ? planKey(u) !== fl.plan : u.plan !== fl.plan)
       return false;
   }
+  if (fl.source && (fl.source === "none" ? !!u.signupSource : u.signupSource !== fl.source)) return false;
   if (fl.inRangeOnly && !inRange(u.createdAt, range.from, range.to)) return false;
   if (fl.q) {
     const hay = [u.name, u.email, u.homeCity, u.homeState, u.homeZip, businessName(u, d)].filter(Boolean).join(" ").toLowerCase();
@@ -148,6 +160,10 @@ function rowOf(u: FactUser, d: Derived) {
     homeState: u.homeState,
     homeZip: u.homeZip,
     locationSource: u.locationSource,
+    signupSource: u.signupSource,
+    signupMedium: u.signupMedium,
+    signupCampaign: u.signupCampaign,
+    activated: d.activated.has(u.id),
     createdAt: u.createdAt.toISOString(),
     lastActiveAt: (d.lastActive.get(u.id) ?? null)?.toISOString() ?? null,
     counts: {
@@ -162,6 +178,48 @@ function rowOf(u: FactUser, d: Derived) {
     demo: u.demo,
     isAdmin: u.isAdmin,
   };
+}
+
+interface SourceRow {
+  key: string;
+  /** utm_source, or null for "(direct / unknown)". */
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  label: string;
+  inRange: number;
+  activatedInRange: number;
+  total: number;
+  activatedTotal: number;
+}
+
+/**
+ * Signups and activations grouped by first-touch source (or by source / medium / campaign).
+ * "In range" counts accounts created in the range; "activated" is their state now.
+ */
+export function sourceTable(pool: FactUser[], d: Pick<Derived, "activated">, from: Date, to: Date, by: "source" | "campaign"): SourceRow[] {
+  const m = new Map<string, SourceRow>();
+  for (const u of pool) {
+    const source = u.signupSource;
+    const medium = by === "campaign" ? u.signupMedium : null;
+    const campaign = by === "campaign" ? u.signupCampaign : null;
+    const key = by === "campaign" ? [source ?? "", medium ?? "", campaign ?? ""].join("|") : source ?? "";
+    const label =
+      by === "campaign"
+        ? source || medium || campaign
+          ? [source ?? "?", medium ?? "?", campaign ?? "?"].join(" / ")
+          : NO_SOURCE
+        : source ?? NO_SOURCE;
+    const row = m.get(key) ?? { key: key || "none", source, medium, campaign, label, inRange: 0, activatedInRange: 0, total: 0, activatedTotal: 0 };
+    const act = d.activated.has(u.id);
+    const inR = inRange(u.createdAt, from, to);
+    row.total++;
+    if (act) row.activatedTotal++;
+    if (inR) row.inRange++;
+    if (inR && act) row.activatedInRange++;
+    m.set(key, row);
+  }
+  return [...m.values()].sort((a, b) => b.inRange - a.inRange || b.total - a.total || a.label.localeCompare(b.label));
 }
 
 export function registerCustomers(r: Router) {
@@ -223,6 +281,9 @@ export function registerCustomers(r: Router) {
         return row;
       });
 
+      const bySource = sourceTable(pool, d, from, to, "source");
+      const byCampaign = sourceTable(pool, d, from, to, "campaign");
+
       const rows = filtered(f, fl, range, d);
       const pages = Math.max(1, Math.ceil(rows.length / fl.pageSize));
       const page = Math.min(fl.page, pages);
@@ -237,12 +298,16 @@ export function registerCustomers(r: Router) {
           withPassword: pool.filter((u) => u.hasPassword).length,
           marketingOptIn: pool.filter((u) => u.emailMarketing && !u.unsubscribedAt).length,
           withLocation: pool.filter((u) => u.homeCity).length,
+          withSource: pool.filter((u) => u.signupSource || u.signupMedium || u.signupCampaign).length,
+          activated: pool.filter((u) => d.activated.has(u.id)).length,
         },
         all,
         types,
         plans,
         signupsByType,
-        filters: { q: fl.q, type: fl.type, plan: fl.plan, inRange: fl.inRangeOnly, admins: fl.admins, sort: fl.sort },
+        bySource,
+        byCampaign,
+        filters: { q: fl.q, type: fl.type, plan: fl.plan, source: fl.source, inRange: fl.inRangeOnly, admins: fl.admins, sort: fl.sort },
         page,
         pageSize: fl.pageSize,
         pages,
@@ -272,6 +337,10 @@ export function registerCustomers(r: Router) {
           "home_state",
           "home_zip",
           "location_source",
+          "signup_source",
+          "signup_medium",
+          "signup_campaign",
+          "activated",
           "signed_up",
           "last_active",
           "recommendations",
@@ -294,6 +363,10 @@ export function registerCustomers(r: Router) {
           x.homeState,
           x.homeZip,
           x.locationSource,
+          x.signupSource,
+          x.signupMedium,
+          x.signupCampaign,
+          x.activated ? "yes" : "no",
           x.createdAt,
           x.lastActiveAt,
           x.counts.recommendations,
@@ -384,7 +457,8 @@ export function registerCustomers(r: Router) {
       const place = (x: { city: string | null; state: string | null; zip?: string | null }) => [x.city, x.state].filter(Boolean).join(", ") + (x.zip ? ` ${x.zip}` : "");
       const status = (s: string) => s.replace(/_/g, " ");
 
-      add(u.createdAt, "signup", `Signed up as ${ACCOUNT_TYPE_LABEL[u.accountType].toLowerCase()}`, u.demo ? "Demo account" : null);
+      const via = [u.signupSource, u.signupMedium, u.signupCampaign].some(Boolean) ? `via ${[u.signupSource ?? "?", u.signupMedium ?? "?", u.signupCampaign ?? "?"].join(" / ")}` : null;
+      add(u.createdAt, "signup", `Signed up as ${ACCOUNT_TYPE_LABEL[u.accountType].toLowerCase()}`, [u.demo ? "Demo account" : null, via].filter(Boolean).join(" · "));
       for (const x of runRows) add(x.at, "recommendation", "Got an AI string setup", [x.racketLabel, x.confidence && `${x.confidence} confidence`].filter(Boolean).join(" · "));
       for (const x of racketRows) add(x.at, "racket", `Saved racket “${x.nickname}”`, [x.brand, x.model].filter(Boolean).join(" "));
       for (const x of jobRows)

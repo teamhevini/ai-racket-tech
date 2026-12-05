@@ -23,7 +23,7 @@ import { CC, ago, fmt, useCcHref, type Metric } from "../lib";
 import { ErrorNote, LoadingGrid, Panel, Pill, ScoreCard, ScoreGrid } from "../ui";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { Avatar, TYPE_SHORT, TYPE_TONE, place, shortDate, type CustomerRow } from "./Customers";
+import { Avatar, TYPE_SHORT, TYPE_TONE, place, shortDate, sourceLabel, type CustomerRow } from "./Customers";
 
 interface Detail {
   profile: CustomerRow & { tier: string; tierLabel: string; reminderEnabled: boolean; unsubscribedAt: string | null; lastSeenAt: string | null; mrrCents: number };
@@ -124,6 +124,18 @@ export default function CustomerDetail() {
         </>
       ),
     },
+    {
+      label: "Signup source",
+      value: sourceLabel(p) ? (
+        <>
+          {p.signupSource ?? "?"}
+          <span className="block text-xs text-muted">{[p.signupMedium && `medium ${p.signupMedium}`, p.signupCampaign && `campaign ${p.signupCampaign}`].filter(Boolean).join(" · ") || "first-touch UTM"}</span>
+        </>
+      ) : (
+        <span className="text-muted">Direct / unknown</span>
+      ),
+    },
+    { label: "Activated", value: p.activated ? "Yes · racket + reminders on" : <span className="text-muted">Not yet</span> },
     { label: "Password", value: p.hasPassword ? "Set" : <span className="text-muted">None (magic link / invite)</span> },
     { label: "Player tier", value: p.tierLabel },
     {
