@@ -52,6 +52,13 @@ export const users = pgTable("users", {
   lastSeenAt: timestamp("last_seen_at"),
   // What they came to do when they signed up ("player" | "stringer" | "brand"); picks their welcome emails.
   signupIntent: text("signup_intent"),
+  // Campaign that brought them, from the first utm_source / utm_medium / utm_campaign they
+  // landed with (first touch, kept 30 days on the device). Cleaned by shared/signup-source.ts:
+  // short lowercase labels only, never an email or phone number. Reporting only: nothing in
+  // ranking or recommendations reads these.
+  signupSource: text("signup_source"),
+  signupMedium: text("signup_medium"),
+  signupCampaign: text("signup_campaign"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
