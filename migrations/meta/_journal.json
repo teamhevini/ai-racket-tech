@@ -52,9 +52,16 @@
       "breakpoints": true
     },
     {
+      "idx": 7,
+      "version": "7",
+      "when": 1796455598253,
+      "tag": "0007_signup_source",
+      "breakpoints": true
+    },
+    {
       "idx": 9,
       "version": "7",
-      "when": 1796481439366,
+      "when": 1796506568297,
       "tag": "0009_hevini_member_perk",
       "breakpoints": true
     }

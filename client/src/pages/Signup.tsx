@@ -8,6 +8,7 @@ import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
 import { AuthShell, PasswordInput, safeNext } from "./Login";
 import { cn } from "@/lib/utils";
+import { signupSourceForRequest } from "@/lib/signup-source";
 
 export default function Signup() {
   const search = useSearch();
@@ -33,7 +34,7 @@ export default function Signup() {
     try {
       // Coming from "list your shop" or the brand portal picks the right welcome emails.
       const intent = role === "stringer" ? "stringer" : /^\/brand(\/|\?|$)/.test(next) ? "brand" : "player";
-      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing, intent });
+      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing, intent, signupSource: signupSourceForRequest() });
       await refreshMe(me);
       navigate(next);
     } catch (err) {

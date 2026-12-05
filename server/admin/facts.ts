@@ -63,6 +63,10 @@ export interface FactUser {
   reminderEnabled: boolean;
   unsubscribedAt: Date | null;
   lastSeenAt: Date | null;
+  /** First-touch utm_* labels from signup (cleaned, lowercase). Null when they came direct. */
+  signupSource: string | null;
+  signupMedium: string | null;
+  signupCampaign: string | null;
 }
 
 export interface FactShop {
@@ -166,6 +170,9 @@ async function load(): Promise<Facts> {
         reminderEnabled: users.reminderEnabled,
         unsubscribedAt: users.unsubscribedAt,
         lastSeenAt: users.lastSeenAt,
+        signupSource: users.signupSource,
+        signupMedium: users.signupMedium,
+        signupCampaign: users.signupCampaign,
       })
       .from(users),
     db
@@ -261,6 +268,9 @@ async function load(): Promise<Facts> {
       reminderEnabled: x.reminderEnabled,
       unsubscribedAt: x.unsubscribedAt ? new Date(x.unsubscribedAt) : null,
       lastSeenAt: x.lastSeenAt ? new Date(x.lastSeenAt) : null,
+      signupSource: x.signupSource,
+      signupMedium: x.signupMedium,
+      signupCampaign: x.signupCampaign,
     };
   });
 

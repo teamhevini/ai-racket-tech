@@ -59,6 +59,13 @@ export const users = pgTable("users", {
   paidSince: timestamp("paid_since"),
   // Stripe's subscription status ("active", "past_due", …). The perk pauses while a payment is failing.
   planStatus: text("plan_status"),
+  // Campaign that brought them, from the first utm_source / utm_medium / utm_campaign they
+  // landed with (first touch, kept 30 days on the device). Cleaned by shared/signup-source.ts:
+  // short lowercase labels only, never an email or phone number. Reporting only: nothing in
+  // ranking or recommendations reads these.
+  signupSource: text("signup_source"),
+  signupMedium: text("signup_medium"),
+  signupCampaign: text("signup_campaign"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

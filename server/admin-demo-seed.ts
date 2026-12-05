@@ -10,6 +10,7 @@ import {
   recommendationRuns,
   savedRackets,
   shops,
+  stringerInvites,
   stringJobs,
   strings,
   users,
@@ -71,7 +72,22 @@ export async function resetDemoGrowth(): Promise<void> {
   // Signed-out demo searches carry meta.demo so a reset never touches real ones.
   await db.delete(activityEvents).where(sql`${activityEvents.meta}->>'demo' = 'true'`);
   await db.delete(emailEvents).where(like(emailEvents.email, "%@example.com"));
+  // Fan invites cascade with the fans; signed-out demo invites are found by their place id.
+  await db.delete(stringerInvites).where(like(stringerInvites.placeId, "demo-invite-%"));
 }
+
+// First-touch campaign labels for preview players: [utm_source, utm_medium, utm_campaign, weight].
+// Most players arrive with no UTM at all (direct / organic).
+const SOURCES: Array<[string, string | null, string | null, number]> = [
+  ["instagram", "social", "spring-launch", 10],
+  ["instagram", "social", "string-check", 5],
+  ["google", "cpc", "restring-near-me", 9],
+  ["facebook", "social", "club-groups", 5],
+  ["newsletter", "email", "weekly", 4],
+  ["stringer-card", "qr", null, 6],
+  ["reddit", "social", null, 3],
+];
+const NO_SOURCE_WEIGHT = 58;
 
 export async function seedDemoGrowth(): Promise<void> {
   if (process.env.SEED_DEMO_RESET === "1") await resetDemoGrowth();
@@ -226,6 +242,17 @@ export async function seedDemoGrowth(): Promise<void> {
       createdAt: at(t),
     });
   }
+  // Signup sources from their own random stream, so the rest of the demo data stays identical.
+  const srcRand = rng(80);
+  const srcTotal = NO_SOURCE_WEIGHT + SOURCES.reduce((a, x) => a + x[3], 0);
+  for (const row of userRows) {
+    let r = srcRand() * srcTotal - NO_SOURCE_WEIGHT;
+    if (r < 0) continue;
+    const hit = SOURCES.find((x) => (r -= x[3]) < 0) ?? SOURCES[0];
+    row.signupSource = hit[0];
+    row.signupMedium = hit[1];
+    row.signupCampaign = hit[2];
+  }
   const inserted: Array<{ id: number; createdAt: Date | null; homeCity: string | null; email: string; unsubscribedAt: Date | null; reminderEnabled: boolean }> = [];
   for (let i = 0; i < userRows.length; i += 200) {
     inserted.push(
@@ -374,6 +401,43 @@ export async function seedDemoGrowth(): Promise<void> {
   for (let i = 0; i < jobRows.length; i += 300) await db.insert(stringJobs).values(jobRows.slice(i, i + 300));
 
   for (const [id, t] of lastSeen) await db.update(users).set({ lastSeenAt: at(t) }).where(eq(users.id, id));
+
+  // ─── Stringers players invited (in cities with no 10IS shop yet) ─────────────
+  const invRand = rng(81);
+  const noShop = CITIES.filter((c) => !c[3]);
+  const inviteRows: Array<typeof stringerInvites.$inferInsert> = [];
+  let code = 0;
+  for (const [k, [city, state]] of noShop.slice(0, 12).entries()) {
+    const zip = zipsForCity(city, state)[0] ?? "";
+    const name = `${SHOP_WORDS[(k * 7) % SHOP_WORDS.length]} Racquet ${k % 2 ? "Shop" : "Studio"}`;
+    const placeId = `demo-invite-${k}`;
+    const address = `${100 + k * 37} ${["Main", "Oak", "Court", "Market"][k % 4]} St, ${city}, ${state} ${zip}`.trim();
+    // A few hot leads, a long tail of single invites.
+    const n = k < 3 ? 6 - k + Math.floor(invRand() * 4) : 1 + Math.floor(invRand() * 3);
+    const accepted = k === 4;
+    const inviters = new Set<number>();
+    for (let j = 0; j < n; j++) {
+      const signedOut = invRand() < 0.2;
+      let inviter: number | null = null;
+      if (!signedOut) {
+        const u = inserted[Math.floor(invRand() * inserted.length)];
+        if (inviters.has(u.id)) continue;
+        inviters.add(u.id);
+        inviter = u.id;
+      }
+      inviteRows.push({
+        code: `demoinv${code++}`,
+        inviterUserId: inviter,
+        placeId,
+        placeName: name,
+        placeAddress: address,
+        opens: Math.floor(invRand() * 3),
+        acceptedAt: accepted ? at(now - 10 * DAY) : null,
+        createdAt: at(now - Math.floor(invRand() * 120) * DAY),
+      });
+    }
+  }
+  if (inviteRows.length) await db.insert(stringerInvites).values(inviteRows);
 
   // Keep lookupCity warm for the markets map (no-op if already cached).
   for (const [c, s] of CITIES.slice(0, 5)) lookupCity(c, s);

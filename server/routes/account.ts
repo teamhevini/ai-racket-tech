@@ -1,4 +1,5 @@
 import { Router, type Request } from "express";
+import { cleanSignupSource } from "@shared/signup-source";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import type { User } from "@shared/schema";
@@ -53,12 +54,17 @@ accountRouter.post(
         emailMarketing: z.boolean().optional().default(false),
         // Where they came from (e.g. "list your shop"), so they get the right welcome emails.
         intent: z.enum(["player", "stringer", "brand"]).optional(),
+        // First-touch utm_* labels the browser remembered. Cleaned below; junk is dropped,
+        // never a reason to refuse a signup.
+        signupSource: z.unknown().optional(),
       }),
       req.body,
       res,
     );
     if (!data) return;
-    const { emailMarketing, intent, ...signupData } = data;
+    const { emailMarketing, intent, signupSource, ...signupData } = data;
+    const src = cleanSignupSource(signupSource);
+    const source = src ? { signupSource: src.source, signupMedium: src.medium, signupCampaign: src.campaign } : {};
     const existing = await storage.getUserByEmail(data.email);
     const passwordHash = await bcrypt.hash(data.password, 12);
     let user: User;
@@ -79,9 +85,11 @@ accountRouter.post(
         firstName: existing.firstName ?? data.firstName,
         lastName: existing.lastName ?? data.lastName,
         signupIntent: existing.signupIntent ?? intent ?? null,
+        // Keep whatever source the v1 account already had (first touch wins).
+        ...(existing.signupSource || existing.signupMedium || existing.signupCampaign ? {} : source),
       });
     } else {
-      user = await storage.createUser({ ...signupData, signupIntent: intent ?? null, passwordHash });
+      user = await storage.createUser({ ...signupData, signupIntent: intent ?? null, ...source, passwordHash });
     }
     if (emailMarketing) {
       user = await storage.updateUser(user.id, { emailMarketing: true });

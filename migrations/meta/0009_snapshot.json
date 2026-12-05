@@ -1,6 +1,6 @@
 {
-  "id": "2f7ace88-1521-4013-9a4f-5fb13d71ccff",
-  "prevId": "b4f4ebb4-611f-4744-950b-782ceffda8bb",
+  "id": "b2639818-8cce-429a-815e-3eb64fe7bbd3",
+  "prevId": "b5d7a9d3-90bb-4a8c-aeb1-93deefecf716",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3565,6 +3565,24 @@
         },
         "plan_status": {
           "name": "plan_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signup_source": {
+          "name": "signup_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signup_medium": {
+          "name": "signup_medium",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signup_campaign": {
+          "name": "signup_campaign",
           "type": "text",
           "primaryKey": false,
           "notNull": false
