@@ -21,6 +21,10 @@ export interface CustomerRow {
   homeState: string | null;
   homeZip: string | null;
   locationSource: string | null;
+  signupSource: string | null;
+  signupMedium: string | null;
+  signupCampaign: string | null;
+  activated: boolean;
   createdAt: string;
   lastActiveAt: string | null;
   counts: { recommendations: number; rackets: number; bookingsMade: number; bookingsReceived: number };
@@ -33,17 +37,35 @@ export interface CustomerRow {
 
 interface CustomersResponse {
   range: RangeInfo;
-  totals: { all: number; inRange: number; paid: number; withPassword: number; marketingOptIn: number; withLocation: number };
+  totals: { all: number; inRange: number; paid: number; withPassword: number; marketingOptIn: number; withLocation: number; withSource: number; activated: number };
   all: Metric;
   types: Array<{ type: string; label: string; total: number; inRange: number; metric: Metric }>;
   plans: Array<{ key: string; plan: string; subject: string; label: string; total: number; paid: boolean }>;
   signupsByType: Array<Record<string, number | string>>;
+  bySource: SourceRow[];
+  byCampaign: SourceRow[];
   page: number;
   pageSize: number;
   pages: number;
   matched: number;
   rows: CustomerRow[];
 }
+
+interface SourceRow {
+  key: string;
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  label: string;
+  inRange: number;
+  activatedInRange: number;
+  total: number;
+  activatedTotal: number;
+}
+
+/** "google / cpc / spring" for a profile; null when they came direct. */
+export const sourceLabel = (r: { signupSource: string | null; signupMedium: string | null; signupCampaign: string | null }) =>
+  r.signupSource || r.signupMedium || r.signupCampaign ? [r.signupSource ?? "?", r.signupMedium ?? "?", r.signupCampaign ?? "?"].join(" / ") : null;
 
 export const TYPE_SHORT: Record<string, string> = { player: "Player", stringer: "Stringer", string_brand: "String brand", racket_brand: "Racket brand", retailer: "Retailer" };
 export const TYPE_TONE: Record<string, "grass" | "hard" | "clay" | "brand" | "ball"> = { player: "grass", stringer: "hard", string_brand: "clay", racket_brand: "brand", retailer: "ball" };
@@ -63,7 +85,7 @@ const SORT_OPTIONS = [
   { v: "active", label: "Recently active" },
   { v: "name", label: "Name A–Z" },
 ];
-const FILTER_KEYS = ["q", "type", "plan", "inRange", "sort", "page"] as const;
+const FILTER_KEYS = ["q", "type", "plan", "source", "inRange", "sort", "page"] as const;
 type FilterKey = (typeof FILTER_KEYS)[number];
 
 /** List filters live in the URL next to the range, so a filtered view is a shareable link. */
@@ -94,7 +116,8 @@ export default function Customers() {
   const [range] = useRange();
   const href = useCcHref();
   const [, navigate] = useLocation();
-  const filters = { q: get("q"), type: get("type"), plan: get("plan"), inRange: get("inRange"), sort: get("sort"), page: get("page") };
+  const filters = { q: get("q"), type: get("type"), plan: get("plan"), source: get("source"), inRange: get("inRange"), sort: get("sort"), page: get("page") };
+  const [sourceBy, setSourceBy] = React.useState<"source" | "campaign">("source");
   const q = useCc<CustomersResponse>("/api/admin/cc/customers", filters);
 
   // Debounced search box that writes to the URL.
@@ -155,6 +178,16 @@ export default function Customers() {
         </span>
       ),
     },
+    {
+      key: "source",
+      header: "Source",
+      hideSm: true,
+      cell: (r) => (
+        <span className="block max-w-[10rem] truncate text-xs text-muted" title={sourceLabel(r) ?? "Direct / unknown"}>
+          {r.signupSource ?? <span className="text-faint">—</span>}
+        </span>
+      ),
+    },
     { key: "joined", header: "Joined", align: "right", cell: (r) => <span className="whitespace-nowrap text-xs" title={new Date(r.createdAt).toLocaleString()}>{shortDate(r.createdAt)}</span> },
     { key: "active", header: "Last active", align: "right", cell: (r) => <span className="whitespace-nowrap text-xs">{ago(r.lastActiveAt)}</span> },
     { key: "setups", header: "Setups", align: "right", cell: (r) => r.counts.recommendations },
@@ -197,6 +230,7 @@ export default function Customers() {
           { label: "Paying plan", value: fmt(d.totals.paid) },
           { label: "Home area set", value: fmt(d.totals.withLocation) },
           { label: "News opt-in", value: fmt(d.totals.marketingOptIn) },
+          { label: "Activated", value: fmt(d.totals.activated) },
         ]}
       />
 
@@ -221,6 +255,53 @@ export default function Customers() {
         ) : (
           <p className="py-8 text-center text-sm text-muted">No signups in this range.</p>
         )}
+      </Panel>
+
+      <Panel
+        title="Signups by source"
+        subtitle={`First-touch UTM · signups and activated, ${d.range.label.toLowerCase()} and all time · ${fmt(d.totals.withSource)} of ${fmt(d.totals.all)} accounts have a source`}
+        action={
+          <div role="radiogroup" aria-label="Group by" className="flex gap-0.5 rounded-lg bg-surface-2 p-0.5 ring-1 ring-line/70">
+            {(["source", "campaign"] as const).map((k) => (
+              <button
+                key={k}
+                role="radio"
+                aria-checked={sourceBy === k}
+                onClick={() => setSourceBy(k)}
+                className={cn(
+                  "rounded-md px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
+                  sourceBy === k ? "bg-board text-board-ink shadow-sm" : "text-muted hover:text-ink",
+                )}
+              >
+                {k === "source" ? "Source" : "Campaign"}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        <Table
+          rows={sourceBy === "source" ? d.bySource : d.byCampaign}
+          rowKey={(x) => x.key}
+          onRowClick={(x) => set({ source: filters.source === (x.source ?? "none") ? null : x.source ?? "none" })}
+          empty="No accounts yet."
+          columns={[
+            {
+              key: "label",
+              header: sourceBy === "source" ? "Source" : "Source / medium / campaign",
+              cell: (x) => (
+                <span className={cn("block max-w-[16rem] truncate font-medium", !x.source && !x.medium && !x.campaign && "text-muted", filters.source && filters.source === (x.source ?? "none") && "underline")} title={x.label}>
+                  {x.label}
+                </span>
+              ),
+            },
+            { key: "in", header: "Signups", align: "right", cell: (x) => fmt(x.inRange) },
+            { key: "act", header: "Activated", align: "right", cell: (x) => fmt(x.activatedInRange) },
+            { key: "rate", header: "Rate", align: "right", cell: (x) => (x.inRange ? fmt((x.activatedInRange / x.inRange) * 100, "pct") : <span className="text-faint">—</span>) },
+            { key: "all", header: "All time", align: "right", hideSm: true, cell: (x) => fmt(x.total) },
+            { key: "allAct", header: "Activated, all time", align: "right", hideSm: true, cell: (x) => fmt(x.activatedTotal) },
+          ]}
+        />
+        <p className="mt-3 text-xs text-muted">Activated = saved a racket and has reminders on. Click a row to filter the list below.</p>
       </Panel>
 
       <Panel bodyClassName="p-0">
@@ -298,6 +379,16 @@ export default function Customers() {
               New in range only
             </label>
           </div>
+          {filters.source && (
+            <button
+              type="button"
+              onClick={() => set({ source: null })}
+              className="inline-flex items-center gap-1 rounded-md bg-board px-2 py-1 text-xs font-semibold text-board-ink"
+              aria-label="Clear source filter"
+            >
+              Source: {filters.source === "none" ? "direct / unknown" : filters.source} ×
+            </button>
+          )}
           <p className="score text-[0.6875rem] text-faint" aria-live="polite">
             {fmt(d.matched)} {d.matched === 1 ? "account" : "accounts"}
             {q.isFetching && " · updating…"}

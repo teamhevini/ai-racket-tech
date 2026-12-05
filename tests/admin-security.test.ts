@@ -64,7 +64,7 @@ beforeAll(async () => {
 describe("command centre access", () => {
   it("covers every section's endpoints", () => {
     const paths = ccRoutes.map((r) => r.path);
-    for (const s of ["overview", "customers", "markets", "revenue", "engagement", "email", "investors", "meta"]) {
+    for (const s of ["overview", "customers", "markets", "invited-stringers", "revenue", "engagement", "email", "investors", "meta"]) {
       expect(paths.some((p) => p.startsWith(`/api/admin/cc/${s}`)), `missing /api/admin/cc/${s}`).toBe(true);
     }
     // Every command centre route lives under the guarded prefix.

@@ -5,6 +5,7 @@ import { loadFacts } from "../admin/facts";
 import { registerOverview } from "../admin/overview";
 import { registerCustomers } from "../admin/customers";
 import { registerMarkets } from "../admin/markets";
+import { registerInvites } from "../admin/invites";
 import { registerRevenue } from "../admin/revenue";
 import { registerEngagement } from "../admin/engagement";
 import { registerEmail } from "../admin/email";
@@ -40,6 +41,7 @@ adminCcRouter.get(
 registerOverview(adminCcRouter);
 registerCustomers(adminCcRouter);
 registerMarkets(adminCcRouter);
+registerInvites(adminCcRouter);
 registerRevenue(adminCcRouter);
 registerEngagement(adminCcRouter);
 registerEmail(adminCcRouter);

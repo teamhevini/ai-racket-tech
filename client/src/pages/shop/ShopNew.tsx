@@ -12,6 +12,7 @@ import { api, ApiError } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { useMe, useRefreshMe } from "@/hooks/use-me";
 import { PasswordInput } from "@/pages/Login";
+import { signupSourceForRequest } from "@/lib/signup-source";
 
 const TURNAROUNDS = [
   { hours: 24, label: "Next day" },
@@ -301,7 +302,7 @@ function AccountStep({ back, preview }: { back: string; preview: { name: string;
     if (!longEnough) return setError("Use at least 8 characters for your password.");
     setBusy(true);
     try {
-      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing, intent: "stringer" });
+      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing, intent: "stringer", signupSource: signupSourceForRequest() });
       await refreshMe(me);
       window.scrollTo({ top: 0 });
     } catch (err) {

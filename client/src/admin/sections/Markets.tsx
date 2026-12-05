@@ -1,9 +1,10 @@
 import * as React from "react";
-import { ArrowDown, ArrowUp, Phone, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fmt, useCc, type Metric, type RangeInfo } from "../lib";
 import { Delta, ErrorNote, Hint, LoadingGrid, Panel, Pill, ScoreCard, ScoreGrid, SectionHeader, Table, type Column } from "../ui";
 import { USMap, type MapCity, type MapState } from "../USMap";
+import { useQuery } from "@tanstack/react-query";
 
 type Level = "state" | "city" | "zip";
 type MetricKey = "players" | "shops" | "bookings" | "searches" | "gap";
@@ -305,6 +306,102 @@ export default function Markets() {
           </p>
         )}
       </Panel>
+
+      <InvitedStringers />
     </div>
+  );
+}
+
+interface InvitedRow {
+  key: string;
+  placeId: string | null;
+  name: string;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  invites: number;
+  players: number;
+  signedOut: number;
+  opens: number;
+  accepted: boolean;
+  acceptedAt: string | null;
+  shop: { name: string; slug: string } | null;
+  lastInvitedAt: string | null;
+}
+interface InvitedResponse {
+  totals: { stringers: number; invites: number; opens: number; accepted: number };
+  rows: InvitedRow[];
+}
+
+/** Stringers players asked to join, most-invited first. Counts only: nothing about who invited. */
+export function InvitedStringers() {
+  const q = useQuery<InvitedResponse>({ queryKey: ["/api/admin/cc/invited-stringers"] });
+  const [showAccepted, setShowAccepted] = React.useState(false);
+  if (q.error) return <ErrorNote error={q.error} />;
+  const d = q.data;
+  const rows = d ? (showAccepted ? d.rows : d.rows.filter((r) => !r.accepted)) : [];
+  return (
+    <Panel
+      title="Invited stringers"
+      subtitle={
+        d
+          ? `${fmt(d.totals.stringers)} stringers · ${fmt(d.totals.invites)} invites · ${fmt(d.totals.opens)} opens · ${fmt(d.totals.accepted)} joined`
+          : "Loading…"
+      }
+      action={
+        <a
+          href="/api/admin/cc/invited-stringers.csv"
+          download
+          className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-surface-2 px-2.5 text-xs font-semibold text-ink ring-1 ring-line/70 hover:bg-surface"
+        >
+          <Download className="size-3.5" aria-hidden /> CSV
+        </a>
+      }
+    >
+      <label className="mb-3 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-muted">
+        <input type="checkbox" checked={showAccepted} onChange={(e) => setShowAccepted(e.target.checked)} className="size-4 rounded accent-brand" />
+        Show stringers who already joined
+      </label>
+      <Table
+        rows={rows}
+        rowKey={(r) => r.key}
+        empty={d?.rows.length ? "Every invited stringer has joined." : "No invites yet. They appear here when players invite their stringer."}
+        columns={[
+          {
+            key: "name",
+            header: "Stringer",
+            cell: (r) => (
+              <span className="block min-w-[10rem] max-w-[18rem]">
+                <span className="block truncate font-medium" title={r.name}>
+                  {r.name}
+                </span>
+                {r.address && (
+                  <span className="block truncate text-xs text-muted" title={r.address}>
+                    {r.address}
+                  </span>
+                )}
+              </span>
+            ),
+          },
+          {
+            key: "where",
+            header: "City",
+            cell: (r) => <span className="whitespace-nowrap text-muted">{[r.city, r.state].filter(Boolean).join(", ") || "—"}</span>,
+          },
+          { key: "invites", header: "Invites", align: "right", cell: (r) => <span className="font-semibold">{fmt(r.invites)}</span> },
+          { key: "players", header: "Players", align: "right", hideSm: true, cell: (r) => fmt(r.players) + (r.signedOut ? ` +${fmt(r.signedOut)}` : "") },
+          { key: "opens", header: "Opens", align: "right", cell: (r) => fmt(r.opens) },
+          {
+            key: "accepted",
+            header: "Joined",
+            align: "right",
+            cell: (r) => (r.accepted ? <Pill tone="grass">{r.shop ? r.shop.name : "Joined"}</Pill> : <span className="text-faint">No</span>),
+          },
+        ]}
+      />
+      <div className="mt-3">
+        <Hint>Grouped by place. Players = signed-in players who invited them (+ signed-out invites). Who invited is never shown.</Hint>
+      </div>
+    </Panel>
   );
 }
