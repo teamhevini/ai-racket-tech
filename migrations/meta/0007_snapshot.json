@@ -1,5 +1,5 @@
 {
-  "id": "dcfd1ff8-ebae-4885-b4ef-83a582662c0e",
+  "id": "b5d7a9d3-90bb-4a8c-aeb1-93deefecf716",
   "prevId": "b4f4ebb4-611f-4744-950b-782ceffda8bb",
   "version": "7",
   "dialect": "postgresql",
@@ -2637,20 +2637,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "listed": {
-          "name": "listed",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "affiliated_with_10is": {
-          "name": "affiliated_with_10is",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp",
@@ -3514,6 +3500,24 @@
         },
         "signup_intent": {
           "name": "signup_intent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signup_source": {
+          "name": "signup_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signup_medium": {
+          "name": "signup_medium",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signup_campaign": {
+          "name": "signup_campaign",
           "type": "text",
           "primaryKey": false,
           "notNull": false
