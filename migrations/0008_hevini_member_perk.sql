@@ -6,4 +6,5 @@ ALTER TABLE "discount_codes" ADD COLUMN "live_at" timestamp;--> statement-breakp
 ALTER TABLE "discount_codes" ADD COLUMN "revoked_at" timestamp;--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN "plan_interval" text;--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN "paid_since" timestamp;--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN "plan_status" text;--> statement-breakpoint
 CREATE UNIQUE INDEX "discount_codes_active_idx" ON "discount_codes" USING btree ("user_id","kind") WHERE "discount_codes"."status" in ('pending', 'live', 'failed');

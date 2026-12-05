@@ -1,14 +1,14 @@
 import * as React from "react";
 import { Link, useLocation } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { Briefcase, Home, MapPin, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3 } from "lucide-react";
+import { ArrowRight, Briefcase, Home, MapPin, Menu, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3, Wrench } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
+import { Sheet } from "./ui/sheet";
 import { useMe } from "@/hooks/use-me";
 import { useTheme } from "@/hooks/use-theme";
 import { useBag } from "@/hooks/use-bag";
 import { cn } from "@/lib/utils";
-import { SUPPORT_EMAIL } from "@shared/contact";
 
 type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match?: (p: string) => boolean };
 
@@ -19,7 +19,7 @@ function useNav(signedIn: boolean, me: ReturnType<typeof useMe>["me"]): NavItem[
       { href: "/shop", label: "Queue", icon: ClipboardList, match: (p) => p.startsWith("/shop") && !p.startsWith("/shops") },
       { href: "/bag", label: "My bag", icon: Briefcase, match: (p) => p.startsWith("/bag") },
       { href: "/setup", label: "Setup", icon: Sparkles, match: (p) => p.startsWith("/setup") || p.startsWith("/recommendation") },
-      { href: "/shops", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") || p.startsWith("/bookings") },
+      { href: "/stringers", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") || p.startsWith("/bookings") },
       { href: "/account", label: "Account", icon: UserRound, match: (p) => p.startsWith("/account") || p.startsWith("/pricing") },
     ];
   }
@@ -28,7 +28,7 @@ function useNav(signedIn: boolean, me: ReturnType<typeof useMe>["me"]): NavItem[
       { href: "/brand", label: "Brand", icon: BarChart3, match: (p) => p.startsWith("/brand") && !p.startsWith("/brands") },
       { href: "/bag", label: "My bag", icon: Briefcase, match: (p) => p.startsWith("/bag") },
       { href: "/setup", label: "Setup", icon: Sparkles, match: (p) => p.startsWith("/setup") || p.startsWith("/recommendation") },
-      { href: "/shops", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") || p.startsWith("/bookings") },
+      { href: "/stringers", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") || p.startsWith("/bookings") },
       { href: "/account", label: "Account", icon: UserRound, match: (p) => p.startsWith("/account") || p.startsWith("/pricing") },
     ];
   }
@@ -37,13 +37,13 @@ function useNav(signedIn: boolean, me: ReturnType<typeof useMe>["me"]): NavItem[
         { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
         { href: "/bag", label: "My bag", icon: Briefcase, match: (p) => p.startsWith("/bag") },
         { href: "/setup", label: "Setup", icon: Sparkles, match: (p) => p.startsWith("/setup") || p.startsWith("/onboarding") || p.startsWith("/recommendation") },
-        { href: "/shops", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") || p.startsWith("/bookings") },
+        { href: "/stringers", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") || p.startsWith("/bookings") },
         { href: "/account", label: "Account", icon: UserRound, match: (p) => p.startsWith("/account") || p.startsWith("/pricing") },
       ]
     : [
         { href: "/", label: "Home", icon: Home, match: (p) => p === "/" },
         { href: "/setup", label: "Setup", icon: Sparkles, match: (p) => p.startsWith("/setup") || p.startsWith("/onboarding") || p.startsWith("/recommendation") },
-        { href: "/shops", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") },
+        { href: "/stringers", label: "Stringers", icon: MapPin, match: (p) => p.startsWith("/stringers") || p.startsWith("/shops") },
         { href: "/rackets", label: "Rackets", icon: Library, match: (p) => p.startsWith("/rackets") },
         { href: "/login", label: "Log in", icon: LogIn, match: (p) => p === "/login" || p === "/signup" },
       ];
@@ -83,7 +83,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     ? [...nav.filter((n) => n.href !== "/account"), { href: "/rackets", label: "Rackets", icon: Library, match: (p: string) => p.startsWith("/rackets") }]
     : [
         { href: "/setup", label: "Get a setup", icon: Sparkles, match: (p: string) => p.startsWith("/setup") },
-        { href: "/shops", label: "Stringers", icon: MapPin, match: (p: string) => p.startsWith("/stringers") || p.startsWith("/shops") },
+        { href: "/stringers", label: "Stringers", icon: MapPin, match: (p: string) => p.startsWith("/stringers") || p.startsWith("/shops") },
         { href: "/rackets", label: "Rackets", icon: Library, match: (p: string) => p.startsWith("/rackets") },
         { href: "/business", label: "For business", icon: Library, match: (p: string) => p.startsWith("/business") },
         { href: "/pricing", label: "Pricing", icon: Library, match: (p: string) => p.startsWith("/pricing") },
@@ -146,6 +146,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Button asChild variant="ink" size="sm">
                   <Link href="/signup">Join free</Link>
                 </Button>
+                <SignedOutMenu />
               </>
             )}
           </div>
@@ -209,6 +210,59 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Phones have no top nav or footer: everything else, including the way in for stringers, lives here. */
+function SignedOutMenu() {
+  const [open, setOpen] = React.useState(false);
+  const [location] = useLocation();
+  React.useEffect(() => setOpen(false), [location]);
+  const links = [
+    { href: "/rackets", label: "Racket catalog" },
+    { href: "/strings", label: "Tennis strings compared" },
+    { href: "/tools/string-tension", label: "String tension calculator" },
+    { href: "/pricing", label: "Pricing" },
+    { href: "/business", label: "10IS for business" },
+    { href: "/how-we-rank", label: "How we rank stringers" },
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
+  ];
+  return (
+    <>
+      <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={() => setOpen(true)} aria-label="Menu">
+        <Menu />
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen} title="Menu">
+        <div className="space-y-4">
+          <Link href="/shop/new" className="group flex items-center gap-4 rounded-2xl bg-ink px-4 py-4 text-bg">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball text-ball-ink">
+              <Wrench className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">String rackets? Open your shop</span>
+              <span className="block text-sm text-bg/70">Free. Take bookings from players nearby.</span>
+            </span>
+            <ArrowRight className="size-5 shrink-0" />
+          </Link>
+          <nav aria-label="More" className="divide-y divide-line rounded-2xl bg-surface ring-1 ring-line">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="flex items-center justify-between px-4 py-3.5 text-[0.9375rem] font-medium">
+                {l.label} <ArrowRight className="size-4 text-muted" />
+              </Link>
+            ))}
+          </nav>
+          <div className="grid grid-cols-2 gap-2">
+            <Button asChild variant="secondary" size="lg">
+              <Link href="/login">Log in</Link>
+            </Button>
+            <Button asChild variant="ink" size="lg">
+              <Link href="/signup">Join free</Link>
+            </Button>
+          </div>
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
 function Footer() {
   return (
     <footer className="mt-16 hidden border-t border-line md:block">
@@ -220,11 +274,13 @@ function Footer() {
         <nav className="flex flex-wrap gap-6" aria-label="Footer">
           <Link href="/about" className="hover:text-ink">About</Link>
           <Link href="/pricing" className="hover:text-ink">Pricing</Link>
+          <Link href="/strings" className="hover:text-ink">Strings</Link>
+          <Link href="/tools/string-tension" className="hover:text-ink">Tension calculator</Link>
           <Link href="/business" className="hover:text-ink">For business</Link>
           <Link href="/how-we-rank" className="hover:text-ink">How we rank</Link>
           <Link href="/privacy" className="hover:text-ink">Privacy</Link>
           <Link href="/terms" className="hover:text-ink">Terms</Link>
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-ink">Contact</a>
+          <Link href="/contact" className="hover:text-ink">Contact</Link>
         </nav>
       </div>
     </footer>

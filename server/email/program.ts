@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { db } from "../db";
 import { discountCodes, savedStringers, shops, users, type DiscountCode, type User } from "@shared/schema";
 import { PLANS } from "@shared/tiers";
@@ -17,9 +17,9 @@ function stripeOrNull() {
   }
 }
 import { ledgerFor, recentlyMailed, recordSkip, retryable, sendOnce } from "./ledger";
-import { defaultSender, pause, type Sender } from "./send";
+import { pause, type Sender } from "./send";
+import { listUnsubscribeHeaders, mailer, recordEmailEvent, unsubscribeUrl } from "../email";
 import * as T from "./templates";
-import { unsubscribeHeaders, unsubscribeUrl } from "./tokens";
 
 /**
  * The 10IS email programme: a welcome series for new members and a weekly email.
@@ -48,7 +48,7 @@ export interface RunOpts {
 }
 
 function resolve(opts: RunOpts) {
-  const send = opts.send === undefined ? defaultSender() : opts.send;
+  const send = opts.send === undefined ? mailer() : opts.send;
   return {
     send,
     now: opts.now ?? new Date(),
@@ -86,6 +86,12 @@ export function weeklySlot(now: Date) {
     key: z.date,
     tag: `Weekly · ${fmt(now, { weekday: "short", day: "numeric", month: "short" })}`,
   };
+}
+
+/** Checked again right before each send: someone may have unsubscribed while this run was going. */
+async function stillOptedIn(userId: number) {
+  const [u] = await db.select({ on: users.emailMarketing, off: users.unsubscribedAt }).from(users).where(eq(users.id, userId));
+  return !!u && u.on && !u.off;
 }
 
 // ─── Welcome series ─────────────────────────────────────────────────────────
@@ -147,12 +153,12 @@ export function sameStep(id: string): string[] {
 
 const welcomeKey = (userId: number, step: string) => `welcome/${userId}/${step}`;
 
-function common(user: User, list: "onboarding" | "weekly" | "reminders") {
+function common(user: User, list: "marketing" | "reminders") {
   return {
     firstName: user.firstName?.trim() || null,
     appUrl: emailConfig.appUrl,
     postalAddress: emailConfig.postalAddress,
-    unsubscribe: { url: unsubscribeUrl(user.id, list), list },
+    unsubscribe: { url: unsubscribeUrl(user.email, list), list },
   };
 }
 
@@ -176,7 +182,7 @@ function heviniFor(codes: DiscountCode[], user: User, campaign: string, open: bo
 async function renderWelcome(step: WelcomeStep, person: Person, hevini: T.HeviniData, now: Date): Promise<{ email: T.Rendered } | { skip: string }> {
   const { user, shop } = person;
   const data = {
-    ...common(user, "onboarding"),
+    ...common(user, "marketing"),
     joined: fmt(user.createdAt ?? new Date(), { day: "numeric", month: "long" }),
     ...hevini,
   };
@@ -222,7 +228,8 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
   const recent = await db
     .select()
     .from(users)
-    .where(and(eq(users.onboardingEmails, true), gte(users.createdAt, since), lte(users.createdAt, o.now)));
+    // Only people who asked for tips (the sign-up box) and haven't unsubscribed from everything.
+    .where(and(eq(users.emailMarketing, true), isNull(users.unsubscribedAt), gte(users.createdAt, since), lte(users.createdAt, o.now)));
   const list = (await people(recent.filter((u) => o.deliverable(u.email)))).filter((p) => p.audience !== "none");
   const result = { candidates: 0, sent: 0, skipped: 0, failed: 0, waitingForCode: 0, dryRun: !o.send };
   if (!list.length) return result;
@@ -276,18 +283,22 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
       log(`would send ${step.id} to user ${user.id} (RESEND_API_KEY not set)`, "email");
       continue;
     }
+    if (!(await stillOptedIn(user.id))) continue;
     const status = await sendOnce(o.send, meta, {
       to: user.email,
       subject: out.email.subject,
       html: out.email.html,
       text: out.email.text,
-      headers: unsubscribeHeaders(user.id, "onboarding"),
+      headers: listUnsubscribeHeaders(user.email),
       tags: [
         { name: "category", value: "welcome" },
         { name: "step", value: step.id },
       ],
     });
-    if (status === "sent") result.sent++;
+    if (status === "sent") {
+      result.sent++;
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "sent", category: "marketing", source: step.id, at: o.now });
+    }
     if (status === "failed") result.failed++;
     await pause(o.pauseMs);
   }
@@ -323,7 +334,7 @@ export async function buildWeekly(
   hevini: Pick<T.HeviniData, "member" | "heviniOpen"> = { member: null, heviniOpen: false },
 ): Promise<{ email: T.Rendered } | { skip: string }> {
   const { user, shop } = person;
-  const base = { ...common(user, "weekly"), tag: slot.tag, weekKey: slot.key, ...hevini };
+  const base = { ...common(user, "marketing"), tag: slot.tag, weekKey: slot.key, ...hevini };
   const rackets = await racketHealth(user.id, now);
   const due = rackets.filter(worthMentioning).sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
 
@@ -349,7 +360,14 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
   const all = await db
     .select()
     .from(users)
-    .where(and(eq(users.weeklyEmails, true), lte(users.createdAt, new Date(o.now.getTime() - 3 * DAY))));
+    .where(
+      and(
+        eq(users.emailMarketing, true),
+        isNull(users.unsubscribedAt),
+        gte(users.createdAt, emailConfig.weeklyConsentFrom),
+        lte(users.createdAt, new Date(o.now.getTime() - 3 * DAY)),
+      ),
+    );
   const list = (await people(all.filter((u) => o.deliverable(u.email)))).filter((p) => p.audience !== "none");
   if (!list.length) return result;
   const ids = list.map((p) => p.user.id);
@@ -385,15 +403,19 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
       log(`would send ${meta.template} to user ${user.id} (RESEND_API_KEY not set)`, "email");
       continue;
     }
+    if (!(await stillOptedIn(user.id))) continue;
     const status = await sendOnce(o.send, meta, {
       to: user.email,
       subject: out.email.subject,
       html: out.email.html,
       text: out.email.text,
-      headers: unsubscribeHeaders(user.id, "weekly"),
+      headers: listUnsubscribeHeaders(user.email),
       tags: [{ name: "category", value: "weekly" }],
     });
-    if (status === "sent") result.sent++;
+    if (status === "sent") {
+      result.sent++;
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "sent", category: "marketing", source: meta.template, at: o.now });
+    }
     if (status === "failed") result.failed++;
     await pause(o.pauseMs);
   }
@@ -476,9 +498,15 @@ async function runAll(opts: RunOpts) {
   const perks = await syncMemberPerks({ now: opts.now, store: opts.store, waitMs: opts.codeWaitMs, stripe: opts.store === undefined ? stripeOrNull() : null }).catch(
     (err) => (console.error("[perk] member code sync failed:", err), { failed: true as const }),
   );
+  // The member-code email is part of a paid plan (a service email), so it isn't held for the marketing switches below.
   const memberCodes = await runMemberCodeEmails(opts).catch((err) => (console.error("[perk] member code emails failed:", err), { failed: true as const }));
   // A switch to pause the welcome series and weekly email without touching reminders, booking or member-code emails.
   if (process.env.EMAIL_PROGRAM_PAUSED === "1") return { paused: true as const, perks, memberCodes };
+  // US law (CAN-SPAM) needs a postal address in every marketing email. No address, no marketing email.
+  if (!emailConfig.postalAddress) {
+    log("welcome and weekly emails paused: set COMPANY_POSTAL_ADDRESS", "email");
+    return { paused: true as const, reason: "COMPANY_POSTAL_ADDRESS not set", perks, memberCodes };
+  }
   const welcome = await runWelcomeSeries(opts);
   const weekly = await runWeeklyEmail(opts);
   return { perks, memberCodes, welcome, weekly };

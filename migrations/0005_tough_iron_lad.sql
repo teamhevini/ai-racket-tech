@@ -1,1 +1,0 @@
-ALTER TABLE "string_jobs" ADD COLUMN "feel" text;

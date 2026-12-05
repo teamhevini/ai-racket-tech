@@ -46,10 +46,5 @@ export const resendSender: Sender = async (email) => {
   return { id: body.id };
 };
 
-/** The live sender when Resend is configured, otherwise null (dry run). */
-export function defaultSender(): Sender | null {
-  return process.env.RESEND_API_KEY ? resendSender : null;
-}
-
 /** Resend allows a handful of requests a second; pause between bulk sends to stay well under it. */
 export const pause = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());

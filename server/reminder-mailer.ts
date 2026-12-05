@@ -1,10 +1,11 @@
 import { reminderState, describeDaysLeft } from "@shared/reminders";
-import { defaultSender, type OutgoingEmail, type Sender } from "./email/send";
-import { emailConfig } from "./email/config";
+import { emailConfig, scopedKey } from "./email/config";
 import { reminderEmail } from "./email/templates";
-import { unsubscribeHeaders, unsubscribeUrl } from "./email/tokens";
 import { storage } from "./storage";
 import { log } from "./log";
+import { runPickupReminders } from "./email/pickup";
+import { listUnsubscribeHeaders, mailer, recordEmailEvent, resendMail, unsubscribeUrl, type MailMessage, type MailSender } from "./email";
+export { escapeHtml } from "./email";
 
 /**
  * Emails players whose strings are due. Runs on a timer in production and can be
@@ -16,16 +17,19 @@ import { log } from "./log";
  * files work regardless.
  */
 
-export type { OutgoingEmail as ReminderEmail, Sender } from "./email/send";
-export { resendSender } from "./email/send";
-export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
-  const send = opts.send ?? defaultSender();
+export type { MailMessage as ReminderEmail, MailSender as Sender } from "./email";
+export const resendSender: MailSender = resendMail;
+
+export async function runReminderJob(opts: { send?: MailSender; now?: Date } = {}) {
+  const send = opts.send ?? mailer();
   const now = opts.now ?? new Date();
   const users = await storage.getUsersWithEmailReminders();
   let due = 0;
   let sent = 0;
 
   for (const user of users) {
+    // Unsubscribed from everything via an email link: never email them again.
+    if (user.unsubscribedAt) continue;
     const rackets = (await storage.getSavedRackets(user.id)).filter((r) => r.reminderEnabled);
     if (rackets.length === 0) continue;
     const latest = await storage.getLatestJobs(user.id, rackets.map((r) => r.id));
@@ -59,7 +63,7 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
         firstName: user.firstName?.trim() || null,
         appUrl: emailConfig.appUrl,
         postalAddress: emailConfig.postalAddress,
-        unsubscribe: { url: unsubscribeUrl(user.id, "reminders"), list: "reminders" },
+        unsubscribe: { url: unsubscribeUrl(user.email, "reminders"), list: "reminders" },
         due: dueRackets.map(({ racket, state, job }) => ({
           id: racket.id,
           name: racket.nickname,
@@ -74,15 +78,15 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
       },
       subject,
     );
-    const email: OutgoingEmail = {
+    const email: MailMessage = {
       to: user.email,
       subject,
       text: rendered.text,
       html: rendered.html,
-      headers: unsubscribeHeaders(user.id, "reminders"),
+      headers: listUnsubscribeHeaders(user.email),
       tags: [{ name: "category", value: "reminder" }],
       // One key per set of strings: a retry after a crash can't send the same reminder twice.
-      idempotencyKey: `reminder/${user.id}/${dueRackets.map(({ racket, job }) => `${racket.id}-${job?.id ?? 0}`).join(".")}`,
+      idempotencyKey: scopedKey(`reminder/${user.id}/${dueRackets.map(({ racket, job }) => `${racket.id}-${job?.id ?? 0}`).join(".")}`),
     };
 
     if (!send) {
@@ -92,6 +96,7 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
     try {
       await send(email);
       sent++;
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "sent", category: "reminders", source: "reminder-job", at: now });
       for (const { racket } of dueRackets) {
         await storage.updateSavedRacket(racket.id, user.id, { lastReminderSentAt: now });
       }
@@ -102,13 +107,13 @@ export async function runReminderJob(opts: { send?: Sender; now?: Date } = {}) {
   return { checkedUsers: users.length, dueRackets: due, emailsSent: sent };
 }
 
-export function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-}
-
 export function startReminderSchedule() {
   const every = 6 * 60 * 60 * 1000;
-  const tick = () => runReminderJob().catch((err) => console.error("[reminders] job failed:", err));
+  const tick = () => {
+    runReminderJob().catch((err) => console.error("[reminders] job failed:", err));
+    // Rackets strung, ready, and still not collected after a few days: one nudge to the player.
+    runPickupReminders().catch((err) => console.error("[pickup] job failed:", err));
+  };
   setTimeout(tick, 60_000).unref();
   setInterval(tick, every).unref();
 }

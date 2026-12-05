@@ -246,6 +246,7 @@ describe("free shop limits and Shop Pro billing", () => {
           retrieve: async () => fakeSession(owner.shop.id),
         },
       },
+      subscriptions: { retrieve: async (id: string) => ({ id, status: "active" }), cancel: async () => ({}) },
     } as any);
     const co = await owner.agent.post("/api/shop/checkout");
     expect(co.status).toBe(200);
@@ -260,12 +261,12 @@ describe("free shop limits and Shop Pro billing", () => {
     expect(ok.status).toBe(200);
     expect(ok.body.shop.plan).toBe("pro");
     expect(ok.body.shop.stripeSubscriptionId).toBe("sub_shop");
-    setStripeForTests(null);
 
     // The webhook path does the same for a shop whose browser never came back.
     const late = await makeShop();
     await applyBusinessCheckout({ payment_status: "paid", customer: "cus_x", subscription: "sub_x", metadata: { kind: "shop", shopId: String(late.shop.id) } } as any);
     expect((await late.agent.get("/api/shop/me")).body.shop.plan).toBe("pro");
+    setStripeForTests(null);
   });
 });
 

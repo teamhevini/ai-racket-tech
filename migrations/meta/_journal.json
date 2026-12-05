@@ -33,36 +33,29 @@
     {
       "idx": 4,
       "version": "7",
-      "when": 1796167944411,
-      "tag": "0004_silent_callisto",
+      "when": 1796062675866,
+      "tag": "0004_command_centre",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "7",
-      "when": 1796204835376,
-      "tag": "0005_tough_iron_lad",
+      "when": 1796274963608,
+      "tag": "0005_workable_tusk",
       "breakpoints": true
     },
     {
       "idx": 6,
       "version": "7",
-      "when": 1796205268374,
-      "tag": "0006_wild_spot",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1796241810608,
-      "tag": "0007_hevini_member_perk",
+      "when": 1796304889266,
+      "tag": "0006_stringer_finder",
       "breakpoints": true
     },
     {
       "idx": 8,
       "version": "7",
-      "when": 1796243327037,
-      "tag": "0008_plan_status",
+      "when": 1796481439366,
+      "tag": "0008_hevini_member_perk",
       "breakpoints": true
     }
   ]

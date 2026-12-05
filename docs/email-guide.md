@@ -2,18 +2,18 @@
 
 Every email 10IS sends comes from **10IS by Hevini &lt;contact@hevini.com&gt;**, and replies land in the contact@hevini.com inbox. This guide sets that up and turns on the hevini.com codes: the **member code** that Pro and Club members get, and the **welcome code** every new sign-up gets. Nothing here needs code.
 
-> **Do Part 1 before this version goes live.** Once it's deployed, *every* email (including restring reminders and booking updates) is sent as contact@hevini.com. If hevini.com isn't verified in Resend yet, Resend refuses them all and nobody gets an email.
+> **Status (3 Dec 2026):** hevini.com is verified in Resend and `RESEND_API_KEY` is set in production. **`COMPANY_POSTAL_ADDRESS` must be set in Railway** before any welcome or weekly email goes out: without it the programme stays paused (US law requires a postal address in marketing email). Reminders and booking emails don't need it.
 
 ## What gets sent
 
 | Email | Who | When | Unsubscribe |
 |---|---|---|---|
-| Welcome + personal hevini.com code (members see their member code instead of the welcome code) | New players and stringers (different versions) | Within a minute of signing up | Welcome emails |
+| Welcome + personal hevini.com code (members see their member code instead of the welcome code) | New players and stringers who ticked the sign-up box (different versions) | Within a minute of signing up | Tips & weekly |
 | **Your Hevini member code** | Pro, Club, Lifetime and early Pro members | When their member code starts working: after upgrading, when a monthly plan unlocks it, when hevini.com switches codes on, and on the yearly replacement | None: it's part of their paid plan |
-| Player follow-ups: add your racket → log your last restring + reminders → book your stringer | Players | Days 2, 5 and 11 | Welcome emails |
-| Stringer follow-ups: share your booking link (or set up your shop) → log walk-ins → your own bag | Stringers | Days 2, 5 and 11 | Welcome emails |
-| Weekly string check: each racket's string health, what's due; for stringers, the shop's week. Members get a reminder of their member code; free members a line about it | Everyone, **only if something is due or the shop was busy** | Thursdays from 8am New York time | Weekly email |
-| Restring reminder | Players with reminders on | The day strings are due | Turns off reminders |
+| Player follow-ups: add your racket → log your last restring + reminders → book your stringer | Players who ticked the box | Days 2, 5 and 11 | Tips & weekly |
+| Stringer follow-ups: share your booking link (or set up your shop) → log walk-ins → your own bag | Stringers who ticked the box | Days 2, 5 and 11 | Tips & weekly |
+| Weekly string check: each racket's string health, what's due; for stringers, the shop's week. Members get a reminder of their member code; free members a line about it | People who ticked the box from 3 Dec 2026 on, **only if something is due or the shop was busy** | Thursdays from 8am New York time | Tips & weekly |
+| Restring reminder | Players with reminders on | The day strings are due | Reminders |
 | Booking updates | Players and walk-ins | Accepted / ready / declined | (transactional) |
 
 Rules the programme follows on its own:
@@ -21,9 +21,9 @@ Rules the programme follows on its own:
 - **At most one marketing email a day.** A follow-up or weekly email waits (or skips the week) if the person got another one in the last day.
 - **Follow-ups are skipped** when the person has already done what the email asks (e.g. they already added a racket).
 - **Missed emails are dropped, not bunched up.** If the server was down for days, people don't get three emails at once.
-- **Only people who joined from 1 December 2026** get the welcome series. Weekly emails go to everyone with something due.
+- **Consent:** the sign-up box ("Email me setup tips, a weekly string check and member offers…") starts ticked. The welcome series goes to people who joined from 1 December 2026 with it ticked. The weekly email goes only to people who ticked it from 3 December 2026, when it got that wording; earlier ticks were for "occasional product news". Change the date with `WEEKLY_CONSENT_FROM`.
 - Brand managers and demo accounts get none of the marketing emails.
-- Every marketing email has Gmail/Yahoo/Apple Mail's **one-click unsubscribe** and a link at the bottom. Members can also switch each type off in **Account → Reminders**.
+- Every email except booking updates has Gmail/Yahoo/Apple Mail's **one-click unsubscribe** (it stops all 10IS email) and an "Unsubscribe" link at the bottom that opens the preferences page, no login needed. Members can also switch "Tips and weekly string check" and reminders on or off in **Account → Reminders**. Every send and unsubscribe shows up in **/admin → Email**.
 
 See every email with sample data: sign in as admin and open `/api/admin/emails/preview/player-welcome` (also `player-welcome-member`, `player-add-racket`, `player-reminders`, `player-stringer`, `stringer-welcome`, `stringer-share-link`, `stringer-walk-ins`, `stringer-own-bag`, `player-weekly`, `player-weekly-member`, `stringer-weekly`, `member-code`, `reminder`). `/api/admin/emails` shows how many of each have been sent or skipped, and how many codes of each kind are live.
 
@@ -38,7 +38,7 @@ hevini.com's DNS is at **GoDaddy** and its mailbox is **Microsoft 365**. You are
 ### 1. Add the domain in Resend
 1. https://resend.com → **Domains** → **Add domain** → type `hevini.com` → region **North Virginia (us-east-1)** → Add.
 2. Resend shows a table of records. Keep this tab open.
-3. Easiest: click **Auto configure** (it uses GoDaddy's Domain Connect, you just approve it in GoDaddy). If that works, skip to step 3 below. Otherwise add them by hand:
+3. Leave **Enable receiving** switched **off**. Turning it on asks for an MX record on `@` that would pull mail away from your Outlook inbox. Add the records by hand (below) rather than with Auto configure, so nothing else on hevini.com changes. **Done for hevini.com on 2 Dec 2026.**
 
 ### 2. Add the records in GoDaddy (by hand)
 GoDaddy → **My Products** → next to hevini.com click **DNS** → **Add New Record**, once for each row. Copy the values from Resend's table (the DKIM value is unique to you; the others are shown here so you know what to expect).
@@ -46,10 +46,10 @@ GoDaddy → **My Products** → next to hevini.com click **DNS** → **Add New R
 | # | Type | Name (Host) | Value | Priority | TTL | What it does |
 |---|---|---|---|---|---|---|
 | 1 | **TXT** | `resend._domainkey` | the long `p=MIGfMA0GCSq…` value from Resend | – | 1 hour | **DKIM**: signs every email so inboxes know it's really from hevini.com |
-| 2 | **MX** | `send` | `feedback-smtp.us-east-1.amazonses.com` | 10 | 1 hour | Where bounces go (on `send.hevini.com`, so your inbox is untouched) |
-| 3 | **TXT** | `send` | `v=spf1 include:amazonses.com ~all` | – | 1 hour | **SPF** for `send.hevini.com` |
+| 2 | **CNAME** | `send` | `send.forge.rmta.net` | – | 1 hour | **SPF** and bounces, on `send.hevini.com` so your inbox is untouched |
+| 3 | **CNAME** | `rsend` | `rsend.forge.rmta.net` | – | 1 hour | Resend's second sending record |
 
-GoDaddy adds `.hevini.com` to the name itself: type only `resend._domainkey` or `send`.
+GoDaddy adds `.hevini.com` to the name itself: type only `resend._domainkey`, `send` or `rsend`.
 
 **DMARC is already set up** (`_dmarc` TXT: `v=DMARC1; p=none; rua=mailto:contact@hevini.com`). Leave it for now. Once mail has been flowing for 2–4 weeks and the daily DMARC report emails show everything passing, tighten it by editing that record to `v=DMARC1; p=quarantine; rua=mailto:contact@hevini.com`. That stops anyone else sending email pretending to be hevini.com.
 
@@ -65,7 +65,7 @@ GoDaddy adds `.hevini.com` to the name itself: type only `resend._domainkey` or 
 |---|---|
 | `RESEND_API_KEY` | the `re_…` key |
 | `COMPANY_POSTAL_ADDRESS` | Hevini Sporting's postal address, e.g. `Hevini Sporting, 123 Main St, Suite 4, City, ST 12345` (US law requires one in marketing emails; a PO box is fine) |
-| `REMINDER_FROM_EMAIL` | **delete it** if it's there; it's no longer used |
+| `REMINDER_FROM_EMAIL` | leave it as `10IS by Hevini <contact@hevini.com>`, or delete it: this version always sends from contact@hevini.com (rename with `EMAIL_FROM`) |
 
 3. Wait for the restart, then open **/admin → Launch setup**: "Emails from contact@hevini.com" and "Postal address" should be green ticks.
 

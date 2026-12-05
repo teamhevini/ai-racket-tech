@@ -6,11 +6,11 @@ import type { RacketHealth } from "./context";
 /** Sample data for every email, for the admin preview and the screenshot script. */
 export function previewEmails(): Array<{ id: string; name: string; email: T.Rendered }> {
   const appUrl = emailConfig.appUrl;
-  const unsub = (list: "onboarding" | "weekly" | "reminders") => ({ url: `${appUrl}/email/unsubscribe?t=preview`, list });
+  const unsub = (list: "marketing" | "reminders") => ({ url: `${appUrl}/unsubscribe?token=preview&c=${list}`, list });
   const base = { firstName: "Maria", appUrl, postalAddress: emailConfig.postalAddress };
   const code = { code: "10IS-K7M4QX", href: shopLink("10IS-K7M4QX", "10is-welcome") };
   const member = { code: "10IS-MEMBER-P3RT9W", href: shopLink("10IS-MEMBER-P3RT9W", "10is-member") };
-  const welcome = { ...base, unsubscribe: unsub("onboarding"), joined: "2 December", code, member: null, heviniOpen: true };
+  const welcome = { ...base, unsubscribe: unsub("marketing"), joined: "2 December", code, member: null, heviniOpen: true };
   const memberWelcome = { ...welcome, code: null, member };
   const shop = { name: "Baseline Strings", slug: "baseline-strings" };
   const fresh = { racketCount: 0, hasJob: false, remindersOn: false, hasStringer: false, bookings: 0 };
@@ -30,16 +30,28 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
     { id: "stringer-welcome", name: "Stringer welcome (day 0)", email: T.stringerWelcome({ ...welcome, shop }) },
     { id: "stringer-share-link", name: "Stringer: share your booking link (day 2)", email: T.stringerShareLink({ ...welcome, shop }) },
     { id: "stringer-walk-ins", name: "Stringer: walk-ins (day 5)", email: T.stringerWalkIns({ ...welcome, shop }) },
+    {
+      id: "pickup-reminder",
+      name: "Player: racket ready but not collected (day 3)",
+      email: T.bookingEmail(base, {
+        subject: "Your Match racket is waiting at Baseline Strings",
+        eyebrow: "Ready for pickup",
+        headline: "Your racket is still waiting.",
+        lines: ["Baseline Strings finished your Match racket 3 days ago and it's ready to collect at 1 Court Rd, Portland.", "Can't make it? Call them on (503) 555-0100."],
+        button: { href: `${appUrl}/bookings`, label: "See my booking" },
+      }),
+    },
+    { id: "stringer-joined", name: "Player: the stringer you invited joined", email: T.stringerJoined({ ...base, shop: { ...shop, city: "Portland" } }) },
     { id: "stringer-own-bag", name: "Stringer: your own bag (day 11)", email: T.stringerOwnBag({ ...welcome, shop, facts: fresh }) },
     {
       id: "player-weekly",
       name: "Weekly: player",
-      email: T.playerWeekly({ ...base, unsubscribe: unsub("weekly"), ...weekly, rackets, due: rackets.slice(0, 2), stringer: { name: "Baseline Strings", slug: "baseline-strings" }, member: null, heviniOpen: true }),
+      email: T.playerWeekly({ ...base, unsubscribe: unsub("marketing"), ...weekly, rackets, due: rackets.slice(0, 2), stringer: { name: "Baseline Strings", slug: "baseline-strings" }, member: null, heviniOpen: true }),
     },
     {
       id: "player-weekly-member",
       name: "Weekly: Pro member",
-      email: T.playerWeekly({ ...base, unsubscribe: unsub("weekly"), ...weekly, rackets, due: rackets.slice(0, 2), stringer: { name: "Baseline Strings", slug: "baseline-strings" }, member, heviniOpen: true }),
+      email: T.playerWeekly({ ...base, unsubscribe: unsub("marketing"), ...weekly, rackets, due: rackets.slice(0, 2), stringer: { name: "Baseline Strings", slug: "baseline-strings" }, member, heviniOpen: true }),
     },
     {
       id: "member-code",
@@ -52,7 +64,7 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
       email: T.stringerWeekly({
         ...base,
         firstName: "Sam",
-        unsubscribe: unsub("weekly"),
+        unsubscribe: unsub("marketing"),
         ...weekly,
         shop: { ...shop, plan: "pro" },
         week: { newBookings: 9, finished: 7, revenueCents: 24500, waiting: 2, inQueue: 5, customersDue: 4, walkIns: 12, allTimeBookings: 61 },

@@ -27,9 +27,11 @@ CREATE TABLE "email_sends" (
 	CONSTRAINT "email_sends_dedupe_key_unique" UNIQUE("dedupe_key")
 );
 --> statement-breakpoint
+ALTER TABLE "bookings" ADD COLUMN "claim_code" text;--> statement-breakpoint
+ALTER TABLE "bookings" ADD COLUMN "claimed_at" timestamp;--> statement-breakpoint
+ALTER TABLE "string_jobs" ADD COLUMN "feel" text;--> statement-breakpoint
 ALTER TABLE "users" ADD COLUMN "signup_intent" text;--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "onboarding_emails" boolean DEFAULT true NOT NULL;--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "weekly_emails" boolean DEFAULT true NOT NULL;--> statement-breakpoint
 ALTER TABLE "discount_codes" ADD CONSTRAINT "discount_codes_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "email_sends" ADD CONSTRAINT "email_sends_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "email_sends_user_idx" ON "email_sends" USING btree ("user_id","kind");
+CREATE INDEX "email_sends_user_idx" ON "email_sends" USING btree ("user_id","kind");--> statement-breakpoint
+CREATE UNIQUE INDEX "bookings_claim_code_idx" ON "bookings" USING btree ("claim_code");

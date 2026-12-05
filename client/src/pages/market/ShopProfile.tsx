@@ -1,5 +1,7 @@
 import * as React from "react";
+import { normaliseWebsite } from "@shared/urls";
 import { Link, useParams } from "wouter";
+import { cityPath } from "@shared/seo-paths";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Award, CalendarCheck, Clock, Gift, Globe, Mail, MapPin, Phone, Settings2, Zap } from "lucide-react";
 import { Page } from "@/components/Layout";
@@ -73,7 +75,7 @@ export default function ShopProfile() {
           body="This shop may have moved or closed its 10IS page."
           action={
             <Button asChild variant="secondary">
-              <Link href="/shops">All 10IS stringers</Link>
+              <Link href="/stringers">Find a stringer near you</Link>
             </Button>
           }
         />
@@ -87,7 +89,7 @@ export default function ShopProfile() {
   return (
     <Page narrow className="pb-28 md:pb-16">
       <Button asChild variant="ghost" size="sm" className="-ml-3 mb-4">
-        <Link href="/shops">
+        <Link href="/stringers">
           <ArrowLeft /> Stringers
         </Link>
       </Button>
@@ -106,9 +108,15 @@ export default function ShopProfile() {
           {s.tagline && <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-bg/75">{s.tagline}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-bg/80">
             {s.city && (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-4" /> {s.city}
-              </span>
+              s.state ? (
+                <Link href={cityPath({ city: s.city, state: s.state })} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+                  <MapPin className="size-4" /> {s.city}, {s.state}
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="size-4" /> {s.city}
+                </span>
+              )
             )}
             <RatingInline rating={s.rating} className="[&_.text-muted]:text-bg/60" />
             {!!s.rating?.jobs && <span>{s.rating.jobs} restrings on 10IS</span>}
@@ -172,7 +180,7 @@ export default function ShopProfile() {
             )}
             {s.website && (
               <Button asChild variant="secondary" size="sm">
-                <a href={s.website} target="_blank" rel="noopener noreferrer">
+                <a href={normaliseWebsite(s.website) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <Globe /> Website
                 </a>
               </Button>

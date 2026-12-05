@@ -1,4 +1,6 @@
 import { InstallApp } from "@/components/InstallApp";
+import { HomeLocation } from "@/features/account/HomeLocation";
+import { OpenYourShopCard } from "@/features/market/OpenYourShop";
 import * as React from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -244,11 +246,11 @@ function NotificationsTab({ profile }: { profile: Profile }) {
       qc.invalidateQueries({ queryKey: profileKey });
     },
   });
-
-  const prefs = useMutation({
-    mutationFn: (patch: Partial<Pick<Profile, "onboardingEmails" | "weeklyEmails">>) => api("PATCH", "/api/account/email-preferences", patch),
-    onMutate: (patch) => qc.setQueryData<Profile>(profileKey, (p) => (p ? { ...p, ...patch } : p)),
-    onSuccess: () => toast.success("Email settings saved"),
+  type WithNews = Profile & { emailMarketing?: boolean };
+  const news = useMutation({
+    mutationFn: (emailMarketing: boolean) => api("PATCH", "/api/account/notifications", { emailMarketing }),
+    onMutate: (v) => qc.setQueryData<WithNews>(profileKey, (p) => (p ? { ...p, emailMarketing: v } : p)),
+    onSuccess: (_d, v) => toast.success(v ? "Tips and weekly emails on" : "Tips and weekly emails off"),
     onError: (e) => {
       toast.error(errMsg(e));
       qc.invalidateQueries({ queryKey: profileKey });
@@ -265,21 +267,13 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           description={`Sent to ${profile.email}. One email per set of strings — never spam.`}
         />
       </Section>
-      <Section title="Emails from 10IS" description="From contact@hevini.com. Every one has a one-tap unsubscribe at the bottom.">
-        <div className="space-y-4">
-          <Switch
-            checked={profile.weeklyEmails}
-            onCheckedChange={(v) => prefs.mutate({ weeklyEmails: v })}
-            label="Weekly string check"
-            description="Once a week: your string health and what's due. Skipped when there's nothing worth saying."
-          />
-          <Switch
-            checked={profile.onboardingEmails}
-            onCheckedChange={(v) => prefs.mutate({ onboardingEmails: v })}
-            label="Getting-started tips"
-            description="A few short emails in your first two weeks to help you set up."
-          />
-        </div>
+      <Section title="Tips and weekly string check" description="From contact@hevini.com. Every email has a one-tap unsubscribe at the bottom.">
+        <Switch
+          checked={!!(profile as WithNews).emailMarketing}
+          onCheckedChange={(v) => news.mutate(v)}
+          label="Email me tips and a weekly string check"
+          description="A few setup tips in your first two weeks, then a weekly email only when a racket is due. Plus the odd member offer."
+        />
       </Section>
       <Card className="divide-y divide-line">
         {[
@@ -509,13 +503,22 @@ export default function Account() {
       </div>
 
       <div role="tabpanel" className="animate-fade-up" key={tab}>
-        {tab === "profile" && <ProfileTab profile={p} />}
+        {tab === "profile" && (
+          <>
+            <ProfileTab profile={p} />
+            <HomeLocation />
+          </>
+        )}
         {tab === "password" && <PasswordTab profile={p} />}
         {tab === "plan" && <PlanTab profile={p} />}
         {tab === "notifications" && <NotificationsTab profile={p} />}
         {tab === "history" && <HistoryTab />}
         {tab === "data" && <DataTab />}
       </div>
+
+      {!me.shop && (
+        <OpenYourShopCard className="mt-8" body="Free on 10IS. Players nearby book you, and your own rackets stay in this account." />
+      )}
 
       <Card className="mt-8 divide-y divide-line">
         {me.isAdmin && (

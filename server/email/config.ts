@@ -49,11 +49,26 @@ export const emailConfig = {
       return "America/New_York";
     }
   },
-  /** Signs unsubscribe links. Falls back to the session secret so production always has one. */
-  get tokenSecret() {
-    return env("EMAIL_TOKEN_SECRET") ?? env("SESSION_SECRET") ?? "dev-email-secret";
+  /**
+   * The weekly email only goes to people who opted in under the current sign-up wording
+   * ("tips, a weekly string check and member offers"). Earlier opt-ins were for "occasional
+   * product news", which isn't the same promise.
+   */
+  get weeklyConsentFrom() {
+    const d = new Date(env("WEEKLY_CONSENT_FROM") ?? "2026-12-03T00:00:00Z");
+    return Number.isNaN(d.getTime()) ? new Date("2026-12-03T00:00:00Z") : d;
+  },
+  /** Prefix for Resend idempotency keys, so a staging copy sharing the Resend account can't collide with production. */
+  get keyScope() {
+    try {
+      return new URL(this.appUrl).host;
+    } catch {
+      return "10is";
+    }
   },
 };
+
+export const scopedKey = (key: string) => `${emailConfig.keyScope}/${key}`;
 
 /** Addresses that can never receive mail. Sending to them only hurts our sender reputation. */
 export function isDeliverable(email: string | null | undefined): email is string {

@@ -1,6 +1,5 @@
 import * as L from "./layout";
 import type { RacketHealth, PlayerFacts, ShopWeek } from "./context";
-import type { EmailList } from "./tokens";
 import { emailConfig } from "./config";
 import { HEVINI_PERK, MEMBER_PERK_LINE } from "@shared/perk";
 
@@ -23,7 +22,7 @@ export interface Common {
   appUrl: string;
   postalAddress?: string;
   /** Where "Unsubscribe" goes; omitted on transactional emails. */
-  unsubscribe?: { url: string; list: EmailList };
+  unsubscribe?: { url: string; list: "marketing" | "reminders" };
 }
 
 class Doc {
@@ -122,8 +121,8 @@ class Doc {
 }
 
 const hi = (name: string | null) => (name ? `Hi ${name},` : "Hi,");
-const WELCOME_REASON = (joined: string) => `You're getting this because you joined 10IS on ${joined}. It's one of four short welcome emails.`;
-const WELCOME_UNSUB = "Unsubscribe from welcome emails";
+const WELCOME_REASON = (joined: string) => `You're getting this because you joined 10IS on ${joined} and asked for tips. It's one of four short welcome emails.`;
+const WELCOME_UNSUB = "Unsubscribe";
 
 export interface CodeLink {
   code: string;
@@ -419,8 +418,8 @@ export function tipFor(weekKey: string) {
 
 const DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
 const WEEKLY_REASON = () =>
-  `You're getting this because you have a 10IS account. It comes on ${DAYS[emailConfig.weeklyDay]}, and only when there's something worth saying.`;
-const WEEKLY_UNSUB = "Unsubscribe from the weekly email";
+  `You're getting this because you asked for 10IS tips and the weekly string check. It comes on ${DAYS[emailConfig.weeklyDay]}, and only when there's something worth saying.`;
+const WEEKLY_UNSUB = "Unsubscribe";
 
 /** The weekly email's Hevini line: the member's code, or what Pro gets a free member. */
 function heviniWeekly(doc: Doc, d: Pick<HeviniData, "member" | "heviniOpen"> & { appUrl: string }) {
@@ -611,4 +610,24 @@ export function bookingEmail(
     preheader: o.lines[0] ?? o.headline,
     reason: "You're getting this because of a restring booked through 10IS.",
   });
+}
+
+// ─── Your stringer joined (transactional) ───────────────────────────────────
+
+export function stringerJoined(d: Common & { shop: { name: string; slug: string; city: string | null } }): Rendered {
+  const book = `${d.appUrl}/shops/${d.shop.slug}?book=1`;
+  return new Doc()
+    .eyebrow("Your invite worked")
+    .headline(`${d.shop.name} is on 10IS.`)
+    .p(
+      `You invited them, and they've opened their shop${d.shop.city ? ` in ${d.shop.city}` : ""}. They're in your stringers now, so your next restring is two taps: pick a day, drop it off, and watch it go from queue to ready.`,
+    )
+    .button(book, `Book ${d.shop.name}`)
+    .p("Thanks for bringing them on. Every stringer who joins makes 10IS better for the players around you.", { muted: true, small: true })
+    .signoff()
+    .render(d, {
+      subject: `${d.shop.name} joined 10IS. You can book them now`,
+      preheader: `You invited ${d.shop.name}. Your next restring is two taps.`,
+      reason: "You're getting this because you invited this stringer to 10IS.",
+    });
 }

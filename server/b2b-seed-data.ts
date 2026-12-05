@@ -17,7 +17,8 @@ export interface CatalogString {
   control: number;
   power: number;
   durability: number;
-  setPriceCents: number;
+  /** Null when we have no confirmed street price; the booking estimate then leaves string cost to the shop. */
+  setPriceCents: number | null;
   description: string;
 }
 
@@ -30,6 +31,8 @@ export const STRING_BRANDS: Array<{ name: string; slug: string; website: string;
   { name: "Wilson", slug: "wilson", website: "https://www.wilson.com", accent: "#d50032" },
   { name: "Head", slug: "head", website: "https://www.head.com", accent: "#111111" },
   { name: "Prince", slug: "prince", website: "https://www.princetennis.com", accent: "#f47b20" },
+  { name: "Gamma", slug: "gamma", website: "https://www.gammasports.com", accent: "#d71920" },
+  { name: "Diadem", slug: "diadem", website: "https://www.diademsports.com", accent: "#00a3e0" },
 ];
 
 export const STRING_CATALOG: CatalogString[] = [
@@ -60,6 +63,48 @@ export const STRING_CATALOG: CatalogString[] = [
   { brandName: "Head", model: "Velocity MLT", family: "multifilament", gauges: "16, 17", stiffness: 180, comfort: 8, spin: 4, control: 6, power: 8, durability: 6, setPriceCents: 1495, description: "Durable, comfortable multi." },
   { brandName: "Prince", model: "Synthetic Gut Duraflex", family: "synthetic gut", gauges: "16, 17", stiffness: 200, comfort: 6, spin: 4, control: 6, power: 7, durability: 6, setPriceCents: 699, description: "The everyday all-rounder at a club price." },
   { brandName: "Prince", model: "Tour XC", family: "polyester", gauges: "15L, 16, 17", stiffness: 215, comfort: 6, spin: 7, control: 7, power: 6, durability: 7, setPriceCents: 1195, description: "Softer value poly." },
+  // Added Dec 2026 to match the range players ask for. 10IS ratings like the rows above; no lab
+  // stiffness or price where we couldn't confirm one (a wrong price would skew booking estimates).
+  { brandName: "Luxilon", model: "ALU Power Rough", family: "polyester", gauges: "1.25, 1.30", stiffness: null, comfort: 4, spin: 8, control: 9, power: 6, durability: 7, setPriceCents: null, description: "ALU Power with a textured surface for extra bite on the ball." },
+  { brandName: "Luxilon", model: "Big Banger Original", family: "polyester", gauges: "1.30", stiffness: null, comfort: 3, spin: 6, control: 9, power: 4, durability: 9, setPriceCents: null, description: "The original firm poly. Very durable, very controlled." },
+  { brandName: "Luxilon", model: "Natural Gut", family: "natural gut", gauges: "1.30", stiffness: null, comfort: 10, spin: 5, control: 7, power: 9, durability: 4, setPriceCents: null, description: "Luxilon's natural gut, often paired with ALU Power in a hybrid." },
+  { brandName: "Babolat", model: "RPM Rough", family: "polyester", gauges: "1.25, 1.30", stiffness: null, comfort: 4, spin: 9, control: 8, power: 5, durability: 7, setPriceCents: null, description: "RPM Blast's octagonal shape with a textured coating." },
+  { brandName: "Babolat", model: "RPM Power", family: "polyester", gauges: "1.25, 1.30", stiffness: null, comfort: 6, spin: 8, control: 7, power: 7, durability: 6, setPriceCents: null, description: "A livelier RPM for players who want more free power." },
+  { brandName: "Babolat", model: "Addiction", family: "multifilament", gauges: "1.25, 1.30", stiffness: null, comfort: 9, spin: 4, control: 6, power: 8, durability: 5, setPriceCents: null, description: "Soft, powerful multifilament that's easy on the arm." },
+  { brandName: "Babolat", model: "Synthetic Gut", family: "synthetic gut", gauges: "1.30", stiffness: null, comfort: 6, spin: 4, control: 6, power: 7, durability: 6, setPriceCents: null, description: "Simple, affordable all-round string." },
+  { brandName: "Solinco", model: "Revolution", family: "polyester", gauges: "16L, 17", stiffness: null, comfort: 5, spin: 8, control: 8, power: 6, durability: 7, setPriceCents: null, description: "Hexagonal poly with sharp edges for spin." },
+  { brandName: "Solinco", model: "Barb Wire", family: "polyester", gauges: "16L, 17", stiffness: null, comfort: 4, spin: 9, control: 9, power: 5, durability: 8, setPriceCents: null, description: "Very firm, textured poly for big hitters." },
+  { brandName: "Solinco", model: "X-Natural", family: "multifilament", gauges: "16L, 17", stiffness: null, comfort: 9, spin: 5, control: 6, power: 8, durability: 5, setPriceCents: null, description: "Solinco's soft, gut-like multifilament." },
+  { brandName: "Yonex", model: "Poly Tour Rev", family: "polyester", gauges: "1.20, 1.25, 1.30", stiffness: null, comfort: 5, spin: 9, control: 8, power: 6, durability: 7, setPriceCents: null, description: "Twisted octagonal poly built for spin." },
+  { brandName: "Yonex", model: "Poly Tour Spin", family: "polyester", gauges: "1.20, 1.25", stiffness: null, comfort: 5, spin: 9, control: 8, power: 5, durability: 7, setPriceCents: null, description: "Shaped poly with a soft, spin-friendly feel." },
+  { brandName: "Yonex", model: "Poly Tour Fire", family: "polyester", gauges: "1.20, 1.25", stiffness: null, comfort: 5, spin: 8, control: 8, power: 7, durability: 6, setPriceCents: null, description: "A faster, livelier Yonex poly for extra pace." },
+  { brandName: "Yonex", model: "Rexis", family: "multifilament", gauges: "1.25, 1.30", stiffness: null, comfort: 9, spin: 4, control: 6, power: 8, durability: 5, setPriceCents: null, description: "Comfortable multifilament with a gut-like feel." },
+  { brandName: "Yonex", model: "Rexis Speed", family: "multifilament", gauges: "1.25, 1.30", stiffness: null, comfort: 8, spin: 5, control: 6, power: 9, durability: 5, setPriceCents: null, description: "A powerful, lively multifilament." },
+  { brandName: "Wilson", model: "Sensation", family: "multifilament", gauges: "16, 17", stiffness: null, comfort: 9, spin: 4, control: 6, power: 8, durability: 5, setPriceCents: null, description: "Soft, comfortable multifilament at a club price." },
+  { brandName: "Wilson", model: "NXT Power", family: "multifilament", gauges: "16, 17", stiffness: null, comfort: 9, spin: 4, control: 5, power: 9, durability: 4, setPriceCents: null, description: "NXT tuned for even more power and comfort." },
+  { brandName: "Wilson", model: "Champion's Choice Duo", family: "hybrid", gauges: "16 gut / 16L poly", stiffness: null, comfort: 8, spin: 7, control: 8, power: 8, durability: 6, setPriceCents: null, description: "The classic natural gut and poly hybrid set." },
+  { brandName: "Wilson", model: "Synthetic Gut Power", family: "synthetic gut", gauges: "16, 17", stiffness: null, comfort: 6, spin: 4, control: 6, power: 7, durability: 6, setPriceCents: null, description: "Everyday synthetic gut with good durability." },
+  { brandName: "Head", model: "Hawk", family: "polyester", gauges: "16, 17, 18", stiffness: null, comfort: 5, spin: 7, control: 9, power: 5, durability: 7, setPriceCents: null, description: "Crisp, controlled poly with good tension hold." },
+  { brandName: "Head", model: "Sonic Pro", family: "polyester", gauges: "16, 17", stiffness: null, comfort: 6, spin: 7, control: 8, power: 6, durability: 7, setPriceCents: null, description: "Soft, affordable poly." },
+  { brandName: "Head", model: "RIP Control", family: "synthetic gut", gauges: "16, 17", stiffness: null, comfort: 7, spin: 5, control: 7, power: 7, durability: 6, setPriceCents: null, description: "A well-rounded synthetic with good control." },
+  { brandName: "Head", model: "Reflex MLT", family: "multifilament", gauges: "16, 17", stiffness: null, comfort: 8, spin: 4, control: 6, power: 8, durability: 6, setPriceCents: null, description: "Comfortable multi with good durability." },
+  { brandName: "Tecnifibre", model: "Black Code", family: "polyester", gauges: "1.20, 1.24, 1.28, 1.32", stiffness: null, comfort: 5, spin: 8, control: 8, power: 6, durability: 7, setPriceCents: null, description: "Pentagonal poly with lots of spin and a firm feel." },
+  { brandName: "Tecnifibre", model: "Ice Code", family: "polyester", gauges: "1.25, 1.30", stiffness: null, comfort: 6, spin: 6, control: 8, power: 6, durability: 7, setPriceCents: null, description: "Smooth, consistent control poly." },
+  { brandName: "Tecnifibre", model: "HDMX", family: "multifilament", gauges: "1.30", stiffness: null, comfort: 8, spin: 5, control: 7, power: 8, durability: 6, setPriceCents: null, description: "Durable multi with a crisp feel." },
+  { brandName: "Tecnifibre", model: "Synthetic Gut", family: "synthetic gut", gauges: "1.30", stiffness: null, comfort: 6, spin: 4, control: 6, power: 7, durability: 6, setPriceCents: null, description: "Reliable everyday synthetic gut." },
+  { brandName: "Prince", model: "Premier Touch", family: "multifilament", gauges: "16, 17", stiffness: null, comfort: 9, spin: 4, control: 6, power: 8, durability: 5, setPriceCents: null, description: "Soft, powerful multifilament." },
+  { brandName: "Gamma", model: "Live Wire", family: "multifilament", gauges: "16, 17", stiffness: null, comfort: 9, spin: 4, control: 6, power: 8, durability: 5, setPriceCents: null, description: "Comfortable, lively multifilament." },
+  { brandName: "Gamma", model: "Moto", family: "polyester", gauges: "16, 17", stiffness: null, comfort: 5, spin: 9, control: 8, power: 5, durability: 7, setPriceCents: null, description: "Seven-sided poly for heavy spin." },
+  { brandName: "Gamma", model: "Synthetic Gut with WearGuard", family: "synthetic gut", gauges: "16, 17", stiffness: null, comfort: 6, spin: 4, control: 6, power: 7, durability: 7, setPriceCents: null, description: "Durable synthetic gut at a club price." },
+  { brandName: "Diadem", model: "Solstice Power", family: "polyester", gauges: "16L, 17", stiffness: null, comfort: 6, spin: 8, control: 7, power: 7, durability: 6, setPriceCents: null, description: "A soft, powerful poly with good spin." },
+  { brandName: "Diadem", model: "Evolution", family: "multifilament", gauges: "16, 17", stiffness: null, comfort: 8, spin: 5, control: 7, power: 8, durability: 6, setPriceCents: null, description: "Durable multifilament with a comfortable, controlled feel." },
+  { brandName: "Kirschbaum", model: "Max Power", family: "polyester", gauges: "1.20, 1.25, 1.30", stiffness: null, comfort: 5, spin: 7, control: 8, power: 6, durability: 8, setPriceCents: null, description: "Durable, firm control poly at a value price." },
+  { brandName: "Kirschbaum", model: "Pro Line II", family: "polyester", gauges: "1.20, 1.25, 1.30", stiffness: null, comfort: 4, spin: 7, control: 9, power: 5, durability: 8, setPriceCents: null, description: "Firm, very controlled poly." },
+  { brandName: "Signum Pro", model: "Poly Plasma", family: "polyester", gauges: "1.18, 1.23, 1.28", stiffness: null, comfort: 6, spin: 7, control: 8, power: 6, durability: 7, setPriceCents: null, description: "Comfortable control poly with good tension hold." },
+  { brandName: "Signum Pro", model: "Firestorm", family: "polyester", gauges: "1.20, 1.25, 1.30", stiffness: null, comfort: 5, spin: 8, control: 8, power: 6, durability: 7, setPriceCents: null, description: "Shaped poly with good spin." },
+  { brandName: "MSV", model: "Focus Hex", family: "polyester", gauges: "1.18, 1.23, 1.27", stiffness: null, comfort: 5, spin: 8, control: 8, power: 5, durability: 7, setPriceCents: null, description: "Hexagonal poly with sharp spin and control." },
+  { brandName: "Volkl", model: "Cyclone", family: "polyester", gauges: "16, 17, 18", stiffness: null, comfort: 5, spin: 8, control: 7, power: 6, durability: 7, setPriceCents: null, description: "Twisted, textured poly for spin at a value price." },
+  { brandName: "Tourna", model: "Big Hitter Silver 7", family: "polyester", gauges: "16, 17", stiffness: null, comfort: 4, spin: 7, control: 8, power: 5, durability: 8, setPriceCents: null, description: "Firm, durable, value poly." },
 ];
 
 // ─── Demo businesses (preview + tests only, never seeded in production) ─────

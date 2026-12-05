@@ -4,7 +4,7 @@ import type { InsertRacket } from "@shared/schema";
 
 export const RACKET_CATALOG: InsertRacket[] = [
     // ── HEVINI (featured) ──
-    { brand: "Hevini", model: "Solution 1", headSize: 97, stringPattern: "16x19", weightUnstrung: 300, balance: "7 pts HL", stiffnessRa: 68, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 55, sourceUrl: "https://hevinisporting.com", level: "advanced" },
+    { brand: "Hevini", model: "Solution 1", headSize: 97, stringPattern: "16x19", weightUnstrung: 300, balance: "7 pts HL", stiffnessRa: 68, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 55, sourceUrl: "https://hevini.com", level: "advanced" },
 
     // ── WILSON ──
     // Defyer line (2026) – featured

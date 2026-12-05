@@ -69,7 +69,7 @@ export interface RacketDetail {
   } | null;
 }
 
-export type MyStringer = SavedStringerJson & { jobCount: number; lastJobAt: string | null; shopSlug: string | null };
+export type MyStringer = SavedStringerJson & { jobCount: number; lastJobAt: string | null; shopSlug: string | null; invited?: boolean };
 
 export interface PlaceResult {
   name: string;
@@ -127,8 +127,6 @@ export interface HistoryRun {
 export interface Profile extends Me {
   createdAt: string | null;
   reminderEnabled: boolean;
-  onboardingEmails: boolean;
-  weeklyEmails: boolean;
   hasSubscription: boolean;
   hasPassword: boolean;
   perk: PerkView;

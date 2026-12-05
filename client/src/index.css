@@ -29,6 +29,12 @@
     --hard: 38 84 156;
     --hard-soft: 226 234 248;
     --shadow: 16 24 20;
+    /* Broadcast scoreboard slab (command centre): deep court green with chalk numerals. */
+    --board: 13 38 26;
+    --board-2: 20 52 36;
+    --board-ink: 244 242 232;
+    --board-muted: 150 178 160;
+    --board-line: 36 70 52;
     color-scheme: light;
   }
 
@@ -52,6 +58,11 @@
     --hard: 110 160 240;
     --hard-soft: 22 34 58;
     --shadow: 0 0 0;
+    --board: 14 22 17;
+    --board-2: 22 33 26;
+    --board-ink: 240 239 232;
+    --board-muted: 128 150 136;
+    --board-line: 34 48 40;
     color-scheme: dark;
   }
 
@@ -118,6 +129,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Scoreboard numerals: mono, tabular, slashed zero. */
+  .score {
+    @apply font-mono tabular-nums tracking-tight;
+    font-feature-settings: "zero", "tnum";
+  }
+
   /* Faint court lines used behind hero sections. */
   .court-lines {
     background-image:
@@ -155,4 +172,47 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Command centre print/export: just the page content, on white. */
+@media print {
+  .cc-noprint {
+    display: none !important;
+  }
+  .cc-print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .cc-avoid-break {
+    break-inside: avoid;
+  }
+}
+
+/* Server-rendered content for search engines and first paint (server/seo). The app replaces it
+   on load; this keeps it roughly where the app's own content lands so the page doesn't jump. */
+.seo-ssr {
+  padding-top: calc(4rem + 2.5rem);
+  min-height: 100dvh;
+  color: rgb(var(--ink));
+  line-height: 1.6;
+}
+.seo-ssr h1 {
+  font-family: "Instrument Serif", serif;
+  font-size: 2.75rem;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.seo-ssr h2 {
+  font-weight: 600;
+  margin-top: 2rem;
+}
+.seo-ssr ul {
+  margin: 1rem 0;
+}
+.seo-ssr a {
+  text-decoration: underline;
 }

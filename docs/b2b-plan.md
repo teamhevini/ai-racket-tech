@@ -307,7 +307,6 @@ If players suspect the pick is bought, or quietly steered towards the company th
 **Next:**
 - Turn on the Shopify side when hevini.com opens (`docs/email-guide.md`, Part 2).
 - End the plan automatically on a Stripe refund (today: cancel the subscription when refunding).
-- When someone moves from Pro to Club, cancel the old Pro subscription automatically (today it has to be cancelled in Stripe by hand).
 - Plan changes made inside Stripe's billing page (monthly ↔ yearly) don't update 10IS's record of how the member pays; the perk's unlock date uses the original choice.
 - In-app payment through Stripe Connect; stringer payouts for sample installs.
 - Monthly CPC invoicing with click-fraud caps.

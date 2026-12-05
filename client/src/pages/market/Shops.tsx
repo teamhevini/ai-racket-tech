@@ -33,13 +33,13 @@ export default function Shops() {
         eyebrow="Stringers"
         title={
           <>
-            Book a <em className="text-brand">10IS stringer</em>
+            Every shop on <em className="text-brand">10IS</em>
           </>
         }
         description={
           carrying
             ? "Pick a shop and your racket, strings and tension come with you."
-            : "Shops that take bookings through 10IS — live status, your racket's history, no phone tag."
+            : "Every shop that takes bookings through 10IS, A to Z. To see who's closest, use Near me."
         }
       />
 
@@ -92,13 +92,13 @@ export default function Shops() {
         </ul>
       )}
 
-      <Link href="/stringers" className="group mt-10 block">
+      <Link href={`/stringers${carry}`} className="group mt-10 block">
         <Card className="flex items-center gap-4 p-5 transition-all duration-300 ease-spring group-hover:shadow-lift">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-muted">
             <MapPin className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">Search all stringers near you</p>
+            <p className="font-semibold">Stringers near you, nearest first</p>
             <p className="text-sm text-muted">Every shop and club on the map, including ones not on 10IS yet.</p>
           </div>
           <ArrowRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
@@ -107,7 +107,7 @@ export default function Shops() {
 
       <p className="mt-8 text-center text-sm text-muted">
         String rackets for a living?{" "}
-        <Link href="/business" className="font-medium text-ink underline underline-offset-4">
+        <Link href="/shop/new" className="font-medium text-ink underline underline-offset-4">
           Open your shop on 10IS
         </Link>
       </p>

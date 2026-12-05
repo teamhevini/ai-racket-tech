@@ -5,18 +5,26 @@ import { initDb, pool } from "./db";
 import { seedAdmin, seedCatalog } from "./seed";
 import { log } from "./log";
 import { accountRouter } from "./routes/account";
+import { passwordResetRouter } from "./routes/password-reset";
+import { emailPrefsRouter } from "./routes/email-prefs";
 import { bagRouter } from "./routes/bag";
 import { stringersRouter } from "./routes/stringers";
+import { locationRouter } from "./routes/location";
 import { recommendRouter } from "./routes/recommend";
 import { billingRouter } from "./routes/billing";
 import { adminRouter } from "./routes/admin";
+import { adminCcRouter } from "./routes/admin-cc";
 import { chatRouter } from "./routes/chat";
 import { shopsRouter } from "./routes/shops";
 import { brandsRouter } from "./routes/brands";
 import { marketplaceRouter } from "./routes/marketplace";
 import { seedStrings, seedDemo } from "./b2b-seed";
+import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
+import { registerSeoFiles } from "./seo/render";
+import { runPickupReminders } from "./email/pickup";
+import { registerTrustRoutes, securityHeaders } from "./trust";
 
 declare module "http" {
   interface IncomingMessage {
@@ -34,6 +42,8 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     await seedStrings();
     // Demo businesses only where asked for (preview, tests) — never in production by default.
     if (opts.demo ?? process.env.SEED_DEMO === "1") await seedDemo();
+    // Months of growth for the command centre: previews only, never tests or production.
+    if (process.env.SEED_DEMO === "1") await seedDemoGrowth();
   }
 
   const app = express();
@@ -71,25 +81,8 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     }),
   );
 
-  app.use((_req, res, next) => {
-    res.setHeader(
-      "Content-Security-Policy",
-      [
-        "default-src 'self'",
-        `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://umami-production-e10c.up.railway.app`,
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: https:",
-        `connect-src 'self'${isProd ? "" : " ws: wss:"} https://api.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://umami-production-e10c.up.railway.app`,
-        "frame-src https://js.stripe.com https://hooks.stripe.com",
-        "base-uri 'self'",
-        "form-action 'self' https://checkout.stripe.com",
-      ].join("; "),
-    );
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    next();
-  });
+  app.use(securityHeaders);
+  registerTrustRoutes(app);
 
   app.use((req, res, next) => {
     if (!req.path.startsWith("/api")) return next();
@@ -105,23 +98,36 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
       if (!process.env.CRON_SECRET || req.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
         return res.status(401).json({ message: "Unauthorized" });
       }
-      res.json(await runReminderJob());
+      const reminders = await runReminderJob();
+      const pickup = await runPickupReminders();
+      res.json({ ...reminders, pickup });
     } catch (err) {
       next(err);
     }
   });
 
+  // Pages load public API data when search engines render them (robots.txt allows those reads);
+  // the JSON itself never belongs in search results.
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex");
+    next();
+  });
   app.use(emailRouter);
   app.use(accountRouter);
+  app.use(passwordResetRouter);
+  app.use(emailPrefsRouter);
   app.use(bagRouter);
   app.use(stringersRouter);
+  app.use(locationRouter);
   app.use(recommendRouter);
   app.use(billingRouter);
+  app.use(adminCcRouter);
   app.use(adminRouter);
   app.use(chatRouter);
   app.use(shopsRouter);
   app.use(brandsRouter);
   app.use(marketplaceRouter);
+  registerSeoFiles(app);
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ message: "Not found" });

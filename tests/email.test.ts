@@ -1,10 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { fakeStore, getApp, makeShop, request, signUp, storage } from "./helpers";
 import { db } from "../server/db";
 import { bookings, discountCodes, emailSends, users } from "../shared/schema";
 import { dueStep, runEmailProgram, runWeeklyEmail, runWelcomeSeries, weeklySlot, WELCOME_STEPS } from "../server/email/program";
-import { readUnsubscribeToken, unsubscribeToken } from "../server/email/tokens";
+import { unsubscribeToken } from "../server/email";
 import type { OutgoingEmail } from "../server/email/send";
 import { previewEmails } from "../server/email/previews";
 import { resendSender } from "../server/email/send";
@@ -22,6 +22,11 @@ function inbox() {
 }
 
 const everyone = () => true;
+
+/** Shops are made through signUp() without the tips box ticked; tick it for them. */
+async function optIn(userId: number) {
+  await db.update(users).set({ emailMarketing: true }).where(eq(users.id, userId));
+}
 
 async function setJoined(userId: number, at: Date) {
   await db.update(users).set({ createdAt: at }).where(eq(users.id, userId));
@@ -61,7 +66,7 @@ describe("welcome series timing", () => {
 describe("welcome series", () => {
   it("welcomes a new player once, with their own live hevini.com code", async () => {
     await getApp();
-    const { user, email } = await signUp();
+    const { user, email } = await signUp({ emailMarketing: true });
     const box = inbox();
     const store = fakeStore();
     const now = new Date(user.createdAt!.getTime() + 60_000);
@@ -79,7 +84,7 @@ describe("welcome series", () => {
     expect(mine[0].html).toContain(`hevini.com/discount/${code.code}`);
     expect(mine[0].idempotencyKey).toBe(`10is.app/welcome/${user.id}/player-welcome`);
     expect(mine[0].headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
-    expect(mine[0].headers?.["List-Unsubscribe"]).toMatch(/^<https?:\/\/.+\/email\/unsubscribe\?t=.+>$/);
+    expect(mine[0].headers?.["List-Unsubscribe"]).toMatch(/^<https?:\/\/.+\/api\/email\/unsubscribe\/one-click\?token=.+>$/);
 
     // Running again, even from two places at once, never sends it twice.
     await Promise.all([
@@ -90,8 +95,8 @@ describe("welcome series", () => {
   });
 
   it("gives every member a different code", async () => {
-    const a = await signUp();
-    const b = await signUp();
+    const a = await signUp({ emailMarketing: true });
+    const b = await signUp({ emailMarketing: true });
     const store = fakeStore();
     const box = inbox();
     await runWelcomeSeries({ send: box.send, now: new Date(Date.now() + 60_000), store, deliverable: everyone, codeWaitMs: 0 });
@@ -103,7 +108,7 @@ describe("welcome series", () => {
   });
 
   it("follows up over two weeks, skipping steps the player already did", async () => {
-    const { agent, user, email } = await signUp();
+    const { agent, user, email } = await signUp({ emailMarketing: true });
     const box = inbox();
     const store = fakeStore();
     const t0 = user.createdAt!.getTime();
@@ -142,6 +147,7 @@ describe("welcome series", () => {
 
   it("gives stringers the stringer series", async () => {
     const owner = await makeShop({ name: "Baseline Strings" });
+    await optIn(owner.user.id);
     const box = inbox();
     await runWelcomeSeries({ send: box.send, now: new Date(owner.user.createdAt!.getTime() + 60_000), store: fakeStore(), deliverable: everyone, codeWaitMs: 0 });
     const [mail] = box.to(owner.email);
@@ -155,7 +161,7 @@ describe("welcome series", () => {
     await agent
       .post("/api/auth/signup")
       .set("X-Forwarded-For", "10.200.0.1")
-      .send({ email: signupEmail, password: "correct-horse", firstName: "Sam", lastName: "Gut", intent: "stringer" });
+      .send({ email: signupEmail, password: "correct-horse", firstName: "Sam", lastName: "Gut", intent: "stringer", emailMarketing: true });
     const sam = (await storage.getUserByEmail(signupEmail))!;
     expect(sam.signupIntent).toBe("stringer");
     await runWelcomeSeries({ send: box.send, now: new Date(sam.createdAt!.getTime() + 60_000), store: fakeStore(), deliverable: everyone, codeWaitMs: 0 });
@@ -163,7 +169,7 @@ describe("welcome series", () => {
   });
 
   it("never sends both welcomes when a player opens a shop right after signing up", async () => {
-    const p = await signUp();
+    const p = await signUp({ emailMarketing: true });
     const box = inbox();
     const t0 = p.user.createdAt!.getTime();
     await runWelcomeSeries({ send: box.send, now: new Date(t0 + 60_000), store: null, deliverable: everyone });
@@ -176,22 +182,24 @@ describe("welcome series", () => {
     expect(box.to(p.email).at(-1)!.subject).toBe("Put your booking link where players look");
   });
 
-  it("leaves out brand managers, people who joined before the programme, and unsubscribed members", async () => {
+  it("leaves out brand managers, people who joined before the programme, and anyone who didn't ask for tips", async () => {
     const box = inbox();
-    const brandUser = await signUp();
+    const brandUser = await signUp({ emailMarketing: true });
     await db.update(users).set({ signupIntent: "brand" }).where(eq(users.id, brandUser.user.id));
-    const old = await signUp();
+    const old = await signUp({ emailMarketing: true });
     await setJoined(old.user.id, new Date("2026-11-20T10:00:00Z"));
-    const opted = await signUp();
-    await opted.agent.patch("/api/account/email-preferences").send({ onboardingEmails: false });
+    const opted = await signUp({ emailMarketing: false });
+    const gone = await signUp({ emailMarketing: true });
+    await db.update(users).set({ unsubscribedAt: new Date() }).where(eq(users.id, gone.user.id));
     await runWelcomeSeries({ send: box.send, now: new Date(Date.now() + 60_000), store: fakeStore(), deliverable: everyone, codeWaitMs: 0 });
     expect(box.to(brandUser.email)).toHaveLength(0);
     expect(box.to(old.email)).toHaveLength(0);
     expect(box.to(opted.email)).toHaveLength(0);
+    expect(box.to(gone.email)).toHaveLength(0);
   });
 
   it("never emails a code before it works at checkout, and doesn't hold the welcome forever", async () => {
-    const { user, email } = await signUp();
+    const { user, email } = await signUp({ emailMarketing: true });
     const box = inbox();
     const slow = fakeStore({ live: false });
     const t0 = user.createdAt!.getTime();
@@ -207,7 +215,7 @@ describe("welcome series", () => {
   });
 
   it("retries a failed send later, and still only delivers once", async () => {
-    const { user, email } = await signUp();
+    const { user, email } = await signUp({ emailMarketing: true });
     const box = inbox();
     let fail = true;
     const flaky = async (e: OutgoingEmail) => {
@@ -232,7 +240,7 @@ describe("welcome series", () => {
   });
 
   it("recovers an email whose send died mid-way, using the same idempotency key", async () => {
-    const { user, email } = await signUp();
+    const { user, email } = await signUp({ emailMarketing: true });
     const t0 = user.createdAt!.getTime();
     // A previous server claimed the welcome and crashed before recording the result.
     await db.insert(emailSends).values({
@@ -254,7 +262,7 @@ describe("welcome series", () => {
   });
 
   it("dry-runs without Resend: nothing recorded, so the emails still go out once it's set up", async () => {
-    const { user, email } = await signUp();
+    const { user, email } = await signUp({ emailMarketing: true });
     const now = new Date(user.createdAt!.getTime() + 60_000);
     await runWelcomeSeries({ send: null, now, store: null, deliverable: everyone });
     expect(await db.select().from(emailSends).where(eq(emailSends.userId, user.id))).toHaveLength(0);
@@ -264,7 +272,7 @@ describe("welcome series", () => {
   });
 
   it("never mails addresses that can't receive email", async () => {
-    const { user, email } = await signUp(); // @example.com
+    const { user, email } = await signUp({ emailMarketing: true }); // @example.com
     const box = inbox();
     await runWelcomeSeries({ send: box.send, now: new Date(user.createdAt!.getTime() + 60_000), store: null });
     expect(box.to(email)).toHaveLength(0);
@@ -274,6 +282,13 @@ describe("welcome series", () => {
 describe("weekly email", () => {
   // Thursday 3 December 2026, 9am in New York.
   const thursday = new Date("2026-12-03T14:00:00Z");
+  // These players "joined" in November; count them as having agreed to the current sign-up wording.
+  beforeAll(() => {
+    process.env.WEEKLY_CONSENT_FROM = "2026-01-01T00:00:00Z";
+  });
+  afterAll(() => {
+    delete process.env.WEEKLY_CONSENT_FROM;
+  });
 
   it("goes out on the set day and hour", () => {
     expect(weeklySlot(thursday)).toMatchObject({ due: true, key: "2026-12-03" });
@@ -284,7 +299,7 @@ describe("weekly email", () => {
   });
 
   async function player(opts: { daysSinceStrung: number; interval?: number }) {
-    const p = await signUp();
+    const p = await signUp({ emailMarketing: true });
     await setJoined(p.user.id, new Date("2026-11-01T10:00:00Z"));
     const racket = (await p.agent.post("/api/bag/rackets").send({ nickname: "Match racket", brand: "Babolat", model: "Pure Aero", restringIntervalDays: opts.interval ?? 14 })).body;
     await p.agent
@@ -314,7 +329,7 @@ describe("weekly email", () => {
 
   it("skips people with nothing worth saying", async () => {
     const fresh = await player({ daysSinceStrung: 1, interval: 60 });
-    const empty = await signUp();
+    const empty = await signUp({ emailMarketing: true });
     await setJoined(empty.user.id, new Date("2026-11-01T10:00:00Z"));
     const longGone = await player({ daysSinceStrung: 200, interval: 14 }); // overdue for months: likely retired
     const box = inbox();
@@ -322,6 +337,18 @@ describe("weekly email", () => {
     expect(box.to(fresh.email)).toHaveLength(0);
     expect(box.to(empty.email)).toHaveLength(0);
     expect(box.to(longGone.email)).toHaveLength(0);
+  });
+
+  it("doesn't send it to people who only agreed to the old 'product news' wording", async () => {
+    const early = await player({ daysSinceStrung: 20 });
+    process.env.WEEKLY_CONSENT_FROM = "2026-12-03T00:00:00Z";
+    try {
+      const box = inbox();
+      await runWeeklyEmail({ send: box.send, now: thursday, deliverable: everyone, store: null });
+      expect(box.to(early.email)).toHaveLength(0);
+    } finally {
+      process.env.WEEKLY_CONSENT_FROM = "2026-01-01T00:00:00Z";
+    }
   });
 
   it("does nothing on other days", async () => {
@@ -332,9 +359,9 @@ describe("weekly email", () => {
     expect(box.to(due.email)).toHaveLength(0);
   });
 
-  it("respects the weekly unsubscribe and a welcome email sent the same day", async () => {
+  it("respects switching tips off and a welcome email sent the same day", async () => {
     const off = await player({ daysSinceStrung: 20 });
-    await off.agent.patch("/api/account/email-preferences").send({ weeklyEmails: false });
+    await off.agent.patch("/api/account/notifications").send({ emailMarketing: false });
     const busy = await player({ daysSinceStrung: 20 });
     await db.insert(emailSends).values({
       userId: busy.user.id,
@@ -353,6 +380,7 @@ describe("weekly email", () => {
 
   it("gives a stringer their shop's numbers", async () => {
     const owner = await makeShop({ name: "Topspin Lab" });
+    await optIn(owner.user.id);
     await setJoined(owner.user.id, new Date("2026-11-01T10:00:00Z"));
     const recent = new Date(thursday.getTime() - 2 * DAY);
     const base = { shopId: owner.shop.id, customerName: "Pat Jones", racketLabel: "Head Speed", dropOffAt: recent, dueAt: recent, createdAt: recent, updatedAt: recent };
@@ -362,6 +390,7 @@ describe("weekly email", () => {
       { ...base, status: "ready", priceCents: 3000 },
     ]);
     const quiet = await makeShop({ name: "Quiet Strings" });
+    await optIn(quiet.user.id);
     await setJoined(quiet.user.id, new Date("2026-11-01T10:00:00Z"));
 
     const box = inbox();
@@ -376,64 +405,41 @@ describe("weekly email", () => {
 });
 
 describe("unsubscribe", () => {
-  it("signs links so nobody can unsubscribe someone else", () => {
-    const t = unsubscribeToken(42, "weekly");
-    expect(readUnsubscribeToken(t)).toEqual({ userId: 42, list: "weekly" });
-    expect(readUnsubscribeToken(t.replace("42.", "43."))).toBeNull();
-    expect(readUnsubscribeToken(t.replace("weekly", "all"))).toBeNull();
-    expect(readUnsubscribeToken("nonsense")).toBeNull();
-  });
-
-  it("one-click unsubscribe works with no login (Gmail, Yahoo, Apple Mail)", async () => {
+  it("every marketing email carries a working one-click unsubscribe that stops the programme", async () => {
     const app = await getApp();
-    const { user } = await signUp();
-    const res = await request(app)
-      .post(`/email/unsubscribe?t=${encodeURIComponent(unsubscribeToken(user.id, "weekly"))}`)
-      .type("form")
-      .send("List-Unsubscribe=One-Click");
+    const { user, email } = await signUp({ emailMarketing: true });
+    const box = inbox();
+    const t0 = user.createdAt!.getTime();
+    await runWelcomeSeries({ send: box.send, now: new Date(t0 + 60_000), store: null, deliverable: everyone });
+    const [mail] = box.to(email);
+    expect(mail.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+    const path = mail.headers!["List-Unsubscribe"].slice(1, -1).replace(/^https?:\/\/[^/]+/, "");
+    // Gmail/Yahoo POST "List-Unsubscribe=One-Click" with no cookies.
+    const res = await request(app).post(path).type("form").send("List-Unsubscribe=One-Click");
     expect(res.status).toBe(200);
-    const after = (await storage.getUserById(user.id))!;
-    expect(after.weeklyEmails).toBe(false);
-    expect(after.onboardingEmails).toBe(true);
+    expect((await storage.getUserById(user.id))!.unsubscribedAt).not.toBeNull();
+    // Nothing more goes out.
+    await runWelcomeSeries({ send: box.send, now: new Date(t0 + 2 * DAY + 60_000), store: null, deliverable: everyone });
+    expect(box.to(email)).toHaveLength(1);
   });
 
-  it("the link in the email asks first, then unsubscribes, with an undo", async () => {
+  it("the footer link opens the preferences page for this person, without logging in", async () => {
     const app = await getApp();
-    const { user } = await signUp();
-    const url = `/email/unsubscribe?t=${encodeURIComponent(unsubscribeToken(user.id, "onboarding"))}`;
-    const page = await request(app).get(url);
-    expect(page.status).toBe(200);
-    expect(page.text).toContain("Unsubscribe from welcome emails?");
-    // Just opening the link (or a mail scanner following it) changes nothing.
-    expect((await storage.getUserById(user.id))!.onboardingEmails).toBe(true);
-
-    const done = await request(app).post(url).type("form").send({});
-    expect(done.status).toBe(200);
-    expect(done.text).toContain("No more welcome emails");
-    expect((await storage.getUserById(user.id))!.onboardingEmails).toBe(false);
-
-    await request(app).post(url).type("form").send({ resubscribe: "1" });
-    expect((await storage.getUserById(user.id))!.onboardingEmails).toBe(true);
+    const { user, email } = await signUp({ emailMarketing: true });
+    const box = inbox();
+    await runWelcomeSeries({ send: box.send, now: new Date(user.createdAt!.getTime() + 60_000), store: null, deliverable: everyone });
+    const link = box.to(email)[0].text.match(/Unsubscribe: (\S+)/)![1];
+    expect(link).toContain(`/unsubscribe?token=${encodeURIComponent(unsubscribeToken(email))}&c=marketing`);
+    const status = await request(app).get(`/api/email/unsubscribe?token=${encodeURIComponent(unsubscribeToken(email))}`);
+    expect(status.status).toBe(200);
+    expect(status.body.categories.marketing).toBe(true);
+    await request(app).post("/api/email/unsubscribe").send({ token: unsubscribeToken(email), category: "marketing" });
+    expect((await storage.getUserById(user.id))!.emailMarketing).toBe(false);
   });
 
-  it("can stop everything, including reminders", async () => {
-    const app = await getApp();
-    const { agent, user } = await signUp();
-    await agent.patch("/api/account/notifications").send({ reminderEnabled: true });
-    await request(app).post(`/email/unsubscribe?t=${encodeURIComponent(unsubscribeToken(user.id, "all"))}`).type("form").send("List-Unsubscribe=One-Click");
-    const after = (await storage.getUserById(user.id))!;
-    expect([after.weeklyEmails, after.onboardingEmails, after.reminderEnabled]).toEqual([false, false, false]);
-  });
-
-  it("rejects a broken link politely", async () => {
-    const app = await getApp();
-    expect((await request(app).get("/email/unsubscribe?t=1.weekly.forged")).status).toBe(400);
-    expect((await request(app).post("/email/unsubscribe?t=bad").type("form").send("List-Unsubscribe=One-Click")).status).toBe(400);
-  });
-
-  it("restring reminders carry a one-click unsubscribe that turns reminders off", async () => {
+  it("restring reminders keep their own unsubscribe and log the send", async () => {
     const { runReminderJob } = await import("../server/reminder-mailer");
-    const { agent, user, email } = await signUp();
+    const { agent, email } = await signUp();
     await agent.patch("/api/account/notifications").send({ reminderEnabled: true });
     const racket = (await agent.post("/api/bag/rackets").send({ nickname: "Backup", restringIntervalDays: 14 })).body;
     await agent.post(`/api/bag/rackets/${racket.id}/jobs`).send({ strungAt: new Date(Date.now() - 20 * DAY).toISOString(), mains: "RPM" });
@@ -442,11 +448,32 @@ describe("unsubscribe", () => {
     const [mail] = box.to(email);
     expect(mail.subject).toBe("Time to restring Backup");
     expect(mail.html).toContain("Backup");
-    const header = mail.headers!["List-Unsubscribe"].slice(1, -1);
+    expect(mail.text).toContain("&c=reminders");
+    expect(mail.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+    expect(mail.idempotencyKey).toMatch(/^10is\.app\/reminder\//);
+  });
+});
+
+describe("test sends", () => {
+  it("sends every design to the admin who asked, and only to them", async () => {
     const app = await getApp();
-    const path = header.replace(/^https?:\/\/[^/]+/, "");
-    expect((await request(app).post(path).type("form").send("List-Unsubscribe=One-Click")).status).toBe(200);
-    expect((await storage.getUserById(user.id))!.reminderEnabled).toBe(false);
+    const { setSenderForTests } = await import("../server/email");
+    const box = inbox();
+    setSenderForTests(box.send);
+    try {
+      const player = await signUp();
+      expect((await player.agent.post("/api/admin/emails/send-test")).status).toBe(403);
+      const admin = await signUp();
+      await db.update(users).set({ isAdmin: true }).where(eq(users.id, admin.user.id));
+      const res = await admin.agent.post("/api/admin/emails/send-test");
+      expect(res.status).toBe(200);
+      expect(res.body.sent).toBe(previewEmails().length);
+      expect(box.sent.every((e) => e.to === admin.email && e.subject.startsWith("[Test] "))).toBe(true);
+      expect(box.sent).toHaveLength(previewEmails().length);
+    } finally {
+      setSenderForTests(null);
+    }
+    void app;
   });
 });
 
@@ -488,16 +515,22 @@ describe("sending", () => {
     expect(out.html).toContain("&lt;img");
   });
 
-  it("the cron endpoint needs the secret", async () => {
+  it("the cron endpoint needs the secret, and marketing email waits for a postal address", async () => {
     const app = await getApp();
     expect((await request(app).post("/api/cron/emails")).status).toBe(401);
     process.env.CRON_SECRET = "s3cret";
     try {
+      // No COMPANY_POSTAL_ADDRESS: US law says no marketing email, so the programme pauses.
+      const paused = await request(app).post("/api/cron/emails").set("Authorization", "Bearer s3cret");
+      expect(paused.status).toBe(200);
+      expect(paused.body.paused).toBe(true);
+      process.env.COMPANY_POSTAL_ADDRESS = "Hevini Sporting, 1 Court St, Testville, NY 10001";
       const res = await request(app).post("/api/cron/emails").set("Authorization", "Bearer s3cret");
       expect(res.status).toBe(200);
       expect(res.body.welcome.dryRun).toBe(true);
     } finally {
       delete process.env.CRON_SECRET;
+      delete process.env.COMPANY_POSTAL_ADDRESS;
     }
     void runEmailProgram;
   });

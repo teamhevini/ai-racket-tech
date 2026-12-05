@@ -202,6 +202,7 @@ export function BookingSheet({
             labour={shop.labourCents}
             stringLabel={choice.kind === "catalog" ? stringName(choice.string) : null}
             stringCents={stringCents}
+            stringUnpriced={choice.kind === "catalog" && choice.string.setPriceCents == null}
             rushCents={rushCents}
             total={total}
           />
@@ -414,6 +415,7 @@ function PriceSummary({
   labour,
   stringLabel,
   stringCents,
+  stringUnpriced,
   rushCents,
   total,
 }: {
@@ -421,6 +423,8 @@ function PriceSummary({
   labour: number;
   stringLabel: string | null;
   stringCents: number;
+  /** A catalogue string with no confirmed price: the shop prices it at drop-off. */
+  stringUnpriced?: boolean;
   rushCents: number;
   total: number;
 }) {
@@ -444,6 +448,12 @@ function PriceSummary({
           <dd className="font-mono tabular">{cents(stringCents)}</dd>
         </div>
       )}
+      {stringUnpriced && (
+        <div className="flex justify-between gap-3">
+          <dt className="truncate text-muted">{stringLabel}</dt>
+          <dd className="text-muted">Priced by the shop</dd>
+        </div>
+      )}
       {rushCents > 0 && (
         <div className="flex justify-between gap-3">
           <dt className="text-muted">Rush</dt>
@@ -451,7 +461,7 @@ function PriceSummary({
         </div>
       )}
       <div className="flex justify-between gap-3 border-t border-line pt-1.5 font-semibold">
-        <dt>Estimated total</dt>
+        <dt>{stringUnpriced ? "Estimated total, plus string" : "Estimated total"}</dt>
         <dd className="font-mono tabular">{cents(total)}</dd>
       </div>
     </dl>

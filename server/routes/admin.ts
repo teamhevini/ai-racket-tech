@@ -9,6 +9,7 @@ import { invalidateCatalog } from "../b2b";
 import { asyncHandler, currentUser, requireAdmin } from "../auth";
 import { storage } from "../storage";
 import { parseBody, parseId } from "./util";
+import { listMrrCents, recordPlanChange } from "../plan-events";
 
 export const adminRouter = Router();
 adminRouter.use("/api/admin", requireAdmin);
@@ -39,8 +40,20 @@ adminRouter.patch(
     const id = parseId(req.params.id);
     const data = parseBody(z.object({ tier: z.enum(["free", "pro", "club"]) }), req.body, res);
     if (!data) return;
-    if (!id || !(await storage.getUserById(id))) return res.status(404).json({ message: "User not found" });
+    const before = id ? await storage.getUserById(id) : undefined;
+    if (!id || !before) return res.status(404).json({ message: "User not found" });
     await storage.setUserTier(id, data.tier);
+    // A manual grant only counts as recurring revenue when a subscription backs it; otherwise it's a comp.
+    await recordPlanChange({
+      subjectType: "user",
+      subjectId: id,
+      userId: id,
+      fromPlan: before.tier,
+      toPlan: data.tier,
+      interval: before.stripeSubscriptionId ? "month" : null,
+      mrrCents: before.stripeSubscriptionId ? listMrrCents("user", data.tier, "month") : 0,
+      source: "admin",
+    });
     // A comped plan gets (or loses) the Hevini member code straight away.
     syncPerkSoon(id);
     res.json({ success: true });

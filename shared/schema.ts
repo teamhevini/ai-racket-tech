@@ -14,6 +14,8 @@ import {
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { normaliseWebsite } from "./urls";
+export { normaliseWebsite };
 
 // ─── Enums ──────────────────────────────────────────────────────────────────
 export const userTierEnum = pgEnum("user_tier", ["free", "pro", "club"]);
@@ -36,11 +38,21 @@ export const users = pgTable("users", {
   // the v2 app migrates them onto the user's rackets the first time it sees them.
   reminderFrequencyWeeks: integer("reminder_frequency_weeks").default(4),
   lastRestrungAt: timestamp("last_restrung_at"),
+  // Home area, city-level only (never coordinates or a street address). Entered by the
+  // player on their account page, or inferred from the city they search for stringers in.
+  homeCity: text("home_city"),
+  homeState: text("home_state"),
+  homeZip: text("home_zip"),
+  locationSource: text("location_source"), // entered | search | shop
+  locationUpdatedAt: timestamp("location_updated_at"),
+  // Marketing emails: the welcome series and the weekly string check. Off unless the player
+  // opts in (the sign-up box starts ticked; accounts from before it existed never opted in).
+  emailMarketing: boolean("email_marketing").default(false).notNull(),
+  // Set when the person unsubscribes from everything via an email link.
+  unsubscribedAt: timestamp("unsubscribed_at"),
+  lastSeenAt: timestamp("last_seen_at"),
   // What they came to do when they signed up ("player" | "stringer" | "brand"); picks their welcome emails.
   signupIntent: text("signup_intent"),
-  // Marketing email preferences. Each has a one-click unsubscribe in every email it covers.
-  onboardingEmails: boolean("onboarding_emails").default(true).notNull(),
-  weeklyEmails: boolean("weekly_emails").default(true).notNull(),
   // How a paid member pays ("month" | "year" | "once") and since when. Decides when the Hevini
   // member perk switches on (see shared/perk.ts). Cleared when the plan ends.
   planInterval: text("plan_interval"),
@@ -274,6 +286,11 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v ? v : null));
 
+const websiteText = () =>
+  optionalText(300)
+    .refine((v) => v === null || normaliseWebsite(v) !== null, "Enter a website address like example.com")
+    .transform((v) => normaliseWebsite(v));
+
 const optionalNumber = (min: number, max: number) =>
   z
     .union([z.number(), z.string()])
@@ -316,7 +333,7 @@ export const savedStringerInputSchema = z.object({
     .nullable()
     .transform((v) => (v ? v : null))
     .refine((v) => v === null || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter a valid email"),
-  website: optionalText(300),
+  website: websiteText(),
   notes: optionalText(1000),
 });
 export type SavedStringerInput = z.input<typeof savedStringerInputSchema>;
@@ -435,6 +452,8 @@ export const shops = pgTable("shops", {
   bio: text("bio"),
   address: text("address"),
   city: text("city"),
+  state: text("state"), // two-letter US state, filled from the ZIP when known
+  zip: text("zip"),
   phone: text("phone"),
   email: text("email"),
   website: text("website"),
@@ -449,8 +468,11 @@ export const shops = pgTable("shops", {
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
   isDemo: boolean("is_demo").default(false).notNull(),
+  /** Google Places id of this shop's listing, learned when it opened from a player's invite. Lets "near me" show it once. */
+  placeId: text("place_id"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+  // One shop per Google listing. Nulls don't collide, so every shop without one is fine.
+}, (t) => [uniqueIndex("shops_place_id_idx").on(t.placeId)]);
 
 // ─── Brands: string companies, racket brands and retailers ──────────────────
 export const brands = pgTable("brands", {
@@ -537,7 +559,9 @@ export const bookings = pgTable(
     rating: integer("rating"),
     source: text("source").default("app").notNull(), // app | reminder | sample | walk-in | profile
     // Walk-ins get a private link so the customer can add the racket to their own 10IS bag.
-    claimCode: text("claim_code").unique(),
+    // Unique via an index, not a constraint: drizzle-kit push stops to ask "truncate the table?"
+    // when adding a unique constraint to a table with rows, which hangs the deploy.
+    claimCode: text("claim_code"),
     claimedAt: timestamp("claimed_at"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
@@ -545,6 +569,7 @@ export const bookings = pgTable(
   (t) => [
     index("bookings_shop_idx").on(t.shopId),
     index("bookings_player_idx").on(t.playerUserId),
+    uniqueIndex("bookings_claim_code_idx").on(t.claimCode),
   ],
 );
 
@@ -671,16 +696,105 @@ export const stringerInvites = pgTable(
   {
     id: serial("id").primaryKey(),
     code: text("code").notNull().unique(),
-    inviterUserId: integer("inviter_user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-    savedStringerId: integer("saved_stringer_id").references(() => savedStringers.id, { onDelete: "cascade" }).notNull().unique(),
+    /** Null when a signed-out visitor sent it: the link still works, nobody is told when they join. */
+    inviterUserId: integer("inviter_user_id").references(() => users.id, { onDelete: "cascade" }),
+    /** Set when the player invited a stringer from "My stringers". */
+    savedStringerId: integer("saved_stringer_id").references(() => savedStringers.id, { onDelete: "cascade" }).unique(),
+    /** Set when the player invited a nearby result straight from search (no save needed). */
+    placeId: text("place_id"),
+    placeName: text("place_name"),
+    placeAddress: text("place_address"),
     acceptedShopId: integer("accepted_shop_id").references(() => shops.id, { onDelete: "set null" }),
     acceptedAt: timestamp("accepted_at"),
+    /** When the inviter was emailed that their stringer joined, and when they saw it in the app. */
+    joinEmailedAt: timestamp("join_emailed_at"),
+    joinSeenAt: timestamp("join_seen_at"),
     opens: integer("opens").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [index("stringer_invites_inviter_idx").on(t.inviterUserId)],
+  (t) => [
+    index("stringer_invites_inviter_idx").on(t.inviterUserId),
+    index("stringer_invites_place_idx").on(t.placeId),
+    // One invite per player per place. Signed-out invites (null inviter) never collide.
+    uniqueIndex("stringer_invites_inviter_place_idx").on(t.inviterUserId, t.placeId),
+  ],
 );
 export type StringerInvite = typeof stringerInvites.$inferSelect;
+
+// ════════════════════════════════════════════════════════════════════════════
+// Command centre: activity, plan history, email and password resets
+// ════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Things people do that the other tables don't already record (logins, stringer
+ * searches, unsubscribes). Location is city-level at most: the text someone typed
+ * resolved to a city/state/ZIP centroid. Coordinates and IPs are never stored.
+ */
+export const activityEvents = pgTable(
+  "activity_events",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // signup | login | stringer_search | password_reset | location_set | ...
+    city: text("city"),
+    state: text("state"),
+    zip: text("zip"),
+    meta: jsonb("meta").$type<Record<string, string | number | boolean | null>>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("activity_events_user_idx").on(t.userId), index("activity_events_kind_idx").on(t.kind, t.createdAt)],
+);
+export type ActivityEvent = typeof activityEvents.$inferSelect;
+
+/** Every plan change (player, shop or brand), so MRR movements can be replayed without Stripe. */
+export const planEvents = pgTable(
+  "plan_events",
+  {
+    id: serial("id").primaryKey(),
+    subjectType: text("subject_type").notNull(), // user | shop | brand
+    subjectId: integer("subject_id").notNull(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    fromPlan: text("from_plan").notNull(),
+    toPlan: text("to_plan").notNull(),
+    // Monthly-normalised list price after the change, in cents (annual / 12).
+    mrrCents: integer("mrr_cents").default(0).notNull(),
+    interval: text("interval"), // month | year | lifetime | null
+    source: text("source").notNull(), // stripe | admin | seed
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("plan_events_subject_idx").on(t.subjectType, t.subjectId)],
+);
+export type PlanEvent = typeof planEvents.$inferSelect;
+
+/** Sends and unsubscribes. Unsubscribes from people without an account (e.g. outreach lists) land here too. */
+export const emailEvents = pgTable(
+  "email_events",
+  {
+    id: serial("id").primaryKey(),
+    email: text("email").notNull(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    kind: text("kind").notNull(), // sent | unsubscribe | resubscribe
+    category: text("category").notNull(), // reminders | marketing | all | transactional
+    source: text("source"), // link | one-click | account | admin | reminder-job
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("email_events_email_idx").on(t.email), index("email_events_kind_idx").on(t.kind, t.createdAt)],
+);
+export type EmailEvent = typeof emailEvents.$inferSelect;
+
+/** Single-use password reset links. Only a SHA-256 of the token is stored. */
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at").notNull(),
+    usedAt: timestamp("used_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("password_resets_user_idx").on(t.userId)],
+);
 
 // ─── B2B input schemas ──────────────────────────────────────────────────────
 const slugText = z
@@ -700,9 +814,18 @@ export const shopInputSchema = z.object({
   bio: optionalText(1200),
   address: optionalText(240),
   city: optionalText(80),
+  /** Two-letter US state; filled from the ZIP when one is given. */
+  state: optionalText(2),
+  zip: z
+    .string()
+    .trim()
+    .regex(/^(\d{5})?$/, "Use a 5-digit ZIP code")
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null)),
   phone: optionalText(40),
   email: optionalText(160),
-  website: optionalText(300),
+  website: websiteText(),
   certifications: optionalText(160),
   machine: optionalText(80),
   openingHours: optionalText(240),
@@ -751,7 +874,7 @@ export const brandInputSchema = z.object({
   kind: z.enum(["string", "racket", "retailer"]).optional(),
   tagline: optionalText(140),
   about: optionalText(1500),
-  website: optionalText(300),
+  website: websiteText(),
   accent: z
     .string()
     .trim()

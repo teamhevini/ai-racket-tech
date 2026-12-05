@@ -150,6 +150,8 @@ export default function RecommendationPage() {
         <HoloRacket
           compact
           className="mb-4 h-[22rem] sm:h-[26rem]"
+          // The player's own frame; a typed-in racket is matched by the brand in its name.
+          racket={data.racket ?? { brand: null, model: data.racketLabel ?? null }}
           specs={{
             headSize: data.racket?.headSize ?? null,
             pattern: data.racket?.stringPattern ?? null,

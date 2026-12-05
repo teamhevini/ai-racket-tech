@@ -379,8 +379,9 @@ describe("Hevini member perk in email", () => {
 
   it("a member's welcome email shows the member code; a free sign-up gets the welcome code and hears about Pro", async () => {
     const store = fakeStore();
-    const member = await signUp({ tier: "pro" });
-    const free = await signUp();
+    // Welcome emails only go to people who ticked the sign-up box.
+    const member = await signUp({ tier: "pro", emailMarketing: true });
+    const free = await signUp({ emailMarketing: true });
     await syncMemberPerks({ store, waitMs: 0, userIds: [member.user.id] });
     const box = inbox();
     const now = new Date(Math.max(member.user.createdAt!.getTime(), free.user.createdAt!.getTime()) + 60_000);
@@ -403,7 +404,7 @@ describe("Hevini member perk in email", () => {
 
   it("a monthly member still waiting for the perk isn't sold Pro in their welcome email", async () => {
     const store = fakeStore();
-    const { user, email } = await signUp();
+    const { user, email } = await signUp({ emailMarketing: true });
     await db.update(users).set({ tier: "pro", planInterval: "month", paidSince: new Date(), stripeSubscriptionId: `sub_w${user.id}` }).where(eq(users.id, user.id));
     await syncMemberPerks({ store, waitMs: 0, userIds: [user.id] });
     expect(await activeCode(user.id)).toBeUndefined();

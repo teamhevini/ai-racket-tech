@@ -347,7 +347,8 @@ export async function seedDemo(): Promise<void> {
   const frames = ["Babolat", "Wilson", "Head", "Yonex", "Arcfield", "Arcfield", "Arcfield", "Tecnifibre"];
   const weighted: TennisString[] = [];
   for (const s of allStrings) {
-    const w = s.brandName === "Northline" ? 1 : ["Hyper-G", "RPM Blast", "ALU Power", "X-One Biphase", "Lynx Tour", "NXT"].includes(s.model) ? 5 : 2;
+    // Northline's weight grows with the catalogue so its share of demo players (and its chart) stays the same.
+    const w = s.brandName === "Northline" ? Math.max(1, Math.round(allStrings.length / 27)) : ["Hyper-G", "RPM Blast", "ALU Power", "X-One Biphase", "Lynx Tour", "NXT"].includes(s.model) ? 5 : 2;
     for (let k = 0; k < w; k++) weighted.push(s);
   }
   const signals: Array<typeof stringSignals.$inferInsert> = [];

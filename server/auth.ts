@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction, RequestHandler } from "express";
 import type { User } from "@shared/schema";
 import { entitlementsFor, type Entitlements } from "@shared/tiers";
 import { storage } from "./storage";
+import { touchLastSeen } from "./activity";
 
 declare module "express-session" {
   interface SessionData {
@@ -39,6 +40,7 @@ export async function loadUser(req: Request): Promise<User | undefined> {
     if (user) req.session.userId = user.id;
   }
   if (user) {
+    touchLastSeen(user.id);
     req.user = user;
     req.entitlements = entitlementsFor(user.tier, user.isAdmin);
   }

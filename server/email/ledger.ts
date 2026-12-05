@@ -2,15 +2,7 @@ import { and, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import { db } from "../db";
 import { emailSends } from "@shared/schema";
 import type { OutgoingEmail, Sender } from "./send";
-import { emailConfig } from "./config";
-
-function idempotencyScope() {
-  try {
-    return new URL(emailConfig.appUrl).host;
-  } catch {
-    return "10is";
-  }
-}
+import { scopedKey } from "./config";
 
 /**
  * The never-double-send guarantee.
@@ -97,7 +89,7 @@ export async function sendOnce(
   if (!row) return "taken";
   try {
     // Prefixed with the site's host so a staging copy sharing the Resend account can't collide with production.
-    const result = await send({ ...email, idempotencyKey: `${idempotencyScope()}/${meta.dedupeKey}` });
+    const result = await send({ ...email, idempotencyKey: scopedKey(meta.dedupeKey) });
     await db
       .update(emailSends)
       .set({ status: "sent", sentAt: meta.now, updatedAt: meta.now, providerId: (result && result.id) || null })
