@@ -45,7 +45,7 @@
     "brandDemand": "Demand: how often the AI recommends you vs. the category",
     "brandRetention": "Retention: who re-strings with you and where switchers go",
     "brandRatings": "Ratings by string, level and playstyle",
-    "brandPseudo": "Pseudonymised and aggregated, never below 5 players per group",
+    "brandPseudo": "Pseudonymised and aggregated, never below {{k}} players per group",
     "partnerAll": "Everything in Insights",
     "partnerSamples": "Sample programmes through partner stringers",
     "partnerTracking": "Sample-to-rebuy tracking",

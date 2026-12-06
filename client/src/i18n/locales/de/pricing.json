@@ -45,7 +45,7 @@
     "brandDemand": "Nachfrage: wie oft die KI dich im Vergleich zur Kategorie empfiehlt",
     "brandRetention": "Bindung: wer bei dir neu bespannen lässt und wohin Wechsler gehen",
     "brandRatings": "Bewertungen nach Saite, Niveau und Spielstil",
-    "brandPseudo": "Pseudonymisiert und aggregiert, nie unter 5 Spielern pro Gruppe",
+    "brandPseudo": "Pseudonymisiert und aggregiert, nie unter {{k}} Spielern pro Gruppe",
     "partnerAll": "Alles aus Insights",
     "partnerSamples": "Musterprogramme über Partner-Bespanner",
     "partnerTracking": "Verfolgung vom Muster bis zum Nachkauf",
@@ -199,6 +199,36 @@
     "extraSamplesTitle": "Musterprogramme",
     "extraSamplesBody": "Die Marke zahlt die Bespannungsgebühr; der Bespanner behält {{share}} %.",
     "faq": "Fragen",
+    "faqItems": {
+      "aiPick": {
+        "q": "Kann ich dafür bezahlen, die Empfehlung der KI zu sein?",
+        "a": "Nein. Die Empfehlung entsteht, bevor irgendwelche kommerziellen Daten angesehen werden, und wird gespeichert, bevor der gesponserte Platz überhaupt angefragt wird. Kein Plan, kein Budget und keine Partnerschaft ändert sie."
+      },
+      "rank": {
+        "q": "Stehen Shops mit Shop Pro im Verzeichnis weiter oben?",
+        "a": "Nein. Das Verzeichnis wird unabhängig vom Plan sortiert. Mit Shop Pro kaufst du Werkzeuge — unbegrenzte Buchungen, Historie, Einblicke — keine Position. Pro-Shops tragen das Abzeichen „Verifizierter Shop“, aber es ändert nie die Reihenfolge."
+      },
+      "sponsored": {
+        "q": "Wann erscheint eine gesponserte Platzierung?",
+        "a": "Nur wenn die Saite dieselben Passungs- und Sicherheitsprüfungen besteht wie das Setup des Spielers und für diesen Spieler mindestens 70 von 100 Punkten erreicht. Höchstens eine pro Setup, immer nach der Empfehlung und ihren Alternativen, immer als „Gesponsert“ gekennzeichnet. Zahlende Spieler sehen nie eine."
+      },
+      "data": {
+        "q": "Welche Daten sehen Marken?",
+        "a": "Nur aggregierte Daten. Einblicke entstehen aus gehashten Kennungen und zeigen nie eine Gruppe mit weniger als {{k}} verschiedenen Spielern. Wir verkaufen nie personenbezogene Daten und geben keine Spielerlisten heraus."
+      },
+      "samples": {
+        "q": "Wie funktionieren Musterprogramme?",
+        "a": "Eine Marke finanziert eine Anzahl kostenloser Neubespannungen mit ihrer Saite in Partner-Shops. Spieler holen sich eine über die Seite des Shops; die Marke zahlt die Bespannungsgebühr, und der Bespanner behält {{share}} % davon. Jedes Muster ist als markenfinanziert gekennzeichnet, und Bewertungen von Spielern mit einem Muster sind entsprechend markiert."
+      },
+      "app": {
+        "q": "Müssen meine Kunden eine App herunterladen?",
+        "a": "Nein. 10IS funktioniert in jedem Handy-Browser, und Spieler können es mit einem Tippen zum Startbildschirm hinzufügen. Deine Buchungsseite ist ein normaler Link, den du per Nachricht, auf Instagram oder in deinem Google-Profil teilen kannst, und sie wird in Suchmaschinen gefunden."
+      },
+      "contract": {
+        "q": "Gibt es eine Vertragslaufzeit?",
+        "a": "Nein. Bezahlte Pläne laufen monatlich und sind jederzeit in deiner Konsole kündbar. Gesponserte Budgets haben eine monatliche Obergrenze, die du festlegst, und du zahlst nur für Klicks auf Platzierungen, die wir wirklich angezeigt haben."
+      }
+    },
     "finalTitle": "Eröffne einen kostenlosen Shop oder richte deine Markenseite ein.",
     "retailerOther": "Händler oder etwas anderes?"
   },

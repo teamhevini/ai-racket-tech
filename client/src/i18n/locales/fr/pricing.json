@@ -45,7 +45,7 @@
     "brandDemand": "Demande : à quelle fréquence l'IA vous recommande par rapport à la catégorie",
     "brandRetention": "Fidélité : qui recorde avec vous et où vont ceux qui changent",
     "brandRatings": "Notes par cordage, niveau et style de jeu",
-    "brandPseudo": "Pseudonymisées et agrégées, jamais sous 5 joueurs par groupe",
+    "brandPseudo": "Pseudonymisées et agrégées, jamais sous {{k}} joueurs par groupe",
     "partnerAll": "Tout ce qu'il y a dans Insights",
     "partnerSamples": "Programmes d'échantillons via des cordeurs partenaires",
     "partnerTracking": "Suivi de l'échantillon au rachat",
@@ -199,6 +199,36 @@
     "extraSamplesTitle": "Programmes d'échantillons",
     "extraSamplesBody": "La marque paie le montage ; le cordeur garde {{share}} %.",
     "faq": "Questions",
+    "faqItems": {
+      "aiPick": {
+        "q": "Puis-je payer pour être la recommandation de l'IA ?",
+        "a": "Non. La recommandation est générée avant de consulter la moindre donnée commerciale, et enregistrée avant même que l'emplacement sponsorisé soit demandé. Aucune formule, aucun budget, aucun partenariat ne la modifie."
+      },
+      "rank": {
+        "q": "Les ateliers Shop Pro sont-ils mieux classés dans l'annuaire ?",
+        "a": "Non. L'annuaire est classé sans tenir compte de la formule. Shop Pro achète des outils — réservations illimitées, historique, statistiques — pas une position. Les ateliers Pro portent un badge « Atelier vérifié », mais il ne change jamais l'ordre."
+      },
+      "sponsored": {
+        "q": "Quand un emplacement sponsorisé s'affiche-t-il ?",
+        "a": "Seulement quand le cordage passe les mêmes vérifications d'adéquation et de sécurité que le réglage du joueur, et obtient au moins 70 sur 100 pour ce joueur. Un au maximum par réglage, toujours après la recommandation et ses alternatives, toujours avec la mention « Sponsorisé ». Les joueurs abonnés n'en voient jamais."
+      },
+      "data": {
+        "q": "Quelles données les marques voient-elles ?",
+        "a": "Uniquement des données agrégées. Les statistiques sont construites à partir d'identifiants hachés et ne montrent jamais un groupe de moins de {{k}} joueurs distincts. Nous ne vendons jamais de données personnelles et ne transmettons jamais de listes de joueurs."
+      },
+      "samples": {
+        "q": "Comment fonctionnent les programmes d'échantillons ?",
+        "a": "Une marque finance un certain nombre de recordages gratuits avec son cordage dans des ateliers partenaires. Les joueurs en réservent un depuis la page de l'atelier ; la marque paie le montage et le cordeur en garde {{share}} %. Chaque échantillon est indiqué comme financé par la marque, et les notes des joueurs qui en ont bénéficié sont signalées comme telles."
+      },
+      "app": {
+        "q": "Mes clients doivent-ils télécharger une appli ?",
+        "a": "Non. 10IS fonctionne dans n'importe quel navigateur de téléphone, et les joueurs peuvent l'ajouter à leur écran d'accueil en un geste. Votre page de réservation est un lien normal que vous pouvez partager par SMS, sur Instagram ou sur votre fiche Google, et elle apparaît dans les moteurs de recherche."
+      },
+      "contract": {
+        "q": "Y a-t-il un engagement ?",
+        "a": "Non. Les formules payantes sont mensuelles et se résilient à tout moment depuis votre console. Les budgets sponsorisés ont un plafond mensuel que vous fixez, et vous ne payez que les clics sur des emplacements que nous avons réellement affichés."
+      }
+    },
     "finalTitle": "Ouvrez un atelier gratuit ou configurez votre page de marque.",
     "retailerOther": "Détaillant ou autre chose ?"
   },

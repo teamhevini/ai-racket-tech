@@ -21,34 +21,36 @@ import {
   FREE_HISTORY_LIMIT,
   FREE_STRINGER_RESULTS,
   HEVINI_PERK,
-  MEMBER_PERK_SHORT,
+  FREE_SHOP_MONTHLY_BOOKINGS,
+  K_ANONYMITY,
   type BillingInterval,
+  type PlanFeatureKey,
 } from "@shared/tiers";
+import enPricing from "@/i18n/locales/en/pricing.json";
 import { Segmented } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
 
 type PlanId = "free" | "pro" | "club";
 
-/** Plan feature lines come from shared/tiers (English); this maps each to its translation key. */
-const FEATURE_KEYS: Record<string, string> = {
-  "Unlimited rackets in your bag": "feat.proUnlimited",
-  "Full restring history for every racket": "feat.proHistory",
-  "Every stringer near you": "feat.proStringers",
-  "The full racket catalog": "feat.proCatalog",
-  "Shareable setup links": "feat.proShare",
-  "No sponsored placements": "feat.noSponsored",
-  "Everything in Pro": "feat.clubEverythingPro",
-  "Live AI racket technician chat": "feat.clubChat",
-  "Priority support": "feat.clubSupport",
-};
-
 type Feature = { text: string; kind?: "member" | "welcome" };
+
+/**
+ * Every plan feature key in shared/tiers must have English text under `feat.` in
+ * pricing.json: this line stops the build if one is missing, so a tiers change
+ * can't quietly show a raw key. (The other languages are checked by key-set.)
+ */
+const FEAT: Record<Exclude<PlanFeatureKey, "perk">, string> = enPricing.feat;
+void FEAT;
 
 const perkShort = (t: TFunction) => t("perk.short", { amount: HEVINI_PERK.member.amount, shop: HEVINI_PERK.shopName, min: HEVINI_PERK.member.minOrder });
 const welcomeShort = (t: TFunction) => t("perk.welcome", { amount: HEVINI_PERK.welcome.amount, shop: HEVINI_PERK.shopName, min: HEVINI_PERK.welcome.minOrder });
 
-const feature = (f: string, t: TFunction): Feature =>
-  f === MEMBER_PERK_SHORT ? { text: perkShort(t), kind: "member" } : { text: FEATURE_KEYS[f] ? t(FEATURE_KEYS[f]) : f };
+/** One plan feature line in the reader's language, from its stable key in shared/tiers. Shared with /business. */
+export function planFeatureText(key: PlanFeatureKey, t: TFunction): string {
+  if (key === "perk") return perkShort(t);
+  return t(`feat.${key}`, { count: FREE_SHOP_MONTHLY_BOOKINGS, k: K_ANONYMITY });
+}
+const feature = (key: PlanFeatureKey, t: TFunction): Feature => (key === "perk" ? { text: perkShort(t), kind: "member" } : { text: planFeatureText(key, t) });
 
 const cadenceText = (c: string, t: TFunction) => (c === "per month" ? t("common.perMonth") : c === "per year" ? t("common.perYear") : c === "forever" ? t("common.forever") : c);
 
@@ -99,8 +101,8 @@ export default function Pricing() {
       ],
       pitch: t("page.freePitch", { count: FREE_RACKET_LIMIT }),
     },
-    { id: "pro", name: PLANS.pro.name, price: proPrice.label, cadence: cadenceText(proPrice.cadence, t), features: PLANS.pro.features.map((f) => feature(f, t)), pitch: interval === "year" ? t("page.proPitchYear") : t("page.proPitchMonth") },
-    { id: "club", name: PLANS.club.name, price: clubPrice.label, cadence: cadenceText(clubPrice.cadence, t), features: PLANS.club.features.map((f) => feature(f, t)), pitch: t("page.clubPitch") },
+    { id: "pro", name: PLANS.pro.name, price: proPrice.label, cadence: cadenceText(proPrice.cadence, t), features: PLANS.pro.featureKeys.map((k) => feature(k, t)), pitch: interval === "year" ? t("page.proPitchYear") : t("page.proPitchMonth") },
+    { id: "club", name: PLANS.club.name, price: clubPrice.label, cadence: cadenceText(clubPrice.cadence, t), features: PLANS.club.featureKeys.map((k) => feature(k, t)), pitch: t("page.clubPitch") },
   ];
 
   const isCurrent = (id: PlanId) => tier === id;

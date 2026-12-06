@@ -7,9 +7,11 @@ import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/surface";
 import { useMe } from "@/hooks/use-me";
-import { BRAND_PLANS, FREE_SHOP_MONTHLY_BOOKINGS, K_ANONYMITY, SAMPLE_PLATFORM_FEE_PCT, SHOP_CLUB, SHOP_PLANS, SPONSORED_MIN_CPC_CENTS } from "@shared/tiers";
+import { BRAND_PLANS, K_ANONYMITY, SAMPLE_PLATFORM_FEE_PCT, SHOP_CLUB, SHOP_PLANS, SPONSORED_MIN_CPC_CENTS } from "@shared/tiers";
 import { cn } from "@/lib/utils";
-import { BUSINESS_FAQ } from "@shared/business-faq";
+import { BUSINESS_FAQ_ITEMS } from "@shared/business-faq";
+import { planFeatureText } from "@/pages/Pricing";
+import type { PlanFeatureKey } from "@shared/tiers";
 
 const minCpc = `$${(SPONSORED_MIN_CPC_CENTS / 100).toFixed(2)}`;
 const stringerShare = 100 - SAMPLE_PLATFORM_FEE_PCT;
@@ -21,37 +23,6 @@ const AUDIENCES = [
   { icon: Store, key: "brands" },
 ] as const;
 
-/** Plan lines come from shared/tiers (English); this maps each to its translation key. */
-const FEATURE_KEYS: Record<string, string> = {
-  "Public shop page with online booking": "feat.shopPage",
-  [`${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month, unlimited walk-ins`]: "feat.shopBookings",
-  "Job queue with live status for players": "feat.shopQueue",
-  "Your own job history per customer racket": "feat.shopHistory",
-  "Unlimited app bookings": "feat.shopProUnlimited",
-  "Full racket history from every stringer (with the player's consent)": "feat.shopProHistory",
-  "Rebook prompts when your customers' strings are due": "feat.shopProRebook",
-  "Paid brand sample installs": "feat.shopProSamples",
-  "Shop insights: regulars, revenue, top strings": "feat.shopProInsights",
-  "Everything in Shop Pro": "feat.clubShopPro",
-  "Up to 5 stringers on one queue": "feat.clubShopStringers",
-  "Multi-location reporting": "feat.clubShopReports",
-  "Priority onboarding": "feat.clubShopOnboarding",
-  "Verified brand page": "feat.brandPage",
-  "Manage your string catalogue and specs": "feat.brandCatalogue",
-  "Sponsored placements, pay per click": "feat.brandSponsored",
-  "Campaign reporting": "feat.brandReporting",
-  "Everything in Listing": "feat.brandInsightsAll",
-  "Demand: how often the AI recommends you vs. the category": "feat.brandDemand",
-  "Retention: who re-strings with you and where switchers go": "feat.brandRetention",
-  "Ratings by string, level and playstyle": "feat.brandRatings",
-  "Pseudonymised and aggregated, never below 5 players per group": "feat.brandPseudo",
-  "Everything in Insights": "feat.partnerAll",
-  "Sample programmes through partner stringers": "feat.partnerSamples",
-  "Sample-to-rebuy tracking": "feat.partnerTracking",
-  "Quarterly category report": "feat.partnerReport",
-};
-const featureText = (f: string, t: TFunction) =>
-  FEATURE_KEYS[f] ? t(FEATURE_KEYS[f], { count: FREE_SHOP_MONTHLY_BOOKINGS }) : f;
 const cadenceText = (c: string, t: TFunction) => (c === "per month" ? t("common.perMonth") : c === "forever" ? t("common.forever") : c);
 
 export default function Business() {
@@ -188,8 +159,9 @@ export default function Business() {
             {t("biz.faq")}
           </h2>
           <div className="mt-6 divide-y divide-line border-y border-line">
-            {BUSINESS_FAQ.map((f) => (
-              <FaqItem key={f.q} {...f} />
+            {BUSINESS_FAQ_ITEMS.map((f) => (
+              // English comes from shared/business-faq (word-for-word the FAQ in the page's structured data); other languages from pricing.json.
+              <FaqItem key={f.id} q={t(`biz.faqItems.${f.id}.q`, { defaultValue: f.q })} a={t(`biz.faqItems.${f.id}.a`, { defaultValue: f.a, k: K_ANONYMITY, share: stringerShare })} />
             ))}
           </div>
         </section>
@@ -227,7 +199,7 @@ function PlanCard({
   cta,
   href,
 }: {
-  plan: { name: string; price: string; cadence: string; features: readonly string[] };
+  plan: { name: string; price: string; cadence: string; featureKeys: readonly PlanFeatureKey[] };
   featured?: boolean;
   cta: string;
   href: string;
@@ -244,10 +216,10 @@ function PlanCard({
         <span className={cn("text-sm", featured ? "text-bg/60" : "text-muted")}>{cadenceText(plan.cadence, t)}</span>
       </p>
       <ul className="mt-5 flex-1 space-y-2.5">
-        {plan.features.map((f) => (
-          <li key={f} className="flex gap-2.5 text-sm">
+        {plan.featureKeys.map((k) => (
+          <li key={k} className="flex gap-2.5 text-sm">
             <Check className={cn("mt-0.5 size-4 shrink-0", featured ? "text-ball" : "text-grass")} />
-            {featureText(f, t)}
+            {planFeatureText(k, t)}
           </li>
         ))}
       </ul>

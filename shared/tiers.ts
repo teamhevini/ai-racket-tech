@@ -69,6 +69,71 @@ export const WELCOME_PERK_SHORT = `$${HEVINI_PERK.welcome.amount} off your first
 export type BillingInterval = "month" | "year";
 
 /**
+ * Plan feature lines: a stable key (the translation key under `feat.` in
+ * client/src/i18n/locales/<lang>/pricing.json; "perk" = the Hevini member perk) and
+ * the English text the server and SEO pages use. The client renders by key, so
+ * a new line needs a key here and in every pricing.json (TypeScript checks the
+ * English one in client/src/pages/Pricing.tsx).
+ */
+export type PlanFeatureKey =
+  | "perk"
+  | "proUnlimited"
+  | "proHistory"
+  | "proStringers"
+  | "proCatalog"
+  | "proShare"
+  | "noSponsored"
+  | "clubEverythingPro"
+  | "clubChat"
+  | "clubSupport"
+  | "shopPage"
+  | "shopBookings"
+  | "shopQueue"
+  | "shopHistory"
+  | "shopProUnlimited"
+  | "shopProHistory"
+  | "shopProRebook"
+  | "shopProSamples"
+  | "shopProInsights"
+  | "clubShopPro"
+  | "clubShopStringers"
+  | "clubShopReports"
+  | "clubShopOnboarding"
+  | "brandPage"
+  | "brandCatalogue"
+  | "brandSponsored"
+  | "brandReporting"
+  | "brandInsightsAll"
+  | "brandDemand"
+  | "brandRetention"
+  | "brandRatings"
+  | "brandPseudo"
+  | "partnerAll"
+  | "partnerSamples"
+  | "partnerTracking"
+  | "partnerReport";
+export type PlanFeature = readonly [key: PlanFeatureKey, english: string];
+const texts = (list: readonly PlanFeature[]) => list.map(([, text]) => text);
+const keys = (list: readonly PlanFeature[]) => list.map(([key]) => key);
+
+const PRO_FEATURES: readonly PlanFeature[] = [
+  ["perk", MEMBER_PERK_SHORT],
+  ["proUnlimited", "Unlimited rackets in your bag"],
+  ["proHistory", "Full restring history for every racket"],
+  ["proStringers", "Every stringer near you"],
+  ["proCatalog", "The full racket catalog"],
+  ["proShare", "Shareable setup links"],
+  ["noSponsored", "No sponsored placements"],
+];
+const CLUB_FEATURES: readonly PlanFeature[] = [
+  ["clubEverythingPro", "Everything in Pro"],
+  ["perk", MEMBER_PERK_SHORT],
+  ["clubChat", "Live AI racket technician chat"],
+  ["noSponsored", "No sponsored placements"],
+  ["clubSupport", "Priority support"],
+];
+
+/**
  * Player plans. Priced against sports-app benchmarks (Strava $11.99/mo · $79.99/yr,
  * SwingVision ~$14.99/mo · ~$149.99/yr, Arccos $199.99/yr): 10IS sits below
  * video-AI tools and alongside training apps. Annual is the default and saves ~40%.
@@ -82,15 +147,8 @@ export const PLANS = {
     amountCents: 699,
     annualPrice: "$49",
     annualCents: 4900,
-    features: [
-      MEMBER_PERK_SHORT,
-      "Unlimited rackets in your bag",
-      "Full restring history for every racket",
-      "Every stringer near you",
-      "The full racket catalog",
-      "Shareable setup links",
-      "No sponsored placements",
-    ],
+    features: texts(PRO_FEATURES),
+    featureKeys: keys(PRO_FEATURES),
   },
   club: {
     name: "Club",
@@ -99,7 +157,8 @@ export const PLANS = {
     amountCents: 1299,
     annualPrice: "$99",
     annualCents: 9900,
-    features: ["Everything in Pro", MEMBER_PERK_SHORT, "Live AI racket technician chat", "No sponsored placements", "Priority support"],
+    features: texts(CLUB_FEATURES),
+    featureKeys: keys(CLUB_FEATURES),
   },
 } as const;
 
@@ -132,31 +191,34 @@ export const K_ANONYMITY = 5;
 /** 10IS keeps this share of a sample programme's install fee; the stringer gets the rest. */
 export const SAMPLE_PLATFORM_FEE_PCT = 20;
 
+/** `features` (English, for the server) and `featureKeys` (for translated pages) from one list. */
+const withKeys = (list: readonly PlanFeature[]) => ({ features: texts(list), featureKeys: keys(list) });
+
 export const SHOP_PLANS = {
   free: {
     name: "Shop",
     price: "$0",
     cadence: "forever",
     amountCents: 0,
-    features: [
-      "Public shop page with online booking",
-      `${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month, unlimited walk-ins`,
-      "Job queue with live status for players",
-      "Your own job history per customer racket",
-    ],
+    ...withKeys([
+      ["shopPage", "Public shop page with online booking"],
+      ["shopBookings", `${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month, unlimited walk-ins`],
+      ["shopQueue", "Job queue with live status for players"],
+      ["shopHistory", "Your own job history per customer racket"],
+    ]),
   },
   pro: {
     name: "Shop Pro",
     price: "$39",
     cadence: "per month",
     amountCents: 3900,
-    features: [
-      "Unlimited app bookings",
-      "Full racket history from every stringer (with the player's consent)",
-      "Rebook prompts when your customers' strings are due",
-      "Paid brand sample installs",
-      "Shop insights: regulars, revenue, top strings",
-    ],
+    ...withKeys([
+      ["shopProUnlimited", "Unlimited app bookings"],
+      ["shopProHistory", "Full racket history from every stringer (with the player's consent)"],
+      ["shopProRebook", "Rebook prompts when your customers' strings are due"],
+      ["shopProSamples", "Paid brand sample installs"],
+      ["shopProInsights", "Shop insights: regulars, revenue, top strings"],
+    ]),
   },
 } as const;
 
@@ -165,7 +227,12 @@ export const SHOP_CLUB = {
   name: "Shop Club",
   price: "$99",
   cadence: "per month",
-  features: ["Everything in Shop Pro", "Up to 5 stringers on one queue", "Multi-location reporting", "Priority onboarding"],
+  ...withKeys([
+    ["clubShopPro", "Everything in Shop Pro"],
+    ["clubShopStringers", "Up to 5 stringers on one queue"],
+    ["clubShopReports", "Multi-location reporting"],
+    ["clubShopOnboarding", "Priority onboarding"],
+  ]),
 } as const;
 
 export const BRAND_PLANS = {
@@ -174,27 +241,37 @@ export const BRAND_PLANS = {
     price: "$0",
     cadence: "forever",
     amountCents: 0,
-    features: ["Verified brand page", "Manage your string catalogue and specs", "Sponsored placements, pay per click", "Campaign reporting"],
+    ...withKeys([
+      ["brandPage", "Verified brand page"],
+      ["brandCatalogue", "Manage your string catalogue and specs"],
+      ["brandSponsored", "Sponsored placements, pay per click"],
+      ["brandReporting", "Campaign reporting"],
+    ]),
   },
   insights: {
     name: "Insights",
     price: "$490",
     cadence: "per month",
     amountCents: 49000,
-    features: [
-      "Everything in Listing",
-      "Demand: how often the AI recommends you vs. the category",
-      "Retention: who re-strings with you and where switchers go",
-      "Ratings by string, level and playstyle",
-      "Pseudonymised and aggregated, never below 5 players per group",
-    ],
+    ...withKeys([
+      ["brandInsightsAll", "Everything in Listing"],
+      ["brandDemand", "Demand: how often the AI recommends you vs. the category"],
+      ["brandRetention", "Retention: who re-strings with you and where switchers go"],
+      ["brandRatings", "Ratings by string, level and playstyle"],
+      ["brandPseudo", `Pseudonymised and aggregated, never below ${K_ANONYMITY} players per group`],
+    ]),
   },
   partner: {
     name: "Partner",
     price: "$1,990",
     cadence: "per month",
     amountCents: 199000,
-    features: ["Everything in Insights", "Sample programmes through partner stringers", "Sample-to-rebuy tracking", "Quarterly category report"],
+    ...withKeys([
+      ["partnerAll", "Everything in Insights"],
+      ["partnerSamples", "Sample programmes through partner stringers"],
+      ["partnerTracking", "Sample-to-rebuy tracking"],
+      ["partnerReport", "Quarterly category report"],
+    ]),
   },
 } as const;
 

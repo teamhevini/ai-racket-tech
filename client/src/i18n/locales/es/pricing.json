@@ -45,7 +45,7 @@
     "brandDemand": "Demanda: con qué frecuencia te recomienda la IA frente a la categoría",
     "brandRetention": "Retención: quién vuelve a encordar con tu marca y adónde van los que cambian",
     "brandRatings": "Valoraciones por cordaje, nivel y estilo de juego",
-    "brandPseudo": "Seudonimizados y agregados, nunca con menos de 5 jugadores por grupo",
+    "brandPseudo": "Seudonimizados y agregados, nunca con menos de {{k}} jugadores por grupo",
     "partnerAll": "Todo lo de Insights",
     "partnerSamples": "Programas de muestras con encordadores asociados",
     "partnerTracking": "Seguimiento de muestra a recompra",
@@ -199,6 +199,36 @@
     "extraSamplesTitle": "Programas de muestras",
     "extraSamplesBody": "La marca paga la instalación; el encordador se queda con el {{share}} %.",
     "faq": "Preguntas",
+    "faqItems": {
+      "aiPick": {
+        "q": "¿Puedo pagar para ser la recomendación de la IA?",
+        "a": "No. La recomendación se genera antes de mirar ningún dato comercial y se guarda antes incluso de pedir el espacio patrocinado. Ningún plan, presupuesto ni acuerdo la cambia."
+      },
+      "rank": {
+        "q": "¿Los talleres con Shop Pro salen más arriba en el directorio?",
+        "a": "No. El directorio se ordena sin tener en cuenta el plan. Shop Pro compra herramientas (reservas ilimitadas, historial, datos), no posición. Los talleres Pro llevan la insignia «Taller verificado», pero nunca cambia el orden."
+      },
+      "sponsored": {
+        "q": "¿Cuándo aparece un anuncio patrocinado?",
+        "a": "Solo cuando el cordaje pasa las mismas comprobaciones de idoneidad y seguridad que el ajuste del propio jugador y obtiene 70 o más sobre 100 para ese jugador. Como máximo uno por ajuste, siempre después de la recomendación y sus alternativas, siempre con la etiqueta «Patrocinado». Los jugadores que pagan nunca ven ninguno."
+      },
+      "data": {
+        "q": "¿Qué datos ven las marcas?",
+        "a": "Solo datos agregados. Los informes se basan en identificadores con hash y nunca muestran un grupo de menos de {{k}} jugadores distintos. Nunca vendemos datos personales ni entregamos listas de jugadores."
+      },
+      "samples": {
+        "q": "¿Cómo funcionan los programas de muestras?",
+        "a": "Una marca financia varios encordados gratis con su cordaje en talleres asociados. Los jugadores piden uno desde la página del taller; la marca paga la instalación y el encordador se queda con el {{share}} %. Cada muestra se indica como financiada por la marca, y las valoraciones de quienes la recibieron se marcan como tales."
+      },
+      "app": {
+        "q": "¿Mis clientes tienen que descargar una app?",
+        "a": "No. 10IS funciona en cualquier navegador del móvil, y los jugadores pueden añadirlo a su pantalla de inicio con un toque. Tu página de reservas es un enlace normal que puedes compartir por mensaje, en Instagram o en tu perfil de Google, y aparece en los buscadores."
+      },
+      "contract": {
+        "q": "¿Hay que firmar un contrato?",
+        "a": "No. Los planes de pago son mensuales y se cancelan cuando quieras desde tu panel. Los presupuestos patrocinados tienen un límite mensual que pones tú, y solo pagas por clics en anuncios que de verdad mostramos."
+      }
+    },
     "finalTitle": "Abre un taller gratis o configura la página de tu marca.",
     "retailerOther": "¿Eres una tienda u otra cosa?"
   },
