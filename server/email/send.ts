@@ -1,7 +1,7 @@
 import { emailConfig } from "./config";
 
 /**
- * One way out for every email: Resend, from contact@hevini.com, replies to contact@hevini.com.
+ * One way out for every email: Resend, from hello@10is.app, replies to hello@10is.app.
  *
  * Without RESEND_API_KEY nothing is sent; callers log what they would have sent instead.
  */

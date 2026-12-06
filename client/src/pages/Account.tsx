@@ -267,7 +267,7 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           description={`Sent to ${profile.email}. One email per set of strings — never spam.`}
         />
       </Section>
-      <Section title="Tips and weekly string check" description="From contact@hevini.com. Every email has a one-tap unsubscribe at the bottom.">
+      <Section title="Tips and weekly string check" description="From hello@10is.app. Every email has a one-tap unsubscribe at the bottom.">
         <Switch
           checked={!!(profile as WithNews).emailMarketing}
           onCheckedChange={(v) => news.mutate(v)}

@@ -1,5 +1,5 @@
-/** Public contact address already shown across the v1 site (privacy, terms, about). */
-export const SUPPORT_EMAIL = "contact@hevini.com";
+/** Public contact address for customers: the 10is.app inbox that also sends every 10IS email. */
+export const SUPPORT_EMAIL = "hello@10is.app";
 /** The company that builds and runs 10IS. */
 export const COMPANY_NAME = "Hevini Sporting";
 /**

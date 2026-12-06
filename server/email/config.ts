@@ -1,15 +1,15 @@
 /**
- * Every email 10IS sends comes from one place: contact@hevini.com, with replies going back to it.
+ * Every email 10IS sends comes from one place: hello@10is.app, with replies going back to it.
  * Settings live here so the sender, the schedule and the copy never disagree.
  */
 
-export const SENDER_ADDRESS = "contact@hevini.com";
+export const SENDER_ADDRESS = "hello@10is.app";
 export const SENDER_NAME = "10IS by Hevini";
 
 const env = (k: string) => process.env[k]?.trim() || undefined;
 
 export const emailConfig = {
-  /** "10IS by Hevini <contact@hevini.com>". EMAIL_FROM only exists to rename the sender, not to change the address. */
+  /** "10IS by Hevini <hello@10is.app>". EMAIL_FROM only exists to rename the sender, not to change the address. */
   get from() {
     return env("EMAIL_FROM") ?? `${SENDER_NAME} <${SENDER_ADDRESS}>`;
   },
