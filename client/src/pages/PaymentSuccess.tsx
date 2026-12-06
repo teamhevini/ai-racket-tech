@@ -7,8 +7,10 @@ import { api } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
 import { PLANS } from "@shared/tiers";
+import type { PerkView } from "@shared/perk";
+import { HeviniCard } from "@/components/HeviniCard";
 
-type State = { status: "loading" } | { status: "ok"; tier: "pro" | "club" } | { status: "error"; message: string };
+type State = { status: "loading" } | { status: "ok"; tier: "pro" | "club"; perk: PerkView | null } | { status: "error"; message: string };
 
 export default function PaymentSuccess() {
   const search = useSearch();
@@ -21,10 +23,10 @@ export default function PaymentSuccess() {
     ran.current = true;
     const sessionId = new URLSearchParams(search).get("session_id");
     if (!sessionId) return setState({ status: "error", message: "We couldn't find your payment details." });
-    api<{ tier: "pro" | "club"; user: Me }>("POST", "/api/checkout/verify", { session_id: sessionId })
+    api<{ tier: "pro" | "club"; user: Me; perk: PerkView | null }>("POST", "/api/checkout/verify", { session_id: sessionId })
       .then(async (res) => {
         await refreshMe(res.user);
-        setState({ status: "ok", tier: res.tier });
+        setState({ status: "ok", tier: res.tier, perk: res.perk });
       })
       .catch((err) => setState({ status: "error", message: err instanceof Error ? err.message : "Verification failed." }));
   }, [search, refreshMe]);
@@ -60,6 +62,7 @@ export default function PaymentSuccess() {
           </motion.div>
           <p className="eyebrow mt-8">Game, set, upgraded</p>
           <h1 className="display mt-2 text-5xl">Welcome to {PLANS[state.tier].name}</h1>
+          {state.perk && <HeviniCard perk={state.perk} className="mt-8 w-full text-left" />}
           <ul className="mt-6 space-y-2 text-left text-sm">
             {PLANS[state.tier].features.map((f) => (
               <li key={f} className="flex gap-2"><Check className="mt-0.5 size-4 text-grass" />{f}</li>
@@ -68,6 +71,11 @@ export default function PaymentSuccess() {
           <Button asChild size="lg" className="mt-10 w-full">
             <Link href="/bag">Open my bag</Link>
           </Button>
+          {state.perk && state.perk.state !== "live" && (
+            <Link href="/account?tab=plan" className="mt-4 text-sm text-muted underline underline-offset-2">
+              Your Hevini code will also be in Account, under Plan &amp; billing
+            </Link>
+          )}
         </>
       )}
     </div>

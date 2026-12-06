@@ -23,6 +23,7 @@ import { recordActivity } from "../activity";
 import { recordEmailEvent } from "../email";
 import { getStripe } from "./billing";
 import { kickEmailProgram } from "../email/program";
+import { perkView } from "../perk";
 
 export const accountRouter = Router();
 
@@ -176,6 +177,7 @@ accountRouter.get(
       emailMarketing: u.emailMarketing && !u.unsubscribedAt,
       hasSubscription: !!u.stripeSubscriptionId,
       hasPassword: !!u.passwordHash,
+      perk: await perkView(u),
     });
   }),
 );

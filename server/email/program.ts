@@ -1,10 +1,21 @@
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { db } from "../db";
 import { discountCodes, savedStringers, shops, users, type DiscountCode, type User } from "@shared/schema";
+import { PLANS } from "@shared/tiers";
 import { log } from "../log";
 import { emailConfig, isDeliverable } from "./config";
 import { people, playerFacts, racketHealth, shopWeek, type Audience, type Person, type RacketHealth } from "./context";
 import { codeFor, shopLink, shopifyConfigured, syncCodes, type CodeStore } from "./discount";
+import { syncMemberPerks } from "../perk";
+import { getStripe } from "../routes/billing";
+
+function stripeOrNull() {
+  try {
+    return getStripe();
+  } catch {
+    return null;
+  }
+}
 import { ledgerFor, recentlyMailed, recordSkip, retryable, sendOnce } from "./ledger";
 import { pause, type Sender } from "./send";
 import { listUnsubscribeHeaders, mailer, recordEmailEvent, unsubscribeUrl } from "../email";
@@ -151,15 +162,29 @@ function common(user: User, list: "marketing" | "reminders") {
   };
 }
 
-async function renderWelcome(step: WelcomeStep, person: Person, code: DiscountCode | null, now: Date): Promise<{ email: T.Rendered } | { skip: string }> {
+/** Is hevini.com taking 10IS codes? (Then it's fair to tell free members what Pro gets them there.) */
+function heviniOpen(store: CodeStore | null | undefined) {
+  return store === undefined ? shopifyConfigured("member") : !!store?.has("member");
+}
+
+/** Someone's live hevini.com codes, as email links. Only free members hear what Pro gets them. */
+function heviniFor(codes: DiscountCode[], user: User, campaign: string, open: boolean): T.HeviniData {
+  const mine = codes.filter((c) => c.userId === user.id && c.status === "live");
+  const welcome = mine.find((c) => c.kind === "welcome");
+  const member = mine.find((c) => c.kind === "member");
+  return {
+    code: welcome ? { code: welcome.code, href: shopLink(welcome.code, campaign) } : null,
+    member: member ? { code: member.code, href: shopLink(member.code, campaign.replace("welcome", "member")) } : null,
+    heviniOpen: open && user.tier === "free",
+  };
+}
+
+async function renderWelcome(step: WelcomeStep, person: Person, hevini: T.HeviniData, now: Date): Promise<{ email: T.Rendered } | { skip: string }> {
   const { user, shop } = person;
   const data = {
     ...common(user, "marketing"),
     joined: fmt(user.createdAt ?? new Date(), { day: "numeric", month: "long" }),
-    code:
-      code && code.status === "live"
-        ? { code: code.code, percent: emailConfig.discountPercent, href: shopLink(code.code, step.id.endsWith("welcome") ? "10is-welcome" : "10is-welcome-reminder") }
-        : null,
+    ...hevini,
   };
   const shopInfo = shop ? { name: shop.name, slug: shop.slug } : null;
   switch (step.id) {
@@ -231,25 +256,24 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
   result.candidates = due.length;
   if (!due.length) return result;
 
-  // Every new member gets their own hevini.com code; push new ones to the store before emailing them.
-  const codes = new Map<number, DiscountCode>();
+  // Every new sign-up gets their own one-time hevini.com code; push new ones to the store before emailing them.
   for (const { person, step } of due) {
     if (step.day === 0) await codeFor(person.user.id, person.audience as "player" | "stringer", o.now);
   }
   await syncCodes({ store: o.store, now: o.now, waitMs: o.codeWaitMs });
   const rows = await db.select().from(discountCodes).where(inArray(discountCodes.userId, ids));
-  for (const r of rows) codes.set(r.userId!, r);
-  const storeOn = o.store === undefined ? shopifyConfigured() : !!o.store;
+  const storeOn = o.store === undefined ? shopifyConfigured("welcome") : !!o.store?.has("welcome");
+  const open = heviniOpen(o.store);
 
   for (const { person, step } of due) {
     const user = person.user;
-    const code = codes.get(user.id) ?? null;
+    const code = rows.find((r) => r.userId === user.id && r.kind === "welcome") ?? null;
     if (step.day === 0 && storeOn && code?.status !== "live" && o.now.getTime() - user.createdAt!.getTime() < CODE_WAIT) {
       result.waitingForCode++;
       continue;
     }
     const meta = { userId: user.id, kind: "welcome", template: step.id, dedupeKey: welcomeKey(user.id, step.id), now: o.now };
-    const out = await renderWelcome(step, person, code, o.now);
+    const out = await renderWelcome(step, person, heviniFor(rows, user, step.id.endsWith("welcome") ? "10is-welcome" : "10is-welcome-reminder", open), o.now);
     if ("skip" in out) {
       if (o.send) await recordSkip({ ...meta, reason: out.skip });
       result.skipped++;
@@ -303,9 +327,14 @@ async function favouriteStringer(userId: number) {
 }
 
 /** Build this week's email for one person, or say why there's nothing worth sending. */
-export async function buildWeekly(person: Person, now: Date, slot: { key: string; tag: string }): Promise<{ email: T.Rendered } | { skip: string }> {
+export async function buildWeekly(
+  person: Person,
+  now: Date,
+  slot: { key: string; tag: string },
+  hevini: Pick<T.HeviniData, "member" | "heviniOpen"> = { member: null, heviniOpen: false },
+): Promise<{ email: T.Rendered } | { skip: string }> {
   const { user, shop } = person;
-  const base = { ...common(user, "marketing"), tag: slot.tag, weekKey: slot.key };
+  const base = { ...common(user, "marketing"), tag: slot.tag, weekKey: slot.key, ...hevini };
   const rackets = await racketHealth(user.id, now);
   const due = rackets.filter(worthMentioning).sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
 
@@ -347,6 +376,11 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
     ledger.filter((r) => r.dedupeKey.endsWith(`/${slot.key}`) && !retryable(r, o.now)).map((r) => r.userId),
   );
   const mailedRecently = await recentlyMailed(ids, new Date(o.now.getTime() - SPACING));
+  const memberCodes = await db
+    .select()
+    .from(discountCodes)
+    .where(and(inArray(discountCodes.userId, ids), eq(discountCodes.kind, "member"), eq(discountCodes.status, "live")));
+  const open = heviniOpen(o.store);
 
   for (const person of list) {
     const user = person.user;
@@ -358,7 +392,8 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
       result.skipped++;
       continue;
     }
-    const out = await buildWeekly(person, o.now, slot);
+    const { member, heviniOpen: upsell } = heviniFor(memberCodes, user, "10is-weekly", open);
+    const out = await buildWeekly(person, o.now, slot, { member, heviniOpen: upsell });
     if ("skip" in out) {
       if (o.send) await recordSkip({ ...meta, reason: out.skip });
       result.skipped++;
@@ -387,6 +422,62 @@ export async function runWeeklyEmail(opts: RunOpts = {}) {
   return result;
 }
 
+// ─── Member code emails ─────────────────────────────────────────────────────
+
+const perkKey = (userId: number, code: string) => `perk/${userId}/${code}`;
+
+/**
+ * Tell a member when their Hevini member code starts working: right after upgrading, when a
+ * monthly plan unlocks it, when hevini.com switches codes on, or when a yearly code is replaced.
+ * Part of what they paid for, so it goes out even if they've unsubscribed from marketing.
+ */
+export async function runMemberCodeEmails(opts: RunOpts = {}) {
+  const o = resolve(opts);
+  const result = { sent: 0, failed: 0, dryRun: !o.send };
+  const fresh = await db
+    .select({ code: discountCodes, user: users })
+    .from(discountCodes)
+    .innerJoin(users, eq(users.id, discountCodes.userId))
+    .where(and(eq(discountCodes.kind, "member"), eq(discountCodes.status, "live"), gte(discountCodes.liveAt, new Date(o.now.getTime() - 3 * DAY))));
+  const list = fresh.filter((r) => o.deliverable(r.user.email) && (r.user.tier === "pro" || r.user.tier === "club"));
+  if (!list.length) return result;
+  const ledger = await ledgerFor(list.map((r) => r.user.id), ["perk"]);
+  const done = new Set(ledger.filter((r) => !retryable(r, o.now)).map((r) => r.dedupeKey));
+  const earlier = await db
+    .select({ userId: discountCodes.userId })
+    .from(discountCodes)
+    .where(and(eq(discountCodes.kind, "member"), inArray(discountCodes.status, ["revoking", "revoked"]), inArray(discountCodes.userId, list.map((r) => r.user.id))));
+  for (const { code, user } of list) {
+    const key = perkKey(user.id, code.code);
+    if (done.has(key)) continue;
+    // A replacement made while the old code was still live is a yearly renewal; anything else is a (re)start.
+    const renewal = earlier.some((e) => e.userId === user.id) && !!user.paidSince && user.paidSince.getTime() < code.createdAt.getTime() - 300 * DAY;
+    const email = T.memberCodeEmail({
+      firstName: user.firstName?.trim() || null,
+      appUrl: emailConfig.appUrl,
+      postalAddress: emailConfig.postalAddress,
+      plan: PLANS[user.tier as "pro" | "club"].name,
+      member: { code: code.code, href: shopLink(code.code, "10is-member-code") },
+      renewal,
+    });
+    if (!o.send) {
+      log(`would send member-code to user ${user.id} (RESEND_API_KEY not set)`, "email");
+      continue;
+    }
+    const status = await sendOnce(o.send, { userId: user.id, kind: "perk", template: "member-code", dedupeKey: key, now: o.now }, {
+      to: user.email,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      tags: [{ name: "category", value: "member-code" }],
+    });
+    if (status === "sent") result.sent++;
+    if (status === "failed") result.failed++;
+    await pause(o.pauseMs);
+  }
+  return result;
+}
+
 // ─── Schedule ───────────────────────────────────────────────────────────────
 
 let running: Promise<unknown> | null = null;
@@ -402,16 +493,23 @@ export function runEmailProgram(opts: RunOpts = {}) {
 }
 
 async function runAll(opts: RunOpts) {
-  // A switch to pause the welcome series and weekly email without touching reminders or booking emails.
-  if (process.env.EMAIL_PROGRAM_PAUSED === "1") return { paused: true as const };
+  // Member codes follow plans whatever the email switches say: a cancelled plan's code must stop working.
+  // A problem here (Shopify down, a database hiccup) must never stop the welcome and weekly emails.
+  const perks = await syncMemberPerks({ now: opts.now, store: opts.store, waitMs: opts.codeWaitMs, stripe: opts.store === undefined ? stripeOrNull() : null }).catch(
+    (err) => (console.error("[perk] member code sync failed:", err), { failed: true as const }),
+  );
+  // The member-code email is part of a paid plan (a service email), so it isn't held for the marketing switches below.
+  const memberCodes = await runMemberCodeEmails(opts).catch((err) => (console.error("[perk] member code emails failed:", err), { failed: true as const }));
+  // A switch to pause the welcome series and weekly email without touching reminders, booking or member-code emails.
+  if (process.env.EMAIL_PROGRAM_PAUSED === "1") return { paused: true as const, perks, memberCodes };
   // US law (CAN-SPAM) needs a postal address in every marketing email. No address, no marketing email.
   if (!emailConfig.postalAddress) {
     log("welcome and weekly emails paused: set COMPANY_POSTAL_ADDRESS", "email");
-    return { paused: true as const, reason: "COMPANY_POSTAL_ADDRESS not set" };
+    return { paused: true as const, reason: "COMPANY_POSTAL_ADDRESS not set", perks, memberCodes };
   }
   const welcome = await runWelcomeSeries(opts);
   const weekly = await runWeeklyEmail(opts);
-  return { welcome, weekly };
+  return { perks, memberCodes, welcome, weekly };
 }
 
 const TICK = 5 * 60_000;

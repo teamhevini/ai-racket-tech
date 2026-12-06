@@ -77,6 +77,24 @@ export default function HowWeRank() {
           boost. The “Verified shop” badge marks shops on Shop Pro; it's a badge, not a boost, and never changes the order.
         </p>
 
+        <h2>Hevini, the company that makes 10IS</h2>
+        <p>
+          10IS is built by Hevini Sporting, which also sells tennis clothing and rackets at hevini.com. Pro and Club members get a Hevini
+          member discount, and new members a one-time welcome code. Those are perks of joining 10IS. They never reach your recommendations:
+        </p>
+        <ul>
+          <li>Your string pick never favours Hevini. The technician doesn't know who sells what.</li>
+          <li>
+            If Hevini lists a string in “Where to buy”, it's labelled <strong>“Our own shop”</strong> and sorted by stock and price like every
+            other retailer. No boost, no hiding.
+          </li>
+          <li>Hevini can't buy the sponsored slot, and being a member never changes what you're recommended.</li>
+          <li>
+            In the racket catalogue, Hevini frames carry an <strong>“Our own brand”</strong> label. The catalogue is for browsing; the
+            technician's string advice is the same whichever frame you play.
+          </li>
+        </ul>
+
         <h2>Reviews and ratings</h2>
         <p>
           Only players with a verified 10IS booking can rate a shop, and only once the racket is ready. String ratings come from those same

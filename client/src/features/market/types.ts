@@ -70,6 +70,8 @@ export interface Offer {
   priceCents: number;
   inStock: boolean;
   retailer: string;
+  /** Hevini Sporting's own shop (10IS's parent company). Labelled, never re-ordered. */
+  ownShop?: boolean;
 }
 
 export interface StringDetailResponse extends CatalogString {

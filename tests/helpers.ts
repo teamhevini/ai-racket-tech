@@ -63,3 +63,41 @@ export async function makeBrand(
 }
 
 export { request, storage };
+
+/**
+ * A pretend hevini.com Shopify store. Codes go live as soon as they're added (unless `live: false`)
+ * and stop working as soon as they're removed. `kinds` limits which discounts exist in the store.
+ */
+export function fakeStore(opts: { live?: boolean; kinds?: Array<"welcome" | "member"> } = {}) {
+  const added = new Set<string>();
+  const ids = new Map<string, string>();
+  const removed = new Set<string>();
+  let n = 0;
+  const store = {
+    added,
+    removed,
+    has(kind: "welcome" | "member") {
+      return (opts.kinds ?? ["welcome", "member"]).includes(kind);
+    },
+    async add(_kind: "welcome" | "member", codes: string[]) {
+      codes.forEach((c) => {
+        added.add(c);
+        removed.delete(c);
+        ids.set(c, `gid://shopify/DiscountRedeemCode/${++n}`);
+      });
+      return `gid://shopify/DiscountRedeemCodeBulkCreation/${n}`;
+    },
+    async check(_kind: "welcome" | "member", code: string) {
+      const live = opts.live !== false && added.has(code);
+      return { live, id: live ? ids.get(code) ?? null : null };
+    },
+    async remove(_kind: "welcome" | "member", gone: string[]) {
+      for (const [code, id] of ids) if (gone.includes(id)) (added.delete(code), removed.add(code));
+    },
+    /** Does this code work at checkout right now? */
+    works(code: string) {
+      return opts.live !== false && added.has(code);
+    },
+  };
+  return store;
+}

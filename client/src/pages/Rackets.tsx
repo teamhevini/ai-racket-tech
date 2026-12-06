@@ -277,7 +277,7 @@ function RacketCard({ racket: r, onOpen }: { racket: CatalogRacket; onOpen?: () 
             <h3 className="mt-1 text-lg font-semibold leading-snug">{r.model}</h3>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
-            {featured && <Badge tone="brand">Featured</Badge>}
+            {r.brand === "Hevini" ? <Badge tone="brand">Our own brand</Badge> : featured && <Badge tone="brand">Featured</Badge>}
             {r.level && <Badge tone={LEVEL_TONE[r.level] ?? "neutral"} className="capitalize">{r.level}</Badge>}
           </div>
         </div>

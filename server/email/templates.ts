@@ -1,6 +1,7 @@
 import * as L from "./layout";
 import type { RacketHealth, PlayerFacts, ShopWeek } from "./context";
 import { emailConfig } from "./config";
+import { HEVINI_PERK, MEMBER_PERK_LINE } from "@shared/perk";
 
 /**
  * Every 10IS email's words, in one file, so the voice stays the same:
@@ -68,9 +69,9 @@ class Doc {
     this.text.push(`${label ? `${label} ` : ""}${t}`, "");
     return this;
   }
-  discount(code: string, percent: number, href: string, lead: string) {
-    this.html.push(L.discountBlock({ code, percent, href, lead }));
-    this.text.push(`HEVINI.COM: ${percent}% OFF YOUR FIRST ORDER`, lead, `Your code: ${code}`, `Shop with it applied: ${href}`, "");
+  discount(o: { eyebrow: string; title: string; code: string; href: string; lead: string; fine: string }) {
+    this.html.push(L.discountBlock(o));
+    this.text.push(`${o.eyebrow.toUpperCase()}: ${o.title.toUpperCase()}`, o.lead, `Your code: ${o.code}`, `Shop with it applied: ${o.href}`, o.fine, "");
     return this;
   }
   rackets(rows: RacketHealth[]) {
@@ -123,9 +124,71 @@ const hi = (name: string | null) => (name ? `Hi ${name},` : "Hi,");
 const WELCOME_REASON = (joined: string) => `You're getting this because you joined 10IS on ${joined} and asked for tips. It's one of four short welcome emails.`;
 const WELCOME_UNSUB = "Unsubscribe";
 
-export interface WelcomeData extends Common {
+export interface CodeLink {
+  code: string;
+  href: string;
+}
+
+/** What someone has at hevini.com. Emails only mention Hevini once the shop takes our codes. */
+export interface HeviniData {
+  /** Their one-time welcome code, when it works at checkout. */
+  code: CodeLink | null;
+  /** Their member code, when they're a Pro or Club member and it works at checkout. */
+  member: CodeLink | null;
+  /** hevini.com takes 10IS codes and this person is on the free plan, so tell them what Pro gets them there. */
+  heviniOpen: boolean;
+}
+
+export interface WelcomeData extends Common, HeviniData {
   joined: string;
-  code: { code: string; percent: number; href: string } | null;
+}
+
+const M = HEVINI_PERK.member;
+const W = HEVINI_PERK.welcome;
+export const MEMBER_FINE = `Every order of $${M.minOrder} or more, for as long as you're a member. It's yours alone: one code per member, and it stops working if your plan ends.`;
+
+/** The member code block. */
+function memberBlock(doc: Doc, member: CodeLink, lead: string) {
+  return doc.discount({ eyebrow: "hevini.com · member price", title: `$${M.amount} off every order of $${M.minOrder}+`, code: member.code, href: member.href, lead, fine: MEMBER_FINE });
+}
+
+/** The day-0 Hevini block: the member code for members; for everyone else, the welcome code plus what Pro gets them. */
+function heviniWelcome(doc: Doc, d: HeviniData & { appUrl: string }, who: "player" | "stringer") {
+  const us = who === "player" ? "We're Hevini, the team behind 10IS. We also make tennis clothing and sell rackets at hevini.com." : "We're Hevini, the team behind 10IS. Rackets and court clothing at hevini.com.";
+  if (d.member) return memberBlock(doc, d.member, `${us} Your membership comes with member pricing there. Here's your code:`);
+  if (d.code) {
+    doc.discount({
+      eyebrow: "hevini.com · just for you",
+      title: `$${W.amount} off your first order`,
+      code: d.code.code,
+      href: d.code.href,
+      lead: `${us} Here's a code that's yours alone:`,
+      fine: `One use, on an order of $${W.minOrder} or more. The button applies it for you.`,
+    });
+  }
+  if (d.heviniOpen) memberUpsell(doc, d.appUrl);
+  return doc;
+}
+
+/** One line telling a free member what Pro gets them at Hevini. */
+function memberUpsell(doc: Doc, appUrl: string) {
+  return doc.pLink(`Pro and Club members get ${MEMBER_PERK_LINE}. `, `${appUrl}/pricing`, "See Pro", ".");
+}
+
+/** The last welcome email's reminder of the code they have. */
+function heviniReminder(doc: Doc, d: HeviniData & { appUrl: string }) {
+  if (d.member) return doc.divider().pLink(`Your member code ${d.member.code} takes $${M.amount} off every order of $${M.minOrder}+ at `, d.member.href, "hevini.com", ".");
+  if (d.code) {
+    doc.divider().pLink(`Still got your Hevini code? ${d.code.code} takes $${W.amount} off a first order of $${W.minOrder}+ at `, d.code.href, "hevini.com", ".");
+    if (d.heviniOpen) memberUpsell(doc, d.appUrl);
+  }
+  return doc;
+}
+
+function welcomePreheader(d: HeviniData, base: string) {
+  if (d.member) return `${base}, plus your Hevini member code: $${M.amount} off every order of $${M.minOrder}+.`;
+  if (d.code) return `${base}, plus $${W.amount} off your first hevini.com order with your own code.`;
+  return `${base}.`;
 }
 
 // ─── Welcome series: players ────────────────────────────────────────────────
@@ -144,19 +207,10 @@ export function playerWelcome(d: WelcomeData): Rendered {
       { title: "Turn on reminders", body: "One email per set of strings, when they're past their best. Never spam." },
     ])
     .button(`${d.appUrl}/bag`, "Add my racket");
-  if (d.code) {
-    doc.discount(
-      d.code.code,
-      d.code.percent,
-      d.code.href,
-      "We're Hevini, the team behind 10IS. We also make tennis clothing and sell rackets at hevini.com. Here's a code that's yours alone:",
-    );
-  }
+  heviniWelcome(doc, d, "player");
   return doc.signoff().render(d, {
     subject: d.firstName ? `Welcome to 10IS, ${d.firstName}` : "Welcome to 10IS",
-    preheader: d.code
-      ? `Set up your bag in two minutes, plus ${d.code.percent}% off at hevini.com with your own code.`
-      : "Set up your bag in two minutes and we'll tell you when your strings are done.",
+    preheader: d.code || d.member ? welcomePreheader(d, "Set up your bag in two minutes") : "Set up your bag in two minutes and we'll tell you when your strings are done.",
     tag: "Welcome",
     reason: WELCOME_REASON(d.joined),
     unsubscribeLabel: WELCOME_UNSUB,
@@ -219,9 +273,7 @@ export function playerStringer(d: WelcomeData & { facts: PlayerFacts }): Rendere
     )
     .p("Stringer not on 10IS yet? Send them an invite from the app. It's free for shops, and they'll thank you for it.")
     .button(`${d.appUrl}/stringers`, d.facts.hasStringer ? "Book a restring" : "Find my stringer");
-  if (d.code) {
-    doc.divider().pLink(`Still got your Hevini code? ${d.code.code} takes ${d.code.percent}% off your first order at `, d.code.href, "hevini.com", ".");
-  }
+  heviniReminder(doc, d);
   return doc.signoff("That's the welcome done. See you on court,").render(d, {
     subject: d.facts.hasStringer ? "Book your next restring in two taps" : "Your stringer, two taps away",
     preheader: "Save your stringer once and booking the next restring takes seconds.",
@@ -251,19 +303,10 @@ export function stringerWelcome(d: StringerWelcomeData): Rendered {
       { title: "Log your walk-ins", body: "Customers get a link to add their racket to 10IS, then come back to you when it's due." },
     ])
     .button(d.shop ? `${d.appUrl}/shop` : `${d.appUrl}/shop/new`, d.shop ? "Open my shop" : "Set up my shop");
-  if (d.code) {
-    doc.discount(
-      d.code.code,
-      d.code.percent,
-      d.code.href,
-      "We're Hevini, the team behind 10IS. Rackets and court clothing at hevini.com. Here's a code that's yours alone:",
-    );
-  }
+  heviniWelcome(doc, d, "stringer");
   return doc.signoff("Here's to a full queue,").render(d, {
     subject: d.firstName ? `Welcome to 10IS, ${d.firstName}. Let's fill your queue` : "Welcome to 10IS. Let's fill your queue",
-    preheader: d.code
-      ? `Your shop page, booking link and walk-ins, plus ${d.code.percent}% off at hevini.com.`
-      : "Your shop page, booking link and walk-ins, in three steps.",
+    preheader: d.code || d.member ? welcomePreheader(d, "Your shop page, booking link and walk-ins") : "Your shop page, booking link and walk-ins, in three steps.",
     tag: "Welcome",
     reason: WELCOME_REASON(d.joined),
     unsubscribeLabel: WELCOME_UNSUB,
@@ -343,9 +386,7 @@ export function stringerOwnBag(d: StringerWelcomeData & { facts: PlayerFacts }):
       { title: "Turn on reminder emails", body: "One per set of strings.", done: d.facts.remindersOn },
     ])
     .button(`${d.appUrl}/bag`, "Open my bag");
-  if (d.code) {
-    doc.divider().pLink(`Your Hevini code ${d.code.code} still takes ${d.code.percent}% off your first order at `, d.code.href, "hevini.com", ".");
-  }
+  heviniReminder(doc, d);
   return doc.signoff("That's the welcome done. Here's to a full queue,").render(d, {
     subject: "You string everyone else's. Who strings yours?",
     preheader: "Put your own rackets on the same reminder clock your customers get.",
@@ -380,7 +421,17 @@ const WEEKLY_REASON = () =>
   `You're getting this because you asked for 10IS tips and the weekly string check. It comes on ${DAYS[emailConfig.weeklyDay]}, and only when there's something worth saying.`;
 const WEEKLY_UNSUB = "Unsubscribe";
 
-export interface PlayerWeeklyData extends Common {
+/** The weekly email's Hevini line: the member's code, or what Pro gets a free member. */
+function heviniWeekly(doc: Doc, d: Pick<HeviniData, "member" | "heviniOpen"> & { appUrl: string }) {
+  if (d.member) {
+    doc.pLink(`Your member price at Hevini: ${d.member.code} takes $${M.amount} off every order of $${M.minOrder}+. `, d.member.href, "Shop hevini.com", ".");
+  } else if (d.heviniOpen) {
+    doc.p(`Pro members get ${MEMBER_PERK_LINE}.`, { muted: true, small: true });
+  }
+  return doc;
+}
+
+export interface PlayerWeeklyData extends Common, Pick<HeviniData, "member" | "heviniOpen"> {
   tag: string;
   weekKey: string;
   rackets: RacketHealth[];
@@ -414,6 +465,7 @@ export function playerWeekly(d: PlayerWeeklyData): Rendered {
     .button(book.href, book.label)
     .note(tipFor(d.weekKey), "grass", "Tip of the week:")
     .pLink("Strung it already? ", `${d.appUrl}/bag`, "Log it in 10IS", " and the clock starts again.");
+  heviniWeekly(doc, d);
   return doc.signoff().render(d, {
     subject: dueSubject(d.due),
     preheader: `${d.rackets.map((r) => `${r.name}: ${r.label}`).join(" · ")}`,
@@ -423,7 +475,7 @@ export function playerWeekly(d: PlayerWeeklyData): Rendered {
   });
 }
 
-export interface StringerWeeklyData extends Common {
+export interface StringerWeeklyData extends Common, Pick<HeviniData, "member" | "heviniOpen"> {
   tag: string;
   weekKey: string;
   shop: { name: string; slug: string; plan: string };
@@ -464,6 +516,7 @@ export function stringerWeekly(d: StringerWeeklyData): Rendered {
   if (d.own.due.length) {
     doc.h2("Your own rackets").rackets(d.own.rackets);
   }
+  heviniWeekly(doc, d);
   if (w.walkIns === 0) {
     doc.p("Tip: log walk-ins with the customer's email. When the job's ready they get a link to add the racket to 10IS, and their reminder brings them back to you.", {
       muted: true,
@@ -484,6 +537,40 @@ export function stringerWeekly(d: StringerWeeklyData): Rendered {
     tag: d.tag,
     reason: WEEKLY_REASON(),
     unsubscribeLabel: WEEKLY_UNSUB,
+  });
+}
+
+// ─── Member code (transactional: part of a paid plan) ───────────────────────
+
+export interface MemberCodeData extends Common {
+  plan: string;
+  member: CodeLink;
+  /** A yearly replacement for a code they already had. */
+  renewal: boolean;
+}
+
+export function memberCodeEmail(d: MemberCodeData): Rendered {
+  const doc = new Doc()
+    .eyebrow(`10IS ${d.plan} · Hevini member price`, L.C.red)
+    .headline(d.renewal ? "Your new Hevini member code." : "Member pricing at Hevini, switched on.")
+    .p(
+      d.renewal
+        ? `${hi(d.firstName)} member codes are refreshed once a year, so here's your new one. The old code has stopped working.`
+        : `${hi(d.firstName)} thanks for being a 10IS ${d.plan} member. It comes with member pricing at hevini.com, Hevini's own shop for tennis clothing and rackets.`,
+    );
+  memberBlock(doc, d.member, "Tennis clothing and rackets at hevini.com. Tap the button and the code is applied at checkout.");
+  doc
+    .steps([
+      { title: "Every order, not just the first", body: `Use it on any order of $${M.minOrder} or more. Up to ${M.usesPerCode} orders a year.` },
+      { title: "Only while you're a member", body: "If your plan ends, the code stops working. Come back and you get a new one." },
+      { title: "Always in your account", body: "Account → Plan & billing shows your code and whether it's active." },
+    ])
+    .button(`${d.appUrl}/account?tab=plan`, "See it in my account", { outline: true })
+    .p("One promise: Hevini never gets special treatment inside 10IS. Your string pick and the where-to-buy list never favour Hevini, and if Hevini ever appears there it says “our own shop”.", { muted: true, small: true });
+  return doc.signoff().render(d, {
+    subject: d.renewal ? "Your new Hevini member code" : `Your Hevini member code: $${M.amount} off every order of $${M.minOrder}+`,
+    preheader: `${d.member.code}: $${M.amount} off every hevini.com order of $${M.minOrder}+, for as long as you're a member.`,
+    reason: `You're getting this because your 10IS ${d.plan} plan includes Hevini member pricing.`,
   });
 }
 

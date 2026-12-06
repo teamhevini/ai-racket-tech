@@ -19,6 +19,7 @@ import { formatDate, formatMonth } from "@/lib/format";
 import { PLANS, FREE_RACKET_LIMIT } from "@shared/tiers";
 import { SUPPORT_EMAIL } from "@shared/contact";
 import { PasswordInput } from "./Login";
+import { HeviniCard } from "@/components/HeviniCard";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -200,6 +201,8 @@ function PlanTab({ profile }: { profile: Profile }) {
         </div>
       </Card>
 
+      <HeviniCard perk={profile.perk} />
+
       {tier === "club" && profile.hasSubscription && (
         <Section title="Cancel Club" description="You'll keep Club features until the end of the period you've paid for.">
           {cancelAt ? (
@@ -218,7 +221,7 @@ function PlanTab({ profile }: { profile: Profile }) {
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
         title="Cancel Club?"
-        body="Your subscription won't renew. Live AI chat ends when the current period does; your rackets, history and reminders stay."
+        body="Your subscription won't renew. Live AI chat and your Hevini member code end when the current period does; your rackets, history and reminders stay."
         confirmLabel="Cancel subscription"
         loading={cancel.isPending}
         onConfirm={() => cancel.mutate()}

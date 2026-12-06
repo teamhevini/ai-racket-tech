@@ -122,8 +122,9 @@ export default function Privacy() {
             (such as which rackets are due) are shared. Every marketing email has a one-tap unsubscribe.
           </li>
           <li>
-            <strong>Shopify</strong> — runs hevini.com. Your personal welcome code is added to the hevini.com store so it works at
-            checkout. Only the code itself is shared, not your name or email; if you use it, Hevini can see that the order came via
+            <strong>Shopify</strong> — runs hevini.com. Your personal codes (a one-time welcome code, and a member code while you're on
+            Pro or Club) are added to the hevini.com store so they work at checkout, and a member code is deleted there when your plan
+            ends. Only the codes themselves are shared, not your name or email; if you use one, Hevini can see that the order came via
             10IS.
           </li>
           <li>

@@ -1,4 +1,5 @@
 import { shopifyConfigured } from "../email/discount";
+import { syncPerkSoon } from "../perk";
 import { Router } from "express";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -55,6 +56,8 @@ adminRouter.patch(
       mrrCents: before.stripeSubscriptionId ? listMrrCents("user", data.tier, "month") : 0,
       source: "admin",
     });
+    // A comped plan gets (or loses) the Hevini member code straight away.
+    syncPerkSoon(id);
     res.json({ success: true });
   }),
 );
@@ -104,11 +107,18 @@ adminRouter.get(
         required: false,
       },
       {
-        key: "SHOPIFY_WELCOME_DISCOUNT_ID",
-        label: "hevini.com welcome codes (Shopify)",
-        ok: shopifyConfigured(),
+        key: "SHOPIFY_MEMBER_DISCOUNT_ID",
+        label: "hevini.com member codes for Pro and Club (Shopify)",
+        ok: shopifyConfigured("member"),
         required: false,
-        note: shopifyConfigured() ? undefined : "welcome emails go out without a code until this is set",
+        note: shopifyConfigured("member") ? undefined : "members see “starts when hevini.com opens” until this is set",
+      },
+      {
+        key: "SHOPIFY_WELCOME_DISCOUNT_ID",
+        label: "hevini.com welcome codes for new sign-ups (Shopify)",
+        ok: shopifyConfigured("welcome"),
+        required: false,
+        note: shopifyConfigured("welcome") ? undefined : "welcome emails go out without a code until this is set",
       },
       { key: "CRON_SECRET", label: "External reminder trigger", ok: set("CRON_SECRET"), required: false },
       { key: "AFFILIATE_POSTBACK_SECRET", label: "Retailer sale reports", ok: set("AFFILIATE_POSTBACK_SECRET"), required: false },

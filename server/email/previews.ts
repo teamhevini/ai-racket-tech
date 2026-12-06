@@ -8,8 +8,10 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
   const appUrl = emailConfig.appUrl;
   const unsub = (list: "marketing" | "reminders") => ({ url: `${appUrl}/unsubscribe?token=preview&c=${list}`, list });
   const base = { firstName: "Maria", appUrl, postalAddress: emailConfig.postalAddress };
-  const code = { code: "10IS-K7M4QX", percent: emailConfig.discountPercent, href: shopLink("10IS-K7M4QX", "10is-welcome") };
-  const welcome = { ...base, unsubscribe: unsub("marketing"), joined: "2 December", code };
+  const code = { code: "10IS-K7M4QX", href: shopLink("10IS-K7M4QX", "10is-welcome") };
+  const member = { code: "10IS-MEMBER-P3RT9W", href: shopLink("10IS-MEMBER-P3RT9W", "10is-member") };
+  const welcome = { ...base, unsubscribe: unsub("marketing"), joined: "2 December", code, member: null, heviniOpen: true };
+  const memberWelcome = { ...welcome, code: null, member };
   const shop = { name: "Baseline Strings", slug: "baseline-strings" };
   const fresh = { racketCount: 0, hasJob: false, remindersOn: false, hasStringer: false, bookings: 0 };
   const halfway = { racketCount: 1, hasJob: false, remindersOn: true, hasStringer: false, bookings: 0 };
@@ -24,6 +26,7 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
     { id: "player-add-racket", name: "Player: add your racket (day 2)", email: T.playerAddRacket(welcome) },
     { id: "player-reminders", name: "Player: set up reminders (day 5)", email: T.playerReminders({ ...welcome, facts: halfway }) },
     { id: "player-stringer", name: "Player: book your stringer (day 11)", email: T.playerStringer({ ...welcome, facts: fresh }) },
+    { id: "player-welcome-member", name: "Player welcome, already a Pro member (day 0)", email: T.playerWelcome(memberWelcome) },
     { id: "stringer-welcome", name: "Stringer welcome (day 0)", email: T.stringerWelcome({ ...welcome, shop }) },
     { id: "stringer-share-link", name: "Stringer: share your booking link (day 2)", email: T.stringerShareLink({ ...welcome, shop }) },
     { id: "stringer-walk-ins", name: "Stringer: walk-ins (day 5)", email: T.stringerWalkIns({ ...welcome, shop }) },
@@ -43,7 +46,17 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
     {
       id: "player-weekly",
       name: "Weekly: player",
-      email: T.playerWeekly({ ...base, unsubscribe: unsub("marketing"), ...weekly, rackets, due: rackets.slice(0, 2), stringer: { name: "Baseline Strings", slug: "baseline-strings" } }),
+      email: T.playerWeekly({ ...base, unsubscribe: unsub("marketing"), ...weekly, rackets, due: rackets.slice(0, 2), stringer: { name: "Baseline Strings", slug: "baseline-strings" }, member: null, heviniOpen: true }),
+    },
+    {
+      id: "player-weekly-member",
+      name: "Weekly: Pro member",
+      email: T.playerWeekly({ ...base, unsubscribe: unsub("marketing"), ...weekly, rackets, due: rackets.slice(0, 2), stringer: { name: "Baseline Strings", slug: "baseline-strings" }, member, heviniOpen: true }),
+    },
+    {
+      id: "member-code",
+      name: "Member code is live (after upgrading)",
+      email: T.memberCodeEmail({ ...base, plan: "Pro", member, renewal: false }),
     },
     {
       id: "stringer-weekly",
@@ -56,6 +69,8 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
         shop: { ...shop, plan: "pro" },
         week: { newBookings: 9, finished: 7, revenueCents: 24500, waiting: 2, inQueue: 5, customersDue: 4, walkIns: 12, allTimeBookings: 61 },
         own: { rackets: rackets.slice(1, 2), due: rackets.slice(1, 2) },
+        member: null,
+        heviniOpen: true,
       }),
     },
     {
