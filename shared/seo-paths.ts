@@ -20,8 +20,15 @@ export const stringPath = (s: { id: number }) => `/strings/${s.id}`;
 export const shopPath = (s: { slug: string }) => `/shops/${s.slug}`;
 export const brandPath = (b: { slug: string }) => `/brands/${b.slug}`;
 
-/** /stringers/or/portland */
-export const cityPath = (c: { city: string; state: string }) => `/stringers/${c.state.toLowerCase()}/${slugify(c.city)}`;
+/**
+ * /stringers/or/portland in the US (unchanged since launch). Everywhere else the
+ * country comes first, /gb/stringers/liverpool, because two-letter country codes
+ * collide with US states (CA is California and Canada, DE is Delaware and Germany).
+ */
+export const cityPath = (c: { city: string; state: string; country?: string | null }) =>
+  c.country && c.country.toUpperCase() !== "US" && c.country.toUpperCase() !== "PR"
+    ? `/${c.country.toLowerCase()}/stringers/${slugify(c.city)}`
+    : `/stringers/${c.state.toLowerCase()}/${slugify(c.city)}`;
 
 /** The id at the front of "12-babolat-pure-aero", or null. */
 export function leadingId(param: string | undefined): number | null {

@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "home": "Start",
+    "bag": "Meine Tasche",
+    "setup": "Setup",
+    "getSetup": "Setup holen",
+    "stringers": "Bespanner",
+    "account": "Konto",
+    "rackets": "Schläger",
+    "logIn": "Anmelden",
+    "joinFree": "Kostenlos registrieren",
+    "queue": "Aufträge",
+    "brand": "Marke",
+    "forBusiness": "Für Betriebe",
+    "pricing": "Preise",
+    "skip": "Zum Inhalt",
+    "main": "Hauptmenü",
+    "menu": "Menü",
+    "more": "Mehr",
+    "homeLink": "10IS Startseite",
+    "dayMode": "Hellen Modus aktivieren",
+    "nightMode": "Dunklen Modus aktivieren"
+  },
+  "menu": {
+    "openShop": "Du bespannst Schläger? Eröffne deinen Shop",
+    "openShopBody": "Kostenlos. Nimm Buchungen von Spielern in der Nähe an.",
+    "catalog": "Schlägerkatalog",
+    "strings": "Tennissaiten im Vergleich",
+    "tension": "Spannungsrechner",
+    "pricing": "Preise",
+    "business": "10IS für Betriebe",
+    "rank": "So sortieren wir Bespanner",
+    "about": "Über uns",
+    "contact": "Kontakt"
+  },
+  "footer": {
+    "by": "von Hevini Sporting",
+    "about": "Über uns",
+    "pricing": "Preise",
+    "strings": "Saiten",
+    "tension": "Spannungsrechner",
+    "business": "Für Betriebe",
+    "rank": "So sortieren wir",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "contact": "Kontakt"
+  },
+  "lang": {
+    "label": "Sprache",
+    "country": "Land",
+    "countryHint": "Bestimmt Preise, Entfernungen und Postleitzahlen. Jederzeit änderbar.",
+    "featured": "Vorschläge",
+    "all": "Alle Länder",
+    "translationNote": "Einige Seiten sind noch auf Englisch. Wir übersetzen weiter."
+  },
+  "consent": {
+    "title": "Cookies für Statistik?",
+    "body": "Wir nutzen Google Analytics, um zu sehen, welche Seiten Spielern helfen. Dabei werden Cookies gesetzt, deshalb schalten wir es nur mit deinem Ja ein. 10IS funktioniert in beiden Fällen gleich.",
+    "accept": "Statistik erlauben",
+    "decline": "Nein danke",
+    "more": "Datenschutzerklärung"
+  },
+  "units": {
+    "mi": "mi",
+    "km": "km"
+  },
+  "actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "notNow": "Später",
+    "tryAgain": "Erneut versuchen",
+    "change": "Ändern",
+    "close": "Schließen"
+  },
+  "loading": "Lädt",
+  "optional": "Optional"
+}

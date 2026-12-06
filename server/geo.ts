@@ -1,4 +1,6 @@
 import zipcodes from "zipcodes";
+import { countryName, countryOf, isUS, normalisePostal } from "@shared/countries";
+import { findCity, nearestCity } from "./world";
 
 /**
  * Offline US place lookup (ZIP ↔ city/state ↔ centroid) from the `zipcodes` dataset.
@@ -12,6 +14,8 @@ export interface Place {
   state: string;
   latitude: number;
   longitude: number;
+  /** ISO country. Missing on US places built before 10IS went worldwide; treat that as "US". */
+  country?: string;
 }
 
 interface ZipcodesModule {
@@ -58,7 +62,7 @@ const titleCase = (s: string) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.
 
 function toPlace(p: Place | undefined): Place | null {
   if (!p || !US_STATES[p.state]) return null;
-  return { zip: String(p.zip), city: titleCase(p.city), state: p.state, latitude: Number(p.latitude), longitude: Number(p.longitude) };
+  return { zip: String(p.zip), city: titleCase(p.city), state: p.state, latitude: Number(p.latitude), longitude: Number(p.longitude), country: "US" };
 }
 
 /** City → the most central ZIP we know for it (first listed), cached. */
@@ -168,4 +172,50 @@ export function zipsForCity(city: string, state: string): string[] {
     .lookupByName(city.trim(), state)
     .filter((m) => m.country === "US")
     .map((m) => String(m.zip));
+}
+
+// ─── Worldwide ──────────────────────────────────────────────────────────────
+
+/**
+ * Resolve typed text to a place in a given country. The US goes through the
+ * ZIP lookup above, unchanged; everywhere else uses the offline world town list.
+ * A postcode outside the US is kept as typed (tidied), with its town centre
+ * coming from the town they also typed, if any. Never guesses another country:
+ * "Liverpool" in GB is Liverpool, England, never Liverpool, NY.
+ */
+export function resolvePlaceIn(text: string | null | undefined, country: string | null | undefined): Place | null {
+  if (!text) return null;
+  const cc = countryOf(country);
+  if (isUS(cc)) return resolvePlace(text);
+  const raw = text.trim().slice(0, 120);
+  // A postcode with a town after it ("L1 8JQ Liverpool", "80331 München"): keep both.
+  const tokens = raw.split(/[,\s]+/).filter(Boolean);
+  let postcode: string | null = null;
+  for (let n = Math.min(2, tokens.length); n >= 1 && !postcode; n--) {
+    for (let i = 0; i + n <= tokens.length; i++) {
+      const cand = tokens.slice(i, i + n).join(" ");
+      const p = /\d/.test(cand) ? normalisePostal(cc, cand) : null;
+      if (p) {
+        postcode = p;
+        break;
+      }
+    }
+  }
+  const townText = postcode ? raw.replace(new RegExp(postcode.replace(/\s/g, "\\s*"), "i"), " ").replace(/\s+/g, " ").trim() : raw;
+  const city = townText ? findCity(townText, cc) : null;
+  if (!city) return null;
+  return { zip: postcode ?? "", city: city.name, state: city.admin, latitude: city.lat, longitude: city.lng, country: cc };
+}
+
+/** "Use my location" anywhere: a US ZIP centroid if it's in the US, otherwise the nearest town. */
+export function nearestPlaceAnywhere(lat: number, lng: number): Place | null {
+  const us = nearestPlace(lat, lng);
+  if (us) return us;
+  const c = nearestCity(lat, lng);
+  return c ? { zip: "", city: c.name, state: c.admin, latitude: c.lat, longitude: c.lng, country: c.country } : null;
+}
+
+/** "Portland, OR" in the US (as always); "Liverpool, United Kingdom" elsewhere. */
+export function placeLabelFor(p: Pick<Place, "city" | "state" | "country">, locale = "en"): string {
+  return isUS(p.country) ? `${p.city}, ${p.state}` : `${p.city}, ${countryName(countryOf(p.country), locale)}`;
 }

@@ -60,7 +60,7 @@ const stripSeoMarkers = (t: string) => t.replace("<!--seo:head-->", "").replace(
 
 export function normalisePath(path: string): string {
   let p = path.length > 1 ? path.replace(/\/+$/, "") : path;
-  if (/^\/(stringers\/[A-Za-z]{2}\/[^/]+|shops\/[^/]+)$/.test(p)) p = p.toLowerCase();
+  if (/^\/(stringers\/[A-Za-z]{2}\/[^/]+|[A-Za-z]{2}\/stringers\/[^/]+|shops\/[^/]+)$/.test(p)) p = p.toLowerCase();
   return p;
 }
 
@@ -184,6 +184,7 @@ Allow: /api/strings
 Allow: /api/brands
 Allow: /api/shops
 Allow: /api/stringers/city/
+Allow: /api/stringers/world/
 Allow: /api/stringers/cities
 Allow: /api/auth/me
 Allow: /api/company

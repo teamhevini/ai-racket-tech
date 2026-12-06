@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "bag": "Mi bolsa",
+    "setup": "Ajuste",
+    "getSetup": "Pide tu ajuste",
+    "stringers": "Encordadores",
+    "account": "Cuenta",
+    "rackets": "Raquetas",
+    "logIn": "Entrar",
+    "joinFree": "Únete gratis",
+    "queue": "Cola",
+    "brand": "Marca",
+    "forBusiness": "Para negocios",
+    "pricing": "Precios",
+    "skip": "Ir al contenido",
+    "main": "Principal",
+    "menu": "Menú",
+    "more": "Más",
+    "homeLink": "Inicio de 10IS",
+    "dayMode": "Cambiar a modo día",
+    "nightMode": "Cambiar a modo noche"
+  },
+  "menu": {
+    "openShop": "¿Encordas raquetas? Abre tu taller",
+    "openShopBody": "Gratis. Recibe reservas de jugadores cercanos.",
+    "catalog": "Catálogo de raquetas",
+    "strings": "Cordajes de tenis comparados",
+    "tension": "Calculadora de tensión",
+    "pricing": "Precios",
+    "business": "10IS para negocios",
+    "rank": "Cómo ordenamos a los encordadores",
+    "about": "Quiénes somos",
+    "contact": "Contacto"
+  },
+  "footer": {
+    "by": "por Hevini Sporting",
+    "about": "Quiénes somos",
+    "pricing": "Precios",
+    "strings": "Cordajes",
+    "tension": "Calculadora de tensión",
+    "business": "Para negocios",
+    "rank": "Cómo ordenamos",
+    "privacy": "Privacidad",
+    "terms": "Condiciones",
+    "contact": "Contacto"
+  },
+  "lang": {
+    "label": "Idioma",
+    "country": "País",
+    "countryHint": "Define precios, distancias y códigos postales. Puedes cambiarlo cuando quieras.",
+    "featured": "Sugeridos",
+    "all": "Todos los países",
+    "translationNote": "Algunas páginas siguen en inglés. Estamos traduciendo más."
+  },
+  "consent": {
+    "title": "¿Cookies de analítica?",
+    "body": "Usamos Google Analytics para ver qué páginas ayudan a los jugadores. Instala cookies, así que solo lo activamos si dices que sí. 10IS funciona igual en ambos casos.",
+    "accept": "Permitir analítica",
+    "decline": "No, gracias",
+    "more": "Política de privacidad"
+  },
+  "units": {
+    "mi": "mi",
+    "km": "km"
+  },
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "notNow": "Ahora no",
+    "tryAgain": "Reintentar",
+    "change": "Cambiar",
+    "close": "Cerrar"
+  },
+  "loading": "Cargando",
+  "optional": "Opcional"
+}

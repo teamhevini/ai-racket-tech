@@ -1,5 +1,6 @@
 import type { Shop } from "@shared/schema";
-import { resolvePlace } from "./geo";
+import { isUS } from "@shared/countries";
+import { resolvePlace, resolvePlaceIn } from "./geo";
 
 /**
  * "Stringers near me": 10IS shops and every other stringer Google knows about,
@@ -43,10 +44,17 @@ export function distanceMiles(a: Point, b: Point): number {
 }
 
 /**
- * Where a 10IS shop is, from its ZIP (or city and state) via the offline ZIP data.
+ * Where a 10IS shop is. In the US: from its ZIP (or city and state) via the offline ZIP data.
  * A ZIP centroid is close enough to rank by; we never ask shops for coordinates.
  */
-export function shopPoint(s: Pick<Shop, "zip" | "city" | "state">): Point | null {
+export function shopPoint(s: Pick<Shop, "zip" | "city" | "state"> & Partial<Pick<Shop, "country" | "lat" | "lng">>): Point | null {
+  if (!isUS(s.country)) {
+    // Outside the US: the point worked out when the shop saved its address, else its town centre.
+    // Never the US ZIP data, so a shop in Liverpool, England can't land in Liverpool, NY.
+    if (s.lat != null && s.lng != null) return { lat: s.lat, lng: s.lng };
+    const town = s.city ? resolvePlaceIn(s.city, s.country) : null;
+    return town ? { lat: town.latitude, lng: town.longitude } : null;
+  }
   const place = (s.zip && resolvePlace(s.zip)) || (s.city ? resolvePlace(s.state ? `${s.city}, ${s.state}` : s.city) : null);
   return place ? { lat: place.latitude, lng: place.longitude } : null;
 }

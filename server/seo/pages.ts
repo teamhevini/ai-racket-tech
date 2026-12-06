@@ -4,12 +4,13 @@ import { bookings, brands, rackets, retailOffers, shops, stringSignals, strings,
 import { brandPath, cityPath, leadingId, racketPath, shopPath, stringPath } from "@shared/seo-paths";
 import { racketFaq, racketSpecs, racketTension } from "@shared/racket-faq";
 import { FREE_SHOP_MONTHLY_BOOKINGS, K_ANONYMITY, PLANS } from "@shared/tiers";
-import { CITY_RADIUS_MILES, cityFacts, cityPage, listCities } from "./cities";
-import { cityFaq, usdShort as usd } from "@shared/city-faq";
+import { CITY_RADIUS_MILES, cityFacts, cityPage, listCities, worldCityPage, type CityPage } from "./cities";
+import { cityFaq, priceShort, usdShort as usd } from "@shared/city-faq";
 import { BUSINESS_FAQ } from "@shared/business-faq";
 import { GUIDES, guideBySlug, guideFaq, rankForGuide } from "@shared/string-guides";
 import { FREQUENCY_FAQ, TENSION_FAQ } from "@shared/tools";
 import { companyInfo } from "../trust";
+import { distanceUnitFor, milesToKm } from "@shared/countries";
 
 /**
  * What search engines (and link previews) get for each URL, before any JavaScript:
@@ -383,16 +384,22 @@ async function shopPage(slug: string): Promise<SeoPage> {
 }
 
 async function cityStringersPage(state: string, city: string): Promise<SeoPage> {
-  const c = await cityPage(state, city);
+  return cityPageFor(await cityPage(state, city));
+}
+
+async function cityPageFor(c: CityPage | null): Promise<SeoPage> {
   if (!c) return NOT_FOUND();
   const ratings = await ratingsFor(c.shops.map((x) => x.shop.id));
   const f = cityFacts(c.shops);
-  const label = `${c.city}, ${c.state}`;
+  const label = c.country === "US" ? `${c.city}, ${c.state}` : `${c.city}, ${c.stateName}`;
+  const km = distanceUnitFor(c.country) === "km";
+  const dist = (mi: number) => (km ? `${Math.round(milesToKm(mi))} km` : `${mi} mi`);
+  const radius = km ? `${Math.round(milesToKm(CITY_RADIUS_MILES))} km` : `${CITY_RADIUS_MILES} miles`;
   const qa = cityFaq(c.city, f);
   return page({
     title: `Tennis racket stringing in ${label}: book a stringer | 10IS`,
     description: c.shops.length
-      ? `${c.shops.length} tennis stringer${c.shops.length === 1 ? "" : "s"} on 10IS within ${CITY_RADIUS_MILES} miles of ${label}${f.minLabourCents != null ? `, labour from ${usd(f.minLabourCents)}` : ""}. Nearest first, book online, live status.`
+      ? `${c.shops.length} tennis stringer${c.shops.length === 1 ? "" : "s"} on 10IS within ${radius} of ${label}${f.minLabourCents != null ? `, labour from ${priceShort(f.minLabourCents, f.currency)}` : ""}. Nearest first, book online, live status.`
       : `Find a tennis racket stringer near ${label}: every stringer nearby, nearest first, with online booking where available.`,
     canonical: c.indexable ? c.path : null,
     index: c.indexable,
@@ -412,10 +419,10 @@ async function cityStringersPage(state: string, city: string): Promise<SeoPage> 
     body: shell(
       `<h1>Tennis racket stringing in ${esc(label)}</h1><p>${
         c.shops.length
-          ? `${c.shops.length} shop${c.shops.length === 1 ? "" : "s"} on 10IS within ${CITY_RADIUS_MILES} miles of ${esc(label)}, nearest first.`
+          ? `${c.shops.length} shop${c.shops.length === 1 ? "" : "s"} on 10IS within ${radius} of ${esc(label)}, nearest first.`
           : `No shops on 10IS near ${esc(label)} yet.`
-      } ${a(`/stringers?near=${encodeURIComponent(label)}`, `See every stringer near ${c.city}`)}.</p>${ul(c.shops.map((x) => shopLine(x.shop, ` (${x.distanceMiles} mi)`)))}${faqHtml(qa)}${
-        c.nearby.length ? `<h2>Nearby cities</h2>${ul(c.nearby.map((n) => a(n.path, `Stringers in ${n.city}, ${n.state}`)))}` : ""
+      } ${a(`/stringers?near=${encodeURIComponent(label)}`, `See every stringer near ${c.city}`)}.</p>${ul(c.shops.map((x) => shopLine(x.shop, ` (${dist(x.distanceMiles)})`)))}${faqHtml(qa)}${
+        c.nearby.length ? `<h2>Nearby cities</h2>${ul(c.nearby.map((n) => a(n.path, `Stringers in ${n.city}${n.country === "US" ? `, ${n.state}` : ""}`)))}` : ""
       }<p>${a("/shop/new", `String rackets in ${c.city}? Open your shop on 10IS`)}</p>${footerLinks()}`,
     ),
   });
@@ -632,6 +639,7 @@ export async function seoFor(rawPath: string): Promise<SeoPage> {
   if (path === "/shops") return { ...(await stringersPage()), canonical: "/stringers" };
   if (path === "/stringers/all") return allShopsPage();
   if ((m = /^\/stringers\/([a-z]{2})\/([a-z0-9-]+)$/i.exec(path))) return cityStringersPage(m[1], m[2].toLowerCase());
+  if ((m = /^\/([a-z]{2})\/stringers\/([a-z0-9-]+)$/i.exec(path))) return cityPageFor(await worldCityPage(m[1], m[2].toLowerCase()));
   if ((m = /^\/shops\/([^/]+)$/.exec(path))) return shopPage(decodeURIComponent(m[1]));
   if (path === "/rackets") return racketsPage();
   if ((m = /^\/rackets\/([^/]+)$/.exec(path))) return racketPage(m[1]);

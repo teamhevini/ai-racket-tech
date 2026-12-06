@@ -7,6 +7,7 @@ import {
   timestamp,
   jsonb,
   real,
+  doublePrecision,
   pgEnum,
   index,
   uniqueIndex,
@@ -42,7 +43,12 @@ export const users = pgTable("users", {
   // player on their account page, or inferred from the city they search for stringers in.
   homeCity: text("home_city"),
   homeState: text("home_state"),
-  homeZip: text("home_zip"),
+  homeZip: text("home_zip"), // any country's postcode, as typed (the column name is from the US-only days)
+  // ISO 3166 country of the home area (and of the account, e.g. "GB"). Null = United States:
+  // every account from before 10IS opened worldwide is American.
+  country: text("country"),
+  // Language the person chose or their browser asked for ("en" | "es" | "fr" | "de"). Null = English.
+  locale: text("locale"),
   locationSource: text("location_source"), // entered | search | shop
   locationUpdatedAt: timestamp("location_updated_at"),
   // Marketing emails: the welcome series and the weekly string check. Off unless the player
@@ -459,8 +465,18 @@ export const shops = pgTable("shops", {
   bio: text("bio"),
   address: text("address"),
   city: text("city"),
-  state: text("state"), // two-letter US state, filled from the ZIP when known
-  zip: text("zip"),
+  state: text("state"), // two-letter US state, filled from the ZIP when known (US shops only)
+  zip: text("zip"), // postcode in the shop's country (the column name is from the US-only days)
+  /** ISO 3166 country. Null = United States (every shop from before 10IS opened worldwide). */
+  country: text("country"),
+  /** ISO 4217 currency of the shop's prices. Null = USD. */
+  currency: text("currency"),
+  /**
+   * Where a shop outside the US is (its postcode or town centre, 3 decimals ≈ 100 m), worked out
+   * when the shop saves its address. US shops leave it empty and are placed from their ZIP as before.
+   */
+  lat: doublePrecision("lat"),
+  lng: doublePrecision("lng"),
   phone: text("phone"),
   email: text("email"),
   website: text("website"),
@@ -757,6 +773,7 @@ export const activityEvents = pgTable(
     city: text("city"),
     state: text("state"),
     zip: text("zip"),
+    country: text("country"), // null = United States
     meta: jsonb("meta").$type<Record<string, string | number | boolean | null>>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
@@ -832,15 +849,31 @@ export const shopInputSchema = z.object({
   bio: optionalText(1200),
   address: optionalText(240),
   city: optionalText(80),
-  /** Two-letter US state; filled from the ZIP when one is given. */
+  /** Two-letter US state; filled from the ZIP when one is given (US shops only). */
   state: optionalText(2),
+  /** ZIP or postcode. Its format is checked against the shop's country in the route (shared/countries.ts). */
   zip: z
     .string()
     .trim()
-    .regex(/^(\d{5})?$/, "Use a 5-digit ZIP code")
+    .max(12)
+    .regex(/^[A-Za-z0-9 -]*$/, "Use letters, numbers and spaces only")
     .optional()
     .nullable()
     .transform((v) => (v ? v : null)),
+  /** ISO 3166 country code. Left out = United States, as before. */
+  country: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/, "Pick a country")
+    .optional(),
+  /** ISO 4217 currency for the shop's prices. Left out = the country's usual currency. */
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, "Pick a currency")
+    .optional(),
   phone: optionalText(40),
   email: optionalText(160),
   website: websiteText(),
