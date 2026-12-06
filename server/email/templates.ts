@@ -137,6 +137,8 @@ export interface HeviniData {
   member: CodeLink | null;
   /** hevini.com takes 10IS codes and this person is on the free plan, so tell them what Pro gets them there. */
   heviniOpen: boolean;
+  /** hevini.com isn't taking codes yet: tell a free member their $10 code arrives the day it opens. */
+  codeComing?: boolean;
 }
 
 export interface WelcomeData extends Common, HeviniData {
@@ -165,6 +167,8 @@ function heviniWelcome(doc: Doc, d: HeviniData & { appUrl: string }, who: "playe
       lead: `${us} Here's a code that's yours alone:`,
       fine: `One use, on an order of $${W.minOrder} or more. The button applies it for you.`,
     });
+  } else if (d.codeComing) {
+    doc.note(`${us} The shop opens soon, and you get $${W.amount} off your first order of $${W.minOrder}+. Your own code arrives by email the day it opens.`, "soft", "hevini.com:");
   }
   if (d.heviniOpen) memberUpsell(doc, d.appUrl);
   return doc;
@@ -537,6 +541,36 @@ export function stringerWeekly(d: StringerWeeklyData): Rendered {
     tag: d.tag,
     reason: WEEKLY_REASON(),
     unsubscribeLabel: WEEKLY_UNSUB,
+  });
+}
+
+// ─── Opening day: the $10 welcome code for people who joined before the shop opened ──
+
+export interface WelcomeCodeData extends Common {
+  code: CodeLink;
+}
+
+export function welcomeCodeEmail(d: WelcomeCodeData): Rendered {
+  const doc = new Doc()
+    .eyebrow("hevini.com is open", L.C.red)
+    .headline("Your $10 is ready.")
+    .p(
+      `${hi(d.firstName)} you joined 10IS before Hevini's shop opened, and we promised you a code for the day it did. Today's the day: tennis clothing and rackets from the team behind 10IS.`,
+    );
+  doc.discount({
+    eyebrow: "hevini.com · just for you",
+    title: `$${W.amount} off your first order`,
+    code: d.code.code,
+    href: d.code.href,
+    lead: "It's yours alone. Tap the button and it's applied at checkout.",
+    fine: `One use, on an order of $${W.minOrder} or more.`,
+  });
+  memberUpsell(doc, d.appUrl);
+  return doc.signoff().render(d, {
+    subject: `hevini.com is open: here's your $${W.amount}`,
+    preheader: `${d.code.code} takes $${W.amount} off your first hevini.com order of $${W.minOrder}+.`,
+    tag: "hevini.com",
+    reason: "You're getting this because you joined 10IS and asked for tips and offers.",
   });
 }
 

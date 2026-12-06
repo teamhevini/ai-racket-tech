@@ -271,8 +271,10 @@ async function syncCodesNow(opts: SyncOpts) {
 async function syncKind(store: CodeStore, kind: CodeKind, now: Date, waitMs: number | undefined) {
   const result = { pushed: 0, live: 0, revoked: 0 };
   const conds = [eq(discountCodes.kind, kind), inArray(discountCodes.status, ["pending", "failed"])];
-  // Welcome codes only matter inside the welcome series; older ones can't be emailed any more.
-  if (kind === "welcome") conds.push(gte(discountCodes.createdAt, new Date(now.getTime() - 16 * DAY)));
+  // Every waiting welcome code goes to the store, however long ago its owner signed up: someone
+  // who joined from the "opening soon" page months before the shop opened is still owed theirs.
+  // Codes whose account was deleted aren't needed. Newest first, 250 a run, so a backlog clears in a few runs.
+  if (kind === "welcome") conds.push(isNotNull(discountCodes.userId));
   const pending = await db.select().from(discountCodes).where(and(...conds)).orderBy(desc(discountCodes.createdAt)).limit(250);
 
   // Codes we already asked for may simply be live by now; only push the ones that aren't.

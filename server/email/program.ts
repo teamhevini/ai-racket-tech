@@ -168,7 +168,7 @@ function heviniOpen(store: CodeStore | null | undefined) {
 }
 
 /** Someone's live hevini.com codes, as email links. Only free members hear what Pro gets them. */
-function heviniFor(codes: DiscountCode[], user: User, campaign: string, open: boolean): T.HeviniData {
+function heviniFor(codes: DiscountCode[], user: User, campaign: string, open: boolean, welcomeOn = true): T.HeviniData {
   const mine = codes.filter((c) => c.userId === user.id && c.status === "live");
   const welcome = mine.find((c) => c.kind === "welcome");
   const member = mine.find((c) => c.kind === "member");
@@ -176,6 +176,7 @@ function heviniFor(codes: DiscountCode[], user: User, campaign: string, open: bo
     code: welcome ? { code: welcome.code, href: shopLink(welcome.code, campaign) } : null,
     member: member ? { code: member.code, href: shopLink(member.code, campaign.replace("welcome", "member")) } : null,
     heviniOpen: open && user.tier === "free",
+    codeComing: !welcomeOn && !welcome && user.tier === "free",
   };
 }
 
@@ -273,7 +274,7 @@ export async function runWelcomeSeries(opts: RunOpts = {}) {
       continue;
     }
     const meta = { userId: user.id, kind: "welcome", template: step.id, dedupeKey: welcomeKey(user.id, step.id), now: o.now };
-    const out = await renderWelcome(step, person, heviniFor(rows, user, step.id.endsWith("welcome") ? "10is-welcome" : "10is-welcome-reminder", open), o.now);
+    const out = await renderWelcome(step, person, heviniFor(rows, user, step.id.endsWith("welcome") ? "10is-welcome" : "10is-welcome-reminder", open, storeOn), o.now);
     if ("skip" in out) {
       if (o.send) await recordSkip({ ...meta, reason: out.skip });
       result.skipped++;
@@ -478,6 +479,102 @@ export async function runMemberCodeEmails(opts: RunOpts = {}) {
   return result;
 }
 
+// ─── Opening day: codes for everyone who joined before the shop opened ──────
+
+const welcomeCodeKey = (userId: number, code: string) => `welcome-code/${userId}/${code}`;
+/** How long after a code goes live we keep trying to email it (the daily spacing can hold it back a day or two). */
+const CATCH_UP_DAYS = 7;
+
+/**
+ * The "opening soon" page promises everyone who joins 10IS a $10 hevini.com code on opening day.
+ * Once the store takes codes, this makes sure every opted-in free member who joined since the
+ * programme began has one, pushes them to the store, and emails the people whose welcome email
+ * went out before their code worked. Safe to run every few minutes: the ledger sends each email once.
+ */
+export async function runWelcomeCodeCatchUp(opts: RunOpts = {}) {
+  const o = resolve(opts);
+  const result = { created: 0, sent: 0, skipped: 0, failed: 0, dryRun: !o.send };
+  const storeOn = o.store === undefined ? shopifyConfigured("welcome") : !!o.store?.has("welcome");
+  if (!storeOn) return result;
+
+  const optedIn = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.emailMarketing, true), isNull(users.unsubscribedAt), eq(users.tier, "free"), gte(users.createdAt, emailConfig.programStart), lte(users.createdAt, o.now)));
+  const list = (await people(optedIn.filter((u) => o.deliverable(u.email)))).filter((p) => p.audience !== "none");
+  if (!list.length) return result;
+  const ids = list.map((p) => p.user.id);
+
+  // Anyone opted in without a code yet (their welcome went out before codes existed, or was missed) gets one.
+  const existing = new Set(
+    (await db.select({ userId: discountCodes.userId }).from(discountCodes).where(and(eq(discountCodes.kind, "welcome"), inArray(discountCodes.userId, ids)))).map((r) => r.userId),
+  );
+  for (const p of list) {
+    if (existing.has(p.user.id)) continue;
+    await codeFor(p.user.id, p.audience as "player" | "stringer", o.now);
+    result.created++;
+  }
+  await syncCodes({ store: o.store, now: o.now, waitMs: o.codeWaitMs });
+
+  // Email the code to people whose welcome email couldn't include it: it went live well after they joined.
+  const codes = await db
+    .select()
+    .from(discountCodes)
+    .where(and(eq(discountCodes.kind, "welcome"), eq(discountCodes.status, "live"), inArray(discountCodes.userId, ids), gte(discountCodes.liveAt, new Date(o.now.getTime() - CATCH_UP_DAYS * DAY))));
+  const byUser = new Map(list.map((p) => [p.user.id, p.user]));
+  const due = codes.filter((c) => {
+    const u = byUser.get(c.userId!);
+    return u && c.liveAt && c.liveAt.getTime() - u.createdAt!.getTime() > CODE_WAIT;
+  });
+  if (!due.length) return result;
+  const ledger = await ledgerFor(due.map((c) => c.userId!), ["welcome-code", "welcome"]);
+  const done = new Set(ledger.filter((r) => r.kind === "welcome-code" && !retryable(r, o.now)).map((r) => r.dedupeKey));
+  // Welcome emails that show the code (day 0 and the day-11 reminder) sent after it went live already did this job.
+  const CODE_STEPS = new Set(["player-welcome", "stringer-welcome", "player-stringer", "stringer-own-bag"]);
+  const alreadyShown = new Set(
+    ledger
+      .filter((r) => r.kind === "welcome" && r.status === "sent" && CODE_STEPS.has(r.template) && r.sentAt)
+      .filter((r) => {
+        const c = due.find((d) => d.userId === r.userId);
+        return !!c?.liveAt && r.sentAt!.getTime() >= c.liveAt.getTime();
+      })
+      .map((r) => r.userId),
+  );
+  const mailedRecently = await recentlyMailed(due.map((c) => c.userId!), new Date(o.now.getTime() - SPACING));
+
+  for (const c of due) {
+    const user = byUser.get(c.userId!)!;
+    const key = welcomeCodeKey(user.id, c.code);
+    if (done.has(key) || alreadyShown.has(user.id)) continue;
+    // One marketing email a day: if they had another today, this one goes out on a later run.
+    if (mailedRecently.has(user.id)) {
+      result.skipped++;
+      continue;
+    }
+    const email = T.welcomeCodeEmail({ ...common(user, "marketing"), code: { code: c.code, href: shopLink(c.code, "10is-opening-day") } });
+    if (!o.send) {
+      log(`would send welcome-code to user ${user.id} (RESEND_API_KEY not set)`, "email");
+      continue;
+    }
+    if (!(await stillOptedIn(user.id))) continue;
+    const status = await sendOnce(o.send, { userId: user.id, kind: "welcome-code", template: "welcome-code", dedupeKey: key, now: o.now }, {
+      to: user.email,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      headers: listUnsubscribeHeaders(user.email),
+      tags: [{ name: "category", value: "welcome-code" }],
+    });
+    if (status === "sent") {
+      result.sent++;
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: "sent", category: "marketing", source: "welcome-code", at: o.now });
+    }
+    if (status === "failed") result.failed++;
+    await pause(o.pauseMs);
+  }
+  return result;
+}
+
 // ─── Schedule ───────────────────────────────────────────────────────────────
 
 let running: Promise<unknown> | null = null;
@@ -508,8 +605,9 @@ async function runAll(opts: RunOpts) {
     return { paused: true as const, reason: "COMPANY_POSTAL_ADDRESS not set", perks, memberCodes };
   }
   const welcome = await runWelcomeSeries(opts);
+  const openingDay = await runWelcomeCodeCatchUp(opts);
   const weekly = await runWeeklyEmail(opts);
-  return { perks, memberCodes, welcome, weekly };
+  return { perks, memberCodes, welcome, openingDay, weekly };
 }
 
 const TICK = 5 * 60_000;
