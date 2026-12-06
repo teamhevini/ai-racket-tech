@@ -7,18 +7,21 @@ import { Badge, EmptyState, Segmented, Skeleton } from "@/components/ui/surface"
 import { SAMPLE_PLATFORM_FEE_PCT } from "@shared/tiers";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { JobSheet } from "./JobSheet";
+import { cents } from "@/features/market/types";
+import { useTranslation } from "react-i18next";
+import { JobSheet, notSet, useDueText, useShopCurrency } from "./JobSheet";
 import { MachineMode } from "./MachineMode";
 import { WalkInSheet } from "./WalkInSheet";
 import type { BookingStatus, QueueItem } from "./types";
-import { PRIMARY_NEXT, STATUS_LABEL, cents, dueLabel, stringText, tensionText, useSetStatus } from "./util";
+import { PRIMARY_NEXT, stringText, tensionText, useSetStatus } from "./util";
 
-type Column = { key: string; title: string; statuses: BookingStatus[]; empty: string };
+/** Titles and empty lines live in console.json under queue.columns.<key>. */
+type Column = { key: "requests" | "todo" | "machine" | "ready"; statuses: BookingStatus[] };
 const COLUMNS: Column[] = [
-  { key: "requests", title: "New requests", statuses: ["requested"], empty: "No new requests." },
-  { key: "todo", title: "To string", statuses: ["accepted"], empty: "Nothing waiting." },
-  { key: "machine", title: "On the machine", statuses: ["in_progress"], empty: "Machine's free." },
-  { key: "ready", title: "Ready for pickup", statuses: ["ready"], empty: "Nothing waiting for pickup." },
+  { key: "requests", statuses: ["requested"] },
+  { key: "todo", statuses: ["accepted"] },
+  { key: "machine", statuses: ["in_progress"] },
+  { key: "ready", statuses: ["ready"] },
 ];
 
 const byDue = (a: QueueItem, b: QueueItem) => Number(b.rush) - Number(a.rush) || new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime();
@@ -41,6 +44,7 @@ export function Queue() {
   const active = useQuery<QueueItem[]>({ queryKey: ["/api/shop/queue?view=active"], refetchInterval: 60_000 });
   const done = useQuery<QueueItem[]>({ queryKey: ["/api/shop/queue?view=done"], enabled: view === "done" });
   const now = useNow();
+  const { t } = useTranslation("console");
 
   const jobs = active.data ?? [];
   const groups = COLUMNS.map((c) => ({ ...c, items: jobs.filter((j) => c.statuses.includes(j.status)).sort(byDue) }));
@@ -55,24 +59,24 @@ export function Queue() {
   return (
     <div className="pb-28 md:pb-0">
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        <SummaryTile label="New" value={groups[0].items.length} tone={groups[0].items.length ? "brand" : undefined} />
-        <SummaryTile label="Stringing" value={groups[2].items.length} />
-        <SummaryTile label="Ready" value={groups[3].items.length} tone={groups[3].items.length ? "grass" : undefined} />
-        <SummaryTile label="Due today" value={dueToday} tone={dueToday ? "clay" : undefined} />
+        <SummaryTile label={t("queue.tiles.new")} value={groups[0].items.length} tone={groups[0].items.length ? "brand" : undefined} />
+        <SummaryTile label={t("queue.tiles.stringing")} value={groups[2].items.length} />
+        <SummaryTile label={t("queue.tiles.ready")} value={groups[3].items.length} tone={groups[3].items.length ? "grass" : undefined} />
+        <SummaryTile label={t("queue.tiles.dueToday")} value={dueToday} tone={dueToday ? "clay" : undefined} />
       </div>
 
       <div className="mt-6 flex items-center justify-between gap-3">
         <Segmented
-          label="Queue view"
+          label={t("queue.view")}
           value={view}
           onChange={setView}
           options={[
-            { value: "active", label: `Active${jobs.length ? ` · ${jobs.length}` : ""}` },
-            { value: "done", label: "Done" },
+            { value: "active", label: `${t("queue.active")}${jobs.length ? ` · ${jobs.length}` : ""}` },
+            { value: "done", label: t("queue.done") },
           ]}
         />
         <Button variant="ink" className="hidden md:inline-flex" onClick={() => setWalkIn(true)}>
-          <Plus /> Walk-in
+          <Plus /> {t("common.walkIn")}
         </Button>
       </div>
 
@@ -85,15 +89,15 @@ export function Queue() {
               ))}
             </div>
           ) : active.isError ? (
-            <EmptyState title="Couldn't load the queue" body={(active.error as Error).message} action={<Button onClick={() => active.refetch()}>Try again</Button>} />
+            <EmptyState title={t("queue.loadError")} body={(active.error as Error).message} action={<Button onClick={() => active.refetch()}>{t("common.tryAgain")}</Button>} />
           ) : jobs.length === 0 ? (
             <EmptyState
               icon={<Inbox />}
-              title="The queue is clear"
-              body="New bookings from the 10IS app land here. Got a racket on the counter? Add it as a walk-in."
+              title={t("queue.emptyTitle")}
+              body={t("queue.emptyBody")}
               action={
                 <Button size="lg" onClick={() => setWalkIn(true)}>
-                  <Plus /> Add a walk-in
+                  <Plus /> {t("queue.addWalkIn")}
                 </Button>
               }
             />
@@ -103,12 +107,12 @@ export function Queue() {
                 <section key={g.key} className={cn("min-w-0", g.items.length === 0 && "hidden lg:block")} aria-labelledby={`col-${g.key}`}>
                   <header className="mb-3 flex items-baseline justify-between gap-2 lg:sticky lg:top-20">
                     <h2 id={`col-${g.key}`} className="display text-2xl">
-                      {g.title}
+                      {t(`queue.columns.${g.key}.title`)}
                     </h2>
                     <span className="font-mono text-sm tabular text-muted">{g.items.length}</span>
                   </header>
                   {g.items.length === 0 ? (
-                    <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-faint">{g.empty}</p>
+                    <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-faint">{t(`queue.columns.${g.key}.empty`)}</p>
                   ) : (
                     <ul className="space-y-3">
                       {g.items.map((j, i) => (
@@ -135,7 +139,7 @@ export function Queue() {
         onClick={() => setWalkIn(true)}
         className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-16 items-center gap-2 rounded-full bg-brand pl-5 pr-6 text-base font-semibold text-brand-ink shadow-[0_14px_30px_-12px_rgb(var(--brand))] transition active:scale-95 md:hidden"
       >
-        <Plus className="size-6" /> Walk-in
+        <Plus className="size-6" /> {t("common.walkIn")}
       </button>
       )}
 
@@ -164,8 +168,9 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
   const setStatus = useSetStatus();
   const [declining, setDeclining] = React.useState(false);
   const next = PRIMARY_NEXT[job.status];
-  const due = dueLabel(job.dueAt, now);
-  const t = tensionText(job.tensionMains, job.tensionCrosses);
+  const { t } = useTranslation("console");
+  const due = useDueText()(job.dueAt, now);
+  const tension = tensionText(job.tensionMains, job.tensionCrosses);
   const pending = setStatus.isPending;
   const go = (status: BookingStatus) => setStatus.mutate({ id: job.id, status, name: job.customerName, app: !!job.playerUserId });
   const showDue = job.status !== "ready";
@@ -177,7 +182,7 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
         due.overdue && showDue ? "ring-brand/50" : job.rush ? "ring-ball" : "ring-line/70",
       )}
     >
-      <button type="button" onClick={onOpen} className="block w-full p-4 text-left transition-colors active:bg-surface-2" aria-label={`Open ${job.customerName}'s job`}>
+      <button type="button" onClick={onOpen} className="block w-full p-4 text-left transition-colors active:bg-surface-2" aria-label={t("queue.openJob", { name: job.customerName })}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-base font-semibold">{job.customerName}</p>
@@ -186,7 +191,7 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
           <div className="flex shrink-0 flex-col items-end gap-1">
             {job.rush && (
               <Badge tone="ball">
-                <Zap className="size-3" /> Rush
+                <Zap className="size-3" /> {t("common.rush")}
               </Badge>
             )}
             {showDue && <span className={cn("text-sm font-semibold tabular", due.overdue ? "text-brand" : due.soon ? "text-clay" : "text-muted")}>{due.text}</span>}
@@ -194,23 +199,23 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
         </div>
 
         <div className="mt-3 flex items-end gap-1.5">
-          <span className="font-mono text-5xl font-bold leading-none tracking-tight tabular text-ink">{t ?? "—"}</span>
-          {t && <span className="mb-1 text-base font-medium text-muted">lbs</span>}
+          <span className="font-mono text-5xl font-bold leading-none tracking-tight tabular text-ink">{tension ?? "—"}</span>
+          {tension && <span className="mb-1 text-base font-medium text-muted">lbs</span>}
         </div>
-        <p className="mt-2 truncate text-[0.9375rem] font-medium">{stringText(job)}</p>
+        <p className="mt-2 truncate text-[0.9375rem] font-medium">{notSet(stringText(job), t)}</p>
         {(job.gauge || job.playerSuppliesString) && (
-          <p className="truncate text-xs text-muted">{[job.gauge && `${job.gauge} gauge`, job.playerSuppliesString && "player's own string"].filter(Boolean).join(" · ")}</p>
+          <p className="truncate text-xs text-muted">{[job.gauge && t("common.gauge", { gauge: job.gauge }), job.playerSuppliesString && t("common.ownString")].filter(Boolean).join(" · ")}</p>
         )}
 
         {(job.sample || job.source === "walk-in" || job.notes) && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {job.sample && (
               <Badge className="bg-ball/25 text-ink">
-                <Sparkles className="size-3" /> {job.sample.title} sample · paid {cents(Math.round((job.sample.fee * (100 - SAMPLE_PLATFORM_FEE_PCT)) / 100))}
+                <Sparkles className="size-3" /> {t("queue.sample", { title: job.sample.title, amount: cents(Math.round((job.sample.fee * (100 - SAMPLE_PLATFORM_FEE_PCT)) / 100)) })}
               </Badge>
             )}
-            {job.source === "walk-in" && <Badge>Walk-in</Badge>}
-            {job.notes && <Badge tone="hard">Has notes</Badge>}
+            {job.source === "walk-in" && <Badge>{t("common.walkIn")}</Badge>}
+            {job.notes && <Badge tone="hard">{t("queue.hasNotes")}</Badge>}
           </div>
         )}
       </button>
@@ -219,7 +224,7 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
         <div className="flex gap-2 border-t border-line/70 p-3">
           {job.status === "requested" && (
             <Button variant="outline" className="h-14 px-5 text-base" disabled={pending} onClick={() => setDeclining(true)}>
-              Decline
+              {t("job.decline")}
             </Button>
           )}
           <Button
@@ -229,7 +234,7 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
             onClick={() => go(next.to)}
           >
             {job.status === "in_progress" && <Check />}
-            {next.label}
+            {t(`next.${job.status}`, { defaultValue: next.label })}
           </Button>
         </div>
       )}
@@ -237,9 +242,9 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
       <ConfirmSheet
         open={declining}
         onOpenChange={setDeclining}
-        title={`Decline ${job.customerName.split(" ")[0]}'s request?`}
-        body="They'll be told in the app so they can book somewhere else."
-        confirmLabel="Decline"
+        title={t("queue.declineTitle", { name: job.customerName.split(" ")[0] })}
+        body={t("queue.declineBody")}
+        confirmLabel={t("job.decline")}
         loading={pending}
         onConfirm={() => setStatus.mutate({ id: job.id, status: "declined", name: job.customerName, app: !!job.playerUserId }, { onSuccess: () => setDeclining(false) })}
       />
@@ -248,10 +253,12 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
 }
 
 function DoneList({ query, onOpen }: { query: { data?: QueueItem[]; isLoading: boolean; isError: boolean; error: unknown; refetch: () => void }; onOpen: (id: number) => void }) {
+  const { t } = useTranslation("console");
+  const currency = useShopCurrency();
   if (query.isLoading) return <Skeleton className="h-64 rounded-2xl" />;
-  if (query.isError) return <EmptyState title="Couldn't load finished jobs" body={(query.error as Error).message} action={<Button onClick={() => query.refetch()}>Try again</Button>} />;
+  if (query.isError) return <EmptyState title={t("queue.doneError")} body={(query.error as Error).message} action={<Button onClick={() => query.refetch()}>{t("common.tryAgain")}</Button>} />;
   const rows = query.data ?? [];
-  if (!rows.length) return <EmptyState icon={<ClipboardList />} title="Nothing finished yet" body="Collected, declined and cancelled jobs show up here." />;
+  if (!rows.length) return <EmptyState icon={<ClipboardList />} title={t("queue.doneEmptyTitle")} body={t("queue.doneEmptyBody")} />;
   return (
     <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line/70">
       {rows.map((j) => (
@@ -262,14 +269,14 @@ function DoneList({ query, onOpen }: { query: { data?: QueueItem[]; isLoading: b
                 {j.customerName} <span className="font-normal text-muted">· {j.racketLabel}</span>
               </p>
               <p className="truncate text-sm text-muted">
-                {stringText(j)} · {formatShortDate(j.dropOffAt)}
+                {notSet(stringText(j), t)} · {formatShortDate(j.dropOffAt)}
               </p>
             </div>
             <div className="shrink-0 text-right">
               <p className="font-mono text-lg font-semibold tabular">{tensionText(j.tensionMains, j.tensionCrosses) ?? "—"}</p>
               <p className={cn("text-xs font-medium", j.status === "collected" ? "text-grass" : "text-faint")}>
-                {STATUS_LABEL[j.status]}
-                {j.priceCents != null && j.status === "collected" ? ` · ${cents(j.priceCents)}` : ""}
+                {t(`status.${j.status}`)}
+                {j.priceCents != null && j.status === "collected" ? ` · ${cents(j.priceCents, currency)}` : ""}
               </p>
             </div>
           </button>
