@@ -99,7 +99,7 @@ adminRouter.get(
       { key: "STRIPE_WEBHOOK_SECRET", label: "Stripe webhook (upgrades after payment)", ok: set("STRIPE_WEBHOOK_SECRET"), required: true },
       { key: "OPENAI_API_KEY", label: "AI recommendations and chat", ok: set("OPENAI_API_KEY") || set("AI_INTEGRATIONS_OPENAI_API_KEY"), required: true },
       { key: "GOOGLE_MAPS_API_KEY", label: "Stringer search (Google Maps)", ok: set("GOOGLE_MAPS_API_KEY"), required: true },
-      { key: "RESEND_API_KEY", label: "Emails from contact@hevini.com (reminders, bookings, welcome, weekly)", ok: set("RESEND_API_KEY"), required: false },
+      { key: "RESEND_API_KEY", label: "Emails from hello@10is.app (reminders, bookings, welcome, weekly)", ok: set("RESEND_API_KEY"), required: false },
       {
         key: "COMPANY_POSTAL_ADDRESS",
         label: "Postal address in email footers (US law for marketing email)",

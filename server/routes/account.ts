@@ -77,7 +77,7 @@ accountRouter.post(
       if (req.session.email?.toLowerCase() !== existing.email) {
         return res.status(409).json({
           message:
-            "This email already has a 10IS plan. Open 10IS on the device you paid on, or email contact@hevini.com and we'll link it for you.",
+            "This email already has a 10IS plan. Open 10IS on the device you paid on, or email hello@10is.app and we'll link it for you.",
         });
       }
       user = await storage.updateUser(existing.id, {

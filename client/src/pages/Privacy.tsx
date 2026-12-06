@@ -117,7 +117,7 @@ export default function Privacy() {
             <Ext href="https://policies.google.com/privacy">Google's Privacy Policy</Ext>.
           </li>
           <li>
-            <strong>Resend</strong> — delivers 10IS emails from contact@hevini.com: restring reminders (if you turn them on), booking
+            <strong>Resend</strong> — delivers 10IS emails from hello@10is.app: restring reminders (if you turn them on), booking
             updates, a short welcome series and a weekly string check. Only your email address, first name and what the email says
             (such as which rackets are due) are shared. Every marketing email has a one-tap unsubscribe.
           </li>
