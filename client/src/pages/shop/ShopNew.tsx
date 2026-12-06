@@ -14,7 +14,7 @@ import { useMe, useRefreshMe } from "@/hooks/use-me";
 import { PasswordInput } from "@/pages/Login";
 import { signupSourceForRequest } from "@/lib/signup-source";
 import { Trans, useTranslation } from "react-i18next";
-import { SHOP_CURRENCIES, currencyFor, isUS, normalisePostal, postalFor } from "@shared/countries";
+import { SHOP_CURRENCIES, currencyFor, isCountry, isUS, normalisePostal, postalFor } from "@shared/countries";
 import { CountrySelect } from "@/components/intl/CountrySelect";
 import { Select } from "@/components/ui/field";
 import { useCountry } from "@/hooks/use-country";
@@ -63,7 +63,10 @@ export default function ShopNew() {
   const { me, signedIn, loading } = useMe();
   const refreshMe = useRefreshMe();
   const [, navigate] = useLocation();
-  const inviteCode = new URLSearchParams(useSearch()).get("invite")?.slice(0, 40) || null;
+  const params = new URLSearchParams(useSearch());
+  const inviteCode = params.get("invite")?.slice(0, 40) || null;
+  // A player's "invite your stringer" link from a country with no shops yet carries that country.
+  const linkCountry = isCountry(params.get("country")) ? params.get("country")!.toUpperCase() : null;
   const invite = useQuery<InviteInfo>({ queryKey: [`/api/invites/${inviteCode}`], enabled: !!inviteCode, staleTime: Infinity, retry: false });
   const validInvite = invite.data && !invite.data.accepted ? invite.data : null;
   const back = inviteCode ? `/shop/new?invite=${encodeURIComponent(inviteCode)}` : "/shop/new";
@@ -75,8 +78,8 @@ export default function ShopNew() {
   const { t } = useTranslation("shop");
   const { country: guessed } = useCountry();
   // The browser's country to start with. A stringer in Liverpool, England on an en-GB phone starts in the UK.
-  const [country, setCountry] = React.useState(guessed);
-  const [currency, setCurrency] = React.useState(() => currencyFor(guessed));
+  const [country, setCountry] = React.useState(linkCountry ?? guessed);
+  const [currency, setCurrency] = React.useState(() => currencyFor(linkCountry ?? guessed));
   const us = isUS(country);
   const postal = postalFor(country);
   const changeCountry = (c: string) => {
@@ -97,7 +100,7 @@ export default function ShopNew() {
     setAddress((a) => a || validInvite.address || "");
     setPhone((p) => p || validInvite.phone || "");
   }, [validInvite]);
-  const [labour, setLabour] = React.useState("20");
+  const [labour, setLabour] = React.useState(() => (PRICES[currencyFor(linkCountry ?? guessed)] ?? PRICES.USD)[1]);
   const [turnaround, setTurnaround] = React.useState(48);
   const [more, setMore] = React.useState(false);
   const [certifications, setCertifications] = React.useState("");

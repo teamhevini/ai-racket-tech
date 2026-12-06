@@ -10,15 +10,19 @@ import { cityFaq, type CityFacts } from "@shared/city-faq";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { ShopResultCard } from "@/pages/Stringers";
 import NotFound from "@/pages/not-found";
+import { countryName, distanceUnitFor, isUS } from "@shared/countries";
+import { radiusLabel } from "@/lib/intl";
 
 interface CityResponse {
   city: string;
   state: string;
   stateName: string;
+  /** Left out by servers from before 10IS went worldwide: the US. */
+  country?: string;
   path: string;
   radiusMiles: number;
   facts: CityFacts;
-  nearby: Array<{ city: string; state: string; path: string; shops: number; distanceMiles: number }>;
+  nearby: Array<{ city: string; state: string; country?: string; path: string; shops: number; distanceMiles: number }>;
   shops: Array<{ distanceMiles: number; shop: MarketShop }>;
 }
 
@@ -28,10 +32,16 @@ interface CityResponse {
  * same content and FAQ as structured data (server/seo/pages.ts).
  */
 export default function CityStringers() {
-  const { state, city } = useParams<{ state: string; city: string }>();
-  const q = useQuery<CityResponse>({ queryKey: [`/api/stringers/city/${state}/${city}`], retry: false });
+  // US: /stringers/or/portland. Elsewhere: /gb/stringers/liverpool.
+  const { state, city, country: cc } = useParams<{ state?: string; city: string; country?: string }>();
+  const api = cc ? `/api/stringers/world/${cc.toLowerCase()}/${city}` : `/api/stringers/city/${state}/${city}`;
+  const q = useQuery<CityResponse>({ queryKey: [api], retry: false });
   const c = q.data;
-  const label = c ? `${c.city}, ${c.state}` : "";
+  const country = c?.country ?? "US";
+  const us = isUS(country);
+  const unit = distanceUnitFor(country);
+  const label = c ? (us ? `${c.city}, ${c.state}` : `${c.city}, ${countryName(country)}`) : "";
+  const finder = c ? `/stringers?near=${encodeURIComponent(us ? label : c.city)}${us ? "" : `&country=${country}`}` : "/stringers";
   useDocumentTitle(c ? `Tennis racket stringing in ${label}: book a stringer | 10IS` : null);
 
   if (q.isError) return <NotFound />;
@@ -54,18 +64,18 @@ export default function CityStringers() {
         / <span className="text-ink">{label}</span>
       </nav>
       <header className="mb-6 sm:mb-8">
-        <p className="eyebrow mb-2">{c.stateName}</p>
+        <p className="eyebrow mb-2">{us ? c.stateName : countryName(country)}</p>
         <h1 className="display text-[2.5rem] leading-[1] sm:text-6xl">
           Racket stringing in <em className="text-brand">{c.city}</em>
         </h1>
         <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-muted">
           {c.shops.length
-            ? `${c.shops.length} shop${c.shops.length === 1 ? "" : "s"} on 10IS within ${c.radiusMiles} miles of ${label}, nearest first. Book online and watch it go from queue to ready.`
+            ? `${c.shops.length} shop${c.shops.length === 1 ? "" : "s"} on 10IS within ${radiusLabel(c.radiusMiles, unit).replace(/ mi$/, " miles")} of ${label}, nearest first. Book online and watch it go from queue to ready.`
             : `No shops on 10IS near ${label} yet. See every stringer nearby, or open your own shop.`}
         </p>
       </header>
 
-      <Link href={`/stringers?near=${encodeURIComponent(label)}`} className="group mb-6 block">
+      <Link href={finder} className="group mb-6 block">
         <div className="flex items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-bg transition-transform duration-300 ease-spring group-active:scale-[0.99]">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball text-ball-ink">
             <Search className="size-5" />
@@ -89,7 +99,7 @@ export default function CityStringers() {
           <ul className="grid gap-3 md:grid-cols-2">
             {c.shops.map((x) => (
               <li key={x.shop.id} className="min-w-0">
-                <ShopResultCard result={{ kind: "shop", key: `shop:${x.shop.id}`, distanceMiles: x.distanceMiles, saved: false, shop: x.shop }} carry="" />
+                <ShopResultCard result={{ kind: "shop", key: `shop:${x.shop.id}`, distanceMiles: x.distanceMiles, saved: false, shop: x.shop }} carry="" unit={unit} />
               </li>
             ))}
           </ul>
@@ -101,7 +111,7 @@ export default function CityStringers() {
           body="Search every stringer nearby, invite yours, or open a shop yourself."
           action={
             <Button asChild variant="ink">
-              <Link href={`/stringers?near=${encodeURIComponent(label)}`}>Find stringers near {c.city}</Link>
+              <Link href={finder}>Find stringers near {c.city}</Link>
             </Button>
           }
         />
@@ -127,7 +137,8 @@ export default function CityStringers() {
           <div className="flex flex-wrap gap-2">
             {c.nearby.map((n) => (
               <Link key={n.path} href={n.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-card ring-1 ring-line hover:ring-ink/20">
-                {n.city}, {n.state}
+                {n.city}
+                {n.state ? `, ${n.state}` : ""}
               </Link>
             ))}
           </div>
