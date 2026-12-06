@@ -9,12 +9,26 @@ export interface CityFacts {
   minLabourCents: number | null;
   maxLabourCents: number | null;
   fastestHours: number | null;
+  /** Currency of the prices above. Missing = USD (every US city page). */
+  currency?: string;
 }
 
 export const usdShort = (c: number) => `$${(c / 100).toFixed(c % 100 ? 2 : 0)}`;
+
+/** "$20" in the US (unchanged), "£15" / "€18,50" elsewhere. Amounts are in hundredths of the currency. */
+export function priceShort(c: number, currency = "USD", locale = "en"): string {
+  if (currency === "USD" && locale === "en") return usdShort(c);
+  try {
+    const digits = c % 100 ? 2 : 0;
+    return new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(c / 100);
+  } catch {
+    return `${(c / 100).toFixed(c % 100 ? 2 : 0)} ${currency}`;
+  }
+}
 export const turnaroundWords = (h: number) => (h <= 24 ? "next-day" : `${Math.round(h / 24)}-day`);
 
 export function cityFaq(city: string, f: CityFacts): Array<{ q: string; a: string }> {
+  const usdShort = (c: number) => priceShort(c, f.currency ?? "USD");
   return [
     ...(f.minLabourCents != null
       ? [

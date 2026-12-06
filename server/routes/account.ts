@@ -1,3 +1,5 @@
+import { countryOf, isCountry } from "@shared/countries";
+import { LOCALES } from "@shared/locales";
 import { Router, type Request } from "express";
 import { cleanSignupSource } from "@shared/signup-source";
 import bcrypt from "bcryptjs";
@@ -57,12 +59,16 @@ accountRouter.post(
         // First-touch utm_* labels the browser remembered. Cleaned below; junk is dropped,
         // never a reason to refuse a signup.
         signupSource: z.unknown().optional(),
+        // Where they are and which language they use. Left out = the US and English, as before.
+        country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).refine(isCountry, "Pick a country").optional(),
+        locale: z.enum(LOCALES).optional(),
       }),
       req.body,
       res,
     );
     if (!data) return;
-    const { emailMarketing, intent, signupSource, ...signupData } = data;
+    const { emailMarketing, intent, signupSource, country, locale, ...signupData } = data;
+    const place = { ...(country ? { country } : {}), ...(locale ? { locale } : {}) };
     const src = cleanSignupSource(signupSource);
     const source = src ? { signupSource: src.source, signupMedium: src.medium, signupCampaign: src.campaign } : {};
     const existing = await storage.getUserByEmail(data.email);
@@ -85,11 +91,12 @@ accountRouter.post(
         firstName: existing.firstName ?? data.firstName,
         lastName: existing.lastName ?? data.lastName,
         signupIntent: existing.signupIntent ?? intent ?? null,
+        ...(existing.country ? {} : place),
         // Keep whatever source the v1 account already had (first touch wins).
         ...(existing.signupSource || existing.signupMedium || existing.signupCampaign ? {} : source),
       });
     } else {
-      user = await storage.createUser({ ...signupData, signupIntent: intent ?? null, ...source, passwordHash });
+      user = await storage.createUser({ ...signupData, signupIntent: intent ?? null, ...source, ...place, passwordHash });
     }
     if (emailMarketing) {
       user = await storage.updateUser(user.id, { emailMarketing: true });
@@ -220,6 +227,37 @@ accountRouter.post(
     }
     await storage.updateUser(user.id, { passwordHash: await bcrypt.hash(data.newPassword, 12) });
     res.json({ success: true });
+  }),
+);
+
+/** Country and language. The country also decides currency, distances and consent rules. */
+accountRouter.patch(
+  "/api/account/preferences",
+  asyncHandler(async (req, res) => {
+    const user = currentUser(req);
+    const data = parseBody(
+      z
+        .object({
+          country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).refine(isCountry, "Pick a country").optional(),
+          locale: z.enum(LOCALES).optional(),
+        })
+        .refine((d) => d.country !== undefined || d.locale !== undefined, "Nothing to change"),
+      req.body,
+      res,
+    );
+    if (!data) return;
+    const patch: Partial<User> = {};
+    if (data.locale) patch.locale = data.locale;
+    if (data.country && data.country !== countryOf(user.country)) {
+      patch.country = data.country;
+      // A home area belongs to one country; a new country means picking a new one.
+      patch.homeCity = null;
+      patch.homeState = null;
+      patch.homeZip = null;
+      patch.locationSource = null;
+    }
+    const updated = Object.keys(patch).length ? await storage.updateUser(user.id, patch) : user;
+    res.json(publicUser(updated));
   }),
 );
 

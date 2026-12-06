@@ -12,6 +12,7 @@ import { parseBody } from "./util";
 import { recordPlanChange } from "../plan-events";
 import { perkView, reconcileMemberCodes, syncPerkSoon } from "../perk";
 import { shopifyConfigured } from "../email/discount";
+import { checkoutOptions } from "../checkout-options";
 
 export const billingRouter = Router();
 
@@ -51,7 +52,9 @@ billingRouter.post(
     }
     const price = lifetime ? { cents: LIFETIME.amountCents } : planPrice(plan, interval);
     const name = lifetime ? LIFETIME.name : `${PLANS[plan].name} (${interval === "year" ? "annual" : "monthly"})`;
+    const extra = checkoutOptions(req, { country: user.country, hasCustomer: !!user.stripeCustomerId });
     const session = await getStripe().checkout.sessions.create({
+      ...extra.session,
       mode: lifetime ? "payment" : "subscription",
       customer: user.stripeCustomerId ?? undefined,
       customer_email: user.stripeCustomerId ? undefined : user.email,
@@ -62,6 +65,7 @@ billingRouter.post(
             currency: "usd",
             product_data: { name: `10IS ${name}` },
             unit_amount: price.cents,
+            ...extra.taxBehavior,
             ...(lifetime ? {} : { recurring: { interval } }),
           },
           quantity: 1,

@@ -1,7 +1,8 @@
 import { db } from "../db";
 import { shops, type Shop } from "@shared/schema";
 import { cityPath, slugify } from "@shared/seo-paths";
-import { US_STATES, lookupCity, resolvePlace } from "../geo";
+import { US_STATES, lookupCity, resolvePlace, resolvePlaceIn } from "../geo";
+import { countryName, countryOf, currencyFor, isCountry, isUS } from "@shared/countries";
 import { distanceMiles, shopPoint, type Point } from "../nearby";
 
 /**
@@ -27,11 +28,13 @@ export interface CityPage {
   city: string;
   state: string;
   stateName: string;
+  /** ISO country ("US" for every page from before 10IS went worldwide). */
+  country: string;
   path: string;
   point: Point;
   shops: CityShop[];
   indexable: boolean;
-  nearby: Array<{ city: string; state: string; path: string; shops: number; distanceMiles: number }>;
+  nearby: Array<{ city: string; state: string; country: string; path: string; shops: number; distanceMiles: number }>;
 }
 
 interface Placed {
@@ -39,6 +42,7 @@ interface Placed {
   point: Point;
   city: string;
   state: string;
+  country: string;
 }
 
 /**
@@ -66,11 +70,18 @@ async function loadPlacedShops(): Promise<Placed[]> {
     if (s.isDemo || !s.listed) continue;
     const point = shopPoint(s);
     if (!point) continue;
+    if (!isUS(s.country)) {
+      // Outside the US a shop's city page is the town it typed, in its own country.
+      const cc = countryOf(s.country);
+      const town = s.city ? resolvePlaceIn(s.city, cc) : null;
+      if (s.city?.trim()) out.push({ shop: s, point, city: town?.city ?? titleCase(s.city.trim()), state: "", country: cc });
+      continue;
+    }
     const place = (s.zip && resolvePlace(s.zip)) || (s.city ? resolvePlace(s.state ? `${s.city}, ${s.state}` : s.city) : null);
     if (!place) continue;
     // A shop that typed its city keeps that name (people search "Brooklyn", not the ZIP's post-office name).
     const city = s.city?.trim() && lookupCity(s.city.trim(), place.state) ? titleCase(s.city.trim()) : place.city;
-    out.push({ shop: s, point, city, state: place.state });
+    out.push({ shop: s, point, city, state: place.state, country: "US" });
   }
   return out;
 }
@@ -85,16 +96,24 @@ function byDistance(from: Point, list: Placed[], radius: number): CityShop[] {
 }
 
 /** Every city with a 10IS shop in it: the indexable city pages. */
-export async function listCities(given?: Placed[]): Promise<Array<{ city: string; state: string; path: string; shops: number }>> {
+export async function listCities(given?: Placed[]): Promise<Array<{ city: string; state: string; country: string; path: string; shops: number }>> {
   const placed = given ?? (await placedShops());
-  const map = new Map<string, { city: string; state: string; path: string; shops: number }>();
+  const map = new Map<string, { city: string; state: string; country: string; path: string; shops: number }>();
   for (const p of placed) {
     const path = cityPath(p);
     const hit = map.get(path);
     if (hit) hit.shops++;
-    else map.set(path, { city: p.city, state: p.state, path, shops: 1 });
+    else map.set(path, { city: p.city, state: p.state, country: p.country, path, shops: 1 });
   }
-  return [...map.values()].sort((a, b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city));
+  // US cities first (our main market), in the same order as always; then other countries.
+  const us = (c: { country: string }) => (c.country === "US" ? 0 : 1);
+  return [...map.values()].sort((a, b) => us(a) - us(b) || a.country.localeCompare(b.country) || a.state.localeCompare(b.state) || a.city.localeCompare(b.city));
+}
+
+/** Where a listed city is, for "nearby cities". */
+function cityPoint(c: { city: string; state: string; country: string }): Point | null {
+  const p = c.country === "US" ? lookupCity(c.city, c.state) : resolvePlaceIn(c.city, c.country);
+  return p ? { lat: p.latitude, lng: p.longitude } : null;
 }
 
 /** One city page from "/stringers/:state/:city". Null when the place doesn't exist. */
@@ -113,8 +132,8 @@ export async function cityPage(stateParam: string, citySlug: string): Promise<Ci
   const nearby = cities
     .filter((c) => !(c.state === state && slugify(c.city) === citySlug))
     .map((c) => {
-      const p = lookupCity(c.city, c.state);
-      return p ? { ...c, distanceMiles: Math.round(distanceMiles(point, { lat: p.latitude, lng: p.longitude })) } : null;
+      const p = cityPoint(c);
+      return p ? { ...c, distanceMiles: Math.round(distanceMiles(point, p)) } : null;
     })
     .filter((c): c is NonNullable<typeof c> => !!c && c.distanceMiles <= NEARBY_CITY_MILES)
     .sort((a, b) => a.distanceMiles - b.distanceMiles)
@@ -123,6 +142,7 @@ export async function cityPage(stateParam: string, citySlug: string): Promise<Ci
     city: name,
     state,
     stateName: US_STATES[state],
+    country: "US",
     path: cityPath({ city: name, state }),
     point,
     shops: list,
@@ -133,10 +153,52 @@ export async function cityPage(stateParam: string, citySlug: string): Promise<Ci
   };
 }
 
+/** One city outside the US, from "/:country/stringers/:city" (e.g. /gb/stringers/liverpool). */
+export async function worldCityPage(countryParam: string, citySlug: string): Promise<CityPage | null> {
+  const cc = countryParam.toUpperCase();
+  if (!isCountry(cc) || isUS(cc) || !/^[a-z0-9-]{1,80}$/.test(citySlug)) return null;
+  const placed = await placedShops();
+  const known = placed.find((p) => p.country === cc && slugify(p.city) === citySlug);
+  const typed = known?.city ?? citySlug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+  const town = resolvePlaceIn(typed, cc);
+  // A town we can't find offline still has a page if a shop is there (we know where the shop is).
+  const point = town ? { lat: town.latitude, lng: town.longitude } : known?.point;
+  if (!point) return null;
+  const name = known?.city ?? town!.city;
+  const list = byDistance(point, placed, CITY_RADIUS_MILES);
+  const cities = await listCities(placed);
+  const path = cityPath({ city: name, state: "", country: cc });
+  const nearby = cities
+    .filter((c) => c.path !== path)
+    .map((c) => {
+      const p = cityPoint(c);
+      return p ? { ...c, distanceMiles: Math.round(distanceMiles(point, p)) } : null;
+    })
+    .filter((c): c is NonNullable<typeof c> => !!c && c.distanceMiles <= NEARBY_CITY_MILES)
+    .sort((a, b) => a.distanceMiles - b.distanceMiles)
+    .slice(0, 8);
+  return {
+    city: name,
+    state: "",
+    stateName: countryName(cc, "en"),
+    country: cc,
+    path,
+    point,
+    shops: list,
+    indexable: list.length > 0 && cities.some((x) => x.path === path),
+    nearby,
+  };
+}
+
 /** Facts for the page's FAQ, from the shops' own prices and turnaround. Nothing invented. */
 export function cityFacts(list: CityShop[]) {
   const live = list.filter((x) => x.shop.acceptingBookings);
-  const prices = live.map((x) => x.shop.labourCents).filter((c) => c > 0);
+  // Prices in different currencies can't be compared: use the one most shops here price in.
+  const cur = (s: Shop) => s.currency ?? currencyFor(s.country);
+  const counts = new Map<string, number>();
+  for (const x of live) counts.set(cur(x.shop), (counts.get(cur(x.shop)) ?? 0) + 1);
+  const currency = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "USD";
+  const prices = live.filter((x) => cur(x.shop) === currency).map((x) => x.shop.labourCents).filter((c) => c > 0);
   const turn = live.map((x) => x.shop.turnaroundHours);
   return {
     shops: list.length,
@@ -144,5 +206,6 @@ export function cityFacts(list: CityShop[]) {
     minLabourCents: prices.length ? Math.min(...prices) : null,
     maxLabourCents: prices.length ? Math.max(...prices) : null,
     fastestHours: turn.length ? Math.min(...turn) : null,
+    currency,
   };
 }
