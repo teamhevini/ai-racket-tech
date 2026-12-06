@@ -324,5 +324,18 @@
     "signedOutBody": "Save the people who string your rackets, link every restring to them, and get reminded when it's time to go back.",
     "logIn": "Log in",
     "join": "Join free"
+  },
+  "bits": {
+    "outOf5_one": "out of 5 from {{count}} verified booking",
+    "outOf5_other": "out of 5 from {{count}} verified bookings",
+    "verified": "Verified shop",
+    "runBy": "Run by the team behind 10IS",
+    "runByTitle": "This shop is run by Hevini, the company behind 10IS. It's listed by distance like every other shop.",
+    "demo": "Demo listing",
+    "demoTitle": "Example data so you can see how 10IS works",
+    "starsOf5": "{{value}} of 5 stars",
+    "rate": "Rate this restring",
+    "star_one": "{{count}} star",
+    "star_other": "{{count}} stars"
   }
 }

@@ -324,5 +324,18 @@
     "signedOutBody": "Speichere die Leute, die deine Schläger bespannen, ordne jede Bespannung zu und lass dich erinnern, wenn es Zeit ist, wieder hinzugehen.",
     "logIn": "Anmelden",
     "join": "Kostenlos registrieren"
+  },
+  "bits": {
+    "outOf5_one": "von 5, aus {{count}} bestätigten Buchung",
+    "outOf5_other": "von 5, aus {{count}} bestätigten Buchungen",
+    "verified": "Geprüfter Shop",
+    "runBy": "Vom Team hinter 10IS betrieben",
+    "runByTitle": "Diesen Shop betreibt Hevini, die Firma hinter 10IS. Er wird wie jeder andere Shop nach Entfernung gelistet.",
+    "demo": "Beispiel-Eintrag",
+    "demoTitle": "Beispieldaten, damit du siehst, wie 10IS funktioniert",
+    "starsOf5": "{{value}} von 5 Sternen",
+    "rate": "Bewerte diese Bespannung",
+    "star_one": "{{count}} Stern",
+    "star_other": "{{count}} Sterne"
   }
 }

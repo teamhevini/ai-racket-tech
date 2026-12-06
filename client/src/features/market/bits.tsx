@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
 import i18n from "i18next";
 
+const tr = (k: string, o?: Record<string, unknown>) => i18n.t(`bits.${k}`, { ns: "market", ...o });
+
 export function RatingInline({ rating, className }: { rating?: { avg: number | null; count: number } | null; className?: string }) {
   if (!rating?.avg || !rating.count) return <span className={cn("text-sm text-muted", className)}>{i18n.t("card.newOn", { ns: "stringers" })}</span>;
   return (
@@ -11,7 +13,7 @@ export function RatingInline({ rating, className }: { rating?: { avg: number | n
       <Star className="size-4 fill-current text-clay" aria-hidden />
       <span className="font-semibold tabular">{rating.avg.toFixed(1)}</span>
       <span className="text-muted">({rating.count})</span>
-      <span className="sr-only">out of 5 from {rating.count} verified bookings</span>
+      <span className="sr-only">{tr("outOf5", { count: rating.count })}</span>
     </span>
   );
 }
@@ -19,7 +21,7 @@ export function RatingInline({ rating, className }: { rating?: { avg: number | n
 export function VerifiedShopBadge() {
   return (
     <Badge tone="grass">
-      <BadgeCheck className="size-3.5" /> Verified shop
+      <BadgeCheck className="size-3.5" /> {tr("verified")}
     </Badge>
   );
 }
@@ -31,16 +33,16 @@ export function VerifiedShopBadge() {
 export const RUN_BY_10IS = "Run by the team behind 10IS";
 export function RunBy10isBadge() {
   return (
-    <Badge tone="neutral" title="This shop is run by Hevini, the company behind 10IS. It's listed by distance like every other shop.">
-      <Info className="size-3.5" /> {RUN_BY_10IS}
+    <Badge tone="neutral" title={tr("runByTitle")}>
+      <Info className="size-3.5" /> {tr("runBy")}
     </Badge>
   );
 }
 
-export function DemoBadge({ what = "Demo listing" }: { what?: string }) {
+export function DemoBadge({ what }: { what?: string }) {
   return (
-    <Badge tone="neutral" title="Example data so you can see how 10IS works">
-      <FlaskConical className="size-3.5" /> {what}
+    <Badge tone="neutral" title={tr("demoTitle")}>
+      <FlaskConical className="size-3.5" /> {what ?? tr("demo")}
     </Badge>
   );
 }
@@ -62,7 +64,7 @@ export function Stars({
   const icon = size === "sm" ? "size-4" : "size-8";
   if (!onChange) {
     return (
-      <span className="inline-flex gap-0.5" aria-label={`${value ?? 0} of 5 stars`}>
+      <span className="inline-flex gap-0.5" aria-label={tr("starsOf5", { value: value ?? 0 })}>
         {[1, 2, 3, 4, 5].map((n) => (
           <Star key={n} className={cn(icon, n <= shown ? "fill-current text-clay" : "text-line")} aria-hidden />
         ))}
@@ -70,14 +72,14 @@ export function Stars({
     );
   }
   return (
-    <div role="radiogroup" aria-label="Rate this restring" className="inline-flex" onMouseLeave={() => setHover(null)}>
+    <div role="radiogroup" aria-label={tr("rate")} className="inline-flex" onMouseLeave={() => setHover(null)}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
           role="radio"
           aria-checked={value === n}
-          aria-label={`${n} star${n === 1 ? "" : "s"}`}
+          aria-label={tr("star", { count: n })}
           disabled={disabled}
           onMouseEnter={() => setHover(n)}
           onClick={() => onChange(n)}

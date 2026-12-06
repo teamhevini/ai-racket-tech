@@ -324,5 +324,18 @@
     "signedOutBody": "Enregistrez les personnes qui cordent vos raquettes, reliez-y chaque recordage et recevez un rappel quand il est temps d'y retourner.",
     "logIn": "Se connecter",
     "join": "Inscription gratuite"
+  },
+  "bits": {
+    "outOf5_one": "sur 5, d'après {{count}} réservation vérifiée",
+    "outOf5_other": "sur 5, d'après {{count}} réservations vérifiées",
+    "verified": "Atelier vérifié",
+    "runBy": "Tenu par l'équipe de 10IS",
+    "runByTitle": "Cet atelier est tenu par Hevini, la société derrière 10IS. Il est classé par distance, comme tous les autres.",
+    "demo": "Fiche d'exemple",
+    "demoTitle": "Données d'exemple pour voir comment fonctionne 10IS",
+    "starsOf5": "{{value}} sur 5 étoiles",
+    "rate": "Notez ce recordage",
+    "star_one": "{{count}} étoile",
+    "star_other": "{{count}} étoiles"
   }
 }

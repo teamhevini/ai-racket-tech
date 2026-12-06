@@ -324,5 +324,18 @@
     "signedOutBody": "Guarda a quien encorda tus raquetas, vincula cada encordado y recibe un aviso cuando toque volver.",
     "logIn": "Entrar",
     "join": "Únete gratis"
+  },
+  "bits": {
+    "outOf5_one": "de 5, según {{count}} reserva verificada",
+    "outOf5_other": "de 5, según {{count}} reservas verificadas",
+    "verified": "Taller verificado",
+    "runBy": "Lo lleva el equipo de 10IS",
+    "runByTitle": "Este taller lo gestiona Hevini, la empresa detrás de 10IS. Aparece por distancia, como cualquier otro taller.",
+    "demo": "Ficha de ejemplo",
+    "demoTitle": "Datos de ejemplo para que veas cómo funciona 10IS",
+    "starsOf5": "{{value}} de 5 estrellas",
+    "rate": "Valora este encordado",
+    "star_one": "{{count}} estrella",
+    "star_other": "{{count}} estrellas"
   }
 }
