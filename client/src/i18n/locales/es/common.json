@@ -22,7 +22,7 @@
     "nightMode": "Cambiar a modo noche"
   },
   "menu": {
-    "openShop": "¿Encordas raquetas? Abre tu taller",
+    "openShop": "¿Encuerdas raquetas? Abre tu taller",
     "openShopBody": "Gratis. Recibe reservas de jugadores cercanos.",
     "catalog": "Catálogo de raquetas",
     "strings": "Cordajes de tenis comparados",
@@ -88,7 +88,7 @@
     "empty": "Escribe un código postal o una localidad.",
     "change": "Cambiar tu zona",
     "set": "Definir tu zona",
-    "hintUS": "Un código ZIP de EE. UU. o “Ciudad, ST”, p. ej. 97214 o Portland, OR.",
+    "hintUS": "Un código ZIP de EE. UU. o «Ciudad, ST», p. ej. 97214 o Portland, OR.",
     "hint": "Una localidad de {{country}}, o un código postal con la localidad, p. ej. {{example}}.",
     "placeholderUS": "ZIP o ciudad",
     "placeholder": "Localidad o código postal",

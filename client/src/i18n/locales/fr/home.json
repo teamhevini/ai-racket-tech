@@ -30,10 +30,10 @@
     "aiBody": "Adapté à votre cadre, votre jeu et votre bras.",
     "mine": "Mes cordeurs ({{count}})",
     "find": "Trouver un cordeur",
-    "mineBody": "Appelez, réservez ou lancez l'itinéraire en un geste.",
-    "findBody": "Tous les cordeurs près de chez vous, du plus proche au plus loin. Réservez en deux gestes.",
+    "mineBody": "Appelez, réservez ou lancez l'itinéraire en un clic.",
+    "findBody": "Tous les cordeurs près de chez vous, du plus proche au plus loin. Réservez en deux clics.",
     "bizQ": "Vous tenez un atelier ou une marque ?",
-    "bizLink": "10IS pour les professionnels"
+    "bizLink": "10IS pour les pros"
   },
   "landing": {
     "eyebrow": "Technicien de raquettes IA",
@@ -51,7 +51,7 @@
     "howEyebrow": "Comment ça marche",
     "howTitle": "De votre premier réglage à votre cinquantième recordage.",
     "step1Title": "Obtenez votre réglage",
-    "step1Body": "Parlez-nous de votre raquette, de votre jeu et de l'historique de votre bras. Le technicien IA choisit le cordage, la jauge et la tension, et explique chaque choix.",
+    "step1Body": "Parlez-nous de votre raquette, de votre jeu et de vos éventuelles douleurs au bras. Le technicien IA choisit le cordage, la jauge et la tension, et explique chaque choix.",
     "step2Title": "Notez chaque recordage",
     "step2Body": "Noter un recordage prend une dizaine de secondes. Votre sac garde le cordage, la tension, le prix et le ressenti.",
     "step3Title": "Sachez quand recorder",

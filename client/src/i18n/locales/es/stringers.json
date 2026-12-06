@@ -14,13 +14,13 @@
   "everyShop": "Todos los talleres en 10IS",
   "everyShopBody": "Míralos todos, de la A a la Z.",
   "primer": {
-    "title": "¿Quién encorda cerca de ti?",
+    "title": "¿Quién encuerda cerca de ti?",
     "body": "Comparte tu ubicación una vez y te mostramos todos los encordadores cercanos, del más cercano al más lejano. Solo la usamos para esta búsqueda y nunca guardamos dónde estás.",
     "locate": "Usar mi ubicación",
     "deniedUS": "La ubicación está desactivada para 10IS. Escribe tu código ZIP o ciudad abajo, o permite la ubicación para este sitio en los ajustes del navegador.",
     "denied": "La ubicación está desactivada para 10IS. Escribe tu código postal o tu localidad abajo, o permite la ubicación para este sitio en los ajustes del navegador.",
-    "unavailableUS": "No pudimos obtener tu ubicación. Escribe tu código ZIP o ciudad abajo.",
-    "unavailable": "No pudimos obtener tu ubicación. Escribe tu código postal o tu localidad abajo.",
+    "unavailableUS": "No pudimos obtener tu ubicación en este momento. Escribe tu código ZIP o ciudad abajo.",
+    "unavailable": "No pudimos obtener tu ubicación en este momento. Escribe tu código postal o tu localidad abajo.",
     "labelUS": "O escribe un código ZIP o una ciudad",
     "label": "O escribe un código postal o una localidad",
     "labelBlockedUS": "Tu código ZIP o ciudad",
@@ -67,7 +67,7 @@
   "empty": {
     "title": "No hay encordadores a menos de {{radius}}",
     "body": "Buscamos alrededor de <b>{{place}}</b>{{onlyShops}}. Prueba con una zona más amplia o una localidad cercana. Las tiendas de los clubes también suelen encordar: pregunta en recepción, añádelas e invítalas a 10IS.",
-    "onlyShops": " talleres en 10IS",
+    "onlyShops": " entre los talleres de 10IS",
     "wider": "Buscar hasta {{radius}}",
     "another": "Otro lugar",
     "addOwn": "Añadir un encordador que conoces"
@@ -79,15 +79,15 @@
     "copied": "Enlace copiado",
     "copiedBody": "Pégalo en un mensaje a tu encordador.",
     "shareText": "Uso 10IS para llevar el control de mis raquetas y encordados. ¿Podrías aceptar reservas ahí? Es gratis para encordadores:",
-    "own": "Yo mismo encordo raquetas"
+    "own": "Yo encuerdo raquetas"
   },
   "summary_one": "<b>{{count}}</b> encordador a menos de {{radius}}",
   "summary_other": "<b>{{count}}</b> encordadores a menos de {{radius}}",
   "onTenis": "{{count}} en 10IS",
-  "fair": "Del más cercano al más lejano; los talleres no pueden pagar para subir.",
+  "fair": "Del más cercano al más lejano; los talleres no pueden pagar para aparecer más arriba.",
   "howWeRank": "Cómo ordenamos",
   "seeAll": "Ver los {{count}} encordadores",
-  "seeAllBody": "Gratis muestra todos los talleres de 10IS y los {{count}} más cercanos del resto. Pro muestra todos los encordadores cerca de ti.",
+  "seeAllBody": "El plan gratis muestra todos los talleres de 10IS y los {{count}} más cercanos del resto. Pro muestra todos los encordadores cerca de ti.",
   "widerLink": "Buscar en una zona más amplia ({{radius}})",
   "card": {
     "onTenis": "En 10IS",

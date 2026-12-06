@@ -12,7 +12,7 @@
     },
     "queue": {
       "title": "Une file utilisable d'une main",
-      "body": "De grandes tensions bien lisibles, un geste pour faire avancer chaque travail. Les joueurs suivent l'état en direct : le téléphone sonne moins."
+      "body": "Tensions affichées en grand, un clic pour faire avancer chaque travail. Les joueurs suivent l'état en direct : le téléphone sonne moins."
     },
     "history": {
       "title": "L'histoire de chaque raquette",
@@ -27,7 +27,7 @@
     "yourStringer": "votre cordeur",
     "invited": "{{name}} vous a invité.",
     "invitedAnon": "Un joueur près de chez vous vous a invité.",
-    "invitedBody": "Il suit ses raquettes dans 10IS. Ouvrez votre atelier (c'est gratuit) et il pourra vous réserver en deux gestes, avec un suivi en direct jusqu'à ce que ce soit prêt.",
+    "invitedBody": "Il suit ses raquettes dans 10IS. Ouvrez votre atelier (c'est gratuit) et il pourra vous réserver en deux clics, avec un suivi en direct jusqu'à ce que ce soit prêt.",
     "prefilled": "Nous avons rempli vos informations à partir de sa recherche : vérifiez-les ci-dessous.",
     "used": "Cette invitation a déjà été utilisée, mais vous pouvez ouvrir votre propre atelier ci-dessous.",
     "invalid": "Ce lien d'invitation n'est plus valide, mais vous pouvez ouvrir votre atelier ci-dessous.",
@@ -35,7 +35,7 @@
     "step2": "Étape 2 sur 2",
     "step1": "Étape 1 sur 2",
     "name": "Nom de l'atelier",
-    "namePlaceholder": "ex. Cordage Baseline",
+    "namePlaceholder": "p. ex. Cordage Baseline",
     "country": "Pays",
     "zip": "Code ZIP",
     "postcode": "Code postal",
@@ -69,7 +69,7 @@
   },
   "link": {
     "toast": "Relié à {{name}}",
-    "toastBody": "Son prochain recordage peut être réservé chez vous en deux gestes.",
+    "toastBody": "Son prochain recordage peut être réservé chez vous en deux clics.",
     "failed": "Impossible de relier. Réessayez.",
     "thisPlayer": "Ce joueur",
     "title": "{{name}} vous a invité",

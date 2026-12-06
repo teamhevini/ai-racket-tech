@@ -10,7 +10,7 @@
     "addFirst": "Ajouter votre première raquette",
     "dueLabel": "À recorder",
     "fullTitle": "L'offre gratuite accepte {{limit}} raquettes",
-    "fullBody": "Passez à l'offre supérieure pour avoir des raquettes illimitées et l'historique complet de chaque recordage.",
+    "fullBody": "Passez à l'offre supérieure pour des raquettes illimitées et l'historique complet des recordages de chacune.",
     "count": "{{n}} raquettes sur {{limit}} dans l'offre gratuite · <link>passez en illimité</link>"
   },
   "card": {
@@ -25,12 +25,12 @@
     "addToBag": "Ajouter à mon sac",
     "updated": "Raquette mise à jour",
     "added": "{{name}} ajoutée à votre sac",
-    "searchPlaceholder": "Plus de 140 raquettes, ex. Blade 98",
+    "searchPlaceholder": "Plus de 140 raquettes, p. ex. Blade 98",
     "searchLabel": "Rechercher dans le catalogue de raquettes",
     "searching": "Recherche…",
     "noMatch": "Aucun résultat : remplissez les infos ci-dessous.",
     "nickname": "Surnom",
-    "nicknameHint": "Pour distinguer vos raquettes : « Match n°1 », « La de secours ».",
+    "nicknameHint": "Pour distinguer vos raquettes : « Match n° 1 », « La remplaçante ».",
     "nicknamePh": "Raquette de match",
     "brand": "Marque",
     "model": "Modèle",
@@ -38,7 +38,7 @@
     "pattern": "Plan de cordage",
     "reminders": "Rappels de recordage",
     "remindersDesc": "Nous vous préviendrons quand ce cordage sera usé.",
-    "hoursQ": "Combien jouez-vous avec par semaine ?",
+    "hoursQ": "Combien de temps jouez-vous avec elle chaque semaine ?",
     "hours1": "1–2 h",
     "hours2": "3–4 h",
     "hours3": "5–7 h",
@@ -67,7 +67,7 @@
     "log": "Noter le recordage",
     "dateStrung": "Date du recordage",
     "setup": "Réglage du cordage",
-    "full": "Cordage unique",
+    "full": "Cordage complet",
     "hybrid": "Hybride",
     "mains": "Montants",
     "string": "Cordage",
@@ -81,16 +81,16 @@
     "none": "Aucun enregistré",
     "addStringer": "Ajouter un nouveau cordeur",
     "price": "Prix",
-    "how": "Comment il a joué ?",
+    "how": "Quel ressenti ?",
     "rating": "Note",
     "star_one": "{{count}} étoile",
     "star_many": "{{count}} étoiles",
     "star_other": "{{count}} étoiles",
     "notes": "Notes",
-    "notesPh": "Rendu dur après 10 heures, essayer 2 lbs de moins la prochaine fois.",
+    "notesPh": "Raide comme une planche après 10 h, essayer 2 lbs de moins la prochaine fois.",
     "historyUpdated": "Historique mis à jour",
     "logged": "Recordage noté pour {{name}}",
-    "clockReset": "Votre compte à rebours du rappel a été remis à zéro."
+    "clockReset": "Le compte à rebours de votre rappel a été remis à zéro."
   },
   "detail": {
     "notFound": "Raquette introuvable",
@@ -139,7 +139,7 @@
       "low": "faible"
     },
     "removeTitle": "Retirer {{name}} ?",
-    "removeBody_one": "Cela supprime la raquette et son recordage dans l'historique. Cette action est irréversible.",
+    "removeBody_one": "Cela supprime la raquette et {{count}} recordage de son historique. Cette action est irréversible.",
     "removeBody_many": "Cela supprime la raquette et les {{count}} recordages de son historique. Cette action est irréversible.",
     "removeBody_other": "Cela supprime la raquette et les {{count}} recordages de son historique. Cette action est irréversible.",
     "removeConfirm": "Retirer la raquette",
@@ -161,9 +161,9 @@
     "thanks": "Merci, c'est noté",
     "thanksGood": "Votre prochain réglage gardera ce qui marche.",
     "thanksAdjust": "Votre prochain réglage pour cette raquette en tiendra compte.",
-    "feelQ": "Comment joue votre {{strings}} ?",
-    "feelQGeneric": "Comment joue ce cordage ?",
-    "oneTap": "Un seul geste. Nous nous en servons pour affiner votre prochain réglage pour cette raquette.",
+    "feelQ": "Quel ressenti avec votre {{strings}} ?",
+    "feelQGeneric": "Quel ressenti avec ce cordage ?",
+    "oneTap": "Un seul clic. Nous nous en servons pour affiner votre prochain réglage pour cette raquette.",
     "tooFirm": "Trop dur",
     "justRight": "Parfait",
     "tooSoft": "Trop souple",
@@ -175,7 +175,7 @@
     "overdue_other": "{{count}} jours de retard",
     "today": "À faire aujourd'hui",
     "tomorrow": "À faire demain",
-    "in_one": "Dans {{count}} jour",
-    "in_other": "Dans {{count}} jours"
+    "in_one": "À faire dans {{count}} jour",
+    "in_other": "À faire dans {{count}} jours"
   }
 }

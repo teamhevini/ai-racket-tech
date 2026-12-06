@@ -13,14 +13,14 @@
   "steps": {
     "racket": {
       "title": "¿Qué raqueta vamos a encordar?",
-      "sub": "Las especificaciones del marco lo cambian todo: rigidez, patrón, tamaño de cabeza."
+      "sub": "Las especificaciones del marco lo cambian todo: rigidez, patrón de cordaje, tamaño de cabeza."
     },
     "level": {
       "title": "¿Cómo describirías tu nivel?"
     },
     "experience": {
       "title": "¿Cuánto tiempo llevas jugando?",
-      "sub": "El poliéster puro es duro para golpes en desarrollo, así que esto importa."
+      "sub": "El poliéster puro castiga a quien aún está puliendo sus golpes, por eso lo preguntamos."
     },
     "playstyle": {
       "title": "¿Cómo te gusta jugar?"
@@ -30,14 +30,14 @@
       "sub": "Dos jugadores pueden golpear igual de rápido y necesitar cordajes distintos."
     },
     "goals": {
-      "title": "¿Qué quieres tener más?",
+      "title": "¿De qué quieres más?",
       "sub": "Elige hasta tres."
     },
     "feel": {
       "title": "¿Qué sensación quieres del cordaje?"
     },
     "swing": {
-      "title": "¿Qué tan rápido es tu swing?"
+      "title": "¿Qué velocidad tiene tu swing?"
     },
     "injury": {
       "title": "¿Alguna molestia en el brazo?",
@@ -78,7 +78,7 @@
   "spin": {
     "flat": {
       "label": "Plano",
-      "hint": "Atraviesa la bola, poca altura sobre la red"
+      "hint": "Golpe que atraviesa la bola, poca altura sobre la red"
     },
     "moderate": {
       "label": "Algo de efecto",
@@ -89,8 +89,8 @@
       "hint": "Topspin fuerte en casi todos los golpes"
     },
     "extreme": {
-      "label": "Cada bola, látigo total",
-      "hint": "Bolas altas y con bote picado desde el fondo"
+      "label": "Látigo en cada bola",
+      "hint": "Bolas altas que botan mucho, desde el fondo"
     }
   },
   "feel": {
@@ -104,10 +104,10 @@
     },
     "lively": {
       "label": "Viva y potente",
-      "hint": "La bola se aloja, profundidad fácil"
+      "hint": "La bola se hunde en el cordaje, profundidad fácil"
     },
     "unsure": {
-      "label": "No estoy seguro",
+      "label": "No lo sé",
       "hint": "Elige por mí"
     }
   },
@@ -116,7 +116,7 @@
     "hybrid": "Híbrido",
     "multi": "Multifilamento",
     "gut": "Tripa natural",
-    "unsure": "No estoy seguro"
+    "unsure": "No lo sé"
   },
   "playstyle": {
     "baseliner": {
@@ -133,7 +133,7 @@
     },
     "serveVolley": {
       "label": "Saque y volea",
-      "hint": "Cerrando en la red"
+      "hint": "Termino el punto en la red"
     },
     "defensive": {
       "label": "Contragolpeador",
@@ -159,7 +159,7 @@
     },
     "fast": {
       "label": "Rápido",
-      "hint": "Swings grandes y latigueantes"
+      "hint": "Swings amplios y con mucho látigo"
     }
   },
   "injury": {
@@ -240,14 +240,14 @@
     "saveToBag": "Guárdalo en mi bolsa: únete gratis",
     "findStringer": "Buscar un encordador",
     "rate": "Valorar este ajuste",
-    "getStrung": "Hazlo encordar",
-    "getStrungBody": "Reserva con un encordador de 10IS con este ajuste ya rellenado.",
+    "getStrung": "Mándala a encordar",
+    "getStrungBody": "Reserva un encordador de 10IS con este ajuste ya incluido.",
     "book": "Reservar este ajuste",
     "why": "Por qué este ajuste",
     "note": "Nota del técnico",
     "warnings": "Avisos",
     "alsoTry": "También vale la pena probar",
-    "alsoTryNote": "El cordaje es personal, así que tómalo como punto de partida, no como la última palabra. Una o dos semanas después de encordar, cuéntanos cómo se siente en tu bolsa y el siguiente ajuste se adapta.",
+    "alsoTryNote": "El cordaje es algo personal, así que tómalo como punto de partida, no como la última palabra. Una o dos semanas después de encordar, cuéntanos en tu bolsa qué tal va y el siguiente ajuste se adaptará.",
     "lbsGauge": "lbs · {{gauge}}",
     "newSetup": "Empezar un ajuste nuevo",
     "whichRacket": "¿Qué raqueta?",

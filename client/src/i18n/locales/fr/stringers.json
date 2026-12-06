@@ -2,7 +2,7 @@
   "eyebrow": "Cordeurs",
   "title": "Réservez un cordeur <em>près de chez vous</em>",
   "subCarry": "Choisissez un atelier : votre raquette, votre cordage et votre tension vous suivent.",
-  "sub": "Tous les cordeurs à proximité, du plus proche au plus loin. Réservez ceux qui sont sur 10IS en deux gestes, et invitez les autres.",
+  "sub": "Tous les cordeurs à proximité, du plus proche au plus loin. Réservez ceux qui sont sur 10IS en deux clics, et invitez les autres.",
   "yourRestrings": "Vos recordages",
   "inProgress": "{{count}} en cours · {{shop}}",
   "pastBookings_one": "{{count}} réservation passée",
@@ -25,8 +25,8 @@
     "label": "Ou saisissez un code postal ou une ville",
     "labelBlockedUS": "Votre code ZIP ou votre ville",
     "labelBlocked": "Votre code postal ou votre ville",
-    "placeholderUS": "ex. 97214 ou Austin",
-    "placeholder": "ex. {{example}}",
+    "placeholderUS": "p. ex. 97214 ou Austin",
+    "placeholder": "p. ex. {{example}}",
     "search": "Rechercher",
     "cancel": "Annuler",
     "country": "Pays"
@@ -74,7 +74,7 @@
   },
   "invite": {
     "title": "Pas encore de cordeur 10IS près de chez vous",
-    "body": "10IS vient d'ouvrir hors des États-Unis. Envoyez ce lien à votre cordeur : ouvrir un atelier est gratuit, et vous pourrez ensuite le réserver en deux gestes. En attendant, le reste de 10IS fonctionne pareil : votre sac, vos réglages et les rappels de recordage.",
+    "body": "10IS vient d'ouvrir hors des États-Unis. Envoyez ce lien à votre cordeur : ouvrir un atelier est gratuit, et vous pourrez ensuite réserver chez lui en deux clics. En attendant, le reste de 10IS fonctionne pareil : votre sac, vos réglages et les rappels de recordage.",
     "share": "Envoyer un lien à votre cordeur",
     "copied": "Lien copié",
     "copiedBody": "Collez-le dans un message à votre cordeur.",

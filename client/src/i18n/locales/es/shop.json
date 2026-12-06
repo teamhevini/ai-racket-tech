@@ -12,7 +12,7 @@
     },
     "queue": {
       "title": "Una cola para usar con una mano",
-      "body": "Tensiones bien grandes y un toque para avanzar cada trabajo. Los jugadores ven el estado en directo y el teléfono deja de sonar."
+      "body": "Tensiones en cifras grandes y un toque para avanzar cada trabajo. Los jugadores ven el estado en directo y el teléfono deja de sonar."
     },
     "history": {
       "title": "La historia de cada raqueta",
@@ -23,7 +23,7 @@
     "eyebrow": "10IS para negocios",
     "title": "Abre tu taller de <em>encordado</em>.",
     "lead": "Dos minutos desde tu móvil. Gratis para tus primeras {{count}} reservas desde la app cada mes, con clientes de mostrador ilimitados.",
-    "mine": "<b>Esta es la invitación que enviaste.</b> Es lo que verá {{name}}. Envíale el enlace; si abres un taller aquí tú mismo no quedará vinculado.",
+    "mine": "<b>Esta es la invitación que enviaste.</b> Es lo que verá {{name}}. Envíale el enlace; si abres tú un taller aquí, no quedará vinculado.",
     "yourStringer": "tu encordador",
     "invited": "{{name}} te ha invitado.",
     "invitedAnon": "Un jugador cercano te ha invitado.",
@@ -40,9 +40,9 @@
     "zip": "Código ZIP",
     "postcode": "Código postal",
     "city": "Ciudad",
-    "town": "Ciudad o pueblo",
-    "findYouUS": "Los jugadores cercanos te encuentran por la distancia desde tu código ZIP, el más cercano primero. Nadie puede pagar para salir más arriba.",
-    "findYou": "Los jugadores cercanos te encuentran por la distancia desde tu código postal y tu ciudad, el más cercano primero. Nadie puede pagar para salir más arriba.",
+    "town": "Localidad",
+    "findYouUS": "Los jugadores cercanos te encuentran por la distancia desde tu código ZIP, el más cercano primero. Nadie puede pagar para aparecer más arriba.",
+    "findYou": "Los jugadores cercanos te encuentran por la distancia desde tu código postal y tu ciudad, el más cercano primero. Nadie puede pagar para aparecer más arriba.",
     "phone": "Teléfono",
     "address": "Dirección",
     "addressHint": "Donde los jugadores dejan la raqueta. Se muestra en tu página.",

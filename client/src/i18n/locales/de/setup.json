@@ -12,15 +12,15 @@
   },
   "steps": {
     "racket": {
-      "title": "Welchen Schläger besaiten wir?",
-      "sub": "Die Rahmendaten ändern alles: Steifigkeit, Besaitungsmuster, Kopfgröße."
+      "title": "Welchen Schläger bespannen wir?",
+      "sub": "Die Rahmendaten ändern alles: Steifigkeit, Saitenbild, Kopfgröße."
     },
     "level": {
       "title": "Wie würdest du dein Niveau beschreiben?"
     },
     "experience": {
       "title": "Wie lange spielst du schon?",
-      "sub": "Reines Polyester ist hart für sich entwickelnde Schläge, deshalb ist das wichtig."
+      "sub": "Reines Polyester ist hart für Spieler, deren Technik sich noch entwickelt. Deshalb fragen wir."
     },
     "playstyle": {
       "title": "Wie spielst du gern?"
@@ -61,12 +61,12 @@
       "hint": "Stabile Ballwechsel, Vereinsspiele"
     },
     "advanced": {
-      "label": "Weit fortgeschritten",
-      "hint": "Wettkampfliga oder Turniere"
+      "label": "Sehr fortgeschritten",
+      "hint": "Liga oder Turniere"
     },
     "professional": {
       "label": "Pro / Elite",
-      "hint": "College, ITF, Training"
+      "hint": "College, ITF, Trainer"
     }
   },
   "experience": {
@@ -78,7 +78,7 @@
   "spin": {
     "flat": {
       "label": "Flach",
-      "hint": "Geht durch den Ball, wenig Netzabstand"
+      "hint": "Schlägt durch den Ball, knapp übers Netz"
     },
     "moderate": {
       "label": "Etwas Spin",
@@ -89,8 +89,8 @@
       "hint": "Viel Topspin bei den meisten Schlägen"
     },
     "extreme": {
-      "label": "Jeder Ball, volle Peitsche",
-      "hint": "Hohe, springende Bälle von der Grundlinie"
+      "label": "Volle Peitsche bei jedem Ball",
+      "hint": "Hoch abspringende Bälle von der Grundlinie"
     }
   },
   "feel": {
@@ -104,11 +104,11 @@
     },
     "lively": {
       "label": "Lebendig und kraftvoll",
-      "hint": "Der Ball liegt tief, mühelose Länge"
+      "hint": "Der Ball taucht tief ins Saitenbett, mühelose Länge"
     },
     "unsure": {
       "label": "Nicht sicher",
-      "hint": "Such für mich aus"
+      "hint": "Wähl für mich aus"
     }
   },
   "stringType": {
@@ -137,7 +137,7 @@
     },
     "defensive": {
       "label": "Konterspieler",
-      "hint": "Bälle holen und umlenken"
+      "hint": "Bälle erlaufen und umlenken"
     }
   },
   "goal": {
@@ -188,14 +188,14 @@
     "searchLabel": "Schlägerkatalog durchsuchen",
     "searching": "Suche…",
     "noMatch": "Kein Treffer. Wähle unten „Ich kenne meinen Schläger nicht“, dann schätzen wir.",
-    "stringing": "Besaitung für <b>{{name}}</b>",
+    "stringing": "Bespannung für <b>{{name}}</b>",
     "unknown": "Ich kenne meinen Schläger nicht",
     "unknownHint": "Wir geben dir ein geschätztes Setup.",
     "create": "<link>Erstelle ein kostenloses Konto</link>, um deine Setups zu speichern und Erinnerungen zur Neubespannung zu bekommen."
   },
   "thinking": {
     "lines": [
-      "Wir lesen Steifigkeit und Muster deines Rahmens…",
+      "Wir lesen Steifigkeit und Saitenbild deines Rahmens…",
       "Spin und Komfort werden abgewogen…",
       "Die Spannung wird auf deinen Arm geprüft…",
       "Passende Saiten werden ausgewählt…"
@@ -234,20 +234,20 @@
     "titleFor": " für {{racket}}",
     "fallback": "Unser KI-Techniker war ausgelastet, deshalb ist das eine sichere Basis. <link>Starte es noch einmal</link> in einer Minute für ein voll personalisiertes Setup.",
     "mains": "Längssaiten",
-    "fullBed": "Gesamte Besaitung",
+    "fullBed": "Komplette Bespannung",
     "crosses": "Quersaiten",
     "logToRacket": "Dieses Setup bei einem Schläger eintragen",
-    "saveToBag": "In meiner Tasche speichern: kostenlos beitreten",
+    "saveToBag": "In meiner Tasche speichern: kostenlos registrieren",
     "findStringer": "Bespanner finden",
     "rate": "Dieses Setup bewerten",
     "getStrung": "Neu bespannen lassen",
-    "getStrungBody": "Buche einen 10IS-Bespanner mit bereits ausgefülltem Setup.",
+    "getStrungBody": "Buche einen 10IS-Bespanner, das Setup ist schon eingetragen.",
     "book": "Dieses Setup buchen",
     "why": "Warum dieses Setup",
     "note": "Notiz des Technikers",
     "warnings": "Hinweise",
     "alsoTry": "Auch einen Versuch wert",
-    "alsoTryNote": "Saiten sind persönlich, sieh das also als Startpunkt, nicht als letztes Wort. Ein, zwei Wochen nach der Bespannung sagst du uns, wie es sich in deiner Tasche anfühlt, und das nächste Setup passt sich an.",
+    "alsoTryNote": "Saiten sind Geschmackssache, sieh das also als Startpunkt, nicht als letztes Wort. Ein, zwei Wochen nach dem Bespannen sagst du uns in deiner Tasche, wie es sich anfühlt, und das nächste Setup passt sich an.",
     "lbsGauge": "lbs · {{gauge}}",
     "newSetup": "Neues Setup starten",
     "whichRacket": "Welcher Schläger?",

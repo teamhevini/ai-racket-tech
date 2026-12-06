@@ -20,7 +20,7 @@
     },
     "experience": {
       "title": "Depuis combien de temps jouez-vous ?",
-      "sub": "Le polyester pur est dur pour des coups en développement, donc cela compte."
+      "sub": "Le polyester pur est exigeant pour une technique encore en construction, d'où cette question."
     },
     "playstyle": {
       "title": "Comment aimez-vous jouer ?"
@@ -30,7 +30,7 @@
       "sub": "Deux joueurs peuvent frapper aussi vite et avoir besoin de cordages différents."
     },
     "goals": {
-      "title": "Qu'aimeriez-vous avoir de plus ?",
+      "title": "Qu'aimeriez-vous améliorer ?",
       "sub": "Choisissez-en jusqu'à trois."
     },
     "feel": {
@@ -47,7 +47,7 @@
       "title": "Combien jouez-vous par semaine ?"
     },
     "history": {
-      "title": "Que jouez-vous en ce moment ?",
+      "title": "Avec quoi jouez-vous en ce moment ?",
       "sub": "Facultatif, mais cela nous aide à ajuster le cordage et la tension."
     }
   },
@@ -66,7 +66,7 @@
     },
     "professional": {
       "label": "Pro / élite",
-      "hint": "Université, ITF, coaching"
+      "hint": "Université, ITF, entraîneur"
     }
   },
   "experience": {
@@ -78,7 +78,7 @@
   "spin": {
     "flat": {
       "label": "À plat",
-      "hint": "Traverse la balle, peu de marge au-dessus du filet"
+      "hint": "Frappe à travers la balle, peu de marge au-dessus du filet"
     },
     "moderate": {
       "label": "Un peu d'effet",
@@ -89,7 +89,7 @@
       "hint": "Gros lift sur la plupart des coups"
     },
     "extreme": {
-      "label": "Chaque balle, fouet total",
+      "label": "Fouet sur chaque balle",
       "hint": "Balles hautes et kickées depuis le fond"
     }
   },
@@ -133,7 +133,7 @@
     },
     "serveVolley": {
       "label": "Service-volée",
-      "hint": "On termine au filet"
+      "hint": "Je termine au filet"
     },
     "defensive": {
       "label": "Contreur",
@@ -159,7 +159,7 @@
     },
     "fast": {
       "label": "Rapide",
-      "hint": "Gros gestes de fouet"
+      "hint": "Gestes amples, avec beaucoup de fouet"
     }
   },
   "injury": {
@@ -241,13 +241,13 @@
     "findStringer": "Trouver un cordeur",
     "rate": "Noter ce réglage",
     "getStrung": "Faites-la corder",
-    "getStrungBody": "Réservez un cordeur 10IS avec ce réglage déjà rempli.",
+    "getStrungBody": "Réservez un cordeur 10IS avec ce réglage déjà renseigné.",
     "book": "Réserver ce réglage",
     "why": "Pourquoi ce réglage",
     "note": "Note du technicien",
     "warnings": "Avertissements",
     "alsoTry": "À essayer aussi",
-    "alsoTryNote": "Le cordage est personnel : voyez ceci comme un point de départ, pas comme le dernier mot. Une ou deux semaines après le cordage, dites-nous ce que vous ressentez dans votre sac et le prochain réglage s'ajustera.",
+    "alsoTryNote": "Le cordage est personnel : voyez ceci comme un point de départ, pas comme le dernier mot. Une ou deux semaines après le recordage, dites-nous dans votre sac ce que vous en pensez et le prochain réglage s'ajustera.",
     "lbsGauge": "lbs · {{gauge}}",
     "newSetup": "Commencer un nouveau réglage",
     "whichRacket": "Quelle raquette ?",
