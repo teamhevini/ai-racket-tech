@@ -65,6 +65,8 @@ function rng(seed: number) {
 }
 
 export async function resetDemoGrowth(): Promise<void> {
+  // Their AI setups would otherwise survive as "anonymous" runs (user_id is set null on delete).
+  await db.execute(sql`delete from recommendation_runs where user_id in (select id from users where email like ${`${FAN_PREFIX}%@example.com`} or email like ${`${SHOP_PREFIX}%@example.com`})`);
   // Cascades remove their rackets, jobs, activity and shops; bookings at demo shops go with the shops.
   await db.delete(users).where(or(like(users.email, `${FAN_PREFIX}%@example.com`), like(users.email, `${SHOP_PREFIX}%@example.com`), like(users.email, "brandco%@example.com")));
   await db.delete(brands).where(and(eq(brands.isDemo, true), like(brands.slug, "demo-co-%")));
@@ -224,7 +226,9 @@ export async function seedDemoGrowth(): Promise<void> {
       if (cancelAt) finalTier = "free";
       plans.push({ idx: p, tier, interval: rand() < 0.55 ? "year" : "month", upAt, cancelAt });
     }
-    const unsub = rand() < 0.05;
+    // Only unsubscribe people whose opt-out date has already happened (no pile-up at "now").
+    const unsubDelay = (5 + Math.floor(rand() * 60)) * DAY;
+    const unsub = rand() < 0.05 && t + unsubDelay < now - DAY;
     userRows.push({
       email: `${FAN_PREFIX}${p}@example.com`,
       firstName: pick(FIRST),
@@ -233,7 +237,7 @@ export async function seedDemoGrowth(): Promise<void> {
       tier: finalTier,
       reminderEnabled: !unsub && rand() < 0.72,
       emailMarketing: !unsub && rand() < 0.58,
-      unsubscribedAt: unsub ? at(t + (5 + Math.floor(rand() * 60)) * DAY) : null,
+      unsubscribedAt: unsub ? at(t + unsubDelay) : null,
       homeCity: source ? city : null,
       homeState: source ? state : null,
       homeZip: source && zips.length ? pick(zips) : null,
