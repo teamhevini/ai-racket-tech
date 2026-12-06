@@ -11,6 +11,7 @@ import { useMe } from "@/hooks/use-me";
 import {
   PLANS,
   LIFETIME,
+  lifetimeOnSale,
   planPrice,
   FREE_RACKET_LIMIT,
   FREE_HISTORY_LIMIT,
@@ -175,7 +176,7 @@ export default function Pricing() {
       </div>
       <HeviniPerk closed={heviniClosed} />
 
-      {tier !== "pro" && tier !== "club" && (
+      {tier !== "pro" && tier !== "club" && lifetimeOnSale() && (
         <Card className="mt-6 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold">{LIFETIME.name} · {LIFETIME.price} once</p>

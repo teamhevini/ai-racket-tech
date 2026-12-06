@@ -111,6 +111,13 @@ export const MEMBER_UNLOCK_NOTE = `Yearly, Lifetime and founder members get it f
 /** Founder lifetime Pro: about 3x the annual price, one payment. Includes the Hevini member perk for good. */
 export const LIFETIME = { name: "Pro Lifetime", price: "$149", amountCents: 14900 } as const;
 
+/**
+ * Lifetime is sold through January 31, 2027, US Pacific time: sales stop at midnight
+ * Pacific going into February 1 (08:00 UTC). People who already bought keep it.
+ */
+export const LIFETIME_SALES_END = "2027-02-01T08:00:00Z";
+export const lifetimeOnSale = (now: Date = new Date()) => now.getTime() < Date.parse(LIFETIME_SALES_END);
+
 export function planPrice(plan: "pro" | "club", interval: BillingInterval) {
   const p = PLANS[plan];
   return interval === "year" ? { label: p.annualPrice, cents: p.annualCents, cadence: "per year" } : { label: p.price, cents: p.amountCents, cadence: "per month" };
