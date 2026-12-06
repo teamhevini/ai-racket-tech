@@ -6,6 +6,7 @@ import { Link, useLocation } from "wouter";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { api, ApiError } from "@/lib/api";
+import { Trans, useTranslation } from "react-i18next";
 
 interface InviteResponse {
   code: string;
@@ -52,12 +53,13 @@ export function InviteStringerButton({
   ...buttonProps
 }: { savedStringerId: number; name: string; children?: React.ReactNode } & Omit<ButtonProps, "onClick" | "asChild">) {
   const [open, setOpen] = React.useState(false);
+  const { t } = useTranslation("market");
   return (
     <>
       <Button {...buttonProps} onClick={() => setOpen(true)}>
         {children ?? (
           <>
-            <Send /> Invite {firstName(name)} to 10IS
+            <Send /> {t("invite.button", { name: firstName(name) })}
           </>
         )}
       </Button>
@@ -91,6 +93,7 @@ export function InviteStringerSheet({
   onInvited?: () => void;
 }) {
   const [copied, setCopied] = React.useState(false);
+  const { t } = useTranslation("market");
   const [, navigate] = useLocation();
   const who: InviteTarget = target ?? { savedStringerId: savedStringerId! };
   const isPlace = "place" in who;
@@ -106,12 +109,12 @@ export function InviteStringerSheet({
     onError: (e) => {
       // They've joined since the list loaded: no invite needed, go and book them.
       if (e instanceof ApiError && e.status === 409) {
-        toast.success(e.message, { description: e.slug ? "Opening their page so you can book." : undefined });
+        toast.success(e.message, { description: e.slug ? t("invite.joinedOpening") : undefined });
         onOpenChange(false);
         if (e.slug) navigate(`/shops/${e.slug}?book=1`);
         return;
       }
-      toast.error(e instanceof ApiError ? e.message : "Couldn't create the invite. Try again.");
+      toast.error(e instanceof ApiError ? e.message : t("invite.createError"));
       onOpenChange(false);
     },
   });
@@ -127,13 +130,13 @@ export function InviteStringerSheet({
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
   const smsHref = data ? `sms:${data.phone ? data.phone.replace(/[^\d+]/g, "") : ""}?&body=${encodeURIComponent(data.message)}` : null;
   const waHref = data ? `https://wa.me/?text=${encodeURIComponent(data.message)}` : null;
-  const sentNote = data?.tracked === false ? "Log in next time and we'll tell you when they join." : "We'll tell you when they open their shop.";
+  const sentNote = data?.tracked === false ? t("invite.sentUntracked") : t("invite.sentTracked");
 
   async function share() {
     if (!data) return;
     try {
       await navigator.share({ text: data.message });
-      toast.success("Invite sent", { description: sentNote });
+      toast.success(t("invite.sent"), { description: sentNote });
       onOpenChange(false);
     } catch {
       /* share sheet dismissed */
@@ -145,9 +148,9 @@ export function InviteStringerSheet({
     try {
       await navigator.clipboard.writeText(data.message);
       setCopied(true);
-      toast.success("Copied", { description: "Paste it into a text, WhatsApp or DM to the shop." });
+      toast.success(t("invite.copied"), { description: t("invite.copiedBody") });
     } catch {
-      toast.error("Couldn't copy. Select the message and copy it yourself.");
+      toast.error(t("invite.copyError"));
     }
   }
 
@@ -155,14 +158,14 @@ export function InviteStringerSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={title ?? `Invite ${short} to 10IS`}
-      description={description ?? "Send it from your phone. 10IS never messages the stringer."}
+      title={title ?? t("invite.title", { name: short })}
+      description={description ?? t("invite.sub")}
       footer={
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
           {smsHref && (
             <Button asChild variant="outline" size="lg" className={!data ? "pointer-events-none opacity-50" : undefined}>
-              <a href={smsHref} onClick={() => toast.success("Opening Messages", { description: sentNote })}>
-                <MessageSquare /> Text
+              <a href={smsHref} onClick={() => toast.success(t("invite.openingMessages"), { description: sentNote })}>
+                <MessageSquare /> {t("invite.text")}
               </a>
             </Button>
           )}
@@ -175,11 +178,11 @@ export function InviteStringerSheet({
           )}
           {canShare ? (
             <Button size="lg" onClick={share} disabled={!data} loading={invite.isPending} className="col-span-2 sm:col-span-1">
-              <Send /> Share invite
+              <Send /> {t("invite.share")}
             </Button>
           ) : (
             <Button size="lg" onClick={copy} disabled={!data} loading={invite.isPending} className="col-span-2 sm:col-span-1">
-              {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy message"}
+              {copied ? <Check /> : <Copy />} {copied ? t("invite.copied") : t("invite.copy")}
             </Button>
           )}
         </div>
@@ -188,17 +191,17 @@ export function InviteStringerSheet({
       <div className="space-y-4">
         <ol className="space-y-2 text-sm leading-relaxed text-muted">
           <li>
-            <span className="font-semibold text-ink">1.</span> {short} gets a free shop on 10IS: online bookings and a job queue.
+            <span className="font-semibold text-ink">1.</span> {t("invite.step1", { name: short })}
           </li>
           <li>
-            <span className="font-semibold text-ink">2.</span> Your link opens their sign-up with {isPlace ? "the shop's name and address" : "their name"} already filled in.
+            <span className="font-semibold text-ink">2.</span> {isPlace ? t("invite.step2Place") : t("invite.step2")}
           </li>
           <li>
-            <span className="font-semibold text-ink">3.</span> When they join, {data?.tracked === false ? "they show up with a Book button" : "we tell you, and they're in your stringers with a Book button"}.
+            <span className="font-semibold text-ink">3.</span> {data?.tracked === false ? t("invite.step3Untracked") : t("invite.step3")}
           </li>
         </ol>
         <div className="rounded-2xl bg-surface-2/70 p-4">
-          <p className="eyebrow mb-2">Your message</p>
+          <p className="eyebrow mb-2">{t("invite.yourMessage")}</p>
           {data ? (
             <p className="select-all whitespace-pre-line break-words text-[0.9375rem] leading-relaxed">{data.message}</p>
           ) : (
@@ -211,16 +214,12 @@ export function InviteStringerSheet({
         </div>
         {canShare && data && (
           <button type="button" onClick={copy} className="text-sm font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
-            {copied ? "Copied" : "Or copy the message"}
+            {copied ? t("invite.copied") : t("invite.orCopy")}
           </button>
         )}
         {data?.tracked === false && (
           <p className="rounded-2xl bg-surface-2/70 px-4 py-3 text-sm text-muted">
-            Want to know when they join?{" "}
-            <Link href="/signup" className="font-semibold text-ink underline underline-offset-4">
-              Join free
-            </Link>{" "}
-            and invite from your account.
+            <Trans t={t} i18nKey="invite.wantToKnow" components={{ a: <Link href="/signup" className="font-semibold text-ink underline underline-offset-4" /> }} />
           </p>
         )}
         {extra}

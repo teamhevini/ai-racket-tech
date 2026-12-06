@@ -15,6 +15,9 @@ import { fromDateInput, racketName, toDateInput } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { RunBy10isBadge } from "./bits";
 import { cents, stringName, type BookingPrefill, type CatalogString, type MarketShop, type StringDetailResponse } from "./types";
+import { currentLocale } from "@/i18n";
+import i18n from "i18next";
+import { useTranslation } from "react-i18next";
 
 export type BookingSheetShop = Pick<MarketShop, "slug" | "name" | "labourCents" | "rushCents" | "turnaroundHours"> &
   Partial<Pick<MarketShop, "acceptingBookings" | "affiliatedWith10is" | "currency" | "country">>;
@@ -28,13 +31,16 @@ type StringChoice =
 const DEFAULT_TENSION = 52;
 const DAYS = 14;
 
+// English keeps the browser's own date order (US or UK); other languages use their own.
+const dateLocale = () => (currentLocale() === "en" ? undefined : currentLocale());
+
 function dayChips() {
   const out: Array<{ value: string; top: string; bottom: string }> = [];
-  const wk = new Intl.DateTimeFormat(undefined, { weekday: "short" });
+  const wk = new Intl.DateTimeFormat(dateLocale(), { weekday: "short" });
   for (let i = 0; i < DAYS; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    out.push({ value: toDateInput(d), top: i === 0 ? "Today" : i === 1 ? "Tmrw" : wk.format(d), bottom: String(d.getDate()) });
+    out.push({ value: toDateInput(d), top: i === 0 ? i18n.t("sheet.today", { ns: "market" }) : i === 1 ? i18n.t("sheet.tomorrow", { ns: "market" }) : wk.format(d), bottom: String(d.getDate()) });
   }
   return out;
 }
@@ -42,7 +48,7 @@ function dayChips() {
 function readyBy(day: string, shop: BookingSheetShop, rush: boolean) {
   const hours = rush ? Math.max(4, Math.round(shop.turnaroundHours / 2)) : shop.turnaroundHours;
   const d = new Date(new Date(fromDateInput(day)).getTime() + hours * 3_600_000);
-  return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric" }).format(d);
+  return new Intl.DateTimeFormat(dateLocale(), { weekday: "short", month: "short", day: "numeric", hour: "numeric" }).format(d);
 }
 
 /**
@@ -61,6 +67,7 @@ export function BookingSheet({
   prefill?: BookingPrefill;
 }) {
   const { signedIn, loading: meLoading } = useMe();
+  const { t } = useTranslation("market");
   const [location, navigate] = useLocation();
   const qc = useQueryClient();
   const bag = useBag(open && signedIn);
@@ -136,7 +143,7 @@ export function BookingSheet({
     setError(null);
     const savedRacketId = typeof racketId === "number" ? racketId : null;
     if (!savedRacketId && !racketLabel.trim()) {
-      setError({ message: "Which racket? Pick one from your bag or name it.", field: "racketLabel" });
+      setError({ message: t("sheet.whichRacket"), field: "racketLabel" });
       return;
     }
     setSaving(true);
@@ -161,33 +168,33 @@ export function BookingSheet({
         source: sample ? "sample" : (prefill?.source ?? "app"),
       });
       await qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/bookings") });
-      toast.success(`Booked with ${shop.name}`, { description: "We'll update you as it moves through the shop." });
+      toast.success(t("sheet.booked", { shop: shop.name }), { description: t("sheet.bookedBody") });
       onOpenChange(false);
       navigate("/bookings");
     } catch (e) {
       const err = e instanceof ApiError ? e : null;
-      setError({ message: e instanceof Error ? e.message : "Couldn't book that.", field: err?.field });
+      setError({ message: e instanceof Error ? e.message : t("sheet.bookError"), field: err?.field });
     } finally {
       setSaving(false);
     }
   }
 
-  const title = sample ? "Claim your sample" : `Book ${shop.name}`;
+  const title = sample ? t("sheet.claimTitle") : t("sheet.bookTitle", { shop: shop.name });
 
   if (!meLoading && !signedIn) {
     const next = encodeURIComponent(location + window.location.search);
     return (
-      <Sheet open={open} onOpenChange={onOpenChange} title={title} description="Join free to book and track your restring.">
+      <Sheet open={open} onOpenChange={onOpenChange} title={title} description={t("sheet.signedOutSub")}>
         <div className="space-y-3 pb-2">
           {shop.affiliatedWith10is && <RunBy10isBadge />}
           <p className="text-[0.9375rem] leading-relaxed text-muted">
-            Your account keeps the booking, live status from the shop, and the racket's string history in one place.
+            {t("sheet.signedOutBody")}
           </p>
           <Button asChild size="lg" className="w-full">
-            <Link href={`/signup?next=${next}`}>Join free to book</Link>
+            <Link href={`/signup?next=${next}`}>{t("sheet.joinToBook")}</Link>
           </Button>
           <Button asChild variant="ghost" size="lg" className="w-full">
-            <Link href={`/login?next=${next}`}>I have an account</Link>
+            <Link href={`/login?next=${next}`}>{t("sheet.haveAccount")}</Link>
           </Button>
         </div>
       </Sheet>
@@ -199,7 +206,7 @@ export function BookingSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      description={shop.acceptingBookings === false ? "This shop isn't taking online bookings right now." : `Ready in about ${shop.turnaroundHours} hours after drop-off.`}
+      description={shop.acceptingBookings === false ? t("sheet.notTaking") : t("sheet.readyIn", { count: shop.turnaroundHours })}
       footer={
         <div className="space-y-3">
           <PriceSummary
@@ -210,6 +217,7 @@ export function BookingSheet({
             stringUnpriced={choice.kind === "catalog" && (choice.string.setPriceCents == null || !dollars)}
             rushCents={rushCents}
             total={total}
+            currency={cur}
           />
           {error && !error.field && (
             <p className="text-sm text-brand" role="alert">
@@ -217,9 +225,9 @@ export function BookingSheet({
             </p>
           )}
           <Button size="lg" className="w-full" onClick={submit} loading={saving} disabled={shop.acceptingBookings === false}>
-            {sample ? "Claim free restring" : `Request booking · ${cents(total, cur)}`}
+            {sample ? t("sheet.claimFree") : t("sheet.request", { price: cents(total, cur) })}
           </Button>
-          <p className="text-center text-2xs text-faint">You pay the shop at pick-up. Cancel free until it's on the machine.</p>
+          <p className="text-center text-2xs text-faint">{t("sheet.payAtPickup")}</p>
         </div>
       }
     >
@@ -234,7 +242,7 @@ export function BookingSheet({
             <Gift className="mt-0.5 size-4 shrink-0" />
             <p>
               <span className="font-semibold">{prefill.sampleTitle}</span>
-              <span className="block text-xs text-muted">Brand-funded sample. The brand pays the stringer; you pay nothing.</span>
+              <span className="block text-xs text-muted">{t("sheet.sampleNote")}</span>
             </p>
           </div>
         )}
@@ -242,7 +250,7 @@ export function BookingSheet({
         {/* Racket */}
         <section aria-labelledby="bk-racket">
           <h3 id="bk-racket" className="mb-2.5 text-sm font-semibold">
-            Racket
+            {t("sheet.racket")}
           </h3>
           {bag.isLoading ? (
             <Skeleton className="h-11 w-full rounded-full" />
@@ -255,18 +263,18 @@ export function BookingSheet({
                 </Chip>
               ))}
               <Chip selected={racketId === "other" || (racketId === null && !!racketLabel)} onClick={() => setRacketId("other")}>
-                {rackets.length ? "Another racket" : "Name your racket"}
+                {rackets.length ? t("sheet.anotherRacket") : t("sheet.nameRacket")}
               </Chip>
             </div>
           )}
           {(racketId === "other" || (racketId === null && (rackets.length === 0 || !!racketLabel))) && (
             <Input
               className="mt-3"
-              placeholder="e.g. Babolat Pure Aero 98"
+              placeholder={t("sheet.racketPlaceholder")}
               value={racketLabel}
               onChange={(e) => setRacketLabel(e.target.value)}
               aria-invalid={error?.field === "racketLabel" || error?.field === "savedRacketId" || undefined}
-              aria-label="Racket"
+              aria-label={t("sheet.racket")}
             />
           )}
           {(error?.field === "racketLabel" || error?.field === "savedRacketId") && (
@@ -279,12 +287,12 @@ export function BookingSheet({
         {/* String */}
         <section aria-labelledby="bk-string">
           <h3 id="bk-string" className="mb-2.5 text-sm font-semibold">
-            String
+            {t("sheet.string")}
           </h3>
           {sample ? (
             <StringRow
-              title={choice.kind === "catalog" ? stringName(choice.string) : "Sample string"}
-              sub="Supplied free by the brand"
+              title={choice.kind === "catalog" ? stringName(choice.string) : t("sheet.sampleString")}
+              sub={t("sheet.suppliedFree")}
               icon={<Gift />}
             />
           ) : picking ? (
@@ -300,37 +308,37 @@ export function BookingSheet({
               {choice.kind === "catalog" && (
                 <StringRow
                   title={stringName(choice.string)}
-                  sub={`${choice.string.family}${choice.string.setPriceCents && dollars ? ` · ${cents(choice.string.setPriceCents)} a set` : ""}`}
+                  sub={`${choice.string.family}${choice.string.setPriceCents && dollars ? ` · ${t("common.perSet", { price: cents(choice.string.setPriceCents) })}` : ""}`}
                   onChange={() => setPicking(true)}
                 />
               )}
               {choice.kind === "text" && (
                 <StringRow
                   title={choice.crosses ? `${choice.mains} / ${choice.crosses}` : choice.mains}
-                  sub="From your setup — the shop confirms the price"
+                  sub={t("sheet.fromSetup")}
                   onChange={() => setPicking(true)}
                 />
               )}
               {choice.kind === "own" && (
                 <div className="space-y-2">
-                  <StringRow title="I'll bring my own string" sub="Labour only" icon={<Package />} onChange={() => setPicking(true)} />
+                  <StringRow title={t("sheet.bringOwn")} sub={t("sheet.labourOnly")} icon={<Package />} onChange={() => setPicking(true)} />
                   <Input
-                    placeholder="Which string? (optional)"
+                    placeholder={t("sheet.whichString")}
                     value={choice.label}
                     onChange={(e) => setChoice({ kind: "own", label: e.target.value })}
-                    aria-label="Which string you're bringing"
+                    aria-label={t("sheet.whichStringLabel")}
                   />
                 </div>
               )}
               {choice.kind === "none" && (
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="secondary" onClick={() => setPicking(true)}>
-                    <Search /> Choose string
+                    <Search /> {t("sheet.chooseString")}
                   </Button>
                   <Button variant="outline" onClick={() => setChoice({ kind: "own", label: "" })}>
-                    <Package /> Bring my own
+                    <Package /> {t("sheet.bringMyOwn")}
                   </Button>
-                  <p className="col-span-2 text-xs text-muted">Or leave it — the stringer will help you choose at drop-off.</p>
+                  <p className="col-span-2 text-xs text-muted">{t("sheet.leaveIt")}</p>
                 </div>
               )}
             </>
@@ -345,11 +353,11 @@ export function BookingSheet({
         {/* Tension */}
         <section aria-labelledby="bk-tension">
           <h3 id="bk-tension" className="mb-2.5 text-sm font-semibold">
-            Tension
+            {t("sheet.tension")}
           </h3>
           <div className="grid grid-cols-2 gap-3">
-            <Stepper label="Mains" value={mains} onChange={setMainsLinked} />
-            <Stepper label="Crosses" value={crosses} onChange={setCrosses} />
+            <Stepper label={t("sheet.mains")} lower={t("sheet.lowerMains")} raise={t("sheet.raiseMains")} value={mains} onChange={setMainsLinked} />
+            <Stepper label={t("sheet.crosses")} lower={t("sheet.lowerCrosses")} raise={t("sheet.raiseCrosses")} value={crosses} onChange={setCrosses} />
           </div>
           {(error?.field === "tensionMains" || error?.field === "tensionCrosses") && (
             <p className="mt-2 text-sm text-brand" role="alert">
@@ -362,11 +370,11 @@ export function BookingSheet({
         <section aria-labelledby="bk-day">
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
             <h3 id="bk-day" className="text-sm font-semibold">
-              Drop-off day
+              {t("sheet.dropOffDay")}
             </h3>
-            <span className="text-xs text-muted">Ready ~ {readyBy(day, shop, rush)}</span>
+            <span className="text-xs text-muted">{t("sheet.readyApprox", { when: readyBy(day, shop, rush) })}</span>
           </div>
-          <div role="radiogroup" aria-label="Drop-off day" className="flex flex-wrap gap-2 pb-1">
+          <div role="radiogroup" aria-label={t("sheet.dropOffDay")} className="flex flex-wrap gap-2 pb-1">
             {dayChips().map((d) => {
               const on = d.value === day;
               return (
@@ -400,20 +408,20 @@ export function BookingSheet({
             <Switch
               checked={rush}
               onCheckedChange={setRush}
-              label={`Rush job · +${cents(shop.rushCents, cur)}`}
-              description={`Roughly twice as fast — about ${Math.max(4, Math.round(shop.turnaroundHours / 2))} hours.`}
+              label={t("sheet.rushJob", { price: cents(shop.rushCents, cur) })}
+              description={t("sheet.rushBody", { count: Math.max(4, Math.round(shop.turnaroundHours / 2)) })}
             />
           )}
           <Switch
             checked={shareHistory}
             onCheckedChange={setShareHistory}
-            label="Let the stringer see this racket's string history"
-            description="Only this shop, only for this racket, so they can match what's worked before. Turn it off any time."
+            label={t("sheet.shareHistory")}
+            description={t("sheet.shareHistoryBody")}
           />
         </section>
 
-        <Field label="Notes for the stringer" optional>
-          <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Grip change, pre-stretch, logo stencil…" maxLength={600} />
+        <Field label={t("sheet.notes")} optional>
+          <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("sheet.notesPlaceholder")} maxLength={600} />
         </Field>
       </div>
     </Sheet>
@@ -428,6 +436,7 @@ function PriceSummary({
   stringUnpriced,
   rushCents,
   total,
+  currency,
 }: {
   sample: boolean;
   labour: number;
@@ -437,48 +446,51 @@ function PriceSummary({
   stringUnpriced?: boolean;
   rushCents: number;
   total: number;
+  currency: string;
 }) {
+  const { t } = useTranslation("market");
   if (sample) {
     return (
       <div className="flex items-center justify-between text-sm">
-        <span className="text-muted">Brand-funded sample</span>
-        <span className="font-mono font-semibold tabular text-grass">Free</span>
+        <span className="text-muted">{t("common.brandFundedSample")}</span>
+        <span className="font-mono font-semibold tabular text-grass">{t("common.free")}</span>
       </div>
     );
   }
   return (
     <dl className="space-y-1 text-sm">
       <div className="flex justify-between gap-3">
-        <dt className="text-muted">Labour</dt>
-        <dd className="font-mono tabular">{cents(labour)}</dd>
+        <dt className="text-muted">{t("sheet.labour")}</dt>
+        <dd className="font-mono tabular">{cents(labour, currency)}</dd>
       </div>
       {stringCents > 0 && (
         <div className="flex justify-between gap-3">
           <dt className="truncate text-muted">{stringLabel}</dt>
-          <dd className="font-mono tabular">{cents(stringCents)}</dd>
+          <dd className="font-mono tabular">{cents(stringCents, currency)}</dd>
         </div>
       )}
       {stringUnpriced && (
         <div className="flex justify-between gap-3">
           <dt className="truncate text-muted">{stringLabel}</dt>
-          <dd className="text-muted">Priced by the shop</dd>
+          <dd className="text-muted">{t("sheet.pricedByShop")}</dd>
         </div>
       )}
       {rushCents > 0 && (
         <div className="flex justify-between gap-3">
-          <dt className="text-muted">Rush</dt>
-          <dd className="font-mono tabular">{cents(rushCents)}</dd>
+          <dt className="text-muted">{t("common.rush")}</dt>
+          <dd className="font-mono tabular">{cents(rushCents, currency)}</dd>
         </div>
       )}
       <div className="flex justify-between gap-3 border-t border-line pt-1.5 font-semibold">
-        <dt>{stringUnpriced ? "Estimated total, plus string" : "Estimated total"}</dt>
-        <dd className="font-mono tabular">{cents(total)}</dd>
+        <dt>{stringUnpriced ? t("sheet.totalPlusString") : t("sheet.total")}</dt>
+        <dd className="font-mono tabular">{cents(total, currency)}</dd>
       </div>
     </dl>
   );
 }
 
 function StringRow({ title, sub, icon, onChange }: { title: string; sub: string; icon?: React.ReactNode; onChange?: () => void }) {
+  const { t } = useTranslation("market");
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-surface-2/60 px-4 py-3">
       {icon && <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-muted [&_svg]:size-4">{icon}</span>}
@@ -488,7 +500,7 @@ function StringRow({ title, sub, icon, onChange }: { title: string; sub: string;
       </div>
       {onChange && (
         <Button variant="ghost" size="sm" onClick={onChange}>
-          Change
+          {t("sheet.change")}
         </Button>
       )}
     </div>
@@ -496,6 +508,7 @@ function StringRow({ title, sub, icon, onChange }: { title: string; sub: string;
 }
 
 function StringPicker({ onPick, onCancel }: { onPick: (s: CatalogString | null) => void; onCancel: () => void }) {
+  const { t } = useTranslation("market");
   const [q, setQ] = React.useState("");
   const dq = useDebounce(q.trim(), 250);
   const list = useQuery<CatalogString[]>({ queryKey: [`/api/strings?q=${encodeURIComponent(dq)}&limit=40`] });
@@ -503,8 +516,8 @@ function StringPicker({ onPick, onCancel }: { onPick: (s: CatalogString | null) 
     <div className="rounded-2xl ring-1 ring-line">
       <div className="relative p-2">
         <Search className="pointer-events-none absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-        <Input autoFocus className="pl-10 pr-12" placeholder="Search strings or brands" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search strings" />
-        <button type="button" onClick={onCancel} aria-label="Close string search" className="absolute right-4 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2">
+        <Input autoFocus className="pl-10 pr-12" placeholder={t("sheet.searchStrings")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("sheet.searchStringsLabel")} />
+        <button type="button" onClick={onCancel} aria-label={t("sheet.closeSearch")} className="absolute right-4 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2">
           <X className="size-4" />
         </button>
       </div>
@@ -512,7 +525,7 @@ function StringPicker({ onPick, onCancel }: { onPick: (s: CatalogString | null) 
         <li>
           <button type="button" onClick={() => onPick(null)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-surface-2">
             <Package className="size-4 text-muted" />
-            <span className="font-medium">I'll bring my own string</span>
+            <span className="font-medium">{t("sheet.bringOwn")}</span>
           </button>
         </li>
         {list.isLoading ? (
@@ -521,7 +534,7 @@ function StringPicker({ onPick, onCancel }: { onPick: (s: CatalogString | null) 
             <Skeleton className="h-10 w-full" />
           </li>
         ) : (list.data ?? []).length === 0 ? (
-          <li className="px-3 py-4 text-sm text-muted">No strings match "{dq}".</li>
+          <li className="px-3 py-4 text-sm text-muted">{t("sheet.noMatch", { q: dq })}</li>
         ) : (
           list.data!.slice(0, 40).map((s) => (
             <li key={s.id}>
@@ -540,7 +553,8 @@ function StringPicker({ onPick, onCancel }: { onPick: (s: CatalogString | null) 
   );
 }
 
-function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+function Stepper({ label, lower, raise, value, onChange }: { label: string; lower: string; raise: string; value: number; onChange: (v: number) => void }) {
+  const { t } = useTranslation("market");
   const clamp = (v: number) => Math.min(80, Math.max(30, Math.round(v * 2) / 2));
   return (
     <div className="rounded-2xl bg-surface-2/60 p-3 text-center">
@@ -549,19 +563,19 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
         <button
           type="button"
           onClick={() => onChange(clamp(value - 1))}
-          aria-label={`Lower ${label.toLowerCase()} tension`}
+          aria-label={lower}
           className="grid size-12 shrink-0 place-items-center rounded-full bg-surface shadow-card ring-1 ring-line transition-transform active:scale-90"
         >
           <Minus className="size-5" />
         </button>
         <p className="min-w-0 leading-none" aria-live="polite">
           <span className="block font-mono text-3xl font-semibold tabular">{value}</span>
-          <span className="mt-1 block text-2xs uppercase tracking-wide text-muted">lbs</span>
+          <span className="mt-1 block text-2xs uppercase tracking-wide text-muted">{t("sheet.lbs")}</span>
         </p>
         <button
           type="button"
           onClick={() => onChange(clamp(value + 1))}
-          aria-label={`Raise ${label.toLowerCase()} tension`}
+          aria-label={raise}
           className="grid size-12 shrink-0 place-items-center rounded-full bg-surface shadow-card ring-1 ring-line transition-transform active:scale-90"
         >
           <Plus className="size-5" />

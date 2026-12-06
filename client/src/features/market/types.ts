@@ -1,5 +1,6 @@
 import { formatMoney } from "@/lib/intl";
 import { money } from "@/lib/format";
+import i18n from "i18next";
 
 /** Shapes returned by the 10IS for Business public API (see server/routes/shops.ts, marketplace.ts). */
 
@@ -193,10 +194,10 @@ export const cents = (c: number | null | undefined, currency = "USD") => (c == n
 
 export const stringName = (s: { brandName: string; model: string }) => `${s.brandName} ${s.model}`;
 
+/** "4 h", "Same / next day", "3 days", in the reader's language (callers use the "market" namespace, so they re-render on a switch). */
 export function turnaroundLabel(hours: number) {
-  if (hours <= 24) return hours <= 4 ? `${hours} h` : "Same / next day";
-  const days = Math.round(hours / 24);
-  return `${days} day${days === 1 ? "" : "s"}`;
+  if (hours <= 24) return hours <= 4 ? i18n.t("turnaround.hours", { ns: "market", count: hours }) : i18n.t("turnaround.sameDay", { ns: "market" });
+  return i18n.t("turnaround.days", { ns: "market", count: Math.round(hours / 24) });
 }
 
 const num = (v: string | null) => {

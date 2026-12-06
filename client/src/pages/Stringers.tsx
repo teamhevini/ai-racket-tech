@@ -790,10 +790,11 @@ function MyStringers() {
   const [editing, setEditing] = React.useState<SavedStringerJson | null>(null);
   const [adding, setAdding] = React.useState(false);
   const [removing, setRemoving] = React.useState<MyStringer | null>(null);
+  const { t } = useTranslation("market");
 
   if (list.isLoading) return <ListSkeleton />;
   if (list.error) {
-    return <EmptyState title="Couldn't load your stringers" body={(list.error as Error).message} action={<Button variant="secondary" onClick={() => list.refetch()}>Try again</Button>} />;
+    return <EmptyState title={t("mine.loadError")} body={(list.error as Error).message} action={<Button variant="secondary" onClick={() => list.refetch()}>{t("common.tryAgain")}</Button>} />;
   }
 
   const stringers = list.data ?? [];
@@ -803,11 +804,11 @@ function MyStringers() {
       {stringers.length === 0 ? (
         <EmptyState
           icon={<Wrench />}
-          title="No stringers saved yet"
-          body="Save the shop or person who strings your rackets. You can link every restring to them and keep their number handy."
+          title={t("mine.emptyTitle")}
+          body={t("mine.emptyBody")}
           action={
             <Button onClick={() => setAdding(true)}>
-              <Plus /> Add a stringer
+              <Plus /> {t("mine.add")}
             </Button>
           }
         />
@@ -821,7 +822,7 @@ function MyStringers() {
             ))}
           </ul>
           <Button variant="secondary" onClick={() => setAdding(true)} className="w-full sm:w-auto">
-            <Plus /> Add a stringer manually
+            <Plus /> {t("mine.addManually")}
           </Button>
         </>
       )}
@@ -831,20 +832,20 @@ function MyStringers() {
       <ConfirmSheet
         open={!!removing}
         onOpenChange={(v) => !v && setRemoving(null)}
-        title="Remove stringer?"
+        title={t("mine.removeTitle")}
         body={
           <>
-            <strong className="text-ink">{removing?.stringerName}</strong> will be removed from your list.
-            {removing && removing.jobCount > 0 && " Your restring history stays — those entries just won't show a stringer."}
+            <Trans t={t} i18nKey="mine.removeBody" values={{ name: removing?.stringerName ?? "" }} components={{ b: <strong className="text-ink" /> }} />
+            {removing && removing.jobCount > 0 && ` ${t("mine.removeHistory")}`}
           </>
         }
-        confirmLabel="Remove"
+        confirmLabel={t("mine.remove")}
         loading={del.isPending}
         onConfirm={() =>
           removing &&
           del.mutate(removing.id, {
             onSuccess: () => {
-              toast.success("Stringer removed");
+              toast.success(t("mine.removed"));
               setRemoving(null);
             },
           })
@@ -855,6 +856,8 @@ function MyStringers() {
 }
 
 function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringer; onEdit: () => void; onDelete: () => void }) {
+  const { t } = useTranslation("market");
+  const first = s.stringerName.split(/\s+/)[0];
   return (
     <Card className="flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
@@ -868,10 +871,10 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
           )}
         </div>
         <div className="-mr-2 -mt-1 flex shrink-0">
-          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={`Edit ${s.stringerName}`}>
+          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={t("mine.edit", { name: s.stringerName })}>
             <Pencil />
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label={`Remove ${s.stringerName}`} className="hover:text-brand">
+          <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label={t("mine.removeName", { name: s.stringerName })} className="hover:text-brand">
             <Trash2 />
           </Button>
         </div>
@@ -880,11 +883,11 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
       <p className="mt-3 text-xs text-muted">
         {s.jobCount > 0 ? (
           <>
-            <span className="font-semibold text-ink tabular">{s.jobCount}</span> restring{s.jobCount === 1 ? "" : "s"}
-            {s.lastJobAt && <> · last {formatDate(s.lastJobAt)}</>}
+            <Trans t={t} i18nKey="mine.jobs" count={s.jobCount} values={{ count: s.jobCount }} components={{ b: <span className="font-semibold text-ink tabular" /> }} />
+            {s.lastJobAt && <> · {t("mine.last", { date: formatDate(s.lastJobAt) })}</>}
           </>
         ) : (
-          "No restrings logged with them yet"
+          t("mine.noJobs")
         )}
       </p>
 
@@ -892,10 +895,10 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
 
       {s.shopSlug ? (
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-grass-soft px-4 py-3">
-          <p className="text-sm font-medium text-grass">Takes bookings on 10IS</p>
+          <p className="text-sm font-medium text-grass">{t("mine.takesBookings")}</p>
           <Button asChild size="sm">
             <Link href={`/shops/${s.shopSlug}?book=1`}>
-              <CalendarCheck /> Book
+              <CalendarCheck /> {t("mine.book")}
             </Link>
           </Button>
         </div>
@@ -905,16 +908,16 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
             <p className="flex items-start gap-2 text-sm text-muted">
               <Check className="mt-0.5 size-4 shrink-0 text-grass" aria-hidden />
               <span>
-                <span className="font-semibold text-grass">Invited.</span> We'll tell you when {s.stringerName.split(/\s+/)[0]} opens their shop on 10IS.
+                <Trans t={t} i18nKey="mine.invited" values={{ name: first }} components={{ b: <span className="font-semibold text-grass" /> }} />
               </span>
             </p>
           ) : (
-            <p className="text-sm text-muted">Book {s.stringerName.split(/\s+/)[0]} in two taps next time: invite them to take bookings on 10IS. It's free for them.</p>
+            <p className="text-sm text-muted">{t("mine.inviteNudge", { name: first })}</p>
           )}
           <InviteStringerButton savedStringerId={s.id} name={s.stringerName} size="sm" variant="secondary" className="mt-3">
             {s.invited ? (
               <>
-                <Send /> Share the invite again
+                <Send /> {t("mine.shareAgain")}
               </>
             ) : undefined}
           </InviteStringerButton>
@@ -925,28 +928,28 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
         {s.phone && (
           <Button asChild size="sm" variant="ink">
             <a href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>
-              <Phone /> Call
+              <Phone /> {t("mine.call")}
             </a>
           </Button>
         )}
         {s.email && (
           <Button asChild size="sm" variant="outline">
             <a href={`mailto:${s.email}`}>
-              <Mail /> Email
+              <Mail /> {t("common.email")}
             </a>
           </Button>
         )}
         {s.website && (
           <Button asChild size="sm" variant="outline">
             <a href={normaliseWebsite(s.website) ?? undefined} target="_blank" rel="noopener noreferrer">
-              <Globe /> Website
+              <Globe /> {t("common.website")}
             </a>
           </Button>
         )}
         {(s.stringerAddress || s.stringerPlaceId) && (
           <Button asChild size="sm" variant="outline">
             <a href={directionsUrl(s.stringerName, s.stringerAddress, s.stringerPlaceId)} target="_blank" rel="noopener noreferrer">
-              <Navigation /> Directions
+              <Navigation /> {t("common.directions")}
             </a>
           </Button>
         )}
@@ -956,18 +959,19 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
 }
 
 function SignedOutMine() {
+  const { t } = useTranslation("market");
   return (
     <EmptyState
       icon={<Bookmark />}
-      title="Keep your stringers together"
-      body="Save the people who string your rackets, link every restring to them, and get reminded when it's time to go back."
+      title={t("mine.signedOutTitle")}
+      body={t("mine.signedOutBody")}
       action={
         <div className="flex gap-2">
           <Button asChild variant="ghost">
-            <Link href="/login">Log in</Link>
+            <Link href="/login">{t("mine.logIn")}</Link>
           </Button>
           <Button asChild>
-            <Link href="/signup">Join free</Link>
+            <Link href="/signup">{t("mine.join")}</Link>
           </Button>
         </div>
       }
@@ -976,8 +980,9 @@ function SignedOutMine() {
 }
 
 function ListSkeleton() {
+  const { t } = useTranslation("market");
   return (
-    <div className="grid gap-3 md:grid-cols-2" aria-busy="true" aria-label="Loading">
+    <div className="grid gap-3 md:grid-cols-2" aria-busy="true" aria-label={t("common.loading")}>
       {[0, 1, 2, 3].map((i) => (
         <Skeleton key={i} className="h-40 rounded-2xl" />
       ))}
