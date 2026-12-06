@@ -483,7 +483,7 @@ describe("sending", () => {
     delete process.env.EMAIL_FROM;
   });
 
-  it("sends from contact@hevini.com with replies to the same inbox", async () => {
+  it("sends from hello@10is.app with replies to the same inbox", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       calls.push({ url, init });
@@ -492,8 +492,8 @@ describe("sending", () => {
     const result = await resendSender({ to: "a@b.co", subject: "Hi", text: "t", html: "<p>t</p>", idempotencyKey: "welcome/1/player-welcome" });
     expect(result).toEqual({ id: "re_123" });
     const body = JSON.parse(String(calls[0].init.body));
-    expect(body.from).toBe("10IS by Hevini <contact@hevini.com>");
-    expect(body.reply_to).toBe("contact@hevini.com");
+    expect(body.from).toBe("10IS by Hevini <hello@10is.app>");
+    expect(body.reply_to).toBe("hello@10is.app");
     expect((calls[0].init.headers as Record<string, string>)["Idempotency-Key"]).toBe("welcome/1/player-welcome");
   });
 
