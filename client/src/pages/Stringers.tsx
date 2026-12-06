@@ -600,7 +600,7 @@ export function ShopResultCard({ result, carry }: { result: NearbyShopResult; ca
       </div>
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span className="inline-flex items-center gap-1">
-          <Wrench className="size-3.5" aria-hidden /> From <span className="font-mono font-semibold tabular text-ink">{cents(s.labourCents)}</span>
+          <Wrench className="size-3.5" aria-hidden /> From <span className="font-mono font-semibold tabular text-ink">{cents(s.labourCents, s.currency)}</span>
         </span>
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3.5" aria-hidden /> {turnaroundLabel(s.turnaroundHours)}

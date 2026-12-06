@@ -17,7 +17,7 @@ import { RunBy10isBadge } from "./bits";
 import { cents, stringName, type BookingPrefill, type CatalogString, type MarketShop, type StringDetailResponse } from "./types";
 
 export type BookingSheetShop = Pick<MarketShop, "slug" | "name" | "labourCents" | "rushCents" | "turnaroundHours"> &
-  Partial<Pick<MarketShop, "acceptingBookings" | "affiliatedWith10is">>;
+  Partial<Pick<MarketShop, "acceptingBookings" | "affiliatedWith10is" | "currency" | "country">>;
 
 type StringChoice =
   | { kind: "none" }
@@ -120,7 +120,10 @@ export function BookingSheet({
     }
   }, [open, racketId, rackets, prefill?.racketLabel]);
 
-  const stringCents = choice.kind === "catalog" ? (choice.string.setPriceCents ?? 0) : 0;
+  // Catalogue string prices are US dollars; a shop pricing in another currency quotes the string itself.
+  const cur = shop.currency ?? "USD";
+  const dollars = cur === "USD";
+  const stringCents = choice.kind === "catalog" && dollars ? (choice.string.setPriceCents ?? 0) : 0;
   const rushCents = rush ? shop.rushCents : 0;
   const total = sample ? 0 : shop.labourCents + stringCents + rushCents;
 
@@ -204,7 +207,7 @@ export function BookingSheet({
             labour={shop.labourCents}
             stringLabel={choice.kind === "catalog" ? stringName(choice.string) : null}
             stringCents={stringCents}
-            stringUnpriced={choice.kind === "catalog" && choice.string.setPriceCents == null}
+            stringUnpriced={choice.kind === "catalog" && (choice.string.setPriceCents == null || !dollars)}
             rushCents={rushCents}
             total={total}
           />
@@ -214,7 +217,7 @@ export function BookingSheet({
             </p>
           )}
           <Button size="lg" className="w-full" onClick={submit} loading={saving} disabled={shop.acceptingBookings === false}>
-            {sample ? "Claim free restring" : `Request booking · ${cents(total)}`}
+            {sample ? "Claim free restring" : `Request booking · ${cents(total, cur)}`}
           </Button>
           <p className="text-center text-2xs text-faint">You pay the shop at pick-up. Cancel free until it's on the machine.</p>
         </div>
@@ -297,7 +300,7 @@ export function BookingSheet({
               {choice.kind === "catalog" && (
                 <StringRow
                   title={stringName(choice.string)}
-                  sub={`${choice.string.family}${choice.string.setPriceCents ? ` · ${cents(choice.string.setPriceCents)} a set` : ""}`}
+                  sub={`${choice.string.family}${choice.string.setPriceCents && dollars ? ` · ${cents(choice.string.setPriceCents)} a set` : ""}`}
                   onChange={() => setPicking(true)}
                 />
               )}
@@ -397,7 +400,7 @@ export function BookingSheet({
             <Switch
               checked={rush}
               onCheckedChange={setRush}
-              label={`Rush job · +${cents(shop.rushCents)}`}
+              label={`Rush job · +${cents(shop.rushCents, cur)}`}
               description={`Roughly twice as fast — about ${Math.max(4, Math.round(shop.turnaroundHours / 2))} hours.`}
             />
           )}

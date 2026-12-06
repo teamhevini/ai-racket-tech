@@ -137,7 +137,7 @@ function ShopCard({ shop, href }: { shop: MarketShop; href: string }) {
             <dt>
               <Wrench className="size-3" /> From
             </dt>
-            <dd className="mt-0.5 font-mono font-semibold tabular">{cents(shop.labourCents)}</dd>
+            <dd className="mt-0.5 font-mono font-semibold tabular">{cents(shop.labourCents, shop.currency)}</dd>
           </div>
           <div>
             <dt>

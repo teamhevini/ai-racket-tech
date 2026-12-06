@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/intl";
 import { money } from "@/lib/format";
 
 /** Shapes returned by the 10IS for Business public API (see server/routes/shops.ts, marketplace.ts). */
@@ -17,6 +18,9 @@ export interface MarketShop {
   website?: string | null;
   labourCents: number;
   rushCents: number;
+  /** ISO country and currency (the API always sends both; "US" / "USD" for shops from before 10IS went worldwide). */
+  country?: string;
+  currency?: string;
   turnaroundHours: number;
   acceptingBookings: boolean;
   pro: boolean;
@@ -184,7 +188,8 @@ export interface BookingPrefill {
 
 export const ACTIVE_STATUSES: BookingStatus[] = ["requested", "accepted", "in_progress", "ready"];
 
-export const cents = (c: number | null | undefined) => (c == null ? "—" : money(c / 100));
+/** Money in hundredths of the currency. Shops outside the US pass their own currency. */
+export const cents = (c: number | null | undefined, currency = "USD") => (c == null ? "—" : currency === "USD" ? money(c / 100) : formatMoney(c, currency));
 
 export const stringName = (s: { brandName: string; model: string }) => `${s.brandName} ${s.model}`;
 

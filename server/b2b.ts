@@ -179,8 +179,18 @@ export function dueFrom(dropOff: Date, shop: Pick<Shop, "turnaroundHours">, rush
   return new Date(dropOff.getTime() + hours * 3_600_000);
 }
 
-export function priceFor(shop: Pick<Shop, "labourCents" | "rushCents">, string: TennisString | null | undefined, opts: { rush: boolean; supplies: boolean }) {
-  return shop.labourCents + (opts.rush ? shop.rushCents : 0) + (!opts.supplies && string?.setPriceCents ? string.setPriceCents : 0);
+/**
+ * What a booking costs, in the shop's own currency. Catalogue string prices are US
+ * retail in dollars, so they're only added for shops that price in dollars; a shop
+ * pricing in pounds or euros quotes the string itself at drop-off.
+ */
+export function priceFor(
+  shop: Pick<Shop, "labourCents" | "rushCents"> & Partial<Pick<Shop, "currency">>,
+  string: TennisString | null | undefined,
+  opts: { rush: boolean; supplies: boolean },
+) {
+  const dollars = !shop.currency || shop.currency === "USD";
+  return shop.labourCents + (opts.rush ? shop.rushCents : 0) + (dollars && !opts.supplies && string?.setPriceCents ? string.setPriceCents : 0);
 }
 
 /**

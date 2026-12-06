@@ -127,7 +127,7 @@ export default function ShopProfile() {
           <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-bg/15 pt-5">
             <div>
               <dt className="text-xs text-bg/60">Labour from</dt>
-              <dd className="mt-1 font-mono text-2xl font-semibold tabular">{cents(s.labourCents)}</dd>
+              <dd className="mt-1 font-mono text-2xl font-semibold tabular">{cents(s.labourCents, s.currency)}</dd>
             </div>
             <div>
               <dt className="text-xs text-bg/60">Turnaround</dt>
@@ -135,7 +135,7 @@ export default function ShopProfile() {
             </div>
             <div>
               <dt className="text-xs text-bg/60">Rush</dt>
-              <dd className="mt-1 font-mono text-lg font-semibold tabular">+{cents(s.rushCents)}</dd>
+              <dd className="mt-1 font-mono text-lg font-semibold tabular">+{cents(s.rushCents, s.currency)}</dd>
               <dd className="text-2xs text-bg/50">~{rushHours} h</dd>
             </div>
           </dl>
@@ -162,7 +162,7 @@ export default function ShopProfile() {
           {s.certifications && <Detail icon={<Award />} label="Certification" value={s.certifications} />}
           {s.openingHours && <Detail icon={<Clock />} label="Opening hours" value={<span className="whitespace-pre-line">{s.openingHours}</span>} />}
           {s.address && <Detail icon={<MapPin />} label="Address" value={<span className="whitespace-pre-line">{s.address}</span>} />}
-          <Detail icon={<Zap />} label="Rush service" value={`About ${rushHours} hours, +${cents(s.rushCents)}`} />
+          <Detail icon={<Zap />} label="Rush service" value={`About ${rushHours} hours, +${cents(s.rushCents, s.currency)}`} />
         </dl>
         {(s.phone || s.email || s.website) && (
           <div className="flex flex-wrap gap-2 p-5">
@@ -220,7 +220,7 @@ export default function ShopProfile() {
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-6">
         <div className="pointer-events-auto mx-auto max-w-2xl">
           <Button size="lg" className="w-full shadow-lift" onClick={() => book()} disabled={!s.acceptingBookings}>
-            <CalendarCheck /> {s.acceptingBookings ? `Book a restring · from ${cents(s.labourCents)}` : "Not taking online bookings"}
+            <CalendarCheck /> {s.acceptingBookings ? `Book a restring · from ${cents(s.labourCents, s.currency)}` : "Not taking online bookings"}
           </Button>
         </div>
       </div>

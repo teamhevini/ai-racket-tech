@@ -12,6 +12,7 @@ import { parseAddress, parseUsAddress } from "../shared/address";
 import { countryOf, currencyFor, distanceUnitFor, guessCountry, isGdpr, normalisePostal, tensionUnitFor } from "../shared/countries";
 import { pickLocale } from "../shared/locales";
 import { cityPath } from "../shared/seo-paths";
+import { priceFor } from "../server/b2b";
 
 /**
  * 10IS opened worldwide on top of a US-only app. These tests pin the two promises
@@ -240,6 +241,16 @@ describe("players outside the US", () => {
     const inv = (await p.agent.post(`/api/stringers/saved/${saved.id}/invite`)).body;
     const pub = (await request(await getApp()).get(`/api/invites/${inv.code}`)).body;
     expect(pub).toMatchObject({ country: "GB", city: "Liverpool", zip: "L1 4DS", address: "12 Bold St" });
+  });
+});
+
+describe("booking prices", () => {
+  it("never adds a US-dollar string price to a shop that prices in pounds or euros", () => {
+    const str = { setPriceCents: 1800 } as Parameters<typeof priceFor>[1];
+    expect(priceFor({ labourCents: 2000, rushCents: 1000 }, str, { rush: false, supplies: false })).toBe(3800);
+    expect(priceFor({ labourCents: 2000, rushCents: 1000, currency: "USD" }, str, { rush: true, supplies: false })).toBe(4800);
+    expect(priceFor({ labourCents: 1500, rushCents: 800, currency: "GBP" }, str, { rush: false, supplies: false })).toBe(1500);
+    expect(priceFor({ labourCents: 1500, rushCents: 800, currency: "EUR" }, str, { rush: true, supplies: false })).toBe(2300);
   });
 });
 
