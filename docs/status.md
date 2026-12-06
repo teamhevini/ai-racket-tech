@@ -16,6 +16,11 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
+### 2026-12-06 · Worldwide session (translations and emails)
+- On `claude/worldwide`: shop console, city pages, shop/booking pages, plans and business FAQ translated; emails in the recipient's language (dedupe keys, dry-run and opt-in checks unchanged); ES/FR/DE reviewed for meaning and register; `tests/translations.test.ts` guards keys. Refunds: UK/EU buyers get 14 days (founder to confirm).
+- Half-done: predeploy check still not run (the safety check blocked running it with the public database URL; the founder needs to run it).
+- Next: founder runs the predeploy check, reviews legal text and Stripe Tax, then merge.
+
 ### 2026-12-06 · Worldwide session (finished #26)
 - On `claude/worldwide`: stringer finder (country picker, km, translated, "invite your stringer" card abroad), city pages outside the US, Account country/language, shop settings country/postcode/currency, bookings priced in the shop's currency, privacy UK/EU section, terms consumer clause, local city names (München), `docs/worldwide.md` (migration plan and founder to-do list).
 - Half-done: predeploy check not run (`postgres.railway.internal` isn't reachable locally; the founder needs to run it from somewhere that can reach the database, or with the public database URL). Emails, the shop console, the city FAQ and legal pages are still in English.

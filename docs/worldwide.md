@@ -29,9 +29,11 @@ The US stays the main market, and every US account and shop behaves exactly as b
 
 ## What's translated
 
-Translated: menus and footer, sign-up, log-in, home, setup, recommendation, bag, racket pages, stringer search, shop sign-up, pricing, how we rank, business page, account country/language and home area.
+Translated (ES, FR, DE): every player page, stringer search, city pages, shop and booking pages, shop sign-up and the whole shop console, pricing and the business page with its FAQ, account settings, the install card, and emails (booking updates, reminders, pickup, password reset, welcome series, weekly emails). A test (`tests/translations.test.ts`) fails if any language is missing a key or a placeholder.
 
-Still English: emails, the shop console (except sign-up), city page FAQ text, plan feature lists in `shared/tiers.ts`, the business FAQ, About, Privacy and Terms, and admin. Pricing maps English feature lines to translation keys by hand, so a change in `shared/tiers.ts` needs the keys updated too.
+Emails go out in the account's saved language; a walk-in customer with no account gets the usual language of the shop's country.
+
+Still English, on purpose: About, Privacy and Terms (the English text is the legal version until a lawyer reviews translations), admin, the server-rendered SEO pages (search engines get English), the hevini.com discount-code emails (a US store priced in dollars), and text typed by shops or sent by the server in error messages.
 
 ## Migration plan
 
