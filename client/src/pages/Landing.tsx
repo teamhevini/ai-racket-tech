@@ -111,17 +111,17 @@ const STEPS = [
   {
     icon: Sparkles,
     title: "Get your setup",
-    body: "Tell us your racket, game and arm history. Our AI technician tunes strings, gauge and tension to both — and explains why.",
+    body: "Tell us your racket, game and arm history. The AI technician picks the string, gauge and tension, and explains each choice.",
   },
   {
     icon: History,
     title: "Log every restring",
-    body: "Ten seconds after each visit to your stringer. Your bag keeps the whole story: strings, tension, price, how it played.",
+    body: "Logging a restring takes about ten seconds. Your bag records the strings, tension, price and how they played.",
   },
   {
     icon: Bell,
-    title: "Never play on dead strings",
-    body: "We work out when each racket is due from how much you play and what's in it — and remind you in time.",
+    title: "Know when to restring",
+    body: "We work out when each racket is due from how often you play and which strings are in it, then remind you by email or in your calendar.",
   },
 ];
 
@@ -270,13 +270,13 @@ export default function Landing() {
             </Link>
             <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="size-4 text-grass" /> 60-second setup
+                <Check className="size-4 text-grass" /> 11 questions
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="size-4 text-grass" /> 140+ frames
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="size-4 text-grass" /> Arm-safe by default
+                <Check className="size-4 text-grass" /> No stiff poly for sore arms
               </span>
             </p>
           </motion.div>
@@ -324,7 +324,7 @@ export default function Landing() {
         <motion.div {...fadeUp} className="max-w-2xl">
           <p className="eyebrow">Your bag, remembered</p>
           <h2 className="display mt-3 text-4xl leading-tight sm:text-5xl">
-            Know exactly what's in every frame — and when it's <em className="text-clay">done</em>.
+            What's in every racket, and when it's <em className="text-clay">due</em>.
           </h2>
         </motion.div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -343,11 +343,11 @@ export default function Landing() {
             <div>
               <p className="eyebrow">For stringers</p>
               <h2 className="display mt-3 text-4xl leading-tight sm:text-5xl">
-                Players near you are <em className="text-brand">looking</em>.
+                Take bookings from players <em className="text-brand">near you</em>.
               </h2>
               <p className="mt-3 max-w-md leading-relaxed text-muted">
-                Open your shop on 10IS from your phone in two minutes. Players nearby book you, see live status, and come back when their reminder fires. Free to
-                start, no card.
+                Open your shop on 10IS from your phone in two minutes. Players nearby book you and see when the racket is ready. When their strings are due, the
+                reminder sends them back to you. Free to start, no card.
               </p>
             </div>
             <div className="flex flex-col gap-3">
@@ -377,7 +377,7 @@ export default function Landing() {
               </div>
               <h2 className="display mt-6 text-4xl leading-tight sm:text-5xl">Free to start. Pro for less than a can of balls a month.</h2>
               <p className="mt-4 max-w-md text-bg/70">
-                Setups, reminders and saved stringers are free. Pro unlocks unlimited rackets, full history and Hevini member pricing for{" "}
+                Setups, reminders and saved stringers are free. Pro adds unlimited rackets, full history and Hevini member pricing for{" "}
                 {PLANS.pro.annualPrice} a year: {MEMBER_PERK_SHORT}. Club adds the live AI technician for {PLANS.club.annualPrice} a year.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
