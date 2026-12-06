@@ -53,7 +53,7 @@ Still English: emails, the shop console (except sign-up), city page FAQ text, pl
    - Ask your accountant whether to register before the first non-US paid sale, or block paid plans abroad until you have.
 4. **Legal text to review** (written by Claude, not a lawyer):
    - Privacy policy section 7 (UK/EU rights, legal bases, transfers) and section 8 (cookies).
-   - Terms section 10 (consumers abroad keep their local protections; the 14-day cancellation line). Check it fits the refunds section.
+   - Terms section 5 now promises UK/EU/EEA/Swiss buyers a full refund within 14 days of any new paid plan (the law requires it unless checkout collects a waiver, which it doesn't). Section 10 keeps consumers' local protections. Decide whether to keep the refund promise or add a waiver tick box at checkout.
    - Whether you need a UK representative and an EU representative under GDPR Article 27. You probably do once you actively serve UK/EU players; services like DataRep or Prighter cost about £100–£500 a year. Their names then go in section 7.
 5. **Translations:** have one native speaker each skim Spanish, French and German (sign-up, stringer search, shop sign-up first). Fix lines in `client/src/i18n/locales/<lang>/*.json`.
 6. **Liverpool shop:** after deploy, set it to the UK and pounds (step 3 of the migration plan).

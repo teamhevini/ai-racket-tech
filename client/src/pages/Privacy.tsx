@@ -49,6 +49,10 @@ export default function Privacy() {
             stringer. We never message them for you; you choose how to share the link.
           </li>
           <li>
+            <strong>Country and language</strong> — the country and language you choose, so prices, distances, postcodes and emails
+            match where you are.
+          </li>
+          <li>
             <strong>Payment data</strong> — billing is handled entirely by Stripe. We never see or store your card number. We store only a
             Stripe customer ID and subscription ID to manage your plan.
           </li>
@@ -58,7 +62,7 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Location data</strong> — if you use the stringer search, your browser may share your approximate location. This is
-            used only to find nearby stringers and is not stored.
+            used only to find nearby stringers and is not stored. If you save a home area, we store only its town and postcode.
           </li>
         </ul>
 
@@ -200,7 +204,7 @@ export default function Privacy() {
 
         <h2>9. Children's privacy</h2>
         <p>
-          10IS is not directed at children under 13 (under 16 in the EU and the UK, unless a parent agrees). We do not knowingly collect personal information from children. If you believe we
+          10IS is not directed at children under 13, or under the age where you live at which you can agree to this yourself (up to 16 in some EU countries). We do not knowingly collect personal information from children. If you believe we
           have collected information from a child, please contact us immediately.
         </p>
 
