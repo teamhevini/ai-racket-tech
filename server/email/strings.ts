@@ -1084,14 +1084,14 @@ const de: EmailStrings = {
   },
   playerStringer: {
     eyebrow: "Dein Bespanner",
-    headline: "Dein Bespanner, zwei Tipps entfernt.",
+    headline: "Dein Bespanner, zwei Klicks entfernt.",
     lead: (hi) => `${hi} letzter Tipp von uns, versprochen.`,
-    body: "Speichere deinen Bespanner in 10IS. Wenn eine Erinnerung kommt, buchst du ihn mit zwei Tipps, verfolgst den Auftrag live („auf der Maschine“, „abholbereit“), und die neue Bespannung landet direkt in der Historie deines Schlägers.",
+    body: "Speichere deinen Bespanner in 10IS. Wenn eine Erinnerung kommt, buchst du ihn mit zwei Klicks, verfolgst den Auftrag live („auf der Maschine“, „abholbereit“), und die neue Bespannung landet direkt in der Historie deines Schlägers.",
     invite: "Dein Bespanner ist noch nicht bei 10IS? Lade ihn aus der App ein. Für Shops ist es kostenlos, und er wird es dir danken.",
     book: "Bespannung buchen",
     find: "Meinen Bespanner finden",
-    subjectBook: "Buch deine nächste Bespannung mit zwei Tipps",
-    subjectFind: "Dein Bespanner, zwei Tipps entfernt",
+    subjectBook: "Buch deine nächste Bespannung mit zwei Klicks",
+    subjectFind: "Dein Bespanner, zwei Klicks entfernt",
     pre: "Speichere deinen Bespanner einmal, und die nächste Buchung dauert Sekunden.",
   },
   stringerWelcome: {
@@ -1099,7 +1099,7 @@ const de: EmailStrings = {
     headline: "Deine Bespannwerkstatt, online.",
     thanks: (hi) => `${hi} danke, dass du deinen Shop zu 10IS bringst.`,
     intro:
-      "Spieler buchen dich mit zwei Tipps und sehen den Status live, also hören die „Ist er fertig?“-Nachrichten auf. Jeder Auftrag landet in der Historie ihres Schlägers, und wenn die Saiten durch sind, schickt ihre Erinnerung sie direkt zu dir zurück.",
+      "Spieler buchen dich mit zwei Klicks und sehen den Status live, also hören die „Ist er fertig?“-Nachrichten auf. Jeder Auftrag landet in der Historie ihres Schlägers, und wenn die Saiten durch sind, schickt ihre Erinnerung sie direkt zu dir zurück.",
     steps: [
       { title: "Richte deine Shopseite ein", body: "Preise, Bearbeitungszeit und Öffnungszeiten. Fünf Minuten." },
       { title: "Teile deinen Buchungslink", body: "Auf Instagram, bei Google und auf dem Schild an deiner Theke." },
@@ -1139,7 +1139,7 @@ const de: EmailStrings = {
     steps: [
       { title: "Trag den Auftrag ein", body: "Aus deiner Auftragsliste: Name, Schläger, Saite und Spannung. Füge die E-Mail hinzu." },
       { title: "Sie bekommen eine „Fertig“-Mail", body: "Mit einem privaten Link, um den Schläger in ihre eigene 10IS-Tasche zu legen." },
-      { title: "Ihre Erinnerung bringt sie zurück", body: "Wenn die Saiten fällig sind, buchen sie dich mit einem Tipp wieder." },
+      { title: "Ihre Erinnerung bringt sie zurück", body: "Wenn die Saiten fällig sind, buchen sie dich mit einem Fingertipp wieder." },
     ],
     note: "Laufkundschaft ist in jedem Plan unbegrenzt und zählt nie zu deinem Buchungskontingent.",
     log: "Laufkunden eintragen",
@@ -1213,7 +1213,7 @@ const de: EmailStrings = {
     statRevenue: "aus fertigen Aufträgen",
     statQueue: "gerade in der Warteschlange",
     customersDue: (n) =>
-      `${n === 1 ? "1 deiner Kunden braucht" : `${n} deiner Kunden brauchen`} in den nächsten zwei Wochen eine neue Bespannung. Ihre Erinnerung gibt ihnen ein „Wieder buchen“ bei dir mit einem Tipp.`,
+      `${n === 1 ? "1 deiner Kunden braucht" : `${n} deiner Kunden brauchen`} in den nächsten zwei Wochen eine neue Bespannung. Ihre Erinnerung gibt ihnen ein „Wieder buchen“ bei dir mit einem Fingertipp.`,
     customersDueLabel: "Sie kommen zu dir zurück:",
     review: "Anfragen ansehen",
     openQueue: "Warteschlange öffnen",
@@ -1259,7 +1259,7 @@ const de: EmailStrings = {
     headlineQueued: "Dein Schläger ist in der Warteschlange.",
     headlineAccepted: "Du bist eingebucht.",
     headlineDeclined: "Das hat leider nicht geklappt.",
-    walkInLine: (shop) => `Füge ihn zu 10IS hinzu (kostenlos), dann erinnern wir dich, wenn diese Saiten ihre beste Zeit hinter sich haben, und du buchst ${shop} mit einem Tipp wieder.`,
+    walkInLine: (shop) => `Füge ihn zu 10IS hinzu (kostenlos), dann erinnern wir dich, wenn diese Saiten ihre beste Zeit hinter sich haben, und du buchst ${shop} mit einem Fingertipp wieder.`,
     addRacket: "Schläger zu 10IS hinzufügen",
     findAnother: "Anderen Bespanner finden",
     track: "In 10IS verfolgen",
@@ -1277,11 +1277,11 @@ const de: EmailStrings = {
     eyebrow: "Deine Einladung hat geklappt",
     headline: (shop) => `${shop} ist auf 10IS.`,
     body: (city) =>
-      `Du hast sie eingeladen, und sie haben ihren Shop eröffnet${city ? ` in ${city}` : ""}. Sie sind jetzt bei deinen Bespannern, also ist deine nächste Bespannung zwei Tipps entfernt: Tag wählen, Schläger abgeben und zusehen, wie er von der Warteschlange zu „abholbereit“ wandert.`,
+      `Du hast sie eingeladen, und sie haben ihren Shop eröffnet${city ? ` in ${city}` : ""}. Sie sind jetzt bei deinen Bespannern, also ist deine nächste Bespannung zwei Klicks entfernt: Tag wählen, Schläger abgeben und zusehen, wie er von der Warteschlange zu „abholbereit“ wandert.`,
     book: (shop) => `${shop} buchen`,
     thanks: "Danke, dass du sie dazugeholt hast. Jeder Bespanner, der mitmacht, macht 10IS besser für die Spieler in deiner Nähe.",
     subject: (shop) => `${shop} ist jetzt bei 10IS. Du kannst sie buchen`,
-    pre: (shop) => `Du hast ${shop} eingeladen. Deine nächste Bespannung ist zwei Tipps entfernt.`,
+    pre: (shop) => `Du hast ${shop} eingeladen. Deine nächste Bespannung ist zwei Klicks entfernt.`,
     reason: "Du bekommst diese E-Mail, weil du diesen Bespanner zu 10IS eingeladen hast.",
   },
   password: {
