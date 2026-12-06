@@ -371,5 +371,16 @@
     "rushHint": "Moves to the top of the queue and adds your rush fee.",
     "notes": "Notes",
     "notesPlaceholder": "Grip change, stencil, frame damage…"
+  },
+  "toast": {
+    "accepted": "Accepted {{name}}'s racket",
+    "acceptedApp": "Accepted — {{name}} will see it in their app",
+    "inProgress": "{{name}}'s racket is on the machine",
+    "ready": "Ready for pickup — give {{name}} a call",
+    "readyApp": "Ready — {{name}} sees it in the 10IS app",
+    "collected": "{{name}} collected — nice work",
+    "declined": "Declined {{name}}'s request",
+    "cancelled": "Job cancelled",
+    "error": "Something went wrong. Please try again."
   }
 }

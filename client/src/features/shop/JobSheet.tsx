@@ -15,8 +15,8 @@ import { Trans, useTranslation } from "react-i18next";
 import type { Booking, JobDetail, ShopMe } from "./types";
 import { PRIMARY_NEXT, dueLabel, errMsg, formatDateTime, invalidateShop, stringText, tensionText, useSetStatus } from "./util";
 
-/** stringText says "String not set" in English when nothing was picked; show that in the reader's language. */
-export const notSet = (text: string, t: (k: string) => string) => (text === "String not set" ? t("common.stringNotSet") : text);
+/** stringText is already in the reader's language; kept so call sites stay simple. */
+export const notSet = (text: string, _t?: (k: string) => string) => text;
 
 /** The shop's own currency, from the console's cached /api/shop/me. */
 export function useShopCurrency() {

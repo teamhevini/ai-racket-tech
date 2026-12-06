@@ -371,5 +371,16 @@
     "rushHint": "Passe en tête de file et ajoute votre supplément express.",
     "notes": "Notes",
     "notesPlaceholder": "Changement de grip, logo, cadre abîmé…"
+  },
+  "toast": {
+    "accepted": "Raquette de {{name}} acceptée",
+    "acceptedApp": "Acceptée : {{name}} le verra dans son appli",
+    "inProgress": "La raquette de {{name}} est sur la machine",
+    "ready": "Prête : appelez {{name}}",
+    "readyApp": "Prête : {{name}} le voit dans l'appli 10IS",
+    "collected": "{{name}} l'a récupérée, beau travail",
+    "declined": "Demande de {{name}} refusée",
+    "cancelled": "Travail annulé",
+    "error": "Un problème est survenu. Veuillez réessayer."
   }
 }

@@ -371,5 +371,16 @@
     "rushHint": "Rückt an die Spitze der Liste und berechnet deinen Eilzuschlag.",
     "notes": "Notizen",
     "notesPlaceholder": "Griffband wechseln, Logo, Rahmenschaden…"
+  },
+  "toast": {
+    "accepted": "Schläger von {{name}} angenommen",
+    "acceptedApp": "Angenommen – {{name}} sieht es in der App",
+    "inProgress": "Der Schläger von {{name}} ist auf der Maschine",
+    "ready": "Abholbereit – ruf {{name}} an",
+    "readyApp": "Fertig – {{name}} sieht es in der 10IS-App",
+    "collected": "{{name}} hat abgeholt – gute Arbeit",
+    "declined": "Anfrage von {{name}} abgelehnt",
+    "cancelled": "Auftrag storniert",
+    "error": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal."
   }
 }

@@ -371,5 +371,16 @@
     "rushHint": "Sube al principio de la cola y suma tu recargo urgente.",
     "notes": "Notas",
     "notesPlaceholder": "Cambio de grip, logo, daños en el marco…"
+  },
+  "toast": {
+    "accepted": "Raqueta de {{name}} aceptada",
+    "acceptedApp": "Aceptada: {{name}} lo verá en su app",
+    "inProgress": "La raqueta de {{name}} está en la máquina",
+    "ready": "Lista para recoger: llama a {{name}}",
+    "readyApp": "Lista: {{name}} lo ve en la app de 10IS",
+    "collected": "{{name}} la ha recogido. ¡Buen trabajo!",
+    "declined": "Solicitud de {{name}} rechazada",
+    "cancelled": "Trabajo cancelado",
+    "error": "Algo ha fallado. Inténtalo de nuevo."
   }
 }
