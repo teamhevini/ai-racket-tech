@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { signUp, storage } from "./helpers";
 import { setStripeForTests, applyBusinessCheckout } from "../server/routes/billing";
-import { LIFETIME, PLANS } from "../shared/tiers";
+import { LIFETIME, LIFETIME_SALES_END, PLANS, lifetimeOnSale } from "../shared/tiers";
+
+afterEach(() => vi.useRealTimers());
 
 function fakeStripe(created: Array<Record<string, any>>) {
   setStripeForTests({ checkout: { sessions: { create: async (a: Record<string, any>) => (created.push(a), { url: "https://checkout.stripe.test/x" }) } } } as any);
@@ -25,6 +27,7 @@ describe("player pricing ladder", () => {
   });
 
   it("sells a one-time lifetime Pro", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-31T20:00:00Z") });
     const created: Array<Record<string, any>> = [];
     fakeStripe(created);
     const { agent } = await signUp();
@@ -32,6 +35,21 @@ describe("player pricing ladder", () => {
     expect(created[0].mode).toBe("payment");
     expect(created[0].line_items[0].price_data.unit_amount).toBe(LIFETIME.amountCents);
     expect(created[0].metadata).toMatchObject({ tier: "pro", lifetime: "1" });
+    setStripeForTests(null);
+  });
+
+  it("stops selling lifetime Pro after January 31, 2027 (Pacific)", async () => {
+    expect(lifetimeOnSale(new Date("2027-02-01T07:59:59Z"))).toBe(true); // 11:59pm Jan 31 in Los Angeles
+    expect(lifetimeOnSale(new Date(LIFETIME_SALES_END))).toBe(false);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-02-01T09:00:00Z") });
+    const created: Array<Record<string, any>> = [];
+    fakeStripe(created);
+    const { agent } = await signUp();
+    const res = await agent.post("/api/checkout/lifetime");
+    expect(res.status).toBe(410);
+    expect(created).toHaveLength(0);
+    await agent.post("/api/checkout/pro");
+    expect(created).toHaveLength(1);
     setStripeForTests(null);
   });
 

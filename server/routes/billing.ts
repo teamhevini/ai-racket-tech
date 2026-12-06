@@ -1,7 +1,7 @@
 import { Router, type Request } from "express";
 import Stripe from "stripe";
 import { z } from "zod";
-import { LIFETIME, PLANS, planPrice } from "@shared/tiers";
+import { LIFETIME, PLANS, lifetimeOnSale, planPrice } from "@shared/tiers";
 import type { UserTier } from "@shared/schema";
 import { asyncHandler, currentUser, loadUser, publicUser, requireAuth } from "../auth";
 import { storage } from "../storage";
@@ -46,6 +46,9 @@ billingRouter.post(
       return res.status(400).json({ message: `You already have ${PLANS[user.tier as "pro" | "club"].name}.` });
     }
     const lifetime = which === "lifetime";
+    if (lifetime && !lifetimeOnSale()) {
+      return res.status(410).json({ message: `${LIFETIME.name} was available until January 31, 2027. Pro yearly is still open.` });
+    }
     const price = lifetime ? { cents: LIFETIME.amountCents } : planPrice(plan, interval);
     const name = lifetime ? LIFETIME.name : `${PLANS[plan].name} (${interval === "year" ? "annual" : "monthly"})`;
     const session = await getStripe().checkout.sessions.create({
