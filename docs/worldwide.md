@@ -18,7 +18,7 @@ The US stays the main market, and every US account and shop behaves exactly as b
 
 ## Decisions
 
-- **Countries.** Every country can sign up. Featured at the top of pickers: US, UK, Canada, Australia, Ireland, Germany, France, Spain, Mexico. The country is guessed from the browser's time zone first, because many phones abroad say `en-US`. The guess is only a starting value and is never stored on its own.
+- **Countries.** Every country can sign up. Featured at the top of pickers: the US, the UK, Canada, Australia, Ireland, New Zealand, Spain, Mexico, Argentina, France, Belgium, Germany, Austria and Switzerland. The country is guessed from the browser's time zone first, because many phones abroad say `en-US`. The guess is only a starting value and is never stored on its own.
 - **Languages.** English, Spanish, French and German (react-i18next, one JSON file per page area in `client/src/i18n/locales`). English loads with the app; other languages load on demand. The detected language is used without being saved; picking one saves it (localStorage, plus `users.locale` when signed in). Server messages use the `lang` cookie, then the account, then `Accept-Language`.
 - **Place lookup.** Offline first, for privacy: the US ZIP list as before, and GeoNames towns (`all-the-cities`, MIT code, CC-BY data) everywhere else. A postcode on its own outside the US asks for the town, unless a Google key is set, in which case Google Places places the postcode. Only the town is stored, never coordinates of a person.
 - **Prices.** Shops choose their currency (default from country). Player plans stay in US dollars; Stripe Adaptive Pricing can show local prices at checkout (a dashboard switch). Stripe Checkout opens in the player's language.
