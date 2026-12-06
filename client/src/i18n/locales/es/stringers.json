@@ -68,13 +68,13 @@
     "title": "No hay encordadores a menos de {{radius}}",
     "body": "Buscamos alrededor de <b>{{place}}</b>{{onlyShops}}. Prueba con una zona más amplia o una localidad cercana. Las tiendas de los clubes también suelen encordar: pregunta en recepción, añádelas e invítalas a 10IS.",
     "onlyShops": " talleres en 10IS",
-    "wider": "Buscar a menos de {{radius}}",
+    "wider": "Buscar hasta {{radius}}",
     "another": "Otro lugar",
     "addOwn": "Añadir un encordador que conoces"
   },
   "invite": {
-    "title": "{{country}}: aún no hay encordadores en 10IS",
-    "body": "10IS acaba de llegar. Envía este enlace a tu encordador: abrir un taller es gratis y podrás reservar con él en dos toques. Mientras tanto, el resto de 10IS funciona igual: tu bolsa, tus ajustes y los recordatorios de encordado.",
+    "title": "Aún no hay encordadores de 10IS cerca de ti",
+    "body": "10IS acaba de abrir fuera de EE. UU. Envía este enlace a tu encordador: abrir un taller es gratis y luego podrás reservar con él en dos toques. Mientras tanto, el resto de 10IS funciona igual: tu bolsa, tus ajustes y los recordatorios de encordado.",
     "share": "Envía un enlace a tu encordador",
     "copied": "Enlace copiado",
     "copiedBody": "Pégalo en un mensaje a tu encordador.",
@@ -106,7 +106,8 @@
     "invitedAgain": "Invitado. Compartir de nuevo la invitación a {{name}}",
     "invite": "Invitar a 10IS",
     "save": "Guardar {{name}} en mis encordadores",
-    "underOne": "Menos de 1 {{unit}}"
+    "underOne": "Menos de 1 {{unit}}",
+    "newOn": "Nuevo en 10IS"
   },
   "turnaround": {
     "hours": "{{count}} h",

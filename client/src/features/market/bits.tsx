@@ -2,9 +2,10 @@ import * as React from "react";
 import { BadgeCheck, FlaskConical, Info, Star } from "lucide-react";
 import { Badge } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
+import i18n from "i18next";
 
 export function RatingInline({ rating, className }: { rating?: { avg: number | null; count: number } | null; className?: string }) {
-  if (!rating?.avg || !rating.count) return <span className={cn("text-sm text-muted", className)}>New on 10IS</span>;
+  if (!rating?.avg || !rating.count) return <span className={cn("text-sm text-muted", className)}>{i18n.t("card.newOn", { ns: "stringers" })}</span>;
   return (
     <span className={cn("inline-flex items-center gap-1 text-sm", className)}>
       <Star className="size-4 fill-current text-clay" aria-hidden />

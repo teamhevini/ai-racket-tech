@@ -68,13 +68,13 @@
     "title": "Keine Bespanner im Umkreis von {{radius}}",
     "body": "Wir haben rund um <b>{{place}}</b>{{onlyShops}} gesucht. Versuch einen größeren Umkreis oder einen Nachbarort. Clubshops bespannen oft auch: frag an der Theke, füge sie hinzu und lade sie zu 10IS ein.",
     "onlyShops": " nach Shops auf 10IS",
-    "wider": "Im Umkreis von {{radius}} suchen",
+    "wider": "Bis {{radius}} suchen",
     "another": "Anderer Ort",
     "addOwn": "Einen Bespanner hinzufügen, den du kennst"
   },
   "invite": {
-    "title": "{{country}}: noch keine Bespanner auf 10IS",
-    "body": "10IS ist hier neu. Schick deinem Bespanner diesen Link: Ein Shop ist kostenlos, und du kannst ihn danach mit zwei Tipps buchen. Bis dahin funktioniert der Rest von 10IS genauso: deine Tasche, Setups und Erinnerungen zum Neubespannen.",
+    "title": "Noch keine Bespanner auf 10IS in deiner Nähe",
+    "body": "10IS ist gerade erst außerhalb der USA gestartet. Schick deinem Bespanner diesen Link: Ein Shop ist kostenlos, und danach kannst du ihn mit zwei Tipps buchen. Bis dahin funktioniert der Rest von 10IS genauso: deine Tasche, Setups und Erinnerungen zum Neubespannen.",
     "share": "Deinem Bespanner einen Link schicken",
     "copied": "Link kopiert",
     "copiedBody": "Füge ihn in eine Nachricht an deinen Bespanner ein.",
@@ -106,7 +106,8 @@
     "invitedAgain": "Eingeladen. Einladung an {{name}} erneut teilen",
     "invite": "Zu 10IS einladen",
     "save": "{{name}} in meinen Bespannern speichern",
-    "underOne": "Unter 1 {{unit}}"
+    "underOne": "Unter 1 {{unit}}",
+    "newOn": "Neu auf 10IS"
   },
   "turnaround": {
     "hours": "{{count}} Std.",

@@ -68,13 +68,13 @@
     "title": "Aucun cordeur dans un rayon de {{radius}}",
     "body": "Nous avons cherché autour de <b>{{place}}</b>{{onlyShops}}. Élargissez la zone ou essayez une ville voisine. Les boutiques des clubs cordent souvent aussi : demandez à l'accueil, puis ajoutez-les et invitez-les sur 10IS.",
     "onlyShops": " parmi les ateliers sur 10IS",
-    "wider": "Chercher dans un rayon de {{radius}}",
+    "wider": "Chercher jusqu'à {{radius}}",
     "another": "Autre lieu",
     "addOwn": "Ajouter un cordeur que vous connaissez"
   },
   "invite": {
-    "title": "{{country}} : pas encore de cordeur sur 10IS",
-    "body": "10IS vient d'arriver. Envoyez ce lien à votre cordeur : ouvrir un atelier est gratuit, et vous pourrez le réserver en deux gestes. En attendant, le reste de 10IS fonctionne pareil : votre sac, vos réglages et les rappels de recordage.",
+    "title": "Pas encore de cordeur 10IS près de chez vous",
+    "body": "10IS vient d'ouvrir hors des États-Unis. Envoyez ce lien à votre cordeur : ouvrir un atelier est gratuit, et vous pourrez ensuite le réserver en deux gestes. En attendant, le reste de 10IS fonctionne pareil : votre sac, vos réglages et les rappels de recordage.",
     "share": "Envoyer un lien à votre cordeur",
     "copied": "Lien copié",
     "copiedBody": "Collez-le dans un message à votre cordeur.",
@@ -106,7 +106,8 @@
     "invitedAgain": "Invité. Partager de nouveau l'invitation à {{name}}",
     "invite": "Inviter sur 10IS",
     "save": "Enregistrer {{name}} dans mes cordeurs",
-    "underOne": "Moins de 1 {{unit}}"
+    "underOne": "Moins de 1 {{unit}}",
+    "newOn": "Nouveau sur 10IS"
   },
   "turnaround": {
     "hours": "{{count}} h",

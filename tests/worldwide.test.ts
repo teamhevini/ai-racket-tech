@@ -179,9 +179,9 @@ describe("players outside the US", () => {
     const { agent, user } = await signUp();
     const de = await agent.patch("/api/account/location").send({ text: "München", country: "DE" });
     expect(de.status).toBe(200);
-    expect(de.body).toMatchObject({ homeCity: "Munich", country: "DE", homeZip: null });
+    expect(de.body).toMatchObject({ homeCity: "München", country: "DE", homeZip: null });
     const withPostcode = await agent.patch("/api/account/location").send({ text: "80331 München", country: "DE" });
-    expect(withPostcode.body).toMatchObject({ homeCity: "Munich", homeZip: "80331" });
+    expect(withPostcode.body).toMatchObject({ homeCity: "München", homeZip: "80331" });
     const [ev] = await db.select().from(activityEvents).where(and(eq(activityEvents.userId, user.id), eq(activityEvents.kind, "location_set"))).orderBy(activityEvents.id);
     expect(ev.country).toBe("DE");
 

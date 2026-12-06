@@ -88,6 +88,14 @@ export default function ShopNew() {
     setZip("");
     setLabour((PRICES[currencyFor(c)] ?? PRICES.USD)[1]);
   };
+  // The country picked on the account step (step 1) carries into the shop's details.
+  const accountCountry = React.useRef(guessed);
+  React.useEffect(() => {
+    if (accountCountry.current === guessed) return;
+    accountCountry.current = guessed;
+    if (!validInvite?.country) changeCountry(guessed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guessed]);
   // Prefill from the player's invite (the shop's name and address from their search), once.
   const prefilled = React.useRef(false);
   React.useEffect(() => {
@@ -198,7 +206,7 @@ export default function ShopNew() {
           {loading ? (
             <Skeleton className="h-[34rem] rounded-3xl" />
           ) : !signedIn ? (
-            <AccountStep back={back} preview={validInvite ? { name: validInvite.stringerName, where: [validInvite.address, validInvite.city].filter(Boolean).join(", ") } : null} />
+            <AccountStep back={back} startCountry={validInvite?.country ?? linkCountry ?? undefined} preview={validInvite ? { name: validInvite.stringerName, where: [validInvite.address, validInvite.city].filter(Boolean).join(", ") } : null} />
           ) : (
             <Card className="p-5 sm:p-8">
               <form
@@ -351,13 +359,16 @@ export default function ShopNew() {
 }
 
 /** Step 1, right here: no trip to another page and back. */
-function AccountStep({ back, preview }: { back: string; preview: { name: string; where: string } | null }) {
+function AccountStep({ back, preview, startCountry }: { back: string; preview: { name: string; where: string } | null; startCountry?: string }) {
   const refreshMe = useRefreshMe();
   const [v, setV] = React.useState({ firstName: "", lastName: "", email: "", password: "" });
   const { t } = useTranslation("shop");
   const { t: ta } = useTranslation("auth");
   const { country: guessed } = useCountry();
-  const [country, setCountry] = React.useState(guessed);
+  const [country, setCountry] = React.useState(startCountry ?? guessed);
+  React.useEffect(() => {
+    if (startCountry) setCountry(startCountry);
+  }, [startCountry]);
   const [emailMarketing, setEmailMarketing] = useMarketingConsent(country);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);

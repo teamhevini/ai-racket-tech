@@ -411,7 +411,7 @@ function NearMe({ carry }: { carry: string }) {
         />
       )}
 
-      {data && shops.length === 0 && (data.results.length === 0 || !isUS(searchCountry)) && <InviteYourStringer country={searchCountry} />}
+      {data && shops.length === 0 && !isUS(searchCountry) && <InviteYourStringer country={searchCountry} />}
 
       {data && data.results.length > 0 && (
         <>
@@ -513,7 +513,8 @@ function LocationPrimer({
 }) {
   const { t } = useTranslation("stringers");
   const us = isUS(country);
-  const example = [postalFor(country).example, EXAMPLE_TOWN[country]].filter(Boolean).join(" · ") || countryName(country);
+  // Short enough for a phone-width box: a town people know, else a postcode.
+  const example = EXAMPLE_TOWN[country] ?? postalFor(country).example ?? countryName(country);
   const [q, setQ] = React.useState(initial);
   const input = React.useRef<HTMLInputElement>(null);
   const blocked = state === "denied" || state === "unavailable";
@@ -744,7 +745,7 @@ function PlaceResultCard({
  * doesn't need a shop at all.
  */
 function InviteYourStringer({ country }: { country: string }) {
-  const { t, i18n } = useTranslation("stringers");
+  const { t } = useTranslation("stringers");
   const link = `${window.location.origin}/shop/new?country=${country}`;
   async function share() {
     const text = t("invite.shareText");
@@ -765,7 +766,7 @@ function InviteYourStringer({ country }: { country: string }) {
       <span className="grid size-10 place-items-center rounded-full bg-ball text-ball-ink">
         <Send className="size-4" />
       </span>
-      <h3 className="display mt-3 text-2xl leading-tight">{t("invite.title", { country: countryName(country, i18n.language) })}</h3>
+      <h3 className="display mt-3 text-2xl leading-tight">{t("invite.title")}</h3>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{t("invite.body")}</p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <Button variant="ink" onClick={share}>

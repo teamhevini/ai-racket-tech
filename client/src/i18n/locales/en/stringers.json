@@ -73,8 +73,8 @@
     "addOwn": "Add a stringer you know"
   },
   "invite": {
-    "title": "No stringers on 10IS in {{country}} yet",
-    "body": "10IS is new here. Send your stringer this link: opening a shop is free, and you'll be able to book them in two taps. Until then, the rest of 10IS works the same: your bag, setups and restring reminders.",
+    "title": "No stringers on 10IS near you yet",
+    "body": "10IS has only just opened outside the US. Send your stringer this link: opening a shop is free, and then you can book them in two taps. Until then, the rest of 10IS works the same: your bag, setups and restring reminders.",
     "share": "Send your stringer a link",
     "copied": "Link copied",
     "copiedBody": "Paste it in a message to your stringer.",
@@ -106,7 +106,8 @@
     "invitedAgain": "Invited. Share the invite to {{name}} again",
     "invite": "Invite to 10IS",
     "save": "Save {{name}} to my stringers",
-    "underOne": "Under 1 {{unit}}"
+    "underOne": "Under 1 {{unit}}",
+    "newOn": "New on 10IS"
   },
   "turnaround": {
     "hours": "{{count}} h",

@@ -53,6 +53,25 @@ const ALIASES: Record<string, string> = {
   warszawa: "warsaw", kobenhavn: "copenhagen", goteborg: "gothenburg", athina: "athens",
 };
 
+/**
+ * GeoNames names some big cities in English. People there (and shops' own addresses) use the
+ * local name, so show that: "München", not "Munich". Both names still find the town.
+ */
+const LOCAL_NAME: Record<string, Record<string, string>> = {
+  DE: { Munich: "München", Nuremberg: "Nürnberg", Cologne: "Köln", Hanover: "Hannover" },
+  AT: { Vienna: "Wien" },
+  CH: { Geneva: "Genève", Zurich: "Zürich" },
+  BE: { Brussels: "Bruxelles" },
+  IT: { Rome: "Roma", Milan: "Milano", Naples: "Napoli", Turin: "Torino", Florence: "Firenze", Venice: "Venezia", Genoa: "Genova" },
+  PT: { Lisbon: "Lisboa" },
+  ES: { Seville: "Sevilla" },
+  MX: { "Mexico City": "Ciudad de México" },
+  CZ: { Prague: "Praha" },
+  PL: { Warsaw: "Warszawa" },
+  DK: { Copenhagen: "København" },
+  SE: { Gothenburg: "Göteborg" },
+};
+
 let index: { byCountry: Map<string, Map<string, WorldCity[]>>; all: WorldCity[] } | null = null;
 
 /** Loaded on first use (about half a second, ~40 MB), then kept. US-only traffic never pays for it. */
@@ -65,7 +84,7 @@ function load() {
   const all: WorldCity[] = [];
   for (const r of raw) {
     const c: WorldCity = {
-      name: r.name,
+      name: LOCAL_NAME[r.country]?.[r.name] ?? r.name,
       country: r.country,
       admin: r.adminCode,
       population: r.population,
@@ -75,7 +94,7 @@ function load() {
     all.push(c);
     let m = byCountry.get(c.country);
     if (!m) byCountry.set(c.country, (m = new Map()));
-    const names = new Set([normName(r.name), ...(r.altName ? r.altName.split(",").map(normName) : [])]);
+    const names = new Set([normName(r.name), normName(c.name), ...(r.altName ? r.altName.split(",").map(normName) : [])]);
     for (const n of names) {
       if (!n) continue;
       const list = m.get(n);
