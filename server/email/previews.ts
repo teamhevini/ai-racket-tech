@@ -27,6 +27,7 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
     { id: "player-reminders", name: "Player: set up reminders (day 5)", email: T.playerReminders({ ...welcome, facts: halfway }) },
     { id: "player-stringer", name: "Player: book your stringer (day 11)", email: T.playerStringer({ ...welcome, facts: fresh }) },
     { id: "player-welcome-member", name: "Player welcome, already a Pro member (day 0)", email: T.playerWelcome(memberWelcome) },
+    { id: "player-welcome-before-opening", name: "Player welcome, before hevini.com opens (day 0)", email: T.playerWelcome({ ...welcome, code: null, heviniOpen: false, codeComing: true }) },
     { id: "stringer-welcome", name: "Stringer welcome (day 0)", email: T.stringerWelcome({ ...welcome, shop }) },
     { id: "stringer-share-link", name: "Stringer: share your booking link (day 2)", email: T.stringerShareLink({ ...welcome, shop }) },
     { id: "stringer-walk-ins", name: "Stringer: walk-ins (day 5)", email: T.stringerWalkIns({ ...welcome, shop }) },
@@ -57,6 +58,11 @@ export function previewEmails(): Array<{ id: string; name: string; email: T.Rend
       id: "member-code",
       name: "Member code is live (after upgrading)",
       email: T.memberCodeEmail({ ...base, plan: "Pro", member, renewal: false }),
+    },
+    {
+      id: "welcome-code",
+      name: "Opening day: your $10 code (joined before the shop opened)",
+      email: T.welcomeCodeEmail({ ...base, unsubscribe: unsub("marketing"), code }),
     },
     {
       id: "stringer-weekly",
