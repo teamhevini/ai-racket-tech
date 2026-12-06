@@ -65,9 +65,9 @@ export default function Pricing() {
   }
 
   const plans: Array<{ id: PlanId; name: string; price: string; cadence: string; features: readonly string[]; pitch: string }> = [
-    { id: "free", name: "Free", price: "$0", cadence: "forever", features: FREE_FEATURES, pitch: "Everything you need to keep one or two frames fresh." },
-    { id: "pro", ...PLANS.pro, price: planPrice("pro", interval).label, cadence: planPrice("pro", interval).cadence, pitch: interval === "year" ? "About $4 a month. Your whole bag, its full history, no ads." : "Your whole bag, its full history, no ads." },
-    { id: "club", ...PLANS.club, price: planPrice("club", interval).label, cadence: planPrice("club", interval).cadence, pitch: "Pro plus a technician in your pocket." },
+    { id: "free", name: "Free", price: "$0", cadence: "forever", features: FREE_FEATURES, pitch: `For up to ${FREE_RACKET_LIMIT} rackets, with reminders for each.` },
+    { id: "pro", ...PLANS.pro, price: planPrice("pro", interval).label, cadence: planPrice("pro", interval).cadence, pitch: interval === "year" ? "About $4 a month for unlimited rackets, full restring history and no sponsored placements." : "Unlimited rackets, full restring history and no sponsored placements." },
+    { id: "club", ...PLANS.club, price: planPrice("club", interval).label, cadence: planPrice("club", interval).cadence, pitch: "Everything in Pro, plus live chat with the AI racket technician." },
   ];
 
   const isCurrent = (id: PlanId) => tier === id;
@@ -78,7 +78,7 @@ export default function Pricing() {
       <PageHeader
         eyebrow="Pricing"
         title={<>Simple plans, <em className="italic text-brand">no tiebreaks.</em></>}
-        description="Start free. Upgrade when your bag grows — every plan keeps your reminders running."
+        description={`Start free and upgrade when you have more than ${FREE_RACKET_LIMIT} rackets. Reminders work on every plan.`}
       />
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <Segmented
@@ -111,7 +111,7 @@ export default function Pricing() {
                 {isCurrent(p.id) ? (
                   <Badge tone="grass">Your plan</Badge>
                 ) : featured ? (
-                  <Badge tone="ball">Most popular</Badge>
+                  <Badge tone="ball">Our pick</Badge>
                 ) : null}
               </div>
               <p className="mt-4 flex items-baseline gap-2">
@@ -179,7 +179,7 @@ export default function Pricing() {
         <Card className="mt-6 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold">{LIFETIME.name} · {LIFETIME.price} once</p>
-            <p className="mt-1 text-sm text-muted">Founder pricing: everything in Pro, Hevini member price included, for good. Available while we're early.</p>
+            <p className="mt-1 text-sm text-muted">Founder pricing: everything in Pro, Hevini member price included, for good. Available until January 31, 2027.</p>
           </div>
           <Button variant="outline" loading={loading === "lifetime"} onClick={() => checkout("lifetime")}>
             Get lifetime

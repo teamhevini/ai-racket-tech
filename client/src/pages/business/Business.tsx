@@ -16,20 +16,20 @@ const AUDIENCES = [
   {
     icon: Wrench,
     who: "Stringers",
-    pitch: "Bookings that arrive with the racket's whole story.",
+    pitch: "Each booking shows the racket's string history, if the player agrees.",
     gets: ["Online booking with live status for players", "Every customer racket's string history, with their consent", "Rebook prompts when strings are due", "Paid installs from brand sample programmes"],
   },
   {
     icon: Tags,
     who: "String companies",
-    pitch: "Reach players at the moment they choose.",
+    pitch: "Show your string to players it suits, labelled Sponsored, after the AI's pick.",
     gets: ["A verified brand page and catalogue", "Sponsored placements that only show when they fit", "Demand, retention and switching insights", "Sample programmes through partner stringers"],
   },
   {
     icon: ShoppingBag,
     who: "Retailers",
-    pitch: "Be where the setup becomes a purchase.",
-    gets: ["Free listing of your prices and stock", "Offers sorted by price, never by deal", "Affiliate commission on the sales you make", "Clean click and conversion reporting"],
+    pitch: "List your prices in the where-to-buy list under each setup.",
+    gets: ["Free listing of your prices and stock", "Offers sorted by price, never by deal", "Affiliate commission on the sales you make", "Reports on clicks and the sales they led to"],
   },
   {
     icon: Store,
@@ -56,11 +56,11 @@ export default function Business() {
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
           <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ball">10IS for Business</p>
           <h1 className="display mt-4 max-w-3xl text-[3rem] leading-[0.95] sm:text-7xl lg:text-8xl">
-            The home of tennis <em className="text-ball">equipment.</em>
+            Where players pick strings and book a <em className="text-ball">stringer.</em>
           </h1>
           <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-bg/75">
-            One place where players decide what goes in their racket next — and book the hands that put it there. Join as a stringer, a string
-            company, a retailer or a racket brand.
+            Players get a string setup on 10IS and book a stringer to put it in. Join as a stringer, string company, retailer or racket
+            brand.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" variant="ball">
@@ -80,7 +80,7 @@ export default function Business() {
         <section aria-labelledby="who">
           <p className="eyebrow mb-2">Who it's for</p>
           <h2 id="who" className="display max-w-2xl text-4xl leading-tight sm:text-5xl">
-            Every side of the string bed.
+            Four ways to join.
           </h2>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {AUDIENCES.map((a) => (
@@ -113,7 +113,7 @@ export default function Business() {
             The AI pick is never for sale.
           </h2>
           <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-muted">
-            Players trust 10IS because the recommendation is theirs. That trust is the product we're offering you — so we protect it.
+            No business can buy the AI's pick, and that includes Hevini. Here is what you can pay for, and the rules that keep it apart.
           </p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {[
@@ -146,7 +146,7 @@ export default function Business() {
         <section aria-labelledby="pricing" className="mt-16 sm:mt-24">
           <p className="eyebrow mb-2">Pricing</p>
           <h2 id="pricing" className="display max-w-2xl text-4xl leading-tight sm:text-5xl">
-            Start free. Pay when it pays.
+            Start free. Pay for more bookings or deeper data.
           </h2>
 
           <h3 className="mb-4 mt-10 flex items-center gap-2 text-sm font-semibold text-muted">
@@ -189,7 +189,7 @@ export default function Business() {
 
         {/* Final CTA */}
         <section className="mt-16 rounded-3xl bg-surface p-6 text-center shadow-card ring-1 ring-line/70 sm:mt-24 sm:p-12">
-          <h2 className="display mx-auto max-w-xl text-4xl leading-tight sm:text-5xl">Be part of the next restring.</h2>
+          <h2 className="display mx-auto max-w-xl text-4xl leading-tight sm:text-5xl">Open a free shop or set up your brand page.</h2>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
               <Link href={shopHref}>
@@ -229,7 +229,7 @@ function PlanCard({
     <Card className={cn("flex flex-col p-6", featured && "bg-ink text-bg ring-ink")}>
       <div className="flex items-center justify-between">
         <h4 className="text-lg font-semibold">{plan.name}</h4>
-        {featured && <Badge tone="ball">Most chosen</Badge>}
+        {featured && <Badge tone="ball">Our pick</Badge>}
       </div>
       <p className="mt-3 flex items-baseline gap-2">
         <span className="display text-5xl">{plan.price}</span>
