@@ -9,12 +9,16 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to PR #24.
-- **Open PRs:** #5 command-centre polish (idle since Dec 1), #10 Plans vs Stripe revenue check (idle since Dec 3). Neither touches the Home tabs.
-- **Unpushed local work:** `claude/worldwide` (worktree `.claude/worktrees/worldwide-bd0664`): languages, country pickers, non-US shops and city pages, 48 files. Exists only on this Mac. Push it or open a PR before more work lands on top.
+- **Open PRs:** #26 Worldwide (countries, postcodes, languages, non-US shops; branch `claude/worldwide`, worktree `.claude/worktrees/worldwide-bd0664`; adds 7 nullable columns, migration 0010; still needs review passes, a phone-width click-through and a predeploy check). #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). None of them touch the Home tabs.
+- **Unpushed local work:** none known.
 - **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-06 · Tennis app email inboxes setup (later)
+- Added this status log and committed CLAUDE.md (PR #25). Pushed `claude/worldwide` and opened PR #26 for it, with the schema checked: additive only.
+- Next: review #26 and test it at phone width, then run the predeploy check before merging.
 
 ### 2026-12-06 · Tennis app email inboxes setup (Claude Code, desktop)
 - Set up the 3 Namecheap Private Email inboxes and DNS on 10is.app (Private Email MX/SPF/DKIM, Resend DKIM plus `send`/`rsend`, DMARC p=none with reports to hello@).
