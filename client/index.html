@@ -2,13 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-9VJM2QSREZ"></script>
+    <!-- Google tag (gtag.js). In the UK, EU/EEA and Switzerland it waits for a yes (client/src/components/intl/AnalyticsConsent.tsx). -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-9VJM2QSREZ');
+      // Consent Mode v2 as a backstop: Google itself denies storage for visitors it locates in these regions.
+      gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
+        region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+      (function () {
+        var choice = null, tz = '';
+        try { choice = localStorage.getItem('10is-analytics'); } catch (e) {}
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        // Europe (by time zone) asks first; everyone else loads as before, unless they said no.
+        window.__10isConsentNeeded = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Faroe|Azores))/.test(tz);
+        window.__10isLoadAnalytics = function () {
+          if (window.__10isAnalyticsLoaded) return;
+          window.__10isAnalyticsLoaded = true;
+          if (choice === 'granted' || localStorage.getItem('10is-analytics') === 'granted') gtag('consent', 'update', { analytics_storage: 'granted' });
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-9VJM2QSREZ';
+          document.head.appendChild(s);
+          gtag('js', new Date());
+          gtag('config', 'G-9VJM2QSREZ');
+        };
+        if (choice === 'granted' || (!window.__10isConsentNeeded && choice !== 'denied')) window.__10isLoadAnalytics();
+      })();
     </script>
     <!-- Umami analytics -->
     <script defer src="https://umami-production-e10c.up.railway.app/script.js" data-website-id="bae16445-1c7c-4c62-a1b5-a72cbf30e482"></script>

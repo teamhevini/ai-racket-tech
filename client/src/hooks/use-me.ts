@@ -10,6 +10,8 @@ const guest: Me = {
   tier: "free",
   isAdmin: false,
   entitlements: entitlementsFor("free"),
+  country: null,
+  locale: null,
 };
 
 /** The signed-in player (or a guest). Every page reads plan access from here. */

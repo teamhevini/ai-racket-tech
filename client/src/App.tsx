@@ -6,6 +6,8 @@ import { queryClient } from "@/lib/api";
 import { Layout } from "@/components/Layout";
 import { useTheme } from "@/hooks/use-theme";
 import Home from "@/pages/Home";
+import { AnalyticsConsent } from "@/components/intl/AnalyticsConsent";
+import { IntlSync } from "@/components/intl/IntlSync";
 
 // Route-level code splitting keeps the first load small on court-side 4G.
 const Bag = lazy(() => import("@/pages/Bag"));
@@ -81,6 +83,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/bag/, "My bag"],
   [/^\/stringers\/all/, "Every shop on 10IS"],
   [/^\/stringers\/[a-z]{2}\//, "Tennis racket stringing near you"],
+  [/^\/[a-z]{2}\/stringers\//, "Tennis racket stringing near you"],
   [/^\/stringers/, "Book a stringer near you"],
   [/^\/shops\/./, "Stringer"],
   [/^\/shops/, "Book a stringer near you"],
@@ -152,6 +155,8 @@ function PlayerRoutes() {
           <Route path="/stringers" component={Stringers} />
           <Route path="/stringers/all" component={Shops} />
           <Route path="/stringers/:state/:city" component={CityStringers} />
+          {/* Cities outside the US: /gb/stringers/liverpool (country first; codes like CA and DE are also US states). */}
+          <Route path="/:country/stringers/:city" component={CityStringers} />
           <Route path="/rackets" component={Rackets} />
           <Route path="/rackets/:id" component={RacketPage} />
           <Route path="/pricing" component={Pricing} />
@@ -208,8 +213,10 @@ function Chat() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <IntlSync />
       <Router />
       <Chat />
+      <AnalyticsConsent />
       <ThemedToaster />
     </QueryClientProvider>
   );

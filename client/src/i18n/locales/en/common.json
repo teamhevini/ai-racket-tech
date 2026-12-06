@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "home": "Home",
+    "bag": "My bag",
+    "setup": "Setup",
+    "getSetup": "Get a setup",
+    "stringers": "Stringers",
+    "account": "Account",
+    "rackets": "Rackets",
+    "logIn": "Log in",
+    "joinFree": "Join free",
+    "queue": "Queue",
+    "brand": "Brand",
+    "forBusiness": "For business",
+    "pricing": "Pricing",
+    "skip": "Skip to content",
+    "main": "Main",
+    "menu": "Menu",
+    "more": "More",
+    "homeLink": "10IS home",
+    "dayMode": "Switch to day mode",
+    "nightMode": "Switch to night mode"
+  },
+  "menu": {
+    "openShop": "String rackets? Open your shop",
+    "openShopBody": "Free. Take bookings from players nearby.",
+    "catalog": "Racket catalog",
+    "strings": "Tennis strings compared",
+    "tension": "String tension calculator",
+    "pricing": "Pricing",
+    "business": "10IS for business",
+    "rank": "How we rank stringers",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "footer": {
+    "by": "by Hevini Sporting",
+    "about": "About",
+    "pricing": "Pricing",
+    "strings": "Strings",
+    "tension": "Tension calculator",
+    "business": "For business",
+    "rank": "How we rank",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "contact": "Contact"
+  },
+  "lang": {
+    "label": "Language",
+    "country": "Country",
+    "countryHint": "Sets prices, distances and postcodes. You can change it any time.",
+    "featured": "Suggested",
+    "all": "All countries",
+    "translationNote": "Some pages are still in English. We're translating more."
+  },
+  "consent": {
+    "title": "Cookies for analytics?",
+    "body": "We use Google Analytics to see which pages help players. It sets cookies, so we only turn it on if you say yes. 10IS works the same either way.",
+    "accept": "Allow analytics",
+    "decline": "No thanks",
+    "more": "Privacy policy"
+  },
+  "units": {
+    "mi": "mi",
+    "km": "km"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "notNow": "Not now",
+    "tryAgain": "Try again",
+    "change": "Change",
+    "close": "Close"
+  },
+  "loading": "Loading",
+  "optional": "Optional"
+}

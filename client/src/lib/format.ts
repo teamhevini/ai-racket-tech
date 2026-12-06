@@ -1,3 +1,4 @@
+import { getTensionUnit, kgOf } from "./intl";
 const dateFmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 const shortFmt = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 const monthFmt = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
@@ -42,10 +43,16 @@ export function racketName(r: { brand?: string | null; model?: string | null }) 
   return [r.brand, r.model].filter(Boolean).join(" ");
 }
 
+/**
+ * "52 lbs" in the US and UK. Where stringers quote kilograms, the kg follows
+ * ("52 lbs · 23.5 kg"); the app still stores and takes pounds.
+ */
 export function tensionLabel(mains?: number | null, crosses?: number | null) {
   if (mains == null && crosses == null) return null;
-  if (crosses == null || crosses === mains) return `${mains} lbs`;
-  return `${mains}/${crosses} lbs`;
+  const lbs = crosses == null || crosses === mains ? `${mains} lbs` : `${mains}/${crosses} lbs`;
+  if (getTensionUnit() !== "kg" || mains == null) return lbs;
+  const kg = crosses == null || crosses === mains ? `${kgOf(mains)} kg` : `${kgOf(mains)}/${kgOf(crosses)} kg`;
+  return `${lbs} · ${kg}`;
 }
 
 export function setupLabel(mains?: string | null, crosses?: string | null) {

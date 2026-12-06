@@ -1,0 +1,77 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "bag": "Mon sac",
+    "setup": "Réglage",
+    "getSetup": "Obtenir un réglage",
+    "stringers": "Cordeurs",
+    "account": "Compte",
+    "rackets": "Raquettes",
+    "logIn": "Connexion",
+    "joinFree": "Inscription gratuite",
+    "queue": "File",
+    "brand": "Marque",
+    "forBusiness": "Pour les pros",
+    "pricing": "Tarifs",
+    "skip": "Aller au contenu",
+    "main": "Principal",
+    "menu": "Menu",
+    "more": "Plus",
+    "homeLink": "Accueil 10IS",
+    "dayMode": "Passer en mode jour",
+    "nightMode": "Passer en mode nuit"
+  },
+  "menu": {
+    "openShop": "Vous cordez des raquettes ? Ouvrez votre atelier",
+    "openShopBody": "Gratuit. Recevez des réservations de joueurs proches.",
+    "catalog": "Catalogue de raquettes",
+    "strings": "Cordages de tennis comparés",
+    "tension": "Calculateur de tension",
+    "pricing": "Tarifs",
+    "business": "10IS pour les pros",
+    "rank": "Comment nous classons les cordeurs",
+    "about": "À propos",
+    "contact": "Contact"
+  },
+  "footer": {
+    "by": "par Hevini Sporting",
+    "about": "À propos",
+    "pricing": "Tarifs",
+    "strings": "Cordages",
+    "tension": "Calculateur de tension",
+    "business": "Pour les pros",
+    "rank": "Notre classement",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "contact": "Contact"
+  },
+  "lang": {
+    "label": "Langue",
+    "country": "Pays",
+    "countryHint": "Détermine les prix, les distances et les codes postaux. Modifiable à tout moment.",
+    "featured": "Suggestions",
+    "all": "Tous les pays",
+    "translationNote": "Certaines pages sont encore en anglais. Nous traduisons la suite."
+  },
+  "consent": {
+    "title": "Des cookies de mesure d'audience ?",
+    "body": "Nous utilisons Google Analytics pour savoir quelles pages aident les joueurs. Il dépose des cookies, donc nous ne l'activons qu'avec votre accord. 10IS fonctionne de la même façon dans les deux cas.",
+    "accept": "Autoriser",
+    "decline": "Non merci",
+    "more": "Politique de confidentialité"
+  },
+  "units": {
+    "mi": "mi",
+    "km": "km"
+  },
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "notNow": "Plus tard",
+    "tryAgain": "Réessayer",
+    "change": "Modifier",
+    "close": "Fermer"
+  },
+  "loading": "Chargement",
+  "optional": "Facultatif"
+}

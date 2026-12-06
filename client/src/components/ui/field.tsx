@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 const control =
@@ -41,12 +42,13 @@ interface FieldProps {
 /** Label + control + hint/error, wired up for screen readers. */
 export function Field({ label, hint, error, optional, children, className }: FieldProps) {
   const id = React.useId();
+  const { t } = useTranslation();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={id} className="flex items-baseline justify-between text-sm font-medium text-ink">
         <span>{label}</span>
-        {optional && <span className="text-xs font-normal text-faint">Optional</span>}
+        {optional && <span className="text-xs font-normal text-faint">{t("optional")}</span>}
       </label>
       {React.cloneElement(children, {
         id,
