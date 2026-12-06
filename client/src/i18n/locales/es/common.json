@@ -94,5 +94,24 @@
     "placeholder": "Localidad o código postal",
     "save": "Guardar",
     "clear": "Borrar"
+  },
+  "install": {
+    "done": "10IS ya está en tu pantalla de inicio",
+    "title": "Añade 10IS a tu pantalla de inicio",
+    "body": "Se abre a pantalla completa, como una app. Sin tienda de apps.",
+    "install": "Instalar",
+    "how": "Cómo",
+    "notNow": "Ahora no",
+    "sheetTitle": "Añadir a la pantalla de inicio",
+    "iosDesc": "Tres toques en tu navegador. Después se abre como una app.",
+    "androidDesc": "Desde el menú del navegador. Después se abre como una app.",
+    "gotIt": "Entendido",
+    "ios1Safari": "Toca <icon/> <b>Compartir</b> abajo en Safari (arriba a la derecha en iPad).",
+    "ios1Other": "Toca <icon/> <b>Compartir</b> en la barra o el menú del navegador.",
+    "ios2": "Desliza hacia abajo y toca <icon/> <b>Añadir a pantalla de inicio</b>.",
+    "ios3": "Toca <b>Añadir</b>. A partir de ahora, abre 10IS desde tu pantalla de inicio.",
+    "and1": "Abre el menú del navegador <icon/>.",
+    "and2": "Toca <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.",
+    "and3": "Confirma. A partir de ahora, abre 10IS desde tu pantalla de inicio."
   }
 }

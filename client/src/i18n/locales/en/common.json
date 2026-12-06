@@ -94,5 +94,24 @@
     "placeholder": "Town or postcode",
     "save": "Save",
     "clear": "Clear"
+  },
+  "install": {
+    "done": "10IS is on your home screen",
+    "title": "Add 10IS to your home screen",
+    "body": "Opens full screen like an app. No app store needed.",
+    "install": "Install",
+    "how": "How",
+    "notNow": "Not now",
+    "sheetTitle": "Add to home screen",
+    "iosDesc": "Three taps in your browser. It then opens like an app.",
+    "androidDesc": "From your browser's menu. It then opens like an app.",
+    "gotIt": "Got it",
+    "ios1Safari": "Tap <icon/> <b>Share</b> at the bottom of Safari (top right on iPad).",
+    "ios1Other": "Tap <icon/> <b>Share</b> in your browser's toolbar or menu.",
+    "ios2": "Scroll down and tap <icon/> <b>Add to Home Screen</b>.",
+    "ios3": "Tap <b>Add</b>. Open 10IS from your home screen from now on.",
+    "and1": "Open your browser menu <icon/>.",
+    "and2": "Tap <b>Install app</b> or <b>Add to Home screen</b>.",
+    "and3": "Confirm. Open 10IS from your home screen from now on."
   }
 }

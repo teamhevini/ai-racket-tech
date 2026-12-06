@@ -94,5 +94,24 @@
     "placeholder": "Ort oder Postleitzahl",
     "save": "Speichern",
     "clear": "Löschen"
+  },
+  "install": {
+    "done": "10IS ist auf deinem Home-Bildschirm",
+    "title": "10IS zum Home-Bildschirm hinzufügen",
+    "body": "Öffnet sich im Vollbild wie eine App. Ohne App Store.",
+    "install": "Installieren",
+    "how": "So geht's",
+    "notNow": "Nicht jetzt",
+    "sheetTitle": "Zum Home-Bildschirm",
+    "iosDesc": "Drei Fingertipps im Browser. Danach öffnet es sich wie eine App.",
+    "androidDesc": "Über das Browsermenü. Danach öffnet es sich wie eine App.",
+    "gotIt": "Verstanden",
+    "ios1Safari": "Tippe unten in Safari auf <icon/> <b>Teilen</b> (auf dem iPad oben rechts).",
+    "ios1Other": "Tippe in der Leiste oder im Menü deines Browsers auf <icon/> <b>Teilen</b>.",
+    "ios2": "Scroll nach unten und tippe auf <icon/> <b>Zum Home-Bildschirm</b>.",
+    "ios3": "Tippe auf <b>Hinzufügen</b>. Öffne 10IS ab jetzt über deinen Home-Bildschirm.",
+    "and1": "Öffne das Menü deines Browsers <icon/>.",
+    "and2": "Tippe auf <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.",
+    "and3": "Bestätige. Öffne 10IS ab jetzt über deinen Startbildschirm."
   }
 }
