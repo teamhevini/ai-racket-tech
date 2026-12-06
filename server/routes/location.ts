@@ -3,8 +3,10 @@ import { z } from "zod";
 import { asyncHandler, currentUser, requireAuth } from "../auth";
 import { storage } from "../storage";
 import { recordActivity } from "../activity";
-import { resolvePlaceIn } from "../geo";
-import { countryName, countryOf, isUS } from "@shared/countries";
+import { resolvePlaceIn, type Place } from "../geo";
+import { geocodeWithPlaces } from "../places";
+import { nearestCity } from "../world";
+import { countryName, countryOf, isUS, normalisePostal } from "@shared/countries";
 import { localeOf, t } from "../i18n";
 import { parseBody } from "./util";
 
@@ -41,6 +43,22 @@ const bodySchema = z.union([
   }),
 ]);
 
+/**
+ * Outside the US most people type just their postcode ("L1 8JQ"), and the offline town list has no
+ * postcodes. With a Google key, the postcode becomes a point and its nearest town names the area;
+ * we keep the postcode as typed and the town, never the point itself. Without a key, the caller asks
+ * for the town too. US input never comes here: ZIPs are offline.
+ */
+async function placePostcodeAlone(text: string, country: string): Promise<Place | null> {
+  if (isUS(country)) return null;
+  const postcode = normalisePostal(country, text);
+  if (!postcode) return null;
+  const point = await geocodeWithPlaces(postcode, country, countryName(country, "en"));
+  const town = point ? nearestCity(point.lat, point.lng) : null;
+  if (!point || !town || town.country !== country) return null;
+  return { zip: postcode, city: town.name, state: town.admin, latitude: town.lat, longitude: town.lng, country };
+}
+
 locationRouter.patch(
   "/api/account/location",
   asyncHandler(async (req, res) => {
@@ -53,10 +71,15 @@ locationRouter.patch(
       return res.json(view(updated));
     }
     const country = countryOf(data.country ?? user.country);
-    const place = resolvePlaceIn(data.text, country);
+    const place = resolvePlaceIn(data.text, country) ?? (await placePostcodeAlone(data.text, country));
     if (!place) {
       const locale = localeOf(req);
-      const message = isUS(country) ? t(locale, "placeNotFoundUS") : t(locale, "placeNotFound", { country: countryName(country, locale) });
+      const postcode = isUS(country) ? null : normalisePostal(country, data.text);
+      const message = isUS(country)
+        ? t(locale, "placeNotFoundUS")
+        : postcode
+          ? t(locale, "postcodeNeedsTown", { postcode })
+          : t(locale, "placeNotFound", { country: countryName(country, locale) });
       return res.status(400).json({ message, field: "text" });
     }
     // Keep a ZIP or postcode only if they typed one; for "City, ST" we don't invent one.

@@ -207,12 +207,23 @@ export function resolvePlaceIn(text: string | null | undefined, country: string 
   return { zip: postcode ?? "", city: city.name, state: city.admin, latitude: city.lat, longitude: city.lng, country: cc };
 }
 
-/** "Use my location" anywhere: a US ZIP centroid if it's in the US, otherwise the nearest town. */
+/**
+ * "Use my location" anywhere: a US ZIP centroid if it's in the US, otherwise the nearest town.
+ * Near a border both can match (Toronto is within reach of a New York ZIP), so the closer one wins:
+ * someone in Toronto, Vancouver or Tijuana is placed in their own country, not across the border.
+ */
 export function nearestPlaceAnywhere(lat: number, lng: number): Place | null {
   const us = nearestPlace(lat, lng);
-  if (us) return us;
   const c = nearestCity(lat, lng);
-  return c ? { zip: "", city: c.name, state: c.admin, latitude: c.lat, longitude: c.lng, country: c.country } : null;
+  const abroad = c && c.country !== "US" ? c : null;
+  if (us && abroad) {
+    const cos = Math.cos((lat * Math.PI) / 180);
+    const d2 = (pLat: number, pLng: number) => (pLat - lat) ** 2 + ((pLng - lng) * cos) ** 2;
+    if (d2(us.latitude, us.longitude) <= d2(abroad.lat, abroad.lng)) return us;
+  } else if (us) {
+    return us;
+  }
+  return abroad ? { zip: "", city: abroad.name, state: abroad.admin, latitude: abroad.lat, longitude: abroad.lng, country: abroad.country } : null;
 }
 
 /** "Portland, OR" in the US (as always); "Liverpool, United Kingdom" elsewhere. */

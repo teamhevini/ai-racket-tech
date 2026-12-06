@@ -20,6 +20,7 @@ type Dict = Record<string, string>;
 const en = {
   placeNotFound: "We couldn't find that place in {country}. Try a town or city name.",
   placeNotFoundUS: "We couldn't find that place. Try a 5-digit US ZIP code or “City, ST”.",
+  postcodeNeedsTown: "We can't place {postcode} on its own yet. Type your town after it, like “{postcode}, your town”.",
   searchNotFound: "We couldn't find “{q}” in {country}. Try a town or city name.",
   searchNotFoundUS: "We couldn't find “{q}”. Try a 5-digit ZIP code or “City, ST”.",
   needPlace: "Share your location or type a postcode or town.",
@@ -42,6 +43,7 @@ type Key = keyof typeof en;
 const es: Record<Key, string> = {
   placeNotFound: "No encontramos ese lugar en {country}. Prueba con el nombre de una ciudad o pueblo.",
   placeNotFoundUS: "No encontramos ese lugar. Prueba con un código ZIP de 5 dígitos o “Ciudad, ST”.",
+  postcodeNeedsTown: "Aún no podemos ubicar {postcode} solo. Escribe tu ciudad después, como “{postcode}, tu ciudad”.",
   searchNotFound: "No encontramos “{q}” en {country}. Prueba con el nombre de una ciudad o pueblo.",
   searchNotFoundUS: "No encontramos “{q}”. Prueba con un código ZIP de 5 dígitos o “Ciudad, ST”.",
   needPlace: "Comparte tu ubicación o escribe un código postal o una ciudad.",
@@ -62,6 +64,7 @@ const es: Record<Key, string> = {
 const fr: Record<Key, string> = {
   placeNotFound: "Nous n'avons pas trouvé ce lieu en {country}. Essayez le nom d'une ville.",
   placeNotFoundUS: "Nous n'avons pas trouvé ce lieu. Essayez un code ZIP américain à 5 chiffres ou « Ville, ST ».",
+  postcodeNeedsTown: "Nous ne pouvons pas encore situer {postcode} seul. Ajoutez votre ville après, comme « {postcode}, votre ville ».",
   searchNotFound: "Nous n'avons pas trouvé « {q} » en {country}. Essayez le nom d'une ville.",
   searchNotFoundUS: "Nous n'avons pas trouvé « {q} ». Essayez un code ZIP à 5 chiffres ou « Ville, ST ».",
   needPlace: "Partagez votre position ou saisissez un code postal ou une ville.",
@@ -82,6 +85,7 @@ const fr: Record<Key, string> = {
 const de: Record<Key, string> = {
   placeNotFound: "Diesen Ort konnten wir in {country} nicht finden. Versuche es mit einem Orts- oder Stadtnamen.",
   placeNotFoundUS: "Diesen Ort konnten wir nicht finden. Versuche eine 5-stellige US-ZIP oder „Stadt, ST“.",
+  postcodeNeedsTown: "{postcode} allein können wir noch nicht zuordnen. Schreib deinen Ort dahinter, z. B. „{postcode}, dein Ort“.",
   searchNotFound: "„{q}“ konnten wir in {country} nicht finden. Versuche es mit einem Orts- oder Stadtnamen.",
   searchNotFoundUS: "„{q}“ konnten wir nicht finden. Versuche eine 5-stellige ZIP oder „Stadt, ST“.",
   needPlace: "Teile deinen Standort oder gib eine Postleitzahl oder einen Ort ein.",

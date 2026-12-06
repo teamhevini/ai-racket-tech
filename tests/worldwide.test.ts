@@ -243,6 +243,56 @@ describe("players outside the US", () => {
   });
 });
 
+describe("places near a border and postcodes on their own", () => {
+  it("'use my location' just across the border stays in that country, and US cities stay American", async () => {
+    const { nearestPlaceAnywhere } = await import("../server/geo");
+    const at = (lat: number, lng: number) => {
+      const p = nearestPlaceAnywhere(lat, lng);
+      return p && `${p.city}|${p.country}`;
+    };
+    // Each of these used to land on the nearest US ZIP across the border.
+    expect(at(43.65, -79.38)).toMatch(/\|CA$/); // Toronto
+    expect(at(49.28, -123.12)).toMatch(/\|CA$/); // Vancouver
+    expect(at(45.5, -73.57)).toMatch(/\|CA$/); // Montreal
+    expect(at(32.51, -117.04)).toMatch(/\|MX$/); // Tijuana
+    // Border cities on the US side stay in the US.
+    expect(at(42.33, -83.05)).toMatch(/\|US$/); // Detroit
+    expect(at(32.72, -117.16)).toMatch(/\|US$/); // San Diego
+    expect(at(47.61, -122.33)).toMatch(/\|US$/); // Seattle
+  });
+
+  it("a UK postcode on its own asks for the town when it can't be placed, and works with the town after it", async () => {
+    const { agent } = await signUp();
+    const alone = await agent.patch("/api/account/location").send({ text: "L1 8JQ", country: "GB" });
+    expect(alone.status).toBe(400);
+    expect(alone.body.message).toContain("L1 8JQ");
+    expect(alone.body.message).toMatch(/town/i);
+    const withTown = await agent.patch("/api/account/location").send({ text: "L1 8JQ, Liverpool", country: "GB" });
+    expect(withTown.status).toBe(200);
+    expect(withTown.body).toMatchObject({ homeCity: "Liverpool", homeZip: "L1 8JQ", country: "GB" });
+  });
+
+  it("with a Google key, a postcode on its own is placed at its nearest town", async () => {
+    process.env.GOOGLE_MAPS_API_KEY = "test-key";
+    const calls: string[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      calls.push(String(init?.body ?? url));
+      // Liverpool city centre, as Places would return it for L1 8JQ.
+      return new Response(JSON.stringify({ places: [{ id: "p1", displayName: { text: "L1 8JQ" }, location: { latitude: 53.4048, longitude: -2.9823 } }], results: [{ place_id: "p1", name: "L1 8JQ", geometry: { location: { lat: 53.4048, lng: -2.9823 } } }] }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }) as typeof fetch;
+    try {
+      const { agent } = await signUp();
+      const res = await agent.patch("/api/account/location").send({ text: "l18jq", country: "GB" });
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ homeCity: "Liverpool", homeZip: "L1 8JQ", country: "GB" });
+      expect(calls.some((c) => c.includes("L1 8JQ"))).toBe(true);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
+
 describe("city pages outside the US", () => {
   const TEMPLATE = fs.readFileSync(path.resolve(__dirname, "../client/index.html"), "utf8");
   async function web() {
