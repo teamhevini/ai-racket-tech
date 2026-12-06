@@ -14,6 +14,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import type { CatalogRacket, RecommendationRunResponse, BagRacket } from "@/lib/types";
 import type { OnboardingInputs } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { useTranslation, Trans } from "react-i18next";
 
 type Playstyle = NonNullable<OnboardingInputs["playstyle"]>;
 type Swing = NonNullable<OnboardingInputs["swingSpeed"]>;
@@ -24,75 +25,77 @@ type Spin = NonNullable<OnboardingInputs["spin"]>;
 type Feel = NonNullable<OnboardingInputs["feel"]>;
 type StringType = NonNullable<OnboardingInputs["preferredType"]>;
 
+// Option values go to the API unchanged; only the labels (looked up by `k`) are translated.
 const LEVELS = [
-  { v: "beginner", label: "Beginner", hint: "Learning the strokes" },
-  { v: "intermediate", label: "Intermediate", hint: "Consistent rallies, club matches" },
-  { v: "advanced", label: "Advanced", hint: "Competitive league or tournaments" },
-  { v: "professional", label: "Pro / elite", hint: "College, ITF, coaching" },
+  { v: "beginner", k: "beginner" },
+  { v: "intermediate", k: "intermediate" },
+  { v: "advanced", k: "advanced" },
+  { v: "professional", k: "professional" },
 ];
-const EXPERIENCE: Array<{ v: Experience; label: string }> = [
-  { v: "<2", label: "Under 2 years" },
-  { v: "2-5", label: "2–5 years" },
-  { v: "5-10", label: "5–10 years" },
-  { v: "10+", label: "10+ years" },
+const EXPERIENCE: Array<{ v: Experience; k: string }> = [
+  { v: "<2", k: "under2" },
+  { v: "2-5", k: "y2to5" },
+  { v: "5-10", k: "y5to10" },
+  { v: "10+", k: "y10plus" },
 ];
-const SPINS: Array<{ v: Spin; label: string; hint: string }> = [
-  { v: "flat", label: "Flat", hint: "Drives through the ball, low net clearance" },
-  { v: "moderate", label: "Some spin", hint: "Topspin when I need it" },
-  { v: "heavy", label: "Lots of spin", hint: "Heavy topspin on most shots" },
-  { v: "extreme", label: "Every ball, full whip", hint: "High, kicking balls from the baseline" },
+const SPINS: Array<{ v: Spin; k: string }> = [
+  { v: "flat", k: "flat" },
+  { v: "moderate", k: "moderate" },
+  { v: "heavy", k: "heavy" },
+  { v: "extreme", k: "extreme" },
 ];
-const FEELS: Array<{ v: Feel; label: string; hint: string }> = [
-  { v: "crisp", label: "Crisp and firm", hint: "I want to feel the ball leave the strings" },
-  { v: "muted", label: "Soft and muted", hint: "Dampened, easy on the arm" },
-  { v: "lively", label: "Lively and powerful", hint: "Pocketing, easy depth" },
-  { v: "unsure", label: "Not sure", hint: "Pick for me" },
+const FEELS: Array<{ v: Feel; k: string }> = [
+  { v: "crisp", k: "crisp" },
+  { v: "muted", k: "muted" },
+  { v: "lively", k: "lively" },
+  { v: "unsure", k: "unsure" },
 ];
-const STRING_TYPES: Array<{ v: StringType; label: string }> = [
-  { v: "poly", label: "Poly" },
-  { v: "hybrid", label: "Hybrid" },
-  { v: "multi", label: "Multifilament" },
-  { v: "gut", label: "Natural gut" },
-  { v: "unsure", label: "Not sure" },
+const STRING_TYPES: Array<{ v: StringType; k: string }> = [
+  { v: "poly", k: "poly" },
+  { v: "hybrid", k: "hybrid" },
+  { v: "multi", k: "multi" },
+  { v: "gut", k: "gut" },
+  { v: "unsure", k: "unsure" },
 ];
-const PLAYSTYLES: Array<{ v: Playstyle; label: string; hint: string }> = [
-  { v: "baseliner", label: "Baseliner", hint: "Heavy topspin from the back" },
-  { v: "aggressive", label: "Aggressive", hint: "Flat, first-strike power" },
-  { v: "all-court", label: "All-court", hint: "A bit of everything" },
-  { v: "serve&volley", label: "Serve & volley", hint: "Finishing at the net" },
-  { v: "defensive", label: "Counter-puncher", hint: "Retrieve and redirect" },
+const PLAYSTYLES: Array<{ v: Playstyle; k: string }> = [
+  { v: "baseliner", k: "baseliner" },
+  { v: "aggressive", k: "aggressive" },
+  { v: "all-court", k: "allCourt" },
+  { v: "serve&volley", k: "serveVolley" },
+  { v: "defensive", k: "defensive" },
 ];
+// The English goal names are what the API receives.
 const GOALS = ["Power", "Control", "Spin", "Comfort", "Durability", "Touch"];
-const SWINGS: Array<{ v: Swing; label: string; hint: string }> = [
-  { v: "slow", label: "Compact", hint: "Shorter, controlled swings" },
-  { v: "medium", label: "Moderate", hint: "Full swings, medium pace" },
-  { v: "fast", label: "Fast", hint: "Big, whippy swings" },
+const SWINGS: Array<{ v: Swing; k: string }> = [
+  { v: "slow", k: "slow" },
+  { v: "medium", k: "medium" },
+  { v: "fast", k: "fast" },
 ];
-const INJURIES: Array<{ v: Injury; label: string }> = [
-  { v: "none", label: "No issues" },
-  { v: "elbow", label: "Elbow" },
-  { v: "shoulder", label: "Shoulder" },
-  { v: "wrist", label: "Wrist" },
+const INJURIES: Array<{ v: Injury; k: string }> = [
+  { v: "none", k: "none" },
+  { v: "elbow", k: "elbow" },
+  { v: "shoulder", k: "shoulder" },
+  { v: "wrist", k: "wrist" },
 ];
-const FREQS: Array<{ v: Freq; label: string }> = [
-  { v: "1-2", label: "1–2 hours" },
-  { v: "3-4", label: "3–4 hours" },
-  { v: "5+", label: "5+ hours" },
+const FREQS: Array<{ v: Freq; k: string }> = [
+  { v: "1-2", k: "h1to2" },
+  { v: "3-4", k: "h3to4" },
+  { v: "5+", k: "h5plus" },
 ];
 
 type StepId = "racket" | "level" | "experience" | "playstyle" | "spin" | "goals" | "feel" | "swing" | "injury" | "frequency" | "history";
-const STEPS: Array<{ id: StepId; title: string; sub?: string }> = [
-  { id: "racket", title: "Which racket are we stringing?", sub: "Frame specs change everything — stiffness, pattern, head size." },
-  { id: "level", title: "How would you describe your level?" },
-  { id: "experience", title: "How long have you played?", sub: "Full polyester is hard on developing strokes, so this matters." },
-  { id: "playstyle", title: "How do you like to play?" },
-  { id: "spin", title: "How much spin do you hit?", sub: "Two players can swing equally fast and still need different strings." },
-  { id: "goals", title: "What do you want more of?", sub: "Pick up to three." },
-  { id: "feel", title: "How do you like strings to feel?" },
-  { id: "swing", title: "How fast do you swing?" },
-  { id: "injury", title: "Any arm trouble?", sub: "We'll protect your arm before anything else." },
-  { id: "frequency", title: "How much do you play each week?" },
-  { id: "history", title: "What are you using now?", sub: "Optional, but it helps us tune the string and tension." },
+const STEPS: Array<{ id: StepId; sub?: boolean }> = [
+  { id: "racket", sub: true },
+  { id: "level" },
+  { id: "experience", sub: true },
+  { id: "playstyle" },
+  { id: "spin", sub: true },
+  { id: "goals", sub: true },
+  { id: "feel" },
+  { id: "swing" },
+  { id: "injury", sub: true },
+  { id: "frequency" },
+  { id: "history", sub: true },
 ];
 
 interface State {
@@ -141,6 +144,7 @@ async function matchCatalog(r: BagRacket): Promise<CatalogRacket | null> {
 }
 
 export default function Setup() {
+  const { t } = useTranslation("setup");
   const [, navigate] = useLocation();
   const { signedIn } = useMe();
   const bag = useBag(signedIn);
@@ -207,10 +211,10 @@ export default function Setup() {
     onError: (e) =>
       setError(
         e instanceof ApiError && e.status === 429
-          ? "You've asked for a lot of setups in a short time. Take a breather and try again in a few minutes."
+          ? t("errors.rate")
           : e instanceof Error
             ? e.message
-            : "We couldn't build your setup. Please try again.",
+            : t("errors.generic"),
       ),
   });
 
@@ -277,7 +281,7 @@ export default function Setup() {
     <Page narrow className="flex min-h-[calc(100dvh-4rem)] flex-col">
       <div className="mb-8">
         <div className="mb-3 flex items-center justify-between text-xs text-muted">
-          <span className="eyebrow">Your setup</span>
+          <span className="eyebrow">{t("progress.eyebrow")}</span>
           <span className="tabular">
             {step + 1} / {STEPS.length}
           </span>
@@ -304,9 +308,9 @@ export default function Setup() {
             aria-labelledby="step-title"
           >
             <h1 id="step-title" className="display text-[2.25rem] leading-[1.05] sm:text-5xl">
-              {current.title}
+              {t(`steps.${current.id}.title`)}
             </h1>
-            {current.sub && <p className="mt-3 text-[0.9375rem] text-muted">{current.sub}</p>}
+            {current.sub && <p className="mt-3 text-[0.9375rem] text-muted">{t(`steps.${current.id}.sub`)}</p>}
             <div className="mt-8">
               <StepBody
                 id={current.id}
@@ -331,11 +335,11 @@ export default function Setup() {
       {/* Sticky, thumb-height controls (sit above the mobile tab bar) */}
       <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 mt-8 md:bottom-6">
         <div className="flex items-center gap-3 rounded-full bg-bg/80 p-1.5 backdrop-blur-xl">
-          <Button variant="secondary" size="icon" onClick={() => go(-1)} disabled={step === 0} aria-label="Previous question">
+          <Button variant="secondary" size="icon" onClick={() => go(-1)} disabled={step === 0} aria-label={t("progress.prev")}>
             <ArrowLeft />
           </Button>
           <Button className="flex-1" size="lg" onClick={() => go(1)} disabled={!canContinue}>
-            {last ? "Build my setup" : current.id === "history" ? "Skip" : "Continue"}
+            {last ? t("progress.build") : current.id === "history" ? t("progress.skip") : t("progress.next")}
             {last ? <Check /> : <ArrowRight />}
           </Button>
         </div>
@@ -361,13 +365,14 @@ function StepBody({
   chooseBagRacket: (r: BagRacket) => void;
   signedIn: boolean;
 }) {
+  const { t } = useTranslation("setup");
   switch (id) {
     case "racket":
       return <RacketStep state={state} setState={setState} bagRackets={bagRackets} chooseBagRacket={chooseBagRacket} signedIn={signedIn} />;
     case "level":
       return (
         <OptionList
-          options={LEVELS.map((l) => ({ value: l.v, label: l.label, hint: l.hint }))}
+          options={LEVELS.map((l) => ({ value: l.v, label: t(`level.${l.k}.label`), hint: t(`level.${l.k}.hint`) }))}
           value={state.level}
           onPick={(v) => pickAndAdvance({ level: v })}
         />
@@ -375,7 +380,7 @@ function StepBody({
     case "experience":
       return (
         <OptionList
-          options={EXPERIENCE.map((e) => ({ value: e.v, label: e.label }))}
+          options={EXPERIENCE.map((e) => ({ value: e.v, label: t(`experience.${e.k}`) }))}
           value={state.experience}
           onPick={(v) => pickAndAdvance({ experience: v as Experience })}
         />
@@ -383,7 +388,7 @@ function StepBody({
     case "spin":
       return (
         <OptionList
-          options={SPINS.map((x) => ({ value: x.v, label: x.label, hint: x.hint }))}
+          options={SPINS.map((x) => ({ value: x.v, label: t(`spin.${x.k}.label`), hint: t(`spin.${x.k}.hint`) }))}
           value={state.spin}
           onPick={(v) => pickAndAdvance({ spin: v as Spin })}
         />
@@ -391,7 +396,7 @@ function StepBody({
     case "feel":
       return (
         <OptionList
-          options={FEELS.map((f) => ({ value: f.v, label: f.label, hint: f.hint }))}
+          options={FEELS.map((f) => ({ value: f.v, label: t(`feel.${f.k}.label`), hint: t(`feel.${f.k}.hint`) }))}
           value={state.feel}
           onPick={(v) => pickAndAdvance({ feel: v as Feel })}
         />
@@ -399,7 +404,7 @@ function StepBody({
     case "playstyle":
       return (
         <OptionList
-          options={PLAYSTYLES.map((p) => ({ value: p.v, label: p.label, hint: p.hint }))}
+          options={PLAYSTYLES.map((p) => ({ value: p.v, label: t(`playstyle.${p.k}.label`), hint: t(`playstyle.${p.k}.hint`) }))}
           value={state.playstyle}
           onPick={(v) => pickAndAdvance({ playstyle: v as Playstyle })}
         />
@@ -421,7 +426,7 @@ function StepBody({
                 }
               >
                 {on && <Check className="-ml-1 mr-1 inline size-4" />}
-                {g}
+                {t(`goal.${g}`)}
               </Chip>
             );
           })}
@@ -430,7 +435,7 @@ function StepBody({
     case "swing":
       return (
         <OptionList
-          options={SWINGS.map((s) => ({ value: s.v, label: s.label, hint: s.hint }))}
+          options={SWINGS.map((s) => ({ value: s.v, label: t(`swing.${s.k}.label`), hint: t(`swing.${s.k}.hint`) }))}
           value={state.swingSpeed}
           onPick={(v) => pickAndAdvance({ swingSpeed: v as Swing })}
         />
@@ -438,7 +443,7 @@ function StepBody({
     case "injury":
       return (
         <OptionList
-          options={INJURIES.map((i) => ({ value: i.v, label: i.label }))}
+          options={INJURIES.map((i) => ({ value: i.v, label: t(`injury.${i.k}`) }))}
           value={state.injuryRisk}
           onPick={(v) => pickAndAdvance({ injuryRisk: v as Injury })}
         />
@@ -446,7 +451,7 @@ function StepBody({
     case "frequency":
       return (
         <OptionList
-          options={FREQS.map((f) => ({ value: f.v, label: f.label }))}
+          options={FREQS.map((f) => ({ value: f.v, label: t(`freq.${f.k}`) }))}
           value={state.frequency}
           onPick={(v) => pickAndAdvance({ frequency: v as Freq })}
         />
@@ -455,34 +460,34 @@ function StepBody({
       return (
         <div className="space-y-4">
           <div>
-            <p className="mb-2.5 text-sm font-medium">String type you prefer</p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="String type you prefer">
-              {STRING_TYPES.map((t) => {
-                const on = state.preferredType === t.v;
+            <p className="mb-2.5 text-sm font-medium">{t("history.typeLabel")}</p>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t("history.typeLabel")}>
+              {STRING_TYPES.map((st) => {
+                const on = state.preferredType === st.v;
                 return (
                   <Chip
-                    key={t.v}
+                    key={st.v}
                     selected={on}
                     className="px-4 py-2.5"
-                    onClick={() => setState((s) => ({ ...s, preferredType: on ? undefined : t.v }))}
+                    onClick={() => setState((s) => ({ ...s, preferredType: on ? undefined : st.v }))}
                   >
-                    {t.label}
+                    {t(`stringType.${st.k}`)}
                   </Chip>
                 );
               })}
             </div>
           </div>
-          <Field label="Current string" optional>
+          <Field label={t("history.currentString")} optional>
             <Input
               value={state.stringHistory}
               onChange={(e) => setState((s) => ({ ...s, stringHistory: e.target.value }))}
-              placeholder="e.g. Luxilon ALU Power 125"
+              placeholder={t("history.stringPlaceholder")}
               maxLength={300}
             />
           </Field>
-          <Field label="Current tension" optional>
+          <Field label={t("history.currentTension")} optional>
             <UnitInput
-              unit="lbs"
+              unit={t("history.unit")}
               value={state.tensionHistory}
               onChange={(e) => setState((s) => ({ ...s, tensionHistory: e.target.value.replace(/[^\d./]/g, "") }))}
               placeholder="52"
@@ -551,6 +556,7 @@ function RacketStep({
   chooseBagRacket: (r: BagRacket) => void;
   signedIn: boolean;
 }) {
+  const { t } = useTranslation("setup");
   const [query, setQuery] = React.useState("");
   const debounced = useDebounce(query, 250);
   const search = useQuery<CatalogRacket[]>({
@@ -564,7 +570,7 @@ function RacketStep({
     <div className="space-y-6">
       {bagRackets.length > 0 && (
         <div>
-          <p className="eyebrow mb-3">From my bag</p>
+          <p className="eyebrow mb-3">{t("racket.fromBag")}</p>
           <div className="flex flex-wrap gap-2.5 pb-1">
             {bagRackets.map((r) => {
               const on = state.savedRacketId === r.id;
@@ -582,7 +588,7 @@ function RacketStep({
                   <Briefcase className={cn("mb-3 size-4", on ? "text-ball" : "text-muted")} />
                   <span className="font-semibold">{r.nickname}</span>
                   <span className={cn("text-xs", on ? "text-bg/70" : "text-muted")}>
-                    {[r.brand, r.model].filter(Boolean).join(" ") || "Custom racket"}
+                    {[r.brand, r.model].filter(Boolean).join(" ") || t("racket.custom")}
                   </span>
                 </button>
               );
@@ -592,23 +598,23 @@ function RacketStep({
       )}
 
       <div>
-        {bagRackets.length > 0 && <p className="eyebrow mb-3">Or search the catalog</p>}
+        {bagRackets.length > 0 && <p className="eyebrow mb-3">{t("racket.orSearch")}</p>}
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Brand or model — e.g. Pure Aero"
+            placeholder={t("racket.placeholder")}
             className="h-14 pl-11 text-base"
-            aria-label="Search racket catalog"
+            aria-label={t("racket.searchLabel")}
             autoFocus={bagRackets.length === 0}
           />
         </div>
         {debounced.trim().length >= 2 && (
           <div className="mt-2 overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
-            {search.isLoading && <p className="px-4 py-3 text-sm text-muted">Searching…</p>}
+            {search.isLoading && <p className="px-4 py-3 text-sm text-muted">{t("racket.searching")}</p>}
             {!search.isLoading && (search.data?.length ?? 0) === 0 && (
-              <p className="px-4 py-3 text-sm text-muted">No match. Choose “I don't know” below and we'll estimate.</p>
+              <p className="px-4 py-3 text-sm text-muted">{t("racket.noMatch")}</p>
             )}
             <ul className="max-h-72 overflow-y-auto">
               {search.data?.map((r) => {
@@ -645,7 +651,7 @@ function RacketStep({
         <div className="flex items-center gap-3 rounded-2xl bg-grass-soft px-4 py-3 text-grass">
           <Check className="size-5 shrink-0" />
           <span className="text-sm">
-            Stringing <strong className="font-semibold">{selectedLabel}</strong>
+            <Trans t={t} i18nKey="racket.stringing" values={{ name: selectedLabel }} components={{ b: <strong className="font-semibold" /> }} />
           </span>
         </div>
       )}
@@ -661,36 +667,28 @@ function RacketStep({
       >
         <HelpCircle className="size-5 shrink-0" />
         <span>
-          <span className="block font-semibold">I don't know my racket</span>
-          <span className={cn("text-sm", state.unknownRacket ? "text-bg/70" : "text-muted")}>We'll give you an estimated setup.</span>
+          <span className="block font-semibold">{t("racket.unknown")}</span>
+          <span className={cn("text-sm", state.unknownRacket ? "text-bg/70" : "text-muted")}>{t("racket.unknownHint")}</span>
         </span>
       </button>
 
       {!signedIn && (
         <p className="text-sm text-muted">
-          <Link href="/signup" className="font-medium text-ink underline underline-offset-4">
-            Create a free account
-          </Link>{" "}
-          to save your setups and get restring reminders.
+          <Trans t={t} i18nKey="racket.create" components={{ link: <Link href="/signup" className="font-medium text-ink underline underline-offset-4" /> }} />
         </p>
       )}
     </div>
   );
 }
 
-const THINKING_LINES = [
-  "Reading your frame's stiffness and pattern…",
-  "Weighing spin against comfort…",
-  "Checking tension against your arm…",
-  "Picking specific strings…",
-];
-
 function Thinking({ label }: { label: string }) {
+  const { t } = useTranslation("setup");
+  const lines = t("thinking.lines", { returnObjects: true }) as unknown as string[];
   const [i, setI] = React.useState(0);
   React.useEffect(() => {
-    const t = setInterval(() => setI((x) => (x + 1) % THINKING_LINES.length), 1800);
-    return () => clearInterval(t);
-  }, []);
+    const timer = setInterval(() => setI((x) => (x + 1) % lines.length), 1800);
+    return () => clearInterval(timer);
+  }, [lines.length]);
   return (
     <Page narrow className="grid min-h-[70dvh] place-items-center text-center">
       <div aria-live="polite" aria-busy="true">
@@ -700,8 +698,8 @@ function Thinking({ label }: { label: string }) {
           </span>
           <span className="absolute bottom-0 left-1/2 h-2 w-10 -translate-x-1/2 rounded-full bg-ink/10 blur-[2px]" />
         </div>
-        <p className="eyebrow mb-3">Your technician is working</p>
-        <h1 className="display text-4xl">{label ? `Dialling in ${label}` : "Building your setup"}</h1>
+        <p className="eyebrow mb-3">{t("thinking.eyebrow")}</p>
+        <h1 className="display text-4xl">{label ? t("thinking.dialling", { label }) : t("thinking.building")}</h1>
         <AnimatePresence mode="wait">
           <motion.p
             key={i}
@@ -710,7 +708,7 @@ function Thinking({ label }: { label: string }) {
             exit={{ opacity: 0, y: -6 }}
             className="mt-4 text-muted"
           >
-            {THINKING_LINES[i]}
+            {lines[i]}
           </motion.p>
         </AnimatePresence>
       </div>

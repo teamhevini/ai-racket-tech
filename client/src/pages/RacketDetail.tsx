@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link, Redirect, useLocation, useParams } from "wouter";
 import { toast } from "sonner";
+import { Trans, useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   CalendarPlus,
@@ -33,6 +34,7 @@ import type { JobFeel } from "@shared/schema";
 type HistoryEntry = Detail["history"][number];
 
 export default function RacketDetail() {
+  const { t } = useTranslation("bag");
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
   const [, navigate] = useLocation();
@@ -65,11 +67,11 @@ export default function RacketDetail() {
     return (
       <Page narrow>
         <EmptyState
-          title="Racket not found"
-          body="It may have been removed from your bag."
+          title={t("detail.notFound")}
+          body={t("detail.notFoundBody")}
           action={
             <Button asChild variant="secondary">
-              <Link href="/bag">Back to my bag</Link>
+              <Link href="/bag">{t("detail.backToBag")}</Link>
             </Button>
           }
         />
@@ -84,7 +86,7 @@ export default function RacketDetail() {
   async function toggleReminders(v: boolean) {
     try {
       await saveRacket.mutateAsync({ id: racket.id, data: { reminderEnabled: v } });
-      toast.success(v ? "Reminders on" : "Reminders paused");
+      toast.success(v ? t("detail.on") : t("detail.paused"));
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -95,11 +97,11 @@ export default function RacketDetail() {
       <div className="mb-4 flex items-center justify-between">
         <Button asChild variant="ghost" size="sm" className="-ml-3">
           <Link href="/bag">
-            <ArrowLeft /> My bag
+            <ArrowLeft /> {t("detail.myBag")}
           </Link>
         </Button>
         <div className="relative">
-          <Button variant="ghost" size="icon-sm" aria-label="Racket options" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+          <Button variant="ghost" size="icon-sm" aria-label={t("detail.options")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             <MoreHorizontal />
           </Button>
           {menu && (
@@ -113,7 +115,7 @@ export default function RacketDetail() {
                     setEditingRacket(true);
                   }}
                 >
-                  <Pencil className="size-4" /> Edit racket
+                  <Pencil className="size-4" /> {t("detail.edit")}
                 </button>
                 <button
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-brand hover:bg-brand-soft"
@@ -122,7 +124,7 @@ export default function RacketDetail() {
                     setConfirmDelete(true);
                   }}
                 >
-                  <Trash2 className="size-4" /> Remove from bag
+                  <Trash2 className="size-4" /> {t("detail.remove")}
                 </button>
               </div>
             </>
@@ -139,8 +141,8 @@ export default function RacketDetail() {
             <h1 className="display line-clamp-2 break-words text-4xl leading-[0.95] sm:text-5xl">{racket.nickname}</h1>
             {racketName(racket) && <p className="mt-1.5 truncate text-sm text-muted">{racketName(racket)}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
-              {racket.reminderEnabled ? <Badge tone={statusTone(r.status)}>{statusText(r)}</Badge> : <Badge>Reminders paused</Badge>}
-              {r.dueAt && <Badge>Next: {formatDate(r.dueAt)}</Badge>}
+              {racket.reminderEnabled ? <Badge tone={statusTone(r.status)}>{statusText(r)}</Badge> : <Badge>{t("detail.paused")}</Badge>}
+              {r.dueAt && <Badge>{t("detail.next", { date: formatDate(r.dueAt) })}</Badge>}
             </div>
           </div>
         </div>
@@ -148,15 +150,15 @@ export default function RacketDetail() {
         {latest && (
           <dl className="relative mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-5">
             <div className="col-span-2 min-w-0">
-              <dt className="text-xs text-muted">Strings</dt>
-              <dd className="mt-0.5 text-[0.9375rem] font-medium">{setupLabel(latest.mains, latest.crosses) ?? "Not recorded"}</dd>
+              <dt className="text-xs text-muted">{t("detail.strings")}</dt>
+              <dd className="mt-0.5 text-[0.9375rem] font-medium">{setupLabel(latest.mains, latest.crosses) ?? t("detail.notRecorded")}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Tension</dt>
+              <dt className="text-xs text-muted">{t("detail.tension")}</dt>
               <dd className="mt-0.5 font-mono text-[0.9375rem] font-semibold tabular">{tensionLabel(latest.tensionMains, latest.tensionCrosses) ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Strung</dt>
+              <dt className="text-xs text-muted">{t("detail.strung")}</dt>
               <dd className="mt-0.5 text-[0.9375rem] font-medium">{formatDate(latest.strungAt)}</dd>
             </div>
           </dl>
@@ -168,23 +170,23 @@ export default function RacketDetail() {
 
         <div className="relative mt-6 grid grid-cols-2 gap-2 sm:flex">
           <Button size="lg" variant={r.status === "overdue" || r.status === "due-soon" ? "secondary" : "primary"} className="col-span-2 sm:flex-1" onClick={() => setLogging(true)}>
-            <Plus /> Log a restring
+            <Plus /> {t("detail.logRestring")}
           </Button>
           <Button asChild variant="secondary" size="lg">
             <Link href={`/setup?racket=${racket.id}`}>
-              <Sparkles /> New setup
+              <Sparkles /> {t("detail.newSetup")}
             </Link>
           </Button>
           {r.dueAt ? (
             <Button asChild variant="secondary" size="lg">
               <a href={`/api/bag/rackets/${racket.id}/reminder.ics`} download>
-                <CalendarPlus /> Calendar
+                <CalendarPlus /> {t("detail.calendar")}
               </a>
             </Button>
           ) : (
             <Button asChild variant="secondary" size="lg">
               <Link href="/stringers">
-                <MapPin /> Stringers
+                <MapPin /> {t("detail.stringers")}
               </Link>
             </Button>
           )}
@@ -199,16 +201,17 @@ export default function RacketDetail() {
           checked={racket.reminderEnabled}
           onCheckedChange={toggleReminders}
           disabled={saveRacket.isPending}
-          label="Restring reminders"
+          label={t("detail.reminders")}
           description={
             <>
-              Every <strong className="text-ink">{r.intervalDays} days</strong>
-              {racket.restringIntervalDays
-                ? " (your schedule)"
-                : ` — based on ${racket.hoursPerWeek ?? 3} h/week${r.material === "poly" ? " and polyester, which loses tension fastest" : r.material === "soft" ? " and a softer string" : ""}`}
-              .{" "}
+              <Trans
+                t={t}
+                i18nKey={racket.restringIntervalDays ? "detail.everyOwn" : r.material === "poly" ? "detail.everyPoly" : r.material === "soft" ? "detail.everySoft" : "detail.everyAuto"}
+                values={{ days: r.intervalDays, hours: racket.hoursPerWeek ?? 3 }}
+                components={{ b: <strong className="text-ink" /> }}
+              />{" "}
               <button className="underline underline-offset-2" onClick={() => setEditingRacket(true)}>
-                Adjust
+                {t("detail.adjust")}
               </button>
             </>
           }
@@ -219,13 +222,13 @@ export default function RacketDetail() {
       {stats && stats.restrings > 1 && (
         <div className="mt-4 grid grid-cols-3 gap-3">
           <Card className="p-4">
-            <Stat label="Restrings" value={stats.restrings} hint={`since ${formatDate(stats.firstStrungAt)}`} />
+            <Stat label={t("detail.statRestrings")} value={stats.restrings} hint={t("detail.since", { date: formatDate(stats.firstStrungAt) })} />
           </Card>
           <Card className="p-4">
-            <Stat label="Avg. gap" value={stats.averageDaysBetween ? `${stats.averageDaysBetween}d` : "—"} />
+            <Stat label={t("detail.avgGap")} value={stats.averageDaysBetween ? `${stats.averageDaysBetween}d` : "—"} />
           </Card>
           <Card className="p-4">
-            <Stat label={stats.totalSpent ? "Spent" : "Avg. tension"} value={stats.totalSpent ? money(stats.totalSpent) : stats.averageTension ? `${stats.averageTension}` : "—"} />
+            <Stat label={stats.totalSpent ? t("detail.spent") : t("detail.avgTension")} value={stats.totalSpent ? money(stats.totalSpent) : stats.averageTension ? `${stats.averageTension}` : "—"} />
           </Card>
         </div>
       )}
@@ -234,22 +237,22 @@ export default function RacketDetail() {
       <section className="mt-10" aria-labelledby="history-title">
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <p className="eyebrow mb-1">Racket history</p>
+            <p className="eyebrow mb-1">{t("detail.historyEyebrow")}</p>
             <h2 id="history-title" className="display text-3xl">
-              Every restring
+              {t("detail.historyTitle")}
             </h2>
           </div>
-          {totalJobs > 0 && <span className="text-sm text-muted">{totalJobs} total</span>}
+          {totalJobs > 0 && <span className="text-sm text-muted">{t("detail.total", { count: totalJobs })}</span>}
         </div>
 
         {history.length === 0 ? (
           <EmptyState
             icon={<History />}
-            title="No restrings yet"
-            body="Log the last time this racket was strung — even roughly — and we'll start counting down to the next one."
+            title={t("detail.noRestrings")}
+            body={t("detail.noRestringsBody")}
             action={
               <Button onClick={() => setLogging(true)}>
-                <Plus /> Log a restring
+                <Plus /> {t("detail.logRestring")}
               </Button>
             }
           />
@@ -273,16 +276,16 @@ export default function RacketDetail() {
         {hiddenJobs > 0 && (
           <UpgradeCard
             className="mt-4"
-            title={`${hiddenJobs} older restring${hiddenJobs > 1 ? "s" : ""} hidden`}
-            body="Pro and Club members see the complete history of every racket."
+            title={t("detail.hiddenTitle", { count: hiddenJobs })}
+            body={t("detail.hiddenBody")}
           />
         )}
       </section>
 
       {recommendations.length > 0 && (
         <section className="mt-10">
-          <p className="eyebrow mb-1">AI setups</p>
-          <h2 className="display mb-4 text-3xl">Recommended for this racket</h2>
+          <p className="eyebrow mb-1">{t("detail.aiEyebrow")}</p>
+          <h2 className="display mb-4 text-3xl">{t("detail.aiTitle")}</h2>
           <div className="space-y-2">
             {recommendations.map((rec) => (
               <Link
@@ -298,7 +301,7 @@ export default function RacketDetail() {
                     <span className="font-mono tabular">{rec.output.setup.mains.tension} lbs</span> · {formatDate(rec.createdAt)}
                   </p>
                 </div>
-                <Badge tone={rec.confidence === "high" ? "grass" : rec.confidence === "medium" ? "clay" : "neutral"} className="capitalize">{rec.confidence}</Badge>
+                <Badge tone={rec.confidence === "high" ? "grass" : rec.confidence === "medium" ? "clay" : "neutral"} className="capitalize">{t(`detail.conf.${rec.confidence}`)}</Badge>
               </Link>
             ))}
           </div>
@@ -311,27 +314,27 @@ export default function RacketDetail() {
       <ConfirmSheet
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
-        title={`Remove ${racket.nickname}?`}
-        body={`This deletes the racket and all ${totalJobs} restring${totalJobs === 1 ? "" : "s"} in its history. This can't be undone.`}
-        confirmLabel="Remove racket"
+        title={t("detail.removeTitle", { name: racket.nickname })}
+        body={t("detail.removeBody", { count: totalJobs })}
+        confirmLabel={t("detail.removeConfirm")}
         loading={deleteRacket.isPending}
         onConfirm={async () => {
           await deleteRacket.mutateAsync(racket.id);
-          toast.success(`${racket.nickname} removed`);
+          toast.success(t("detail.removed", { name: racket.nickname }));
           navigate("/bag");
         }}
       />
       <ConfirmSheet
         open={!!jobToDelete}
         onOpenChange={(v) => !v && setJobToDelete(null)}
-        title="Delete this restring?"
-        body={jobToDelete ? `The ${formatDate(jobToDelete.strungAt)} entry will be removed from this racket's history.` : ""}
-        confirmLabel="Delete entry"
+        title={t("detail.deleteTitle")}
+        body={jobToDelete ? t("detail.deleteBody", { date: formatDate(jobToDelete.strungAt) }) : ""}
+        confirmLabel={t("detail.deleteConfirm")}
         loading={deleteJob.isPending}
         onConfirm={async () => {
           if (jobToDelete) await deleteJob.mutateAsync(jobToDelete.id);
           setJobToDelete(null);
-          toast.success("Entry deleted");
+          toast.success(t("detail.deleted"));
         }}
       />
     </Page>
@@ -339,6 +342,7 @@ export default function RacketDetail() {
 }
 
 function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit: () => void; onDelete: () => void }) {
+  const { t } = useTranslation("bag");
   const setup = setupLabel(entry.mains, entry.crosses);
   const tension = tensionLabel(entry.tensionMains, entry.tensionCrosses);
   return (
@@ -346,27 +350,27 @@ function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit:
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold">{formatDate(entry.strungAt)}</p>
-          <p className="mt-0.5 truncate text-[0.9375rem]">{setup ?? <span className="text-muted">Strings not recorded</span>}</p>
+          <p className="mt-0.5 truncate text-[0.9375rem]">{setup ?? <span className="text-muted">{t("detail.stringsNotRecorded")}</span>}</p>
         </div>
         <div className="flex shrink-0 -mr-2 -mt-1">
-          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={`Edit ${formatDate(entry.strungAt)} restring`}>
+          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={t("detail.editEntry", { date: formatDate(entry.strungAt) })}>
             <Pencil />
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label={`Delete ${formatDate(entry.strungAt)} restring`}>
+          <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label={t("detail.deleteEntry", { date: formatDate(entry.strungAt) })}>
             <Trash2 />
           </Button>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 text-xs">
         {tension && <Badge tone="hard" className="font-mono">{tension}</Badge>}
-        {entry.gauge && <Badge>{entry.gauge} ga</Badge>}
+        {entry.gauge && <Badge>{t("detail.ga", { gauge: entry.gauge })}</Badge>}
         {entry.stringer && (
           <Badge tone="grass">
             <MapPin className="size-3" /> {entry.stringer.stringerName}
           </Badge>
         )}
         {entry.price != null && <Badge>{money(entry.price)}</Badge>}
-        {entry.feel && <Badge tone={entry.feel === "just_right" ? "grass" : "clay"}>{FEEL_LABEL[entry.feel as JobFeel]}</Badge>}
+        {entry.feel && <Badge tone={entry.feel === "just_right" ? "grass" : "clay"}>{t(`detail.feel.${entry.feel as JobFeel}`)}</Badge>}
         {entry.rating != null && (
           <Badge tone="ball">
             <Star className="size-3 fill-current" /> {entry.rating}/5
@@ -375,7 +379,7 @@ function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit:
         {entry.recommendationRunId && (
           <Link href={`/recommendation/${entry.recommendationRunId}`}>
             <Badge tone="brand">
-              <Sparkles className="size-3" /> AI setup
+              <Sparkles className="size-3" /> {t("detail.ai")}
             </Badge>
           </Link>
         )}
@@ -385,12 +389,6 @@ function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit:
   );
 }
 
-const FEEL_LABEL: Record<JobFeel, string> = {
-  too_firm: "Felt too firm",
-  just_right: "Felt just right",
-  too_soft: "Felt too soft",
-};
-
 const DAY = 86_400_000;
 
 /**
@@ -398,6 +396,7 @@ const DAY = 86_400_000;
  * next setup for this racket (softer, firmer, or the same again).
  */
 function FeelCheckIn({ job }: { job: { id: number; strungAt: string; feel: string | null; mains: string | null } }) {
+  const { t } = useTranslation("bag");
   const save = useSaveJob();
   const skipKey = `10is:feel-skip:${job.id}`;
   const [skipped, setSkipped] = React.useState(() => {
@@ -414,8 +413,8 @@ function FeelCheckIn({ job }: { job: { id: number; strungAt: string; feel: strin
   async function answer(feel: JobFeel) {
     try {
       await save.mutateAsync({ jobId: job.id, data: { feel } });
-      toast.success("Thanks, noted", {
-        description: feel === "just_right" ? "Your next setup will keep what's working." : "Your next setup for this racket will adjust for it.",
+      toast.success(t("detail.thanks"), {
+        description: feel === "just_right" ? t("detail.thanksGood") : t("detail.thanksAdjust"),
       });
     } catch (e) {
       toast.error((e as Error).message);
@@ -424,12 +423,12 @@ function FeelCheckIn({ job }: { job: { id: number; strungAt: string; feel: strin
 
   return (
     <Card className="mt-4 p-5">
-      <p className="font-semibold">{job.mains ? `How's your ${job.mains} playing?` : "How are these strings playing?"}</p>
-      <p className="mt-1 text-sm text-muted">One tap. We use it to tune your next setup for this racket.</p>
+      <p className="font-semibold">{job.mains ? t("detail.feelQ", { strings: job.mains }) : t("detail.feelQGeneric")}</p>
+      <p className="mt-1 text-sm text-muted">{t("detail.oneTap")}</p>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {(["too_firm", "just_right", "too_soft"] as const).map((f) => (
           <Button key={f} variant={f === "just_right" ? "primary" : "secondary"} size="sm" disabled={save.isPending} onClick={() => answer(f)}>
-            {f === "too_firm" ? "Too firm" : f === "just_right" ? "Just right" : "Too soft"}
+            {f === "too_firm" ? t("detail.tooFirm") : f === "just_right" ? t("detail.justRight") : t("detail.tooSoft")}
           </Button>
         ))}
       </div>
@@ -445,7 +444,7 @@ function FeelCheckIn({ job }: { job: { id: number; strungAt: string; feel: strin
           setSkipped(true);
         }}
       >
-        Haven't played on them yet
+        {t("detail.notYet")}
       </button>
     </Card>
   );

@@ -1,0 +1,242 @@
+{
+  "common": {
+    "forever": "für immer",
+    "perMonth": "pro Monat",
+    "perYear": "pro Jahr",
+    "ourPick": "Unsere Wahl",
+    "ordinal_ordinal_one": "{{count}}",
+    "ordinal_ordinal_two": "{{count}}",
+    "ordinal_ordinal_few": "{{count}}",
+    "ordinal_ordinal_other": "{{count}}"
+  },
+  "perk": {
+    "short": "${{amount}} Rabatt auf jede {{shop}}-Bestellung ab ${{min}}",
+    "welcome": "${{amount}} Rabatt auf deine erste {{shop}}-Bestellung ab ${{min}}",
+    "unlock": "Jahres-, Lifetime- und Gründungsmitglieder bekommen ihn ab dem ersten Tag. Monatliche Pläne schalten ihn frei, sobald ${{amount}} bezahlt sind: dein {{pro}}. Monat Pro oder der {{club}}. Monat Club."
+  },
+  "feat": {
+    "proUnlimited": "Unbegrenzt viele Schläger in deiner Tasche",
+    "proHistory": "Komplette Bespannungshistorie für jeden Schläger",
+    "proStringers": "Alle Bespanner in deiner Nähe",
+    "proCatalog": "Der komplette Schlägerkatalog",
+    "proShare": "Setup-Links zum Teilen",
+    "noSponsored": "Keine gesponserten Platzierungen",
+    "clubEverythingPro": "Alles aus Pro",
+    "clubChat": "Live-Chat mit dem KI-Schlägertechniker",
+    "clubSupport": "Prioritärer Support",
+    "shopPage": "Öffentliche Shop-Seite mit Online-Buchung",
+    "shopBookings": "{{count}} App-Buchungen im Monat, unbegrenzt Laufkundschaft",
+    "shopQueue": "Auftragsliste mit Live-Status für Spieler",
+    "shopHistory": "Deine eigene Auftragshistorie pro Kundenschläger",
+    "shopProUnlimited": "Unbegrenzt App-Buchungen",
+    "shopProHistory": "Komplette Schlägerhistorie von jedem Bespanner (mit Zustimmung des Spielers)",
+    "shopProRebook": "Erinnerungen zur Neubuchung, wenn die Saiten deiner Kunden fällig sind",
+    "shopProSamples": "Bezahlte Marken-Muster-Bespannungen",
+    "shopProInsights": "Shop-Einblicke: Stammkunden, Umsatz, beliebteste Saiten",
+    "clubShopPro": "Alles aus Shop Pro",
+    "clubShopStringers": "Bis zu 5 Bespanner in einer Warteschlange",
+    "clubShopReports": "Berichte für mehrere Standorte",
+    "clubShopOnboarding": "Prioritäres Onboarding",
+    "brandPage": "Verifizierte Markenseite",
+    "brandCatalogue": "Verwalte deinen Saitenkatalog und die technischen Daten",
+    "brandSponsored": "Gesponserte Platzierungen, Bezahlung pro Klick",
+    "brandReporting": "Kampagnenberichte",
+    "brandInsightsAll": "Alles aus Listing",
+    "brandDemand": "Nachfrage: wie oft die KI dich im Vergleich zur Kategorie empfiehlt",
+    "brandRetention": "Bindung: wer bei dir neu bespannen lässt und wohin Wechsler gehen",
+    "brandRatings": "Bewertungen nach Saite, Niveau und Spielstil",
+    "brandPseudo": "Pseudonymisiert und aggregiert, nie unter 5 Spielern pro Gruppe",
+    "partnerAll": "Alles aus Insights",
+    "partnerSamples": "Musterprogramme über Partner-Bespanner",
+    "partnerTracking": "Verfolgung vom Muster bis zum Nachkauf",
+    "partnerReport": "Vierteljährlicher Kategoriebericht"
+  },
+  "page": {
+    "free": "Kostenlos",
+    "freeFeatures": {
+      "rackets": "Bis zu {{count}} Schläger in deiner Tasche",
+      "reminders": "Erinnerungen ans Neubespannen und Kalenderexport",
+      "ai": "KI-Saitenempfehlungen",
+      "history": "Die letzten {{count}} Neubespannungen pro Schläger",
+      "stringers": "Die Top {{count}} Bespanner in deiner Nähe",
+      "welcome": "Einmaliger Willkommenscode: {{perk}}"
+    },
+    "freePitch": "Für bis zu {{count}} Schläger, mit Erinnerungen für jeden.",
+    "proPitchYear": "Etwa $4 im Monat für unbegrenzt viele Schläger, die komplette Bespannungshistorie und keine gesponserten Platzierungen.",
+    "proPitchMonth": "Unbegrenzt viele Schläger, komplette Bespannungshistorie und keine gesponserten Platzierungen.",
+    "clubPitch": "Alles aus Pro, dazu Live-Chat mit dem KI-Schlägertechniker.",
+    "checkoutError": "Der Bezahlvorgang konnte nicht gestartet werden.",
+    "eyebrow": "Preise",
+    "title": "Einfache Pläne, <em>kein Tiebreak.</em>",
+    "description": "Starte kostenlos und wechsle, wenn du mehr als {{count}} Schläger hast. Erinnerungen gibt es in jedem Plan.",
+    "billing": "Abrechnung",
+    "yearly": "Jährlich",
+    "monthly": "Monatlich",
+    "saves": "Jährlich spart bis zu 42 %",
+    "perkChip": "Pro und Club: {{perk}}",
+    "yourPlan": "Dein Plan",
+    "memberPrice": "Hevini-Mitgliedspreis: {{perk}}",
+    "goToBag": "Zu meiner Tasche",
+    "included": "Inklusive",
+    "joinFree": "Kostenlos beitreten",
+    "currentPlan": "Aktueller Plan",
+    "includedInPlan": "In deinem Plan enthalten",
+    "get": "{{name}} holen",
+    "signUpFor": "Für {{name}} anmelden",
+    "lifetimeTitle": "{{name}} · {{price}} einmalig",
+    "lifetimeBody": "Gründerpreis: alles aus Pro, Hevini-Mitgliedspreis inklusive, für immer. Verfügbar bis 31. Januar 2027.",
+    "getLifetime": "Lifetime holen",
+    "usd": "Die Preise sind in US-Dollar. An der Kasse siehst du den Betrag in deiner Währung.",
+    "footer": "Sichere Bezahlung über Stripe. Jederzeit in deinem Konto kündbar; du behältst den Zugang bis zum Ende des Zeitraums. Pro schon gekauft? Dann gehört es dir für immer."
+  },
+  "hevini": {
+    "eyebrow": "Hevini-Mitgliedspreis",
+    "opens": "Startet, sobald hevini.com öffnet",
+    "title": "${{amount}} Rabatt auf jede Hevini-Bestellung ab ${{min}}.",
+    "intro": "10IS stammt von Hevini Sporting, das auf hevini.com Tennisbekleidung und Schläger verkauft. Pro- und Club-Mitglieder bekommen ihren eigenen Code, solange sie Mitglied sind. {{orders}} Bestellungen im Jahr und Pro jährlich hat sich bezahlt gemacht.",
+    "number": {
+      "1": "Eine",
+      "2": "Zwei",
+      "3": "Drei",
+      "4": "Vier",
+      "5": "Fünf"
+    },
+    "everyTitle": "Jede Bestellung, nicht nur die erste",
+    "everyBody": "Dein Code gilt für jede Bestellung ab ${{min}}, bis zu {{uses}} im Jahr. Ein Code pro Mitglied, nur deiner.",
+    "whenTitle": "Wann es losgeht",
+    "whileTitle": "Solange du Mitglied bist",
+    "whileBody": "Wenn dein Plan endet, funktioniert der Code nicht mehr. Kommst du zurück, bekommst du einen neuen. Kostenlose Konten bekommen einmalig {{welcome}}.",
+    "promise": "Der Vorteil beeinflusst deine Empfehlungen nie: Hevini bekommt in deiner Saitenempfehlung oder der Wo-kaufen-Liste keinen besseren Platz, und wenn es dort auftaucht, ist es als unser eigener Shop gekennzeichnet.",
+    "rankLink": "So ranken wir"
+  },
+  "upgrade": {
+    "also": "Mit Pro bekommst du außerdem {{perk}}.",
+    "seePlans": "Pläne ansehen"
+  },
+  "biz": {
+    "audiences": {
+      "stringers": {
+        "who": "Bespanner",
+        "pitch": "Jede Buchung zeigt die Saitenhistorie des Schlägers, wenn der Spieler zustimmt.",
+        "g1": "Online-Buchung mit Live-Status für Spieler",
+        "g2": "Die Saitenhistorie jedes Kundenschlägers, mit Zustimmung",
+        "g3": "Erinnerungen zur Neubuchung, wenn Saiten fällig sind",
+        "g4": "Bezahlte Bespannungen aus Marken-Musterprogrammen"
+      },
+      "companies": {
+        "who": "Saitenhersteller",
+        "pitch": "Zeige deine Saite Spielern, zu denen sie passt, als Gesponsert gekennzeichnet, nach der Wahl der KI.",
+        "g1": "Eine verifizierte Markenseite und ein Katalog",
+        "g2": "Gesponserte Platzierungen, die nur erscheinen, wenn sie passen",
+        "g3": "Einblicke in Nachfrage, Bindung und Markenwechsel",
+        "g4": "Musterprogramme über Partner-Bespanner"
+      },
+      "retailers": {
+        "who": "Händler",
+        "pitch": "Zeige deine Preise in der Wo-kaufen-Liste unter jedem Setup.",
+        "g1": "Kostenloser Eintrag deiner Preise und Bestände",
+        "g2": "Angebote nach Preis sortiert, nie nach Deal",
+        "g3": "Affiliate-Provision auf die Verkäufe, die du machst",
+        "g4": "Berichte zu Klicks und den daraus entstandenen Verkäufen"
+      },
+      "brands": {
+        "who": "Schlägermarken",
+        "pitch": "Wisse, was nach dem Verkauf in deine Rahmen kommt.",
+        "g1": "Eine verifizierte Markenseite",
+        "g2": "Welche Saiten und Spannungen Spieler mit deinen Rahmen kombinieren",
+        "g3": "Aggregierte Einblicke nach Niveau und Spielstil",
+        "g4": "Musterprogramme mit Partnern"
+      }
+    },
+    "shopCtaConsole": "Deine Shop-Konsole öffnen",
+    "shopCta": "Deinen Shop eröffnen",
+    "brandCtaPortal": "Dein Marken-Portal öffnen",
+    "brandCta": "Deine Marke einrichten",
+    "heroEyebrow": "10IS für Unternehmen",
+    "heroTitle": "Wo Spieler Saiten wählen und einen <em>Bespanner</em> buchen.",
+    "heroBody": "Spieler bekommen auf 10IS ein Saiten-Setup und buchen einen Bespanner, der es aufzieht. Mach mit als Bespanner, Saitenhersteller, Händler oder Schlägermarke.",
+    "whoEyebrow": "Für wen es ist",
+    "whoTitle": "Vier Wege mitzumachen.",
+    "promiseEyebrow": "Das Integritätsversprechen",
+    "promiseTitle": "Die Wahl der KI ist nie käuflich.",
+    "promiseBody": "Kein Unternehmen kann die Wahl der KI kaufen, auch Hevini nicht. Hier steht, wofür du bezahlen kannst und welche Regeln es davon trennen.",
+    "promises": {
+      "p1": {
+        "title": "Empfehlungen sind nicht käuflich",
+        "body": "Kein Plan, kein Budget und keine Partnerschaft beeinflusst, was die KI empfiehlt."
+      },
+      "p2": {
+        "title": "Gesponsert heißt gekennzeichnet",
+        "body": "Ein klares Label „Gesponsert“ und wer bezahlt hat, nur angezeigt, wenn es zum Spieler passt."
+      },
+      "p3": {
+        "title": "Ersetzt oder ordnet nie um",
+        "body": "Höchstens eine Platzierung, immer nach der Empfehlung und ihren Alternativen."
+      },
+      "p4": {
+        "title": "Zahlende Spieler sehen keine",
+        "body": "Pro- und Club-Mitglieder sehen nie eine gesponserte Platzierung."
+      },
+      "p5": {
+        "title": "Aggregierte Einblicke",
+        "body": "Spieler werden pseudonymisiert (ein Hash mit Schlüssel), nur aggregierte Daten verlassen 10IS, und nie eine Gruppe mit weniger als {{k}} Spielern."
+      },
+      "p6": {
+        "title": "Nur echte Bewertungen",
+        "body": "Nur verifizierte 10IS-Buchungen können einen Shop oder eine Saite bewerten. Wir kaufen oder verstecken nie Bewertungen."
+      }
+    },
+    "readRank": "Lies, wie wir ranken",
+    "pricingEyebrow": "Preise",
+    "pricingTitle": "Starte kostenlos. Zahle für mehr Buchungen oder tiefere Daten.",
+    "forStringers": "Für Bespanner",
+    "talkToUs": "Sprich mit uns",
+    "forBrands": "Für Saitenhersteller und Schlägermarken",
+    "extraSponsoredTitle": "Gesponserte Platzierungen",
+    "extraSponsoredBody": "Bezahlung pro Klick ab {{cpc}}, mit einem monatlichen Limit, das du festlegst. Einblendungen sind kostenlos.",
+    "extraRetailersTitle": "Händler",
+    "extraRetailersBody": "Kostenloser Eintrag. Du zahlst eine Affiliate-Provision nur auf die Verkäufe, die 10IS dir schickt.",
+    "extraSamplesTitle": "Musterprogramme",
+    "extraSamplesBody": "Die Marke zahlt die Bespannungsgebühr; der Bespanner behält {{share}} %.",
+    "faq": "Fragen",
+    "finalTitle": "Eröffne einen kostenlosen Shop oder richte deine Markenseite ein.",
+    "retailerOther": "Händler oder etwas anderes?"
+  },
+  "rank": {
+    "eyebrow": "So ranken wir",
+    "title": "Was bezahlt ist, was nicht, und <em>woran du es erkennst.</em>",
+    "intro": "10IS verdient sein Geld mit Unternehmen und mit Spielern. Diese Seite erklärt in einfachen Worten, wo dieses Geld ankommt und wo nicht.",
+    "h1": "Deine Empfehlung",
+    "p1": "Wenn du ein Saiten-Setup anfragst, arbeitet unser KI-Techniker mit deinem Schläger, deinem Spiel, deinem Arm und deinen aktuellen Saiten. Er sieht nicht, welche Marken uns bezahlen, welche Händler Provision zahlen oder welche Shops einen bezahlten Plan haben.",
+    "p2": "<strong>Niemand kann dafür bezahlen, sie zu ändern.</strong> Deine Empfehlung — das Haupt-Setup und die Alternativen unter „Auch einen Versuch wert“ — wird erzeugt und gespeichert, bevor irgendetwas Kommerzielles abgefragt wird. Der gesponserte Platz ist eine eigene Anfrage, die eine eingefrorene Kopie deines Ergebnisses liest und keine Möglichkeit hat, darin etwas zu ändern.",
+    "h2": "Der gesponserte Platz",
+    "p3": "Manche Saitenhersteller zahlen dafür, einem Spieler eine Saite zu zeigen, die wirklich zu ihm passt. Eine Platzierung erscheint nur, wenn all das zutrifft:",
+    "s1": "Die Saite besteht dieselben Sicherheitsprüfungen wie dein Setup — zum Beispiel kein steifes Polyester für einen Spieler mit Armproblemen.",
+    "s2": "Es ist eine Saitenart, die der Techniker selbst für dich empfohlen hat, und es ist nicht deine eigene Wahl, die dir zurückverkauft wird.",
+    "s3": "Sie erreicht mindestens 70 von 100 Punkten für die Passung zu deinem Spiel und deiner Empfehlung.",
+    "s4": "Die Kampagne hat in diesem Monat noch Budget. Marken können nur eingrenzen, wer sie sieht, und die Passungsprüfung nie erweitern.",
+    "s5": "Wir haben geprüft, dass die Marke die ist, die sie vorgibt zu sein, damit niemand unter einem ähnlichen Namen werben kann.",
+    "p4": "Wenn eine Saite die Bedingungen erfüllt, siehst du <strong>höchstens eine pro Setup</strong>, angezeigt <strong>nach</strong> deiner Empfehlung und deren Alternativen, nie darüber oder darin. Sie ist mit <strong>„Gesponsert“</strong> und dem Namen des zahlenden Unternehmens gekennzeichnet, und „Warum sehe ich das?“ zeigt die Gründe, warum sie die Bedingungen erfüllt. Marken zahlen pro Klick, nicht pro Ansicht.",
+    "p5": "<strong>Pro- und Club-Mitglieder sehen nie gesponserte Platzierungen.</strong>",
+    "h3": "Wo-kaufen-Links",
+    "p6": "Wenn wir zeigen, wo man eine Saite kaufen kann, sind manche Links Affiliate-Links: Wenn du kaufst, zahlt der Händler 10IS möglicherweise eine Provision. Für dich kostet das nichts extra. Angebote werden nach Verfügbarkeit und dann nach Preis sortiert, das günstigste zuerst — nie nach Provision — und jeder ausgehende Link ist mit <code>rel=\"sponsored\"</code> markiert, damit es auch Suchmaschinen wissen. Der Hinweis steht jedes Mal neben den Links. Nur Händler, die wir verifiziert haben, können Angebote einstellen, und jeder Link muss auf ihre eigene Website führen.",
+    "h4": "Musterprogramme",
+    "p7": "Eine Marke kann kostenlose Neubespannungen mit ihrer Saite in Partner-Shops finanzieren. Sie sind auf der Shop-Seite und in der Buchung immer als markenfinanzierte Muster gekennzeichnet. Die Marke zahlt die Bespannungsgebühr; der Bespanner behält {{stringer}} % und 10IS behält {{fee}} %. Bespannungen und Bewertungen aus kostenlosen Mustern werden markiert und aus den organischen Bewertungen und dem Funnel einer Saite herausgehalten; Marken sehen sie getrennt in ihren Musterergebnissen, sodass ein kostenloser Satz eine Bewertung nicht unbemerkt aufblähen kann.",
+    "h5": "Shops im Verzeichnis",
+    "p8": "Das 10IS-Shopverzeichnis ist nicht nach Bezahlung geordnet. Shop Pro ist ein Werkzeugkasten — unbegrenzte Buchungen, Historie, Einblicke — und kein Ranking-Boost. Das Abzeichen „Verifizierter Shop“ kennzeichnet Shops mit Shop Pro; es ist ein Abzeichen, kein Boost, und ändert nie die Reihenfolge.",
+    "h6": "Hevini, das Unternehmen hinter 10IS",
+    "p9": "10IS stammt von Hevini Sporting, das auf hevini.com auch Tennisbekleidung und Schläger verkauft. Pro- und Club-Mitglieder bekommen einen Hevini-Mitgliedsrabatt, neue Mitglieder einen einmaligen Willkommenscode. Das sind Vorteile für den Beitritt zu 10IS. Sie erreichen nie deine Empfehlungen:",
+    "v1": "Deine Saitenempfehlung bevorzugt nie Hevini. Der Techniker weiß nicht, wer was verkauft.",
+    "v2": "Wenn Hevini eine Saite unter „Wo kaufen“ listet, ist sie mit <strong>„Unser eigener Shop“</strong> gekennzeichnet und wie jeder andere Händler nach Verfügbarkeit und Preis sortiert. Kein Boost, kein Verstecken.",
+    "v3": "Hevini kann den gesponserten Platz nicht kaufen, und eine Mitgliedschaft ändert nie, was dir empfohlen wird.",
+    "v4": "Im Schlägerkatalog tragen Hevini-Rahmen das Label <strong>„Unsere eigene Marke“</strong>. Der Katalog dient zum Stöbern; die Saitenberatung des Technikers ist dieselbe, egal welchen Rahmen du spielst.",
+    "h7": "Bewertungen und Rezensionen",
+    "p10": "Nur Spieler mit einer verifizierten 10IS-Buchung können einen Shop bewerten, und erst wenn der Schläger fertig ist. Saitenbewertungen stammen aus denselben verifizierten Buchungen und werden erst angezeigt, wenn mindestens {{k}} verschiedene Spieler bewertet haben. Wir kaufen nie Bewertungen, bieten nie etwas im Austausch für eine Bewertung an und unterdrücken oder bearbeiten nie negative.",
+    "h8": "Deine Daten",
+    "p11": "Marken und Shops mit bezahlten Plänen sehen Einblicke — wie oft eine Saite empfohlen wird, wer damit neu bespannen lässt, wie sie bewertet wird. Sie entstehen aus pseudonymisierten Daten: Jeder Spieler ist ein Hash mit Schlüssel statt eines Namens oder Kontos, was nach der DSGVO weiterhin personenbezogene Daten sind, deshalb verlässt es 10IS nie. Marken sehen nur aggregierte Daten, und jede Zahl, auch eine einzelne Woche in einem Diagramm, wird ausgeblendet, wenn sie nicht von mindestens {{k}} verschiedenen Spielern stammt. Wir verkaufen keine personenbezogenen Daten. Ein Bespanner sieht die Saitenhistorie deines Schlägers nur, wenn du es ihm pro Buchung erlaubst. Das ganze Bild findest du in unserer <link>Datenschutzerklärung</link>.",
+    "h9": "Die Regeln, an die wir uns halten",
+    "p12": "Wir gestalten diese Hinweise so, dass sie die US-amerikanischen FTC Endorsement Guides und die FTC-Richtlinien zu nativer Werbung erfüllen — bezahlte Platzierungen müssen klar und deutlich sein, und wesentliche geschäftliche Verbindungen müssen offengelegt werden — sowie die EU- und UK-Regeln, nach denen Plattformen bezahltes Ranking und die wichtigsten Rankingparameter offenlegen müssen (darunter die EU-Omnibus-Richtlinie und die britischen Verbraucherschutzregeln). Wenn du findest, dass wir dahinter zurückbleiben, sag es uns.",
+    "questions": "Fragen oder Bedenken?",
+    "questionsBody": "Spieler, Marken und Shops erreichen das Partnerschaftsteam direkt."
+  }
+}

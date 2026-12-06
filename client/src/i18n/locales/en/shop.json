@@ -1,0 +1,81 @@
+{
+  "turnaround": {
+    "24": "Next day",
+    "48": "2 days",
+    "72": "3 days",
+    "168": "1 week"
+  },
+  "perks": {
+    "page": {
+      "title": "A booking page players find",
+      "body": "Your shop shows up when 10IS players nearby look for a stringer, with your prices and turnaround."
+    },
+    "queue": {
+      "title": "A queue for one hand",
+      "body": "Huge tensions, one tap to move a job on. Players see status live, so the phone stops ringing."
+    },
+    "history": {
+      "title": "Every racket's story",
+      "body": "Your notes and past jobs on each customer's racket, ready the next time it's on your bench."
+    }
+  },
+  "new": {
+    "eyebrow": "10IS for Business",
+    "title": "Open your <em>stringing</em> shop.",
+    "lead": "Two minutes from your phone. Free for your first {{count}} app bookings every month, with unlimited walk-ins.",
+    "mine": "<b>This is the invite you sent.</b> It's what {{name}} will see. Send the link to them; opening a shop here yourself won't link it.",
+    "yourStringer": "your stringer",
+    "invited": "{{name}} invited you.",
+    "invitedAnon": "A player near you invited you.",
+    "invitedBody": "They track their rackets in 10IS. Open your shop (it's free) and they can book you in two taps, with live status so they know when it's ready.",
+    "prefilled": "We've filled in your details from their search: check them below.",
+    "used": "This invite has already been used, but you can still open your own shop below.",
+    "invalid": "That invite link isn't valid any more, but you can still open your shop below.",
+    "yourShop": "Your shop",
+    "step2": "Step 2 of 2",
+    "step1": "Step 1 of 2",
+    "name": "Shop name",
+    "namePlaceholder": "e.g. Baseline Stringing",
+    "country": "Country",
+    "zip": "ZIP code",
+    "postcode": "Postcode",
+    "city": "City",
+    "town": "Town or city",
+    "findYouUS": "Players nearby find you by distance from your ZIP, nearest first. Nobody can pay to rank higher.",
+    "findYou": "Players nearby find you by distance from your postcode and town, nearest first. Nobody can pay to rank higher.",
+    "phone": "Phone",
+    "address": "Street address",
+    "addressHint": "Where players drop off. Shown on your page.",
+    "labour": "Labour price per racket",
+    "otherAmount": "Labour price, another amount",
+    "beforeString": "Before string. You can add a rush fee later.",
+    "currency": "Currency",
+    "turnaround": "Usual turnaround",
+    "more": "Certifications and machine (optional)",
+    "certs": "Certifications",
+    "certsPlaceholder": "USRSA MRT",
+    "machine": "Machine",
+    "machinePlaceholder": "Babolat Sensor",
+    "submit": "Open my shop",
+    "free": "Free plan. No card needed. Change any of this later.",
+    "openToast": "{{name}} is open",
+    "openInvited": "{{name}} can now book you straight from their reminder.",
+    "openBody": "Add your first walk-in or share your page to start taking bookings.",
+    "accountTitle": "Your account",
+    "accountBody": "Your shop lives on a 10IS account, the same one you'd use as a player. Your shop's details come next.",
+    "filledIn": "Filled in",
+    "nextShop": "Next: your shop",
+    "haveAccount": "I already have an account"
+  },
+  "link": {
+    "toast": "Linked with {{name}}",
+    "toastBody": "Their next restring can be booked with you in two taps.",
+    "failed": "Couldn't link. Try again.",
+    "thisPlayer": "This player",
+    "title": "{{name}} invited you",
+    "titleAnon": "A player invited you",
+    "body": "You're already on 10IS as <b>{{shop}}</b>. Link this invite to your shop and the player can book you directly.",
+    "button": "Link to {{shop}}",
+    "notNow": "Not now"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "turnaround": {
+    "24": "Al día siguiente",
+    "48": "2 días",
+    "72": "3 días",
+    "168": "1 semana"
+  },
+  "perks": {
+    "page": {
+      "title": "Una página de reservas que los jugadores encuentran",
+      "body": "Tu taller aparece cuando jugadores de 10IS cercanos buscan encordador, con tus precios y plazos."
+    },
+    "queue": {
+      "title": "Una cola para usar con una mano",
+      "body": "Tensiones bien grandes y un toque para avanzar cada trabajo. Los jugadores ven el estado en directo y el teléfono deja de sonar."
+    },
+    "history": {
+      "title": "La historia de cada raqueta",
+      "body": "Tus notas y trabajos anteriores en cada raqueta de tus clientes, listos la próxima vez que esté en tu banco."
+    }
+  },
+  "new": {
+    "eyebrow": "10IS para negocios",
+    "title": "Abre tu taller de <em>encordado</em>.",
+    "lead": "Dos minutos desde tu móvil. Gratis para tus primeras {{count}} reservas desde la app cada mes, con clientes de mostrador ilimitados.",
+    "mine": "<b>Esta es la invitación que enviaste.</b> Es lo que verá {{name}}. Envíale el enlace; si abres un taller aquí tú mismo no quedará vinculado.",
+    "yourStringer": "tu encordador",
+    "invited": "{{name}} te ha invitado.",
+    "invitedAnon": "Un jugador cercano te ha invitado.",
+    "invitedBody": "Registra sus raquetas en 10IS. Abre tu taller (es gratis) y podrá reservarte en dos toques, con el estado en directo para saber cuándo está lista.",
+    "prefilled": "Hemos rellenado tus datos a partir de su búsqueda: revísalos abajo.",
+    "used": "Esta invitación ya se usó, pero puedes abrir tu propio taller abajo.",
+    "invalid": "Ese enlace de invitación ya no es válido, pero puedes abrir tu taller abajo.",
+    "yourShop": "Tu taller",
+    "step2": "Paso 2 de 2",
+    "step1": "Paso 1 de 2",
+    "name": "Nombre del taller",
+    "namePlaceholder": "p. ej. Encordados Baseline",
+    "country": "País",
+    "zip": "Código ZIP",
+    "postcode": "Código postal",
+    "city": "Ciudad",
+    "town": "Ciudad o pueblo",
+    "findYouUS": "Los jugadores cercanos te encuentran por la distancia desde tu código ZIP, el más cercano primero. Nadie puede pagar para salir más arriba.",
+    "findYou": "Los jugadores cercanos te encuentran por la distancia desde tu código postal y tu ciudad, el más cercano primero. Nadie puede pagar para salir más arriba.",
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "addressHint": "Donde los jugadores dejan la raqueta. Se muestra en tu página.",
+    "labour": "Precio de mano de obra por raqueta",
+    "otherAmount": "Precio de mano de obra, otro importe",
+    "beforeString": "Sin incluir el cordaje. Puedes añadir un suplemento urgente más tarde.",
+    "currency": "Moneda",
+    "turnaround": "Plazo habitual",
+    "more": "Certificaciones y máquina (opcional)",
+    "certs": "Certificaciones",
+    "certsPlaceholder": "ERSA, USRSA MRT",
+    "machine": "Máquina",
+    "machinePlaceholder": "Babolat Sensor",
+    "submit": "Abrir mi taller",
+    "free": "Plan gratuito. Sin tarjeta. Puedes cambiar todo esto después.",
+    "openToast": "{{name}} ya está abierto",
+    "openInvited": "{{name}} ya puede reservarte directamente desde su recordatorio.",
+    "openBody": "Añade tu primer cliente de mostrador o comparte tu página para empezar a recibir reservas.",
+    "accountTitle": "Tu cuenta",
+    "accountBody": "Tu taller funciona con una cuenta de 10IS, la misma que usarías como jugador. Los datos del taller vienen después.",
+    "filledIn": "Rellenado",
+    "nextShop": "Siguiente: tu taller",
+    "haveAccount": "Ya tengo cuenta"
+  },
+  "link": {
+    "toast": "Vinculado con {{name}}",
+    "toastBody": "Su próximo encordado se puede reservar contigo en dos toques.",
+    "failed": "No se pudo vincular. Inténtalo de nuevo.",
+    "thisPlayer": "Este jugador",
+    "title": "{{name}} te ha invitado",
+    "titleAnon": "Un jugador te ha invitado",
+    "body": "Ya estás en 10IS como <b>{{shop}}</b>. Vincula esta invitación a tu taller y el jugador podrá reservarte directamente.",
+    "button": "Vincular a {{shop}}",
+    "notNow": "Ahora no"
+  }
+}

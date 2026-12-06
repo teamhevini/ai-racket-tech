@@ -1,0 +1,264 @@
+{
+  "progress": {
+    "eyebrow": "Tu ajuste",
+    "prev": "Pregunta anterior",
+    "build": "Crear mi ajuste",
+    "skip": "Omitir",
+    "next": "Continuar"
+  },
+  "errors": {
+    "rate": "Has pedido muchos ajustes en poco tiempo. Respira un momento e inténtalo de nuevo en unos minutos.",
+    "generic": "No pudimos crear tu ajuste. Inténtalo de nuevo."
+  },
+  "steps": {
+    "racket": {
+      "title": "¿Qué raqueta vamos a encordar?",
+      "sub": "Las especificaciones del marco lo cambian todo: rigidez, patrón, tamaño de cabeza."
+    },
+    "level": {
+      "title": "¿Cómo describirías tu nivel?"
+    },
+    "experience": {
+      "title": "¿Cuánto tiempo llevas jugando?",
+      "sub": "El poliéster puro es duro para golpes en desarrollo, así que esto importa."
+    },
+    "playstyle": {
+      "title": "¿Cómo te gusta jugar?"
+    },
+    "spin": {
+      "title": "¿Cuánto efecto le pones a la bola?",
+      "sub": "Dos jugadores pueden golpear igual de rápido y necesitar cordajes distintos."
+    },
+    "goals": {
+      "title": "¿Qué quieres tener más?",
+      "sub": "Elige hasta tres."
+    },
+    "feel": {
+      "title": "¿Qué sensación quieres del cordaje?"
+    },
+    "swing": {
+      "title": "¿Qué tan rápido es tu swing?"
+    },
+    "injury": {
+      "title": "¿Alguna molestia en el brazo?",
+      "sub": "Cuidaremos tu brazo antes que nada."
+    },
+    "frequency": {
+      "title": "¿Cuánto juegas cada semana?"
+    },
+    "history": {
+      "title": "¿Qué usas ahora?",
+      "sub": "Opcional, pero nos ayuda a afinar el cordaje y la tensión."
+    }
+  },
+  "level": {
+    "beginner": {
+      "label": "Principiante",
+      "hint": "Aprendiendo los golpes"
+    },
+    "intermediate": {
+      "label": "Intermedio",
+      "hint": "Peloteos constantes, partidos de club"
+    },
+    "advanced": {
+      "label": "Avanzado",
+      "hint": "Liga competitiva o torneos"
+    },
+    "professional": {
+      "label": "Pro / élite",
+      "hint": "Universidad, ITF, entrenador"
+    }
+  },
+  "experience": {
+    "under2": "Menos de 2 años",
+    "y2to5": "2–5 años",
+    "y5to10": "5–10 años",
+    "y10plus": "Más de 10 años"
+  },
+  "spin": {
+    "flat": {
+      "label": "Plano",
+      "hint": "Atraviesa la bola, poca altura sobre la red"
+    },
+    "moderate": {
+      "label": "Algo de efecto",
+      "hint": "Topspin cuando lo necesito"
+    },
+    "heavy": {
+      "label": "Mucho efecto",
+      "hint": "Topspin fuerte en casi todos los golpes"
+    },
+    "extreme": {
+      "label": "Cada bola, látigo total",
+      "hint": "Bolas altas y con bote picado desde el fondo"
+    }
+  },
+  "feel": {
+    "crisp": {
+      "label": "Seca y firme",
+      "hint": "Quiero sentir cómo la bola sale del cordaje"
+    },
+    "muted": {
+      "label": "Suave y amortiguada",
+      "hint": "Amortiguada, cuidadosa con el brazo"
+    },
+    "lively": {
+      "label": "Viva y potente",
+      "hint": "La bola se aloja, profundidad fácil"
+    },
+    "unsure": {
+      "label": "No estoy seguro",
+      "hint": "Elige por mí"
+    }
+  },
+  "stringType": {
+    "poly": "Poli",
+    "hybrid": "Híbrido",
+    "multi": "Multifilamento",
+    "gut": "Tripa natural",
+    "unsure": "No estoy seguro"
+  },
+  "playstyle": {
+    "baseliner": {
+      "label": "De fondo",
+      "hint": "Topspin fuerte desde atrás"
+    },
+    "aggressive": {
+      "label": "Agresivo",
+      "hint": "Plano, potencia al primer golpe"
+    },
+    "allCourt": {
+      "label": "Todo terreno",
+      "hint": "Un poco de todo"
+    },
+    "serveVolley": {
+      "label": "Saque y volea",
+      "hint": "Cerrando en la red"
+    },
+    "defensive": {
+      "label": "Contragolpeador",
+      "hint": "Recuperar y redirigir"
+    }
+  },
+  "goal": {
+    "Power": "Potencia",
+    "Control": "Control",
+    "Spin": "Efecto",
+    "Comfort": "Comodidad",
+    "Durability": "Durabilidad",
+    "Touch": "Tacto"
+  },
+  "swing": {
+    "slow": {
+      "label": "Compacto",
+      "hint": "Swings cortos y controlados"
+    },
+    "medium": {
+      "label": "Moderado",
+      "hint": "Swings completos, ritmo medio"
+    },
+    "fast": {
+      "label": "Rápido",
+      "hint": "Swings grandes y latigueantes"
+    }
+  },
+  "injury": {
+    "none": "Sin molestias",
+    "elbow": "Codo",
+    "shoulder": "Hombro",
+    "wrist": "Muñeca"
+  },
+  "freq": {
+    "h1to2": "1–2 horas",
+    "h3to4": "3–4 horas",
+    "h5plus": "5+ horas"
+  },
+  "history": {
+    "typeLabel": "Tipo de cordaje que prefieres",
+    "currentString": "Cordaje actual",
+    "stringPlaceholder": "p. ej. Luxilon ALU Power 125",
+    "currentTension": "Tensión actual",
+    "unit": "lbs"
+  },
+  "racket": {
+    "fromBag": "De mi bolsa",
+    "custom": "Raqueta personalizada",
+    "orSearch": "O busca en el catálogo",
+    "placeholder": "Marca o modelo, p. ej. Pure Aero",
+    "searchLabel": "Buscar en el catálogo de raquetas",
+    "searching": "Buscando…",
+    "noMatch": "Sin resultados. Elige «No sé cuál es mi raqueta» abajo y lo estimaremos.",
+    "stringing": "Encordando <b>{{name}}</b>",
+    "unknown": "No sé cuál es mi raqueta",
+    "unknownHint": "Te daremos un ajuste estimado.",
+    "create": "<link>Crea una cuenta gratis</link> para guardar tus ajustes y recibir recordatorios de encordado."
+  },
+  "thinking": {
+    "lines": [
+      "Leyendo la rigidez y el patrón de tu marco…",
+      "Equilibrando efecto y comodidad…",
+      "Comprobando la tensión para tu brazo…",
+      "Eligiendo cordajes concretos…"
+    ],
+    "eyebrow": "Tu técnico está trabajando",
+    "dialling": "Afinando {{label}}",
+    "building": "Creando tu ajuste"
+  },
+  "rec": {
+    "confidence": {
+      "high": {
+        "label": "Confianza alta",
+        "body": "Creado con las especificaciones exactas de tu marco y tu perfil de jugador completo."
+      },
+      "medium": {
+        "label": "Buena confianza",
+        "body": "Adaptado a tu marco y tu juego. Cuéntanos tu cordaje actual la próxima vez para un resultado aún más preciso."
+      },
+      "estimated": {
+        "label": "Estimado",
+        "body": "No teníamos las especificaciones de tu raqueta, así que esto es una estimación bien razonada."
+      }
+    },
+    "notFound": {
+      "title": "Ajuste no encontrado",
+      "body": "Puede que el enlace sea incorrecto o que el ajuste se haya eliminado.",
+      "cta": "Obtener un ajuste nuevo"
+    },
+    "shareTitle": "Mi ajuste de cordaje en 10IS",
+    "linkCopied": "Enlace copiado",
+    "linkCopiedBody": "Envíaselo a tu encordador o a un compañero de juego.",
+    "mySetups": "Mis ajustes",
+    "back": "Atrás",
+    "share": "Compartir",
+    "title": "Tu ajuste",
+    "titleFor": " para {{racket}}",
+    "fallback": "Nuestro técnico con IA estaba ocupado, así que esta es una base segura. <link>Vuelve a pedirlo</link> en un minuto para un ajuste totalmente personalizado.",
+    "mains": "Verticales",
+    "fullBed": "Cordaje completo",
+    "crosses": "Horizontales",
+    "logToRacket": "Registrar este ajuste en una raqueta",
+    "saveToBag": "Guárdalo en mi bolsa: únete gratis",
+    "findStringer": "Buscar un encordador",
+    "rate": "Valorar este ajuste",
+    "getStrung": "Hazlo encordar",
+    "getStrungBody": "Reserva con un encordador de 10IS con este ajuste ya rellenado.",
+    "book": "Reservar este ajuste",
+    "why": "Por qué este ajuste",
+    "note": "Nota del técnico",
+    "warnings": "Avisos",
+    "alsoTry": "También vale la pena probar",
+    "alsoTryNote": "El cordaje es personal, así que tómalo como punto de partida, no como la última palabra. Una o dos semanas después de encordar, cuéntanos cómo se siente en tu bolsa y el siguiente ajuste se adapta.",
+    "lbsGauge": "lbs · {{gauge}}",
+    "newSetup": "Empezar un ajuste nuevo",
+    "whichRacket": "¿Qué raqueta?",
+    "whichRacketDesc": "Rellenaremos el encordado con este ajuste.",
+    "bagEmpty": "Tu bolsa está vacía",
+    "bagEmptyBody": "Añade primero una raqueta y luego registra este ajuste en ella.",
+    "addRacket": "Añadir una raqueta",
+    "shareSheet": "Comparte tu ajuste",
+    "proTitle": "Compartir es una función Pro",
+    "proBody": "Envía ajustes a tu encordador o a tus compañeros de juego con un solo enlace.",
+    "lbsTension": "lbs de tensión",
+    "gauge": "calibre"
+  }
+}

@@ -3,23 +3,25 @@ import { Link, useLocation } from "wouter";
 import { Check, RefreshCw, ShieldCheck, Tag } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useTranslation, Trans } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, PageHeader } from "@/components/ui/surface";
 import { api } from "@/lib/api";
 import { useMe } from "@/hooks/use-me";
+import { useCountry } from "@/hooks/use-country";
 import {
   PLANS,
   LIFETIME,
   lifetimeOnSale,
   planPrice,
+  perkPaymentsNeeded,
   FREE_RACKET_LIMIT,
   FREE_HISTORY_LIMIT,
   FREE_STRINGER_RESULTS,
   HEVINI_PERK,
   MEMBER_PERK_SHORT,
-  MEMBER_UNLOCK_NOTE,
-  WELCOME_PERK_SHORT,
   type BillingInterval,
 } from "@shared/tiers";
 import { Segmented } from "@/components/ui/surface";
@@ -27,24 +29,38 @@ import { cn } from "@/lib/utils";
 
 type PlanId = "free" | "pro" | "club";
 
-const FREE_FEATURES = [
-  `Up to ${FREE_RACKET_LIMIT} rackets in your bag`,
-  "Restring reminders & calendar export",
-  "AI string recommendations",
-  `Latest ${FREE_HISTORY_LIMIT} restrings per racket`,
-  `Top ${FREE_STRINGER_RESULTS} stringers near you`,
-  `One-time welcome code: ${WELCOME_PERK_SHORT}`,
-];
+/** Plan feature lines come from shared/tiers (English); this maps each to its translation key. */
+const FEATURE_KEYS: Record<string, string> = {
+  "Unlimited rackets in your bag": "feat.proUnlimited",
+  "Full restring history for every racket": "feat.proHistory",
+  "Every stringer near you": "feat.proStringers",
+  "The full racket catalog": "feat.proCatalog",
+  "Shareable setup links": "feat.proShare",
+  "No sponsored placements": "feat.noSponsored",
+  "Everything in Pro": "feat.clubEverythingPro",
+  "Live AI racket technician chat": "feat.clubChat",
+  "Priority support": "feat.clubSupport",
+};
+
+type Feature = { text: string; kind?: "member" | "welcome" };
+
+const perkShort = (t: TFunction) => t("perk.short", { amount: HEVINI_PERK.member.amount, shop: HEVINI_PERK.shopName, min: HEVINI_PERK.member.minOrder });
+const welcomeShort = (t: TFunction) => t("perk.welcome", { amount: HEVINI_PERK.welcome.amount, shop: HEVINI_PERK.shopName, min: HEVINI_PERK.welcome.minOrder });
+
+const feature = (f: string, t: TFunction): Feature =>
+  f === MEMBER_PERK_SHORT ? { text: perkShort(t), kind: "member" } : { text: FEATURE_KEYS[f] ? t(FEATURE_KEYS[f]) : f };
+
+const cadenceText = (c: string, t: TFunction) => (c === "per month" ? t("common.perMonth") : c === "per year" ? t("common.perYear") : c === "forever" ? t("common.forever") : c);
 
 /** The Hevini lines get their own look in the feature lists: it's the part of Pro that pays for itself. */
-const isPerk = (f: string) => f === MEMBER_PERK_SHORT || f.startsWith("One-time welcome code");
-
-const NUMBER_WORDS: Record<number, string> = { 1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five" };
+const isPerk = (f: Feature) => f.kind !== undefined;
 
 /** How many $100+ hevini.com orders a year cover a plan. */
 const ordersToCover = (cents: number) => Math.ceil(cents / (HEVINI_PERK.member.amount * 100));
 
 export default function Pricing() {
+  const { t } = useTranslation("pricing");
+  const { country } = useCountry();
   const { me, signedIn } = useMe();
   const [, navigate] = useLocation();
   const [loading, setLoading] = React.useState<PlanId | "lifetime" | null>(null);
@@ -60,15 +76,31 @@ export default function Pricing() {
       const { url } = await api<{ url: string }>("POST", `/api/checkout/${plan}${plan === "lifetime" ? "" : `?interval=${interval}`}`);
       window.location.href = url;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't start checkout.");
+      toast.error(err instanceof Error ? err.message : t("page.checkoutError"));
       setLoading(null);
     }
   }
 
-  const plans: Array<{ id: PlanId; name: string; price: string; cadence: string; features: readonly string[]; pitch: string }> = [
-    { id: "free", name: "Free", price: "$0", cadence: "forever", features: FREE_FEATURES, pitch: `For up to ${FREE_RACKET_LIMIT} rackets, with reminders for each.` },
-    { id: "pro", ...PLANS.pro, price: planPrice("pro", interval).label, cadence: planPrice("pro", interval).cadence, pitch: interval === "year" ? "About $4 a month for unlimited rackets, full restring history and no sponsored placements." : "Unlimited rackets, full restring history and no sponsored placements." },
-    { id: "club", ...PLANS.club, price: planPrice("club", interval).label, cadence: planPrice("club", interval).cadence, pitch: "Everything in Pro, plus live chat with the AI racket technician." },
+  const proPrice = planPrice("pro", interval);
+  const clubPrice = planPrice("club", interval);
+  const plans: Array<{ id: PlanId; name: string; price: string; cadence: string; features: Feature[]; pitch: string }> = [
+    {
+      id: "free",
+      name: t("page.free"),
+      price: "$0",
+      cadence: t("common.forever"),
+      features: [
+        { text: t("page.freeFeatures.rackets", { count: FREE_RACKET_LIMIT }) },
+        { text: t("page.freeFeatures.reminders") },
+        { text: t("page.freeFeatures.ai") },
+        { text: t("page.freeFeatures.history", { count: FREE_HISTORY_LIMIT }) },
+        { text: t("page.freeFeatures.stringers", { count: FREE_STRINGER_RESULTS }) },
+        { text: t("page.freeFeatures.welcome", { perk: welcomeShort(t) }), kind: "welcome" },
+      ],
+      pitch: t("page.freePitch", { count: FREE_RACKET_LIMIT }),
+    },
+    { id: "pro", name: PLANS.pro.name, price: proPrice.label, cadence: cadenceText(proPrice.cadence, t), features: PLANS.pro.features.map((f) => feature(f, t)), pitch: interval === "year" ? t("page.proPitchYear") : t("page.proPitchMonth") },
+    { id: "club", name: PLANS.club.name, price: clubPrice.label, cadence: cadenceText(clubPrice.cadence, t), features: PLANS.club.features.map((f) => feature(f, t)), pitch: t("page.clubPitch") },
   ];
 
   const isCurrent = (id: PlanId) => tier === id;
@@ -77,23 +109,23 @@ export default function Pricing() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Pricing"
-        title={<>Simple plans, <em className="italic text-brand">no tiebreaks.</em></>}
-        description={`Start free and upgrade when you have more than ${FREE_RACKET_LIMIT} rackets. Reminders work on every plan.`}
+        eyebrow={t("page.eyebrow")}
+        title={<Trans t={t} i18nKey="page.title" components={{ em: <em className="italic text-brand" /> }} />}
+        description={t("page.description", { count: FREE_RACKET_LIMIT })}
       />
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <Segmented
-          label="Billing"
+          label={t("page.billing")}
           value={interval}
           onChange={setInterval}
           options={[
-            { value: "year", label: "Yearly" },
-            { value: "month", label: "Monthly" },
+            { value: "year", label: t("page.yearly") },
+            { value: "month", label: t("page.monthly") },
           ]}
         />
-        <span className="rounded-full bg-grass-soft px-3 py-1 text-xs font-semibold text-grass">Yearly saves up to 42%</span>
+        <span className="rounded-full bg-grass-soft px-3 py-1 text-xs font-semibold text-grass">{t("page.saves")}</span>
         <a href="#hevini-perk" className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
-          <Tag className="size-3.5" aria-hidden /> Pro and Club: {MEMBER_PERK_SHORT}
+          <Tag className="size-3.5" aria-hidden /> {t("page.perkChip", { perk: perkShort(t) })}
         </a>
       </div>
       <div className="grid items-stretch gap-4 md:grid-cols-3">
@@ -110,9 +142,9 @@ export default function Pricing() {
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">{p.name}</h2>
                 {isCurrent(p.id) ? (
-                  <Badge tone="grass">Your plan</Badge>
+                  <Badge tone="grass">{t("page.yourPlan")}</Badge>
                 ) : featured ? (
-                  <Badge tone="ball">Our pick</Badge>
+                  <Badge tone="ball">{t("common.ourPick")}</Badge>
                 ) : null}
               </div>
               <p className="mt-4 flex items-baseline gap-2">
@@ -124,21 +156,19 @@ export default function Pricing() {
                 {p.features.map((f) =>
                   isPerk(f) ? (
                     <li
-                      key={f}
+                      key={f.text}
                       className={cn(
                         "-mx-2 flex gap-3 rounded-xl px-2 py-1.5 text-sm font-semibold",
-                        featured ? "bg-ball text-ball-ink" : f === MEMBER_PERK_SHORT ? "bg-brand-soft text-brand" : "text-ink",
+                        featured ? "bg-ball text-ball-ink" : f.kind === "member" ? "bg-brand-soft text-brand" : "text-ink",
                       )}
                     >
                       <Tag className="mt-0.5 size-4 shrink-0" aria-hidden />
-                      <span>
-                        {f === MEMBER_PERK_SHORT ? <>Hevini member price: {f}</> : f}
-                      </span>
+                      <span>{f.kind === "member" ? t("page.memberPrice", { perk: f.text }) : f.text}</span>
                     </li>
                   ) : (
-                    <li key={f} className="flex gap-3 text-sm">
+                    <li key={f.text} className="flex gap-3 text-sm">
                       <Check className={cn("mt-0.5 size-4 shrink-0", featured ? "text-ball" : "text-grass")} />
-                      {f}
+                      {f.text}
                     </li>
                   ),
                 )}
@@ -147,16 +177,16 @@ export default function Pricing() {
                 {p.id === "free" ? (
                   signedIn ? (
                     <Button asChild variant="outline" className={cn("w-full", featured && "border-bg/30 text-bg")}>
-                      <Link href="/bag">{isCurrent("free") ? "Go to my bag" : "Included"}</Link>
+                      <Link href="/bag">{isCurrent("free") ? t("page.goToBag") : t("page.included")}</Link>
                     </Button>
                   ) : (
                     <Button asChild variant="outline" className="w-full">
-                      <Link href="/signup">Join free</Link>
+                      <Link href="/signup">{t("page.joinFree")}</Link>
                     </Button>
                   )
                 ) : isCurrent(p.id) || covered(p.id) ? (
                   <Button disabled variant={featured ? "ball" : "secondary"} className="w-full">
-                    {isCurrent(p.id) ? "Current plan" : "Included in your plan"}
+                    {isCurrent(p.id) ? t("page.currentPlan") : t("page.includedInPlan")}
                   </Button>
                 ) : (
                   <Button
@@ -166,7 +196,7 @@ export default function Pricing() {
                     loading={loading === p.id}
                     onClick={() => checkout(p.id as "pro" | "club")}
                   >
-                    {signedIn ? `Get ${p.name}` : `Sign up for ${p.name}`}
+                    {signedIn ? t("page.get", { name: p.name }) : t("page.signUpFor", { name: p.name })}
                   </Button>
                 )}
               </div>
@@ -174,21 +204,22 @@ export default function Pricing() {
           );
         })}
       </div>
+      {country !== "US" && <p className="mt-4 text-center text-sm text-muted">{t("page.usd")}</p>}
       <HeviniPerk closed={heviniClosed} />
 
       {tier !== "pro" && tier !== "club" && lifetimeOnSale() && (
         <Card className="mt-6 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
           <div>
-            <p className="font-semibold">{LIFETIME.name} · {LIFETIME.price} once</p>
-            <p className="mt-1 text-sm text-muted">Founder pricing: everything in Pro, Hevini member price included, for good. Available until January 31, 2027.</p>
+            <p className="font-semibold">{t("page.lifetimeTitle", { name: LIFETIME.name, price: LIFETIME.price })}</p>
+            <p className="mt-1 text-sm text-muted">{t("page.lifetimeBody")}</p>
           </div>
           <Button variant="outline" loading={loading === "lifetime"} onClick={() => checkout("lifetime")}>
-            Get lifetime
+            {t("page.getLifetime")}
           </Button>
         </Card>
       )}
       <p className="mt-10 text-center text-sm text-muted">
-        Secure checkout by Stripe. Cancel any time from your account; you keep access until the period ends. Bought Pro before? It's yours for good.
+        {t("page.footer")}
       </p>
     </Page>
   );
@@ -196,45 +227,47 @@ export default function Pricing() {
 
 /** The Hevini member perk, explained in one place. */
 function HeviniPerk({ closed }: { closed: boolean }) {
+  const { t } = useTranslation("pricing");
   const m = HEVINI_PERK.member;
+  const n = ordersToCover(PLANS.pro.annualCents);
+  const ord = (c: number) => t("common.ordinal", { count: c, ordinal: true });
+  const unlock = t("perk.unlock", { amount: m.amount, pro: ord(perkPaymentsNeeded("pro")), club: ord(perkPaymentsNeeded("club")) });
   return (
     <section id="hevini-perk" aria-labelledby="hevini-perk-title" className="mt-6 scroll-mt-24 overflow-hidden rounded-3xl bg-brand text-white">
       <div className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="eyebrow text-white/80">Hevini member price</p>
-          {closed && <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">Starts when hevini.com opens</span>}
+          <p className="eyebrow text-white/80">{t("hevini.eyebrow")}</p>
+          {closed && <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">{t("hevini.opens")}</span>}
         </div>
         <h2 id="hevini-perk-title" className="display mt-2 text-4xl leading-tight sm:text-5xl">
-          ${m.amount} off every Hevini order of ${m.minOrder}+.
+          {t("hevini.title", { amount: m.amount, min: m.minOrder })}
         </h2>
         <p className="mt-3 max-w-2xl text-white/85">
-          10IS is made by Hevini Sporting, which sells tennis clothing and rackets at hevini.com. Pro and Club members get their own code for
-          as long as they're members. {NUMBER_WORDS[ordersToCover(PLANS.pro.annualCents)] ?? ordersToCover(PLANS.pro.annualCents)} orders a year and yearly Pro has paid for itself.
+          {t("hevini.intro", { orders: t(`hevini.number.${n}`, { defaultValue: String(n) }) })}
         </p>
         <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
           <li className="rounded-2xl bg-white/10 p-4">
             <Tag className="mb-2 size-5" aria-hidden />
-            <p className="font-semibold">Every order, not just the first</p>
-            <p className="mt-1 text-white/75">Your code works on any order of ${m.minOrder} or more, up to {m.usesPerCode} a year. One code per member, yours alone.</p>
+            <p className="font-semibold">{t("hevini.everyTitle")}</p>
+            <p className="mt-1 text-white/75">{t("hevini.everyBody", { min: m.minOrder, uses: m.usesPerCode })}</p>
           </li>
           <li className="rounded-2xl bg-white/10 p-4">
             <Check className="mb-2 size-5" aria-hidden />
-            <p className="font-semibold">When it starts</p>
-            <p className="mt-1 text-white/75">{MEMBER_UNLOCK_NOTE}</p>
+            <p className="font-semibold">{t("hevini.whenTitle")}</p>
+            <p className="mt-1 text-white/75">{unlock}</p>
           </li>
           <li className="rounded-2xl bg-white/10 p-4">
             <RefreshCw className="mb-2 size-5" aria-hidden />
-            <p className="font-semibold">While you're a member</p>
-            <p className="mt-1 text-white/75">If your plan ends, the code stops working. Come back and you get a fresh one. Free accounts get {WELCOME_PERK_SHORT}, once.</p>
+            <p className="font-semibold">{t("hevini.whileTitle")}</p>
+            <p className="mt-1 text-white/75">{t("hevini.whileBody", { welcome: welcomeShort(t) })}</p>
           </li>
         </ul>
         <p className="mt-6 flex items-start gap-2 text-sm text-white/85">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            The perk never touches your recommendations: Hevini gets no better spot in your string pick or where-to-buy list, and if it appears
-            there it's labelled as our own shop.{" "}
+            {t("hevini.promise")}{" "}
             <Link href="/how-we-rank" className="font-semibold underline underline-offset-2">
-              How we rank
+              {t("hevini.rankLink")}
             </Link>
           </span>
         </p>

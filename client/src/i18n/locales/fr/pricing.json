@@ -1,0 +1,242 @@
+{
+  "common": {
+    "forever": "pour toujours",
+    "perMonth": "par mois",
+    "perYear": "par an",
+    "ourPick": "Notre choix",
+    "ordinal_ordinal_one": "{{count}}",
+    "ordinal_ordinal_two": "{{count}}",
+    "ordinal_ordinal_few": "{{count}}",
+    "ordinal_ordinal_other": "{{count}}"
+  },
+  "perk": {
+    "short": "${{amount}} de réduction sur chaque commande {{shop}} de ${{min}}+",
+    "welcome": "${{amount}} de réduction sur votre première commande {{shop}} de ${{min}}+",
+    "unlock": "Les membres annuels, Lifetime et fondateurs l'ont dès le premier jour. Les formules mensuelles l'activent une fois ${{amount}} payés : votre mois n° {{pro}} de Pro, ou le n° {{club}} de Club."
+  },
+  "feat": {
+    "proUnlimited": "Raquettes illimitées dans votre sac",
+    "proHistory": "Historique complet des recordages de chaque raquette",
+    "proStringers": "Tous les cordeurs près de chez vous",
+    "proCatalog": "Le catalogue complet de raquettes",
+    "proShare": "Liens de réglage à partager",
+    "noSponsored": "Aucun emplacement sponsorisé",
+    "clubEverythingPro": "Tout ce qu'il y a dans Pro",
+    "clubChat": "Chat en direct avec le technicien raquettes IA",
+    "clubSupport": "Assistance prioritaire",
+    "shopPage": "Page publique de l'atelier avec réservation en ligne",
+    "shopBookings": "{{count}} réservations par mois via l'appli, clients sans rendez-vous illimités",
+    "shopQueue": "File des travaux avec statut en direct pour les joueurs",
+    "shopHistory": "Votre propre historique de travaux par raquette de client",
+    "shopProUnlimited": "Réservations via l'appli illimitées",
+    "shopProHistory": "Historique complet de la raquette chez tous les cordeurs (avec l'accord du joueur)",
+    "shopProRebook": "Rappels de réservation quand le cordage de vos clients est à changer",
+    "shopProSamples": "Montages d'échantillons de marque rémunérés",
+    "shopProInsights": "Statistiques de l'atelier : habitués, chiffre d'affaires, cordages les plus posés",
+    "clubShopPro": "Tout ce qu'il y a dans Shop Pro",
+    "clubShopStringers": "Jusqu'à 5 cordeurs sur une même file",
+    "clubShopReports": "Rapports multi-sites",
+    "clubShopOnboarding": "Mise en route prioritaire",
+    "brandPage": "Page de marque vérifiée",
+    "brandCatalogue": "Gérez votre catalogue de cordages et leurs caractéristiques",
+    "brandSponsored": "Emplacements sponsorisés, paiement au clic",
+    "brandReporting": "Rapports de campagne",
+    "brandInsightsAll": "Tout ce qu'il y a dans Listing",
+    "brandDemand": "Demande : à quelle fréquence l'IA vous recommande par rapport à la catégorie",
+    "brandRetention": "Fidélité : qui recorde avec vous et où vont ceux qui changent",
+    "brandRatings": "Notes par cordage, niveau et style de jeu",
+    "brandPseudo": "Pseudonymisées et agrégées, jamais sous 5 joueurs par groupe",
+    "partnerAll": "Tout ce qu'il y a dans Insights",
+    "partnerSamples": "Programmes d'échantillons via des cordeurs partenaires",
+    "partnerTracking": "Suivi de l'échantillon au rachat",
+    "partnerReport": "Rapport trimestriel sur la catégorie"
+  },
+  "page": {
+    "free": "Gratuit",
+    "freeFeatures": {
+      "rackets": "Jusqu'à {{count}} raquettes dans votre sac",
+      "reminders": "Rappels de recordage et export vers le calendrier",
+      "ai": "Recommandations de cordage par IA",
+      "history": "Les {{count}} derniers recordages de chaque raquette",
+      "stringers": "Les {{count}} meilleurs cordeurs près de chez vous",
+      "welcome": "Code de bienvenue à usage unique : {{perk}}"
+    },
+    "freePitch": "Pour jusqu'à {{count}} raquettes, avec des rappels pour chacune.",
+    "proPitchYear": "Environ $4 par mois pour des raquettes illimitées, l'historique complet des recordages et aucun emplacement sponsorisé.",
+    "proPitchMonth": "Raquettes illimitées, historique complet des recordages et aucun emplacement sponsorisé.",
+    "clubPitch": "Tout ce qu'il y a dans Pro, plus le chat en direct avec le technicien raquettes IA.",
+    "checkoutError": "Impossible de lancer le paiement.",
+    "eyebrow": "Tarifs",
+    "title": "Des formules simples, <em>sans départage.</em>",
+    "description": "Commencez gratuitement et passez à l'offre supérieure quand vous avez plus de {{count}} raquettes. Les rappels fonctionnent avec toutes les formules.",
+    "billing": "Facturation",
+    "yearly": "Annuel",
+    "monthly": "Mensuel",
+    "saves": "L'annuel économise jusqu'à 42 %",
+    "perkChip": "Pro et Club : {{perk}}",
+    "yourPlan": "Votre formule",
+    "memberPrice": "Prix membre Hevini : {{perk}}",
+    "goToBag": "Aller à mon sac",
+    "included": "Inclus",
+    "joinFree": "Rejoindre gratuitement",
+    "currentPlan": "Formule actuelle",
+    "includedInPlan": "Inclus dans votre formule",
+    "get": "Choisir {{name}}",
+    "signUpFor": "S'inscrire à {{name}}",
+    "lifetimeTitle": "{{name}} · {{price}} une seule fois",
+    "lifetimeBody": "Tarif fondateur : tout Pro, prix membre Hevini compris, pour toujours. Disponible jusqu'au 31 janvier 2027.",
+    "getLifetime": "Choisir Lifetime",
+    "usd": "Les prix sont en dollars américains. Au paiement, le montant s'affiche dans votre devise.",
+    "footer": "Paiement sécurisé par Stripe. Résiliez à tout moment depuis votre compte ; vous gardez l'accès jusqu'à la fin de la période. Vous avez déjà acheté Pro ? Il est à vous pour toujours."
+  },
+  "hevini": {
+    "eyebrow": "Prix membre Hevini",
+    "opens": "Commence à l'ouverture de hevini.com",
+    "title": "${{amount}} de réduction sur chaque commande Hevini de ${{min}}+.",
+    "intro": "10IS est créé par Hevini Sporting, qui vend des vêtements et des raquettes de tennis sur hevini.com. Les membres Pro et Club reçoivent leur propre code tant qu'ils le restent. {{orders}} commandes par an et Pro annuel s'est remboursé.",
+    "number": {
+      "1": "Une",
+      "2": "Deux",
+      "3": "Trois",
+      "4": "Quatre",
+      "5": "Cinq"
+    },
+    "everyTitle": "Chaque commande, pas seulement la première",
+    "everyBody": "Votre code fonctionne sur toute commande de ${{min}} ou plus, jusqu'à {{uses}} par an. Un code par membre, rien que pour vous.",
+    "whenTitle": "Quand ça commence",
+    "whileTitle": "Tant que vous êtes membre",
+    "whileBody": "Si votre formule prend fin, le code cesse de fonctionner. Revenez et vous en recevez un nouveau. Les comptes gratuits reçoivent {{welcome}}, une seule fois.",
+    "promise": "L'avantage n'influence jamais vos recommandations : Hevini n'obtient pas de meilleure place dans votre cordage recommandé ni dans la liste où acheter, et s'il y apparaît, il est indiqué comme notre propre boutique.",
+    "rankLink": "Comment nous classons"
+  },
+  "upgrade": {
+    "also": "Pro vous donne aussi {{perk}}.",
+    "seePlans": "Voir les formules"
+  },
+  "biz": {
+    "audiences": {
+      "stringers": {
+        "who": "Cordeurs",
+        "pitch": "Chaque réservation affiche l'historique de cordage de la raquette, si le joueur est d'accord.",
+        "g1": "Réservation en ligne avec statut en direct pour les joueurs",
+        "g2": "L'historique de cordage de la raquette de chaque client, avec son accord",
+        "g3": "Rappels de réservation quand le cordage est à changer",
+        "g4": "Montages rémunérés issus des programmes d'échantillons de marque"
+      },
+      "companies": {
+        "who": "Marques de cordages",
+        "pitch": "Présentez votre cordage aux joueurs à qui il convient, avec la mention Sponsorisé, après le choix de l'IA.",
+        "g1": "Une page de marque vérifiée et un catalogue",
+        "g2": "Des emplacements sponsorisés qui n'apparaissent que s'ils conviennent",
+        "g3": "Statistiques de demande, de fidélité et de changement de marque",
+        "g4": "Programmes d'échantillons via des cordeurs partenaires"
+      },
+      "retailers": {
+        "who": "Détaillants",
+        "pitch": "Affichez vos prix dans la liste où acheter sous chaque réglage.",
+        "g1": "Affichage gratuit de vos prix et de votre stock",
+        "g2": "Offres triées par prix, jamais par accord",
+        "g3": "Commission d'affiliation sur les ventes que vous réalisez",
+        "g4": "Rapports sur les clics et les ventes qui en découlent"
+      },
+      "brands": {
+        "who": "Marques de raquettes",
+        "pitch": "Sachez ce qu'on met dans vos cadres après la vente.",
+        "g1": "Une page de marque vérifiée",
+        "g2": "Quels cordages et quelles tensions les joueurs associent à vos cadres",
+        "g3": "Statistiques agrégées par niveau et style de jeu",
+        "g4": "Programmes d'échantillons partenaires"
+      }
+    },
+    "shopCtaConsole": "Ouvrir la console de votre atelier",
+    "shopCta": "Ouvrir votre atelier",
+    "brandCtaPortal": "Ouvrir votre portail de marque",
+    "brandCta": "Configurer votre marque",
+    "heroEyebrow": "10IS pour les professionnels",
+    "heroTitle": "Là où les joueurs choisissent leur cordage et réservent un <em>cordeur.</em>",
+    "heroBody": "Les joueurs obtiennent un réglage de cordage sur 10IS et réservent un cordeur pour le monter. Rejoignez-nous comme cordeur, marque de cordages, détaillant ou marque de raquettes.",
+    "whoEyebrow": "À qui ça s'adresse",
+    "whoTitle": "Quatre façons de nous rejoindre.",
+    "promiseEyebrow": "La promesse d'intégrité",
+    "promiseTitle": "Le choix de l'IA n'est jamais à vendre.",
+    "promiseBody": "Aucune entreprise ne peut acheter le choix de l'IA, Hevini comprise. Voici ce que vous pouvez payer, et les règles qui le tiennent à part.",
+    "promises": {
+      "p1": {
+        "title": "Les recommandations ne s'achètent pas",
+        "body": "Aucune formule, aucun budget, aucun partenariat n'influence ce que recommande l'IA."
+      },
+      "p2": {
+        "title": "Sponsorisé veut dire signalé",
+        "body": "Une mention claire « Sponsorisé » et qui a payé, affichée seulement quand cela convient au joueur."
+      },
+      "p3": {
+        "title": "Ne remplace ni ne réordonne jamais",
+        "body": "Un emplacement au maximum, toujours après le choix et ses alternatives."
+      },
+      "p4": {
+        "title": "Les joueurs payants n'en voient aucun",
+        "body": "Les membres Pro et Club ne voient jamais d'emplacement sponsorisé."
+      },
+      "p5": {
+        "title": "Statistiques agrégées",
+        "body": "Les joueurs sont pseudonymisés (un hachage à clé), seules des données agrégées quittent 10IS, et jamais pour un groupe de moins de {{k}} joueurs."
+      },
+      "p6": {
+        "title": "Uniquement de vraies notes",
+        "body": "Seules les réservations 10IS vérifiées peuvent noter un atelier ou un cordage. Nous n'achetons ni n'enterrons jamais d'avis."
+      }
+    },
+    "readRank": "Lire comment nous classons",
+    "pricingEyebrow": "Tarifs",
+    "pricingTitle": "Commencez gratuitement. Payez pour plus de réservations ou des données plus fines.",
+    "forStringers": "Pour les cordeurs",
+    "talkToUs": "Parlez-nous",
+    "forBrands": "Pour les marques de cordages et de raquettes",
+    "extraSponsoredTitle": "Emplacements sponsorisés",
+    "extraSponsoredBody": "Paiement au clic à partir de {{cpc}}, avec un plafond mensuel que vous fixez. Les affichages sont gratuits.",
+    "extraRetailersTitle": "Détaillants",
+    "extraRetailersBody": "Affichage gratuit. Vous ne payez une commission d'affiliation que sur les ventes que 10IS vous envoie.",
+    "extraSamplesTitle": "Programmes d'échantillons",
+    "extraSamplesBody": "La marque paie le montage ; le cordeur garde {{share}} %.",
+    "faq": "Questions",
+    "finalTitle": "Ouvrez un atelier gratuit ou configurez votre page de marque.",
+    "retailerOther": "Détaillant ou autre chose ?"
+  },
+  "rank": {
+    "eyebrow": "Comment nous classons",
+    "title": "Ce qui est payé, ce qui ne l'est pas, et <em>comment le savoir.</em>",
+    "intro": "10IS gagne de l'argent auprès des entreprises comme des joueurs. Cette page explique, simplement, où cet argent va et où il ne va pas.",
+    "h1": "Votre recommandation",
+    "p1": "Quand vous demandez un réglage de cordage, notre technicien IA travaille à partir de votre raquette, de votre jeu, de votre bras et de votre cordage actuel. Il ne voit pas quelles marques nous paient, quels détaillants versent une commission, ni quels ateliers ont une formule payante.",
+    "p2": "<strong>Personne ne peut payer pour la modifier.</strong> Votre recommandation — le réglage principal et les alternatives « À essayer aussi » — est générée et enregistrée avant que quoi que ce soit de commercial ne soit consulté. L'emplacement sponsorisé est une requête distincte qui lit une copie figée de votre résultat et n'a aucun moyen d'y écrire.",
+    "h2": "L'emplacement sponsorisé",
+    "p3": "Certaines marques de cordages paient pour présenter un cordage à des joueurs à qui il convient vraiment. Un emplacement n'apparaît que si tout ceci est vrai :",
+    "s1": "Le cordage passe les mêmes contrôles de sécurité que votre réglage — par exemple, pas de polyester rigide pour un joueur qui a mal au bras.",
+    "s2": "C'est un type de cordage que le technicien vous a lui-même recommandé, et ce n'est pas votre propre choix qu'on vous revend.",
+    "s3": "Il obtient au moins 70 sur 100 pour l'adéquation avec votre jeu et votre recommandation.",
+    "s4": "La campagne a encore du budget ce mois-ci. Les marques peuvent seulement restreindre qui le voit, jamais élargir le contrôle d'adéquation.",
+    "s5": "Nous avons vérifié que la marque est bien celle qu'elle prétend être, pour que personne ne fasse de publicité sous un nom ressemblant.",
+    "p4": "Quand un cordage remplit les conditions, vous en voyez <strong>un au maximum par réglage</strong>, affiché <strong>après</strong> votre recommandation et ses alternatives, jamais au-dessus ni à l'intérieur. Il porte la mention <strong>« Sponsorisé »</strong> avec le nom de l'entreprise qui a payé, et « Pourquoi je vois ça ? » montre les raisons pour lesquelles il remplit les conditions. Les marques paient au clic, pas à l'affichage.",
+    "p5": "<strong>Les membres Pro et Club ne voient jamais d'emplacements sponsorisés.</strong>",
+    "h3": "Liens où acheter",
+    "p6": "Quand nous montrons où acheter un cordage, certains liens sont des liens d'affiliation : si vous achetez, le détaillant peut verser une commission à 10IS. Cela ne vous coûte rien de plus. Les offres sont triées par stock puis par prix, du moins cher au plus cher — jamais par commission — et chaque lien sortant porte <code>rel=\"sponsored\"</code> pour que les moteurs de recherche le sachent aussi. L'information apparaît à côté des liens à chaque fois. Seuls les détaillants que nous avons vérifiés peuvent publier des offres, et chaque lien doit mener vers leur propre site.",
+    "h4": "Programmes d'échantillons",
+    "p7": "Une marque peut financer des recordages gratuits avec son cordage dans des ateliers partenaires. Ils sont toujours indiqués comme échantillons financés par la marque sur la page de l'atelier et dans la réservation. La marque paie le montage ; le cordeur garde {{stringer}} % et 10IS garde {{fee}} %. Les montages et les notes issus d'échantillons gratuits sont repérés et tenus à l'écart des notes organiques et du parcours d'un cordage ; les marques les voient séparément dans leurs résultats d'échantillons, si bien qu'un jeu offert ne peut pas gonfler discrètement une note.",
+    "h5": "Les ateliers de l'annuaire",
+    "p8": "L'annuaire des ateliers 10IS n'est pas classé selon le paiement. Shop Pro est une boîte à outils — réservations illimitées, historique, statistiques — pas un coup de pouce au classement. Le badge « Atelier vérifié » signale les ateliers sur Shop Pro ; c'est un badge, pas un coup de pouce, et il ne change jamais l'ordre.",
+    "h6": "Hevini, l'entreprise qui fait 10IS",
+    "p9": "10IS est créé par Hevini Sporting, qui vend aussi des vêtements et des raquettes de tennis sur hevini.com. Les membres Pro et Club bénéficient d'une réduction membre Hevini, et les nouveaux membres d'un code de bienvenue à usage unique. Ce sont des avantages liés à l'adhésion à 10IS. Ils n'atteignent jamais vos recommandations :",
+    "v1": "Votre cordage recommandé ne favorise jamais Hevini. Le technicien ne sait pas qui vend quoi.",
+    "v2": "Si Hevini propose un cordage dans « Où acheter », il est signalé <strong>« Notre propre boutique »</strong> et trié par stock et par prix comme tout autre détaillant. Aucun coup de pouce, aucune dissimulation.",
+    "v3": "Hevini ne peut pas acheter l'emplacement sponsorisé, et être membre ne change jamais ce qu'on vous recommande.",
+    "v4": "Dans le catalogue de raquettes, les cadres Hevini portent la mention <strong>« Notre propre marque »</strong>. Le catalogue sert à parcourir ; le conseil de cordage du technicien est le même, quel que soit le cadre que vous jouez.",
+    "h7": "Avis et notes",
+    "p10": "Seuls les joueurs ayant une réservation 10IS vérifiée peuvent noter un atelier, et seulement une fois la raquette prête. Les notes de cordages proviennent de ces mêmes réservations vérifiées et ne s'affichent qu'à partir du moment où au moins {{k}} joueurs différents ont noté. Nous n'achetons jamais d'avis, n'offrons jamais rien en échange d'une note, et ne supprimons ni ne modifions jamais les avis négatifs.",
+    "h8": "Vos données",
+    "p11": "Les marques et les ateliers sur des formules payantes peuvent voir des statistiques — à quelle fréquence un cordage est recommandé, qui recorde avec lui, comment il est noté. Elles reposent sur des données pseudonymisées : chaque joueur est un hachage à clé plutôt qu'un nom ou un compte, ce qui reste une donnée personnelle au sens du RGPD ; elles ne quittent donc jamais 10IS. Les marques ne voient que des données agrégées, et tout chiffre, y compris une seule semaine sur un graphique, est masqué s'il ne provient pas d'au moins {{k}} joueurs différents. Nous ne vendons pas de données personnelles. Un cordeur ne voit l'historique de cordage de votre raquette que si vous l'y autorisez, réservation par réservation. Consultez notre <link>politique de confidentialité</link> pour le tableau complet.",
+    "h9": "Les règles que nous suivons",
+    "p12": "Nous concevons ces mentions pour respecter les Endorsement Guides de la FTC américaine et ses recommandations sur la publicité native — les emplacements payants doivent être clairs et visibles, et les liens commerciaux significatifs divulgués — ainsi que les règles de l'UE et du Royaume-Uni qui obligent les plateformes à indiquer le classement payant et les principaux paramètres qui déterminent le classement (dont la directive Omnibus de l'UE et les règles britanniques de protection des consommateurs). Si vous pensez que nous avons manqué à ces règles, dites-le-nous.",
+    "questions": "Des questions ou des inquiétudes ?",
+    "questionsBody": "Les joueurs, les marques et les ateliers peuvent joindre directement l'équipe partenariats."
+  }
+}

@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 import { FreshnessRing, statusText, statusTone } from "@/components/FreshnessRing";
 import { Badge } from "@/components/ui/surface";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 /** One racket in the bag: freshness ring, current setup, status. */
 export function RacketCard({ racket, className }: { racket: BagRacket; className?: string }) {
+  const { t } = useTranslation("bag");
   const job = racket.latestJob;
   const setup = job ? setupLabel(job.mains, job.crosses) : null;
   const tension = job ? tensionLabel(job.tensionMains, job.tensionCrosses) : null;
@@ -29,7 +31,7 @@ export function RacketCard({ racket, className }: { racket: BagRacket; className
           {racket.reminderEnabled ? (
             <Badge tone={statusTone(racket.reminder.status)}>{statusText(racket.reminder)}</Badge>
           ) : (
-            <Badge>Reminders off</Badge>
+            <Badge>{t("card.remindersOff")}</Badge>
           )}
           {setup && (
             <span className="truncate text-xs text-muted">
@@ -38,7 +40,7 @@ export function RacketCard({ racket, className }: { racket: BagRacket; className
             </span>
           )}
         </div>
-        {job && <p className="mt-1 text-2xs text-faint">Strung {relativeDays(job.strungAt)} · {racket.jobCount} in history</p>}
+        {job && <p className="mt-1 text-2xs text-faint">{t("card.strung", { when: relativeDays(job.strungAt), n: racket.jobCount })}</p>}
       </div>
       <ChevronRight className="size-5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>

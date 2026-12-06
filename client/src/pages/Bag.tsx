@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Link, Redirect } from "wouter";
+import { Trans, useTranslation } from "react-i18next";
 import { Briefcase, Plus } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ import { useMe } from "@/hooks/use-me";
 const order = { overdue: 0, "due-soon": 1, fresh: 2, never: 3 } as const;
 
 export default function Bag() {
+  const { t } = useTranslation("bag");
+  const { t: tc } = useTranslation("common");
   const { signedIn, loading } = useMe();
   const bag = useBag(signedIn);
   const [adding, setAdding] = React.useState(() => new URLSearchParams(window.location.search).get("add") === "1");
@@ -31,13 +34,13 @@ export default function Bag() {
   return (
     <Page>
       <PageHeader
-        eyebrow="My bag"
-        title="Your rackets"
-        description="Every frame you play with, how fresh its strings are, and when it's due next."
+        eyebrow={t("bag.eyebrow")}
+        title={t("bag.title")}
+        description={t("bag.description")}
         action={
           rackets.length > 0 && !full ? (
             <Button onClick={() => setAdding(true)}>
-              <Plus /> Add racket
+              <Plus /> {t("bag.add")}
             </Button>
           ) : undefined
         }
@@ -50,22 +53,22 @@ export default function Bag() {
           ))}
         </div>
       ) : bag.isError ? (
-        <EmptyState title="Couldn't load your bag" body={(bag.error as Error).message} action={<Button onClick={() => bag.refetch()}>Try again</Button>} />
+        <EmptyState title={t("bag.loadError")} body={(bag.error as Error).message} action={<Button onClick={() => bag.refetch()}>{tc("actions.tryAgain")}</Button>} />
       ) : rackets.length === 0 ? (
         <EmptyState
           icon={<Briefcase />}
-          title="Your bag is empty"
-          body="Add the rackets you play with. Log each restring and we'll remind you when the strings are past their best."
+          title={t("bag.emptyTitle")}
+          body={t("bag.emptyBody")}
           action={
             <Button size="lg" onClick={() => setAdding(true)}>
-              <Plus /> Add your first racket
+              <Plus /> {t("bag.addFirst")}
             </Button>
           }
         />
       ) : (
         <>
         {due.length > 0 && (
-          <section aria-label="Due for a restring" className="mb-4 space-y-2">
+          <section aria-label={t("bag.dueLabel")} className="mb-4 space-y-2">
             {due.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-bg sm:px-5">
                 <div className="min-w-0">
@@ -90,17 +93,14 @@ export default function Bag() {
       {full && (
         <UpgradeCard
           className="mt-6"
-          title={`Free plan holds ${limit} rackets`}
-          body="Upgrade for unlimited rackets and the full restring history of every one."
+          title={t("bag.fullTitle", { limit })}
+          body={t("bag.fullBody")}
         />
       )}
 
       {limit !== null && rackets.length > 0 && !full && (
         <p className="mt-4 text-center text-xs text-muted">
-          {rackets.length} of {limit} rackets on the free plan ·{" "}
-          <Link href="/pricing" className="underline underline-offset-2">
-            go unlimited
-          </Link>
+          <Trans t={t} i18nKey="bag.count" values={{ n: rackets.length, limit }} components={{ link: <Link href="/pricing" className="underline underline-offset-2" /> }} />
         </p>
       )}
 

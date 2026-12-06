@@ -8,6 +8,7 @@ import { Mark } from "@/components/Logo";
 import { api } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
+import { useTranslation } from "react-i18next";
 
 /** Only allow same-site relative redirects. */
 export function safeNext(search: string, fallback = "/") {
@@ -17,6 +18,7 @@ export function safeNext(search: string, fallback = "/") {
 
 export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   const [show, setShow] = React.useState(false);
+  const { t } = useTranslation("auth");
   return (
     <div className="relative">
       <Input {...props} type={show ? "text" : "password"} className="pr-12" />
@@ -24,7 +26,7 @@ export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>
         type="button"
         onClick={() => setShow((s) => !s)}
         className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
-        aria-label={show ? "Hide password" : "Show password"}
+        aria-label={show ? t("field.hidePassword") : t("field.showPassword")}
       >
         {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -55,6 +57,7 @@ export default function Login() {
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
+  const { t } = useTranslation("auth");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -65,7 +68,7 @@ export default function Login() {
       await refreshMe(me);
       navigate(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't log you in.");
+      setError(err instanceof Error ? err.message : t("login.failed"));
     } finally {
       setLoading(false);
     }
@@ -73,27 +76,27 @@ export default function Login() {
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Your rackets, strings and stringers are waiting."
+      title={t("login.title")}
+      subtitle={t("login.subtitle")}
       footer={
         <>
-          New to 10IS?{" "}
+          {t("login.new")}{" "}
           <Link href={`/signup${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline-offset-4 hover:underline">
-            Create a free account
+            {t("login.create")}
           </Link>
         </>
       }
     >
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="Email">
-          <Input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoFocus />
+        <Field label={t("field.email")}>
+          <Input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("field.emailPlaceholder")} required autoFocus />
         </Field>
-        <Field label="Password">
+        <Field label={t("field.password")}>
           <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Field>
         <p className="-mt-1 text-right text-sm">
           <Link href="/forgot-password" className="font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
-            Forgot password?
+            {t("login.forgot")}
           </Link>
         </p>
         {error && (
@@ -102,7 +105,7 @@ export default function Login() {
           </p>
         )}
         <Button type="submit" size="lg" className="w-full" loading={loading}>
-          Log in
+          {t("login.submit")}
         </Button>
       </form>
     </AuthShell>
