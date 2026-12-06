@@ -179,7 +179,7 @@ export default function Pricing() {
         <Card className="mt-6 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold">{LIFETIME.name} · {LIFETIME.price} once</p>
-            <p className="mt-1 text-sm text-muted">Founder pricing: everything in Pro, Hevini member price included, for good. Available while we're early.</p>
+            <p className="mt-1 text-sm text-muted">Founder pricing: everything in Pro, Hevini member price included, for good. Available until February 1, 2027.</p>
           </div>
           <Button variant="outline" loading={loading === "lifetime"} onClick={() => checkout("lifetime")}>
             Get lifetime
