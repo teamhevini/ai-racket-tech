@@ -73,5 +73,26 @@
     "close": "Schließen"
   },
   "loading": "Lädt",
-  "optional": "Optional"
+  "optional": "Optional",
+  "place": {
+    "title": "Land und Sprache",
+    "body": "Dein Land bestimmt Preise, Entfernungen und Postleitzahlen. Wenn du es änderst, wird dein Wohnort gelöscht, weil er zu einem Land gehört.",
+    "saved": "Land: {{country}}",
+    "home": "Dein Wohnort",
+    "homeBody": "Damit findest du Bespanner in der Nähe und 10IS sieht, wo Spieler sind. Nur der Ort: Wir speichern nie deinen genauen Standort.",
+    "homeSaved": "Wohnort gespeichert",
+    "homeCleared": "Wohnort gelöscht",
+    "fromSearch": "aus deiner letzten Bespanner-Suche",
+    "notSet": "Noch nicht festgelegt.",
+    "emptyUS": "Gib eine ZIP oder eine Stadt ein.",
+    "empty": "Gib eine Postleitzahl oder einen Ort ein.",
+    "change": "Wohnort ändern",
+    "set": "Wohnort festlegen",
+    "hintUS": "Eine US-ZIP oder „Stadt, ST“, z. B. 97214 oder Portland, OR.",
+    "hint": "Ein Ort in diesem Land ({{country}}) oder eine Postleitzahl mit Ort, z. B. {{example}}.",
+    "placeholderUS": "ZIP oder Stadt",
+    "placeholder": "Ort oder Postleitzahl",
+    "save": "Speichern",
+    "clear": "Löschen"
+  }
 }

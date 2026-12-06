@@ -10,6 +10,11 @@ export interface ShopRecord {
   bio: string | null;
   address: string | null;
   city: string | null;
+  zip?: string | null;
+  state?: string | null;
+  /** ISO codes. Shops from before 10IS went worldwide come back as "US" and "USD". */
+  country?: string | null;
+  currency?: string | null;
   phone: string | null;
   email: string | null;
   website: string | null;

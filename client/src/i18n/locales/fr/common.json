@@ -73,5 +73,26 @@
     "close": "Fermer"
   },
   "loading": "Chargement",
-  "optional": "Facultatif"
+  "optional": "Facultatif",
+  "place": {
+    "title": "Pays et langue",
+    "body": "Votre pays détermine les prix, les distances et les codes postaux. Le changer efface votre secteur, qui appartient à un seul pays.",
+    "saved": "Pays : {{country}}",
+    "home": "Votre secteur",
+    "homeBody": "Sert à trouver des cordeurs près de chez vous et à montrer à 10IS où sont les joueurs. Seulement la ville : nous n'enregistrons jamais votre position exacte.",
+    "homeSaved": "Secteur enregistré",
+    "homeCleared": "Secteur effacé",
+    "fromSearch": "d'après votre dernière recherche de cordeurs",
+    "notSet": "Pas encore défini.",
+    "emptyUS": "Saisissez un code ZIP ou une ville.",
+    "empty": "Saisissez un code postal ou une ville.",
+    "change": "Modifier votre secteur",
+    "set": "Définir votre secteur",
+    "hintUS": "Un code ZIP américain ou « Ville, ST », ex. 97214 ou Portland, OR.",
+    "hint": "Une ville de ce pays ({{country}}), ou un code postal avec la ville, ex. {{example}}.",
+    "placeholderUS": "ZIP ou ville",
+    "placeholder": "Ville ou code postal",
+    "save": "Enregistrer",
+    "clear": "Effacer"
+  }
 }

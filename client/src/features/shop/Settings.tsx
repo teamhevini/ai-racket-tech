@@ -10,6 +10,9 @@ import { api, ApiError } from "@/lib/api";
 import { useRefreshMe } from "@/hooks/use-me";
 import type { ShopRecord } from "./types";
 import { errMsg, invalidateShop } from "./util";
+import { SHOP_CURRENCIES, countryOf, currencyFor, isUS, postalFor } from "@shared/countries";
+import { CountrySelect } from "@/components/intl/CountrySelect";
+import { Select } from "@/components/ui/field";
 
 const dollars = (c: number) => (c / 100).toFixed(2);
 const toCents = (s: string) => {
@@ -25,6 +28,8 @@ type Form = {
   address: string;
   city: string;
   zip: string;
+  country: string;
+  currency: string;
   phone: string;
   email: string;
   website: string;
@@ -43,8 +48,10 @@ const fromShop = (s: ShopRecord): Form => ({
   bio: s.bio ?? "",
   address: s.address ?? "",
   city: s.city ?? "",
-  // State is derived on the server from the ZIP.
-  zip: (s as ShopRecord & { zip?: string | null }).zip ?? "",
+  // State (US) and the map position are worked out on the server from the postcode and town.
+  zip: s.zip ?? "",
+  country: countryOf(s.country),
+  currency: s.currency ?? currencyFor(s.country),
   phone: s.phone ?? "",
   email: s.email ?? "",
   website: s.website ?? "",
@@ -63,6 +70,8 @@ export function Settings({ shop }: { shop: ShopRecord }) {
   const [error, setError] = React.useState<ApiError | Error | null>(null);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const publicUrl = `${window.location.origin}/shops/${shop.slug}`;
+  const us = isUS(f.country);
+  const postal = postalFor(f.country);
 
   const save = useMutation({
     mutationFn: () =>
@@ -74,6 +83,8 @@ export function Settings({ shop }: { shop: ShopRecord }) {
         address: f.address,
         city: f.city,
         zip: f.zip.trim(),
+        country: f.country,
+        currency: f.currency,
         phone: f.phone,
         email: f.email,
         website: f.website,
@@ -148,17 +159,29 @@ export function Settings({ shop }: { shop: ShopRecord }) {
           <Field label="Address" optional>
             <Input value={f.address} onChange={set("address")} autoComplete="street-address" />
           </Field>
+          <Field label="Country" error={fieldError("country")}>
+            <CountrySelect
+              value={f.country}
+              onChange={(c) =>
+                setF((p) => ({ ...p, country: c, zip: c === p.country ? p.zip : "", currency: p.currency === currencyFor(p.country) ? currencyFor(c) : p.currency }))
+              }
+            />
+          </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="City" optional>
-              <Input value={f.city} onChange={set("city")} autoComplete="address-level2" />
+            <Field label={us ? "City" : "Town"} optional={us} error={fieldError("city")}>
+              <Input value={f.city} onChange={set("city")} autoComplete="address-level2" required={!us} />
             </Field>
             <Field
-              label="ZIP code"
+              label={us ? "ZIP code" : "Postcode"}
               optional
               error={fieldError("zip")}
-              hint={(shop as ShopRecord & { state?: string | null }).state ? `State: ${(shop as ShopRecord & { state?: string | null }).state}` : "Helps players nearby find you."}
+              hint={us ? (shop.state ? `State: ${shop.state}` : "Helps players nearby find you.") : postal.example ? `e.g. ${postal.example}` : "Helps players nearby find you."}
             >
-              <Input value={f.zip} onChange={set("zip")} inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="\d{5}" />
+              {us ? (
+                <Input value={f.zip} onChange={set("zip")} inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="\d{5}" />
+              ) : (
+                <Input value={f.zip} onChange={set("zip")} autoComplete="postal-code" maxLength={12} autoCapitalize="characters" />
+              )}
             </Field>
             <Field label="Opening hours" optional>
               <Input value={f.openingHours} onChange={set("openingHours")} placeholder="Tue–Sat 9–6" />
@@ -179,15 +202,24 @@ export function Settings({ shop }: { shop: ShopRecord }) {
           <h2 className="display text-3xl">Prices & turnaround</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Labour" hint="Per racket, before string.">
-              <UnitInput unit="USD" value={f.labour} onChange={set("labour")} />
+              <UnitInput unit={f.currency} value={f.labour} onChange={set("labour")} />
             </Field>
             <Field label="Rush fee" hint="Added for rush jobs.">
-              <UnitInput unit="USD" value={f.rush} onChange={set("rush")} />
+              <UnitInput unit={f.currency} value={f.rush} onChange={set("rush")} />
             </Field>
             <Field label="Turnaround" hint="Standard, in hours.">
               <UnitInput unit="hrs" inputMode="numeric" value={f.turnaround} onChange={set("turnaround")} />
             </Field>
           </div>
+          <Field label="Currency" hint="What you charge in. Changing it doesn't convert your prices: check them above.">
+            <Select value={f.currency} onChange={(e) => setF((p) => ({ ...p, currency: e.target.value }))} className="max-w-[12rem]">
+              {[...new Set([f.currency, ...SHOP_CURRENCIES])].map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+          </Field>
         </Card>
 
         <Card className="space-y-3 p-5 sm:p-6">

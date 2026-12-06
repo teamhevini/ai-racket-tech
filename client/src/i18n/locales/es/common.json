@@ -73,5 +73,26 @@
     "close": "Cerrar"
   },
   "loading": "Cargando",
-  "optional": "Opcional"
+  "optional": "Opcional",
+  "place": {
+    "title": "País e idioma",
+    "body": "Tu país define precios, distancias y códigos postales. Si lo cambias se borra tu zona, porque pertenece a un solo país.",
+    "saved": "País: {{country}}",
+    "home": "Tu zona",
+    "homeBody": "Sirve para encontrar encordadores cerca de ti y para que 10IS sepa dónde hay jugadores. Solo la localidad: nunca guardamos tu ubicación exacta.",
+    "homeSaved": "Zona guardada",
+    "homeCleared": "Zona borrada",
+    "fromSearch": "de tu última búsqueda de encordadores",
+    "notSet": "Aún sin definir.",
+    "emptyUS": "Escribe un código ZIP o una ciudad.",
+    "empty": "Escribe un código postal o una localidad.",
+    "change": "Cambiar tu zona",
+    "set": "Definir tu zona",
+    "hintUS": "Un código ZIP de EE. UU. o “Ciudad, ST”, p. ej. 97214 o Portland, OR.",
+    "hint": "Una localidad de {{country}}, o un código postal con la localidad, p. ej. {{example}}.",
+    "placeholderUS": "ZIP o ciudad",
+    "placeholder": "Localidad o código postal",
+    "save": "Guardar",
+    "clear": "Borrar"
+  }
 }
