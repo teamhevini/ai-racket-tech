@@ -133,7 +133,11 @@
     "hiddenBody": "Les membres Pro et Club voient l'historique complet de chaque raquette.",
     "aiEyebrow": "Réglages IA",
     "aiTitle": "Recommandé pour cette raquette",
-    "conf": { "high": "élevée", "medium": "moyenne", "low": "faible" },
+    "conf": {
+      "high": "élevée",
+      "medium": "moyenne",
+      "low": "faible"
+    },
     "removeTitle": "Retirer {{name}} ?",
     "removeBody_one": "Cela supprime la raquette et son recordage dans l'historique. Cette action est irréversible.",
     "removeBody_many": "Cela supprime la raquette et les {{count}} recordages de son historique. Cette action est irréversible.",
@@ -149,7 +153,11 @@
     "deleteEntry": "Supprimer le recordage du {{date}}",
     "ga": "jauge {{gauge}}",
     "ai": "Réglage IA",
-    "feel": { "too_firm": "Trop dur", "just_right": "Parfait", "too_soft": "Trop souple" },
+    "feel": {
+      "too_firm": "Trop dur",
+      "just_right": "Parfait",
+      "too_soft": "Trop souple"
+    },
     "thanks": "Merci, c'est noté",
     "thanksGood": "Votre prochain réglage gardera ce qui marche.",
     "thanksAdjust": "Votre prochain réglage pour cette raquette en tiendra compte.",
@@ -160,5 +168,14 @@
     "justRight": "Parfait",
     "tooSoft": "Trop souple",
     "notYet": "Je n'ai pas encore joué avec"
+  },
+  "status": {
+    "never": "Aucun recordage enregistré",
+    "overdue_one": "{{count}} jour de retard",
+    "overdue_other": "{{count}} jours de retard",
+    "today": "À faire aujourd'hui",
+    "tomorrow": "À faire demain",
+    "in_one": "Dans {{count}} jour",
+    "in_other": "Dans {{count}} jours"
   }
 }

@@ -129,7 +129,11 @@
     "hiddenBody": "Los miembros Pro y Club ven el historial completo de cada raqueta.",
     "aiEyebrow": "Ajustes con IA",
     "aiTitle": "Recomendado para esta raqueta",
-    "conf": { "high": "alta", "medium": "media", "low": "baja" },
+    "conf": {
+      "high": "alta",
+      "medium": "media",
+      "low": "baja"
+    },
     "removeTitle": "¿Quitar {{name}}?",
     "removeBody_one": "Se borrarán la raqueta y su único encordado del historial. No se puede deshacer.",
     "removeBody_other": "Se borrarán la raqueta y los {{count}} encordados de su historial. No se puede deshacer.",
@@ -144,7 +148,11 @@
     "deleteEntry": "Borrar encordado del {{date}}",
     "ga": "calibre {{gauge}}",
     "ai": "Ajuste con IA",
-    "feel": { "too_firm": "Se sintió muy duro", "just_right": "Se sintió perfecto", "too_soft": "Se sintió muy blando" },
+    "feel": {
+      "too_firm": "Se sintió muy duro",
+      "just_right": "Se sintió perfecto",
+      "too_soft": "Se sintió muy blando"
+    },
     "thanks": "Gracias, anotado",
     "thanksGood": "Tu próximo ajuste mantendrá lo que funciona.",
     "thanksAdjust": "Tu próximo ajuste para esta raqueta lo tendrá en cuenta.",
@@ -155,5 +163,14 @@
     "justRight": "Perfecto",
     "tooSoft": "Muy blando",
     "notYet": "Aún no he jugado con ellas"
+  },
+  "status": {
+    "never": "Sin encordados registrados",
+    "overdue_one": "{{count}} día de retraso",
+    "overdue_other": "{{count}} días de retraso",
+    "today": "Toca hoy",
+    "tomorrow": "Toca mañana",
+    "in_one": "Toca en {{count}} día",
+    "in_other": "Toca en {{count}} días"
   }
 }

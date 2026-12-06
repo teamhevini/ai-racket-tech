@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { motion } from "framer-motion";
 import type { ReminderJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -74,11 +75,11 @@ export function statusTone(status: ReminderJson["status"]) {
 }
 
 export function statusText(r: ReminderJson) {
-  if (r.status === "never") return "No restring logged";
+  const t = (k: string, count?: number) => i18n.t(`status.${k}`, { ns: "bag", count });
+  if (r.status === "never") return t("never");
   if (r.daysLeft === null) return "";
-  if (r.daysLeft < -1) return `${Math.abs(r.daysLeft)} days overdue`;
-  if (r.daysLeft === -1) return "1 day overdue";
-  if (r.daysLeft === 0) return "Due today";
-  if (r.daysLeft === 1) return "Due tomorrow";
-  return `Due in ${r.daysLeft} days`;
+  if (r.daysLeft < 0) return t("overdue", Math.abs(r.daysLeft));
+  if (r.daysLeft === 0) return t("today");
+  if (r.daysLeft === 1) return t("tomorrow");
+  return t("in", r.daysLeft);
 }

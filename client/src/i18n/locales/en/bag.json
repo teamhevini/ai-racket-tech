@@ -129,7 +129,11 @@
     "hiddenBody": "Pro and Club members see the complete history of every racket.",
     "aiEyebrow": "AI setups",
     "aiTitle": "Recommended for this racket",
-    "conf": { "high": "high", "medium": "medium", "low": "low" },
+    "conf": {
+      "high": "high",
+      "medium": "medium",
+      "low": "low"
+    },
     "removeTitle": "Remove {{name}}?",
     "removeBody_one": "This deletes the racket and all {{count}} restring in its history. This can't be undone.",
     "removeBody_other": "This deletes the racket and all {{count}} restrings in its history. This can't be undone.",
@@ -144,7 +148,11 @@
     "deleteEntry": "Delete {{date}} restring",
     "ga": "{{gauge}} ga",
     "ai": "AI setup",
-    "feel": { "too_firm": "Felt too firm", "just_right": "Felt just right", "too_soft": "Felt too soft" },
+    "feel": {
+      "too_firm": "Felt too firm",
+      "just_right": "Felt just right",
+      "too_soft": "Felt too soft"
+    },
     "thanks": "Thanks, noted",
     "thanksGood": "Your next setup will keep what's working.",
     "thanksAdjust": "Your next setup for this racket will adjust for it.",
@@ -155,5 +163,14 @@
     "justRight": "Just right",
     "tooSoft": "Too soft",
     "notYet": "Haven't played on them yet"
+  },
+  "status": {
+    "never": "No restring logged",
+    "overdue_one": "{{count}} day overdue",
+    "overdue_other": "{{count}} days overdue",
+    "today": "Due today",
+    "tomorrow": "Due tomorrow",
+    "in_one": "Due in {{count}} day",
+    "in_other": "Due in {{count}} days"
   }
 }

@@ -152,6 +152,11 @@ export default function Terms() {
           These terms are governed by the laws of the State of Maryland, United States, without regard to conflict of law principles. Any
           disputes shall be resolved in the courts of Maryland.
         </p>
+        <p>
+          If you use 10IS as a consumer outside the United States, nothing in these terms takes away the protection the law of the country
+          you live in gives you and that can't be excluded by agreement, and you can bring a claim in the courts where you live. In the UK
+          and the EU you may also have the right to cancel a paid plan within 14 days of buying it.
+        </p>
 
         <h2>11. Changes to terms</h2>
         <p>

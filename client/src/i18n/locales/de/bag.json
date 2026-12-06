@@ -129,7 +129,11 @@
     "hiddenBody": "Pro- und Club-Mitglieder sehen den kompletten Verlauf jedes Schlägers.",
     "aiEyebrow": "KI-Setups",
     "aiTitle": "Empfohlen für diesen Schläger",
-    "conf": { "high": "hoch", "medium": "mittel", "low": "niedrig" },
+    "conf": {
+      "high": "hoch",
+      "medium": "mittel",
+      "low": "niedrig"
+    },
     "removeTitle": "{{name}} entfernen?",
     "removeBody_one": "Das löscht den Schläger und die {{count}} Neubespannung in seinem Verlauf. Das lässt sich nicht rückgängig machen.",
     "removeBody_other": "Das löscht den Schläger und alle {{count}} Neubespannungen in seinem Verlauf. Das lässt sich nicht rückgängig machen.",
@@ -144,7 +148,11 @@
     "deleteEntry": "Neubespannung vom {{date}} löschen",
     "ga": "Stärke {{gauge}}",
     "ai": "KI-Setup",
-    "feel": { "too_firm": "Zu hart", "just_right": "Genau richtig", "too_soft": "Zu weich" },
+    "feel": {
+      "too_firm": "Zu hart",
+      "just_right": "Genau richtig",
+      "too_soft": "Zu weich"
+    },
     "thanks": "Danke, notiert",
     "thanksGood": "Dein nächstes Setup behält, was funktioniert.",
     "thanksAdjust": "Dein nächstes Setup für diesen Schläger berücksichtigt das.",
@@ -155,5 +163,14 @@
     "justRight": "Genau richtig",
     "tooSoft": "Zu weich",
     "notYet": "Noch nicht damit gespielt"
+  },
+  "status": {
+    "never": "Noch keine Bespannung eingetragen",
+    "overdue_one": "{{count}} Tag überfällig",
+    "overdue_other": "{{count}} Tage überfällig",
+    "today": "Heute fällig",
+    "tomorrow": "Morgen fällig",
+    "in_one": "Fällig in {{count}} Tag",
+    "in_other": "Fällig in {{count}} Tagen"
   }
 }
