@@ -16,7 +16,7 @@
   "emptyAction": "Buscar encordadores cerca de {{city}}",
   "questions": "Preguntas",
   "nearby": "Ciudades cercanas",
-  "openShop": "¿Encordas raquetas en {{city}}? Abre tu taller",
+  "openShop": "¿Encuerdas raquetas en {{city}}? Abre tu taller",
   "setupTitle": "¿No sabes qué pedir?",
   "setupBody": "Consigue antes un ajuste gratis de cordaje y tensión para tu raqueta.",
   "faq": {
@@ -29,7 +29,7 @@
     "fastA_days_other": "El taller de 10IS más rápido cerca de {{city}} la entrega en {{count}} días. Ves el estado en directo en la app hasta que puedas recogerla.",
     "bookQ": "¿Cómo reservo un encordador en {{city}}?",
     "bookA": "Elige un taller, el día en que dejas la raqueta, tu cordaje y tu tensión. Los talleres de 10IS confirman en la app y te avisan cuando está lista.",
-    "payQ": "¿Puede un taller pagar para salir el primero?",
+    "payQ": "¿Puede un taller pagar para aparecer el primero?",
     "payA": "No. Los talleres aparecen por cercanía, el más cercano primero. El plan de un taller nunca cambia su posición."
   }
 }

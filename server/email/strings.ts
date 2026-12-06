@@ -543,7 +543,7 @@ const es: EmailStrings = {
   },
   stringerOwnBag: {
     eyebrow: "Una cosa más",
-    headline: "Encordas las de todos. ¿Quién encorda la tuya?",
+    headline: "Encuerdas las de todos. ¿Quién encuerda la tuya?",
     lead: (hi) => `${hi} en casa del herrero, cuchillo de palo: y en la raqueta del encordador, el poliéster de la primavera pasada.`,
     body: "Añade tus propias raquetas a tu bolsa de 10IS y activa los recordatorios. El mismo reloj que tienen tus clientes, así sabes exactamente lo que ven.",
     steps: [
@@ -552,7 +552,7 @@ const es: EmailStrings = {
       { title: "Activa los emails de recordatorio", body: "Uno por encordado." },
     ],
     button: "Abrir mi bolsa",
-    subject: "Encordas las de todos. ¿Quién encorda la tuya?",
+    subject: "Encuerdas las de todos. ¿Quién encuerda la tuya?",
     pre: "Pon tus propias raquetas en el mismo reloj de recordatorios que tus clientes.",
   },
   weekly: {
@@ -561,11 +561,11 @@ const es: EmailStrings = {
     tag: (date) => `Semanal · ${date}`,
     tipLabel: "Consejo de la semana:",
     tips: [
-      "El cordaje pierde tensión desde el momento en que se encorda, juegues o no. Una raqueta que pasó el mes en la bolsa no está fresca.",
+      "El cordaje pierde tensión desde el momento en que se encuerda, juegues o no. Una raqueta que pasó el mes en la bolsa no está fresca.",
       "¿Rompes cuerdas en menos de diez horas? Prueba un calibre más grueso (1,30 en vez de 1,25 mm) antes de cambiar de cordaje.",
       "El calor mata la tensión. No dejes la bolsa en el coche un día de calor.",
       "¿Te duele el brazo? Baja 1 o 2 kg, o prueba un multifilamento en las cruzadas. El poliéster rígido a mucha tensión suele ser el culpable.",
-      "La vieja regla del encordador: encorda tantas veces al año como días juegas a la semana. Tres veces por semana son tres encordados al año, como mínimo.",
+      "La vieja regla del encordador: encuerda tantas veces al año como días juegas a la semana. Tres veces por semana son tres encordados al año, como mínimo.",
       "Cuando las verticales ya no vuelven a su sitio después de un golpe, el poliéster está muerto. Toca cordaje nuevo.",
       "Encordado híbrido: poliéster en las verticales para efecto y control, y un multifilamento suave o tripa en las cruzadas para comodidad. Lo mejor de los dos.",
       "El cordaje nuevo se nota duro la primera hora. Juzga un encordado nuevo después de una sesión completa, no a los diez minutos.",

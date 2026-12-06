@@ -86,7 +86,7 @@
     "noneBody": "Prueba con una ciudad cercana o busca abajo todos los encordadores cerca de ti.",
     "nearTitle": "Encordadores cerca de ti, los más cercanos primero",
     "nearBody": "Todos los talleres y clubes del mapa, también los que aún no están en 10IS.",
-    "stringForLiving": "¿Encordas raquetas como profesional?",
+    "stringForLiving": "¿Encuerdas raquetas como profesional?",
     "openShop": "Abre tu taller en 10IS",
     "stringingShop": "Taller de encordado",
     "from": "Desde",
@@ -300,7 +300,7 @@
   "mine": {
     "loadError": "No pudimos cargar tus encordadores",
     "emptyTitle": "Aún no tienes encordadores guardados",
-    "emptyBody": "Guarda el taller o la persona que encorda tus raquetas. Podrás vincular cada encordado y tener su número a mano.",
+    "emptyBody": "Guarda el taller o la persona que encuerda tus raquetas. Podrás vincular cada encordado y tener su número a mano.",
     "add": "Añadir encordador",
     "addManually": "Añadir encordador a mano",
     "removeTitle": "¿Quitar encordador?",
@@ -321,7 +321,7 @@
     "shareAgain": "Compartir la invitación otra vez",
     "call": "Llamar",
     "signedOutTitle": "Todos tus encordadores juntos",
-    "signedOutBody": "Guarda a quien encorda tus raquetas, vincula cada encordado y recibe un aviso cuando toque volver.",
+    "signedOutBody": "Guarda a quien encuerda tus raquetas, vincula cada encordado y recibe un aviso cuando toque volver.",
     "logIn": "Entrar",
     "join": "Únete gratis"
   },
