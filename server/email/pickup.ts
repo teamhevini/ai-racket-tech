@@ -4,7 +4,7 @@ import { bookings, shops, users } from "@shared/schema";
 import { mailer, recordEmailEvent, type MailSender } from "../email";
 import { emailConfig } from "./config";
 import { sendOnce } from "./ledger";
-import { bookingEmail } from "./templates";
+import { pickupReminderEmail } from "./templates";
 
 /**
  * "Your racket is still waiting at Baseline Stringing." One nudge to a player
@@ -49,19 +49,10 @@ export async function runPickupReminders(opts: { send?: MailSender | null; now?:
     if (!send) continue;
     const days = Math.floor((now.getTime() - since.getTime()) / DAY);
     const where = [shop.address, shop.city].filter(Boolean).join(", ");
-    const rendered = bookingEmail(
-      { firstName: user.firstName, appUrl: emailConfig.appUrl, postalAddress: emailConfig.postalAddress },
-      {
-        subject: `Your ${booking.racketLabel} is waiting at ${shop.name}`,
-        eyebrow: "Ready for pickup",
-        headline: "Your racket is still waiting.",
-        lines: [
-          `${shop.name} finished your ${booking.racketLabel} ${days} days ago and it's ready to collect${where ? ` at ${where}` : ""}.`,
-          ...(shop.openingHours ? [`Opening hours: ${shop.openingHours}.`] : []),
-          ...(shop.phone ? [`Can't make it? Call them on ${shop.phone}.`] : []),
-        ],
-        button: { href: `${emailConfig.appUrl}/bookings`, label: "See my booking" },
-      },
+    const rendered = pickupReminderEmail(
+      // In the player's own language (English when they haven't picked one).
+      { firstName: user.firstName, appUrl: emailConfig.appUrl, postalAddress: emailConfig.postalAddress, locale: user.locale },
+      { racketLabel: booking.racketLabel, shopName: shop.name, days, where, openingHours: shop.openingHours, phone: shop.phone },
     );
     const status = await sendOnce(
       send,

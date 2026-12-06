@@ -1347,12 +1347,13 @@ async function emailInviterJoined(inv: typeof stringerInvites.$inferSelect, shop
   try {
     const send = mailer();
     if (!send || !inv.inviterUserId || inv.joinEmailedAt) return;
-    const [player] = await db.select({ email: users.email, firstName: users.firstName }).from(users).where(eq(users.id, inv.inviterUserId));
+    const [player] = await db.select({ email: users.email, firstName: users.firstName, locale: users.locale }).from(users).where(eq(users.id, inv.inviterUserId));
     if (!player) return;
     const rendered = stringerJoined({
       firstName: player.firstName,
       appUrl: emailConfig.appUrl,
       postalAddress: emailConfig.postalAddress,
+      locale: player.locale,
       shop: { name: shop.name, slug: shop.slug, city: shop.city },
     });
     await send({

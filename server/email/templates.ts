@@ -1,13 +1,15 @@
 import * as L from "./layout";
 import type { RacketHealth, PlayerFacts, ShopWeek } from "./context";
 import { emailConfig } from "./config";
-import { HEVINI_PERK, MEMBER_PERK_LINE } from "@shared/perk";
+import { HEVINI_PERK } from "@shared/perk";
+import { emailLocale, money, racketLabel, tr, usd, type EmailStrings, type Locale } from "./strings";
 
 /**
- * Every 10IS email's words, in one file, so the voice stays the same:
+ * Every 10IS email, in one file, so the voice stays the same:
  * a tennis friend who strings rackets, not a software company.
  *
- * Each email is built once into both HTML and plain text, so the two never drift apart.
+ * The words themselves live in strings.ts, one table per language. Each email
+ * is built once into both HTML and plain text, so the two never drift apart.
  */
 
 export interface Rendered {
@@ -23,11 +25,19 @@ export interface Common {
   postalAddress?: string;
   /** Where "Unsubscribe" goes; omitted on transactional emails. */
   unsubscribe?: { url: string; list: "marketing" | "reminders" };
+  /** The reader's language (users.locale). Missing or null = English. */
+  locale?: Locale | string | null;
 }
 
 class Doc {
   html: string[] = [];
   text: string[] = [];
+  readonly locale: Locale;
+  readonly s: EmailStrings;
+  constructor(locale?: unknown) {
+    this.locale = emailLocale(locale);
+    this.s = tr(this.locale);
+  }
   eyebrow(t: string, color?: string) {
     this.html.push(L.eyebrow(t, color));
     return this;
@@ -70,17 +80,19 @@ class Doc {
     return this;
   }
   discount(o: { eyebrow: string; title: string; code: string; href: string; lead: string; fine: string }) {
-    this.html.push(L.discountBlock(o));
-    this.text.push(`${o.eyebrow.toUpperCase()}: ${o.title.toUpperCase()}`, o.lead, `Your code: ${o.code}`, `Shop with it applied: ${o.href}`, o.fine, "");
+    const d = this.s.discount;
+    this.html.push(L.discountBlock({ ...o, button: d.button }));
+    this.text.push(`${o.eyebrow.toUpperCase()}: ${o.title.toUpperCase()}`, o.lead, `${d.yourCode}: ${o.code}`, `${d.shopWithIt}: ${o.href}`, o.fine, "");
     return this;
   }
   rackets(rows: RacketHealth[]) {
+    const label = (r: RacketHealth) => racketLabel(r, this.locale);
     this.html.push(
       L.racketTable(
-        rows.map((r) => L.racketRow({ name: r.name, detail: r.detail, freshness: r.freshness, status: r.status, label: r.label })),
+        rows.map((r) => L.racketRow({ name: r.name, detail: r.detail, freshness: r.freshness, status: r.status, label: label(r) })),
       ),
     );
-    rows.forEach((r) => this.text.push(`• ${r.name}${r.detail ? ` (${r.detail})` : ""}: ${r.label}`));
+    rows.forEach((r) => this.text.push(`• ${r.name}${r.detail ? ` (${r.detail})` : ""}: ${label(r)}`));
     this.text.push("");
     return this;
   }
@@ -95,13 +107,15 @@ class Doc {
     return this;
   }
   signoff(t?: string) {
-    this.html.push(L.signoff(t));
-    this.text.push("", t ?? "See you on court,", "The 10IS team", "Hevini Sporting · just hit reply, it comes straight to us");
+    const s = this.s.signoff;
+    this.html.push(L.signoff(t ?? s.default, s.team, s.reply));
+    this.text.push("", t ?? s.default, s.team, `Hevini Sporting · ${s.reply}`);
     return this;
   }
   render(c: Common, o: { subject: string; preheader: string; tag?: string; reason: string; unsubscribeLabel?: string }): Rendered {
     const settingsUrl = `${c.appUrl}/account?tab=notifications`;
-    const unsubscribe = c.unsubscribe ? { url: c.unsubscribe.url, label: o.unsubscribeLabel ?? "Unsubscribe" } : undefined;
+    const unsubscribe = c.unsubscribe ? { url: c.unsubscribe.url, label: o.unsubscribeLabel ?? this.s.unsubscribe } : undefined;
+    const words = { lang: this.locale, emailSettings: this.s.layout.emailSettings, madeBy: this.s.layout.madeBy };
     const html = L.layout({
       preheader: o.preheader,
       tag: o.tag,
@@ -111,18 +125,15 @@ class Doc {
       settingsUrl,
       postalAddress: c.postalAddress,
       appUrl: c.appUrl,
+      ...words,
     });
-    const text = [...this.text, L.textFooter({ reason: o.reason, unsubscribe, settingsUrl, postalAddress: c.postalAddress })]
+    const text = [...this.text, L.textFooter({ reason: o.reason, unsubscribe, settingsUrl, postalAddress: c.postalAddress, ...words })]
       .join("\n")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
     return { subject: o.subject, preheader: o.preheader, html, text };
   }
 }
-
-const hi = (name: string | null) => (name ? `Hi ${name},` : "Hi,");
-const WELCOME_REASON = (joined: string) => `You're getting this because you joined 10IS on ${joined} and asked for tips. It's one of four short welcome emails.`;
-const WELCOME_UNSUB = "Unsubscribe";
 
 export interface CodeLink {
   code: string;
@@ -147,28 +158,36 @@ export interface WelcomeData extends Common, HeviniData {
 
 const M = HEVINI_PERK.member;
 const W = HEVINI_PERK.welcome;
+/** The member code's fine print, in English (the member code email stays English: hevini.com is a US store). */
 export const MEMBER_FINE = `Every order of $${M.minOrder} or more, for as long as you're a member. It's yours alone: one code per member, and it stops working if your plan ends.`;
+
+/** hevini.com's amounts in the reader's language. Always US dollars: it's a US store. */
+const amounts = (locale: Locale) => ({ mOff: usd(M.amount, locale), mMin: usd(M.minOrder, locale), wOff: usd(W.amount, locale), wMin: usd(W.minOrder, locale) });
 
 /** The member code block. */
 function memberBlock(doc: Doc, member: CodeLink, lead: string) {
-  return doc.discount({ eyebrow: "hevini.com · member price", title: `$${M.amount} off every order of $${M.minOrder}+`, code: member.code, href: member.href, lead, fine: MEMBER_FINE });
+  const h = doc.s.hevini;
+  const a = amounts(doc.locale);
+  return doc.discount({ eyebrow: h.memberEyebrow, title: h.memberTitle(a.mOff, a.mMin), code: member.code, href: member.href, lead, fine: doc.locale === "en" ? MEMBER_FINE : h.memberFine(a.mMin) });
 }
 
 /** The day-0 Hevini block: the member code for members; for everyone else, the welcome code plus what Pro gets them. */
 function heviniWelcome(doc: Doc, d: HeviniData & { appUrl: string }, who: "player" | "stringer") {
-  const us = who === "player" ? "We're Hevini, the team behind 10IS. We also make tennis clothing and sell rackets at hevini.com." : "We're Hevini, the team behind 10IS. Rackets and court clothing at hevini.com.";
-  if (d.member) return memberBlock(doc, d.member, `${us} Your membership comes with member pricing there. Here's your code:`);
+  const h = doc.s.hevini;
+  const a = amounts(doc.locale);
+  const us = who === "player" ? h.usPlayer : h.usStringer;
+  if (d.member) return memberBlock(doc, d.member, h.memberLead(us));
   if (d.code) {
     doc.discount({
-      eyebrow: "hevini.com · just for you",
-      title: `$${W.amount} off your first order`,
+      eyebrow: h.welcomeEyebrow,
+      title: h.welcomeTitle(a.wOff),
       code: d.code.code,
       href: d.code.href,
-      lead: `${us} Here's a code that's yours alone:`,
-      fine: `One use, on an order of $${W.minOrder} or more. The button applies it for you.`,
+      lead: h.welcomeLead(us),
+      fine: h.welcomeFine(a.wMin),
     });
   } else if (d.codeComing) {
-    doc.note(`${us} The shop opens soon, and you get $${W.amount} off your first order of $${W.minOrder}+. Your own code arrives by email the day it opens.`, "soft", "hevini.com:");
+    doc.note(h.codeComing(us, a.wOff, a.wMin), "soft", h.codeComingLabel);
   }
   if (d.heviniOpen) memberUpsell(doc, d.appUrl);
   return doc;
@@ -176,114 +195,105 @@ function heviniWelcome(doc: Doc, d: HeviniData & { appUrl: string }, who: "playe
 
 /** One line telling a free member what Pro gets them at Hevini. */
 function memberUpsell(doc: Doc, appUrl: string) {
-  return doc.pLink(`Pro and Club members get ${MEMBER_PERK_LINE}. `, `${appUrl}/pricing`, "See Pro", ".");
+  const h = doc.s.hevini;
+  const a = amounts(doc.locale);
+  return doc.pLink(h.upsell(h.perkLine(a.mOff, a.mMin)), `${appUrl}/pricing`, h.seePro, ".");
 }
 
 /** The last welcome email's reminder of the code they have. */
 function heviniReminder(doc: Doc, d: HeviniData & { appUrl: string }) {
-  if (d.member) return doc.divider().pLink(`Your member code ${d.member.code} takes $${M.amount} off every order of $${M.minOrder}+ at `, d.member.href, "hevini.com", ".");
+  const h = doc.s.hevini;
+  const a = amounts(doc.locale);
+  if (d.member) return doc.divider().pLink(h.remindMember(d.member.code, a.mOff, a.mMin), d.member.href, "hevini.com", ".");
   if (d.code) {
-    doc.divider().pLink(`Still got your Hevini code? ${d.code.code} takes $${W.amount} off a first order of $${W.minOrder}+ at `, d.code.href, "hevini.com", ".");
+    doc.divider().pLink(h.remindWelcome(d.code.code, a.wOff, a.wMin), d.code.href, "hevini.com", ".");
     if (d.heviniOpen) memberUpsell(doc, d.appUrl);
   }
   return doc;
 }
 
-function welcomePreheader(d: HeviniData, base: string) {
-  if (d.member) return `${base}, plus your Hevini member code: $${M.amount} off every order of $${M.minOrder}+.`;
-  if (d.code) return `${base}, plus $${W.amount} off your first hevini.com order with your own code.`;
+function welcomePreheader(doc: Doc, d: HeviniData, base: string) {
+  const h = doc.s.hevini;
+  const a = amounts(doc.locale);
+  if (d.member) return h.preMember(base, a.mOff, a.mMin);
+  if (d.code) return h.preCode(base, a.wOff);
   return `${base}.`;
 }
+
+/** Footer reason and unsubscribe label shared by the four welcome emails. */
+const welcomeRender = (doc: Doc, d: WelcomeData, n?: number) => ({
+  tag: n ? doc.s.welcome.tagOf(n) : doc.s.welcome.tag,
+  reason: doc.s.welcome.reason(d.joined),
+  unsubscribeLabel: doc.s.unsubscribe,
+});
 
 // ─── Welcome series: players ────────────────────────────────────────────────
 
 export function playerWelcome(d: WelcomeData): Rendered {
-  const doc = new Doc()
-    .eyebrow("Welcome to 10IS")
-    .headline("Fresh strings, every time you play.")
-    .p(`${hi(d.firstName)} thanks for joining.`)
-    .p(
-      "10IS keeps track of what's in your racket and tells you when it's time for a restring: before the ball starts flying long and your arm starts complaining. Three things get you set up:",
-    )
-    .steps([
-      { title: "Add your racket", body: "Frame, and how many hours a week you play. About a minute." },
-      { title: "Log your last restring", body: "A rough date and the string is plenty. That starts the clock." },
-      { title: "Turn on reminders", body: "One email per set of strings, when they're past their best. Never spam." },
-    ])
-    .button(`${d.appUrl}/bag`, "Add my racket");
+  const doc = new Doc(d.locale);
+  const s = doc.s.playerWelcome;
+  const hi = doc.s.hi(d.firstName);
+  doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.thanks(hi))
+    .p(s.intro)
+    .steps(s.steps)
+    .button(`${d.appUrl}/bag`, s.button);
   heviniWelcome(doc, d, "player");
   return doc.signoff().render(d, {
-    subject: d.firstName ? `Welcome to 10IS, ${d.firstName}` : "Welcome to 10IS",
-    preheader: d.code || d.member ? welcomePreheader(d, "Set up your bag in two minutes") : "Set up your bag in two minutes and we'll tell you when your strings are done.",
-    tag: "Welcome",
-    reason: WELCOME_REASON(d.joined),
-    unsubscribeLabel: WELCOME_UNSUB,
+    subject: s.subject(d.firstName),
+    preheader: d.code || d.member ? welcomePreheader(doc, d, s.preBase) : s.pre,
+    ...welcomeRender(doc, d),
   });
 }
 
 export function playerAddRacket(d: WelcomeData): Rendered {
-  return new Doc()
-    .eyebrow("Your bag")
-    .headline("Which racket are you playing?")
-    .p(`${hi(d.firstName)} 10IS really starts working once it knows your frame.`)
-    .p("Add it with how often you play, and we'll work out how long your strings should last. Two rackets in the bag? Add both: the free plan holds three.")
-    .note(
-      "Polyester goes dead after about 20 hours of play, even if it never breaks. Multifilament and gut last roughly twice that. That's why the hours you play matter more than the date.",
-      "grass",
-      "Stringer's rule of thumb:",
-    )
-    .button(`${d.appUrl}/bag`, "Add my racket")
+  const doc = new Doc(d.locale);
+  const s = doc.s.playerAddRacket;
+  return doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.lead(doc.s.hi(d.firstName)))
+    .p(s.body)
+    .note(s.note, "grass", s.noteLabel)
+    .button(`${d.appUrl}/bag`, s.button)
     .signoff()
-    .render(d, {
-      subject: "Which racket are you playing?",
-      preheader: "Add it to 10IS in a minute and we'll keep an eye on the strings.",
-      tag: "Welcome · 2 of 4",
-      reason: WELCOME_REASON(d.joined),
-      unsubscribeLabel: WELCOME_UNSUB,
-    });
+    .render(d, { subject: s.subject, preheader: s.pre, ...welcomeRender(doc, d, 2) });
 }
 
 export function playerReminders(d: WelcomeData & { facts: PlayerFacts }): Rendered {
   const f = d.facts;
+  const doc = new Doc(d.locale);
+  const s = doc.s.playerReminders;
   const target = f.racketCount === 0 || !f.hasJob ? `${d.appUrl}/bag` : `${d.appUrl}/account?tab=notifications`;
-  return new Doc()
-    .eyebrow("Restring reminders")
-    .headline("When did you last restring?")
-    .p(`${hi(d.firstName)} this is the bit that makes 10IS useful. Once we know when your racket was last strung, we can tell you when it's done.`)
-    .steps([
-      { title: "Add your racket", body: "So we know the frame and how much you play.", done: f.racketCount > 0 },
-      { title: "Log your last restring", body: "Not sure of the date? A best guess beats guessing at the court.", done: f.hasJob },
-      { title: "Turn on reminder emails", body: "One email per set of strings, the day they're due.", done: f.remindersOn },
-    ])
-    .button(target, f.racketCount === 0 ? "Add my racket" : f.hasJob ? "Turn on reminders" : "Log my last restring")
-    .p("Prefer your calendar? Open any racket and tap “Add to calendar” for a reminder on the exact day.", { muted: true, small: true })
+  const done = [f.racketCount > 0, f.hasJob, f.remindersOn];
+  return doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.lead(doc.s.hi(d.firstName)))
+    .steps(s.steps.map((st, i) => ({ ...st, done: done[i] })))
+    .button(target, f.racketCount === 0 ? s.addRacket : f.hasJob ? s.turnOn : s.logRestring)
+    .p(s.calendar, { muted: true, small: true })
     .signoff()
-    .render(d, {
-      subject: "When did you last restring?",
-      preheader: "Log it once and 10IS tells you when the strings are done.",
-      tag: "Welcome · 3 of 4",
-      reason: WELCOME_REASON(d.joined),
-      unsubscribeLabel: WELCOME_UNSUB,
-    });
+    .render(d, { subject: s.subject, preheader: s.pre, ...welcomeRender(doc, d, 3) });
 }
 
 export function playerStringer(d: WelcomeData & { facts: PlayerFacts }): Rendered {
-  const doc = new Doc()
-    .eyebrow("Your stringer")
-    .headline("Your stringer, two taps away.")
-    .p(`${hi(d.firstName)} last tip from us, promise.`)
-    .p(
-      "Save your stringer in 10IS. When a reminder lands, you book them in two taps, follow the job live (“on the machine”, “ready for pickup”), and the new setup goes straight into your racket's history.",
-    )
-    .p("Stringer not on 10IS yet? Send them an invite from the app. It's free for shops, and they'll thank you for it.")
-    .button(`${d.appUrl}/stringers`, d.facts.hasStringer ? "Book a restring" : "Find my stringer");
+  const doc = new Doc(d.locale);
+  const s = doc.s.playerStringer;
+  doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.lead(doc.s.hi(d.firstName)))
+    .p(s.body)
+    .p(s.invite)
+    .button(`${d.appUrl}/stringers`, d.facts.hasStringer ? s.book : s.find);
   heviniReminder(doc, d);
-  return doc.signoff("That's the welcome done. See you on court,").render(d, {
-    subject: d.facts.hasStringer ? "Book your next restring in two taps" : "Your stringer, two taps away",
-    preheader: "Save your stringer once and booking the next restring takes seconds.",
-    tag: "Welcome · 4 of 4",
-    reason: WELCOME_REASON(d.joined),
-    unsubscribeLabel: WELCOME_UNSUB,
+  return doc.signoff(doc.s.welcome.done).render(d, {
+    subject: d.facts.hasStringer ? s.subjectBook : s.subjectFind,
+    preheader: s.pre,
+    ...welcomeRender(doc, d, 4),
   });
 }
 
@@ -294,143 +304,98 @@ export interface StringerWelcomeData extends WelcomeData {
 }
 
 export function stringerWelcome(d: StringerWelcomeData): Rendered {
-  const doc = new Doc()
-    .eyebrow("Welcome to 10IS for stringers")
-    .headline("Your stringing bench, online.")
-    .p(`${hi(d.firstName)} thanks for bringing your shop to 10IS.`)
-    .p(
-      "Players book you in two taps and see live status, so the “is it ready?” texts stop. Every job lands in their racket's history, and when those strings die, their reminder sends them straight back to you.",
-    )
-    .steps([
-      { title: "Set up your shop page", body: "Prices, turnaround and hours. Five minutes.", done: !!d.shop },
-      { title: "Share your booking link", body: "On Instagram, Google and the sign on your counter." },
-      { title: "Log your walk-ins", body: "Customers get a link to add their racket to 10IS, then come back to you when it's due." },
-    ])
-    .button(d.shop ? `${d.appUrl}/shop` : `${d.appUrl}/shop/new`, d.shop ? "Open my shop" : "Set up my shop");
+  const doc = new Doc(d.locale);
+  const s = doc.s.stringerWelcome;
+  doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.thanks(doc.s.hi(d.firstName)))
+    .p(s.intro)
+    .steps(s.steps.map((st, i) => (i === 0 ? { ...st, done: !!d.shop } : st)))
+    .button(d.shop ? `${d.appUrl}/shop` : `${d.appUrl}/shop/new`, d.shop ? s.open : s.setUp);
   heviniWelcome(doc, d, "stringer");
-  return doc.signoff("Here's to a full queue,").render(d, {
-    subject: d.firstName ? `Welcome to 10IS, ${d.firstName}. Let's fill your queue` : "Welcome to 10IS. Let's fill your queue",
-    preheader: d.code || d.member ? welcomePreheader(d, "Your shop page, booking link and walk-ins") : "Your shop page, booking link and walk-ins, in three steps.",
-    tag: "Welcome",
-    reason: WELCOME_REASON(d.joined),
-    unsubscribeLabel: WELCOME_UNSUB,
+  return doc.signoff(doc.s.welcome.fullQueue).render(d, {
+    subject: s.subject(d.firstName),
+    preheader: d.code || d.member ? welcomePreheader(doc, d, s.preBase) : s.pre,
+    ...welcomeRender(doc, d),
   });
 }
 
 export function stringerShareLink(d: StringerWelcomeData): Rendered {
+  const doc = new Doc(d.locale);
+  const s = doc.s.stringerShareLink;
+  const hi = doc.s.hi(d.firstName);
   if (!d.shop) {
-    return new Doc()
-      .eyebrow("Your shop page")
-      .headline("Your shop page takes five minutes.")
-      .p(`${hi(d.firstName)} players can't book you until your shop page is up.`)
-      .p("Add your labour price, rush fee, turnaround and opening hours. That's it. You can take bookings straight away, and walk-ins are always unlimited and free.")
-      .button(`${d.appUrl}/shop/new`, "Set up my shop")
+    return doc
+      .eyebrow(s.noShopEyebrow)
+      .headline(s.noShopHeadline)
+      .p(s.noShopLead(hi))
+      .p(s.noShopBody)
+      .button(`${d.appUrl}/shop/new`, s.setUp)
       .signoff()
-      .render(d, {
-        subject: "Your shop page takes five minutes",
-        preheader: "Prices, turnaround, hours. Then players can book you.",
-        tag: "Welcome · 2 of 4",
-        reason: WELCOME_REASON(d.joined),
-        unsubscribeLabel: WELCOME_UNSUB,
-      });
+      .render(d, { subject: s.noShopSubject, preheader: s.noShopPre, ...welcomeRender(doc, d, 2) });
   }
   const url = `${d.appUrl}/shops/${d.shop.slug}`;
-  return new Doc()
-    .eyebrow("Your booking link")
-    .headline("Put your booking link where players look.")
-    .p(`${hi(d.firstName)} ${d.shop.name} is live on 10IS. Now let your players know.`)
-    .pLink("Your booking link: ", url, url.replace(/^https?:\/\//, ""))
-    .steps([
-      { title: "Instagram bio and stories", body: "Players tap it, pick a string and a drop-off time. Done." },
-      { title: "Google Business profile", body: "Add it as your booking link so search sends people straight to you." },
-      { title: "A card on the counter", body: "“Book your next restring at…” Walk-ins become regulars." },
-    ])
-    .button(url, "See my shop page")
+  return doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.lead(hi, d.shop.name))
+    .pLink(s.linkLabel, url, url.replace(/^https?:\/\//, ""))
+    .steps(s.steps)
+    .button(url, s.button)
     .signoff()
-    .render(d, {
-      subject: "Put your booking link where players look",
-      preheader: `${d.shop.name} is live. Here's where to share it.`,
-      tag: "Welcome · 2 of 4",
-      reason: WELCOME_REASON(d.joined),
-      unsubscribeLabel: WELCOME_UNSUB,
-    });
+    .render(d, { subject: s.subject, preheader: s.pre(d.shop.name), ...welcomeRender(doc, d, 2) });
 }
 
 export function stringerWalkIns(d: StringerWelcomeData): Rendered {
-  return new Doc()
-    .eyebrow("Walk-ins")
-    .headline("Turn walk-ins into regulars.")
-    .p(`${hi(d.firstName)} most of your work still walks through the door. 10IS can bring those players back too.`)
-    .steps([
-      { title: "Log the walk-in", body: "From your job queue: name, racket, string and tension. Add their email." },
-      { title: "They get a “ready” email", body: "With a private link to add the racket to their own 10IS bag." },
-      { title: "Their reminder sends them back", body: "When the strings are due, they rebook you in one tap." },
-    ])
-    .note("Walk-ins are unlimited on every plan, and they never count towards your booking allowance.", "grass")
-    .button(`${d.appUrl}/shop`, d.shop ? "Log a walk-in" : "Set up my shop")
+  const doc = new Doc(d.locale);
+  const s = doc.s.stringerWalkIns;
+  return doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.lead(doc.s.hi(d.firstName)))
+    .steps(s.steps)
+    .note(s.note, "grass")
+    .button(`${d.appUrl}/shop`, d.shop ? s.log : s.setUp)
     .signoff()
-    .render(d, {
-      subject: "Turn walk-ins into regulars",
-      preheader: "Log a walk-in with their email and their next reminder brings them back to you.",
-      tag: "Welcome · 3 of 4",
-      reason: WELCOME_REASON(d.joined),
-      unsubscribeLabel: WELCOME_UNSUB,
-    });
+    .render(d, { subject: s.subject, preheader: s.pre, ...welcomeRender(doc, d, 3) });
 }
 
 export function stringerOwnBag(d: StringerWelcomeData & { facts: PlayerFacts }): Rendered {
-  const doc = new Doc()
-    .eyebrow("One more thing")
-    .headline("You string everyone else's. Who strings yours?")
-    .p(`${hi(d.firstName)} the cobbler's children have no shoes, and the stringer's racket has last spring's poly in it.`)
-    .p("Add your own rackets to your 10IS bag and turn on reminders. Same clock your customers get, so you know exactly what they see.")
-    .steps([
-      { title: "Add your racket", body: "Frame and hours a week.", done: d.facts.racketCount > 0 },
-      { title: "Log your last restring", body: "Be honest.", done: d.facts.hasJob },
-      { title: "Turn on reminder emails", body: "One per set of strings.", done: d.facts.remindersOn },
-    ])
-    .button(`${d.appUrl}/bag`, "Open my bag");
+  const doc = new Doc(d.locale);
+  const s = doc.s.stringerOwnBag;
+  const done = [d.facts.racketCount > 0, d.facts.hasJob, d.facts.remindersOn];
+  doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline)
+    .p(s.lead(doc.s.hi(d.firstName)))
+    .p(s.body)
+    .steps(s.steps.map((st, i) => ({ ...st, done: done[i] })))
+    .button(`${d.appUrl}/bag`, s.button);
   heviniReminder(doc, d);
-  return doc.signoff("That's the welcome done. Here's to a full queue,").render(d, {
-    subject: "You string everyone else's. Who strings yours?",
-    preheader: "Put your own rackets on the same reminder clock your customers get.",
-    tag: "Welcome · 4 of 4",
-    reason: WELCOME_REASON(d.joined),
-    unsubscribeLabel: WELCOME_UNSUB,
-  });
+  return doc.signoff(doc.s.welcome.doneStringer).render(d, { subject: s.subject, preheader: s.pre, ...welcomeRender(doc, d, 4) });
 }
 
 // ─── Weekly ─────────────────────────────────────────────────────────────────
 
-/** A rotating tip, so even a short weekly email teaches something. */
-export const TIPS = [
-  "Strings lose tension from the moment they're strung, played or not. A racket that sat in the bag all month isn't fresh.",
-  "Breaking strings in under ten hours? Try a thicker gauge (16 instead of 17) before you change the string itself.",
-  "Heat kills tension. Don't leave your bag in the car on a hot day.",
-  "Sore arm? Drop 2 to 4 lb, or try a multifilament cross. Stiff poly at high tension is the usual suspect.",
-  "The old stringer's rule: restring as many times a year as you play a week. Three times a week means three restrings a year, at least.",
-  "When your mains stop snapping back into place after a shot, the poly has gone dead. Time for a fresh set.",
-  "Hybrid setup: poly mains for spin and control, a soft multi or gut cross for comfort. Best of both.",
-  "New strings feel tight for the first hour. Judge a new setup after a full session, not ten minutes.",
-];
+/** A rotating tip, so even a short weekly email teaches something. English; each language has its own list in strings.ts, same order. */
+export const TIPS = tr("en").weekly.tips;
 
-export function tipFor(weekKey: string) {
+export function tipFor(weekKey: string, locale?: unknown) {
   let h = 0;
   for (const c of weekKey) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return TIPS[h % TIPS.length];
+  const tips = tr(locale).weekly.tips;
+  return tips[h % tips.length];
 }
-
-const DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
-const WEEKLY_REASON = () =>
-  `You're getting this because you asked for 10IS tips and the weekly string check. It comes on ${DAYS[emailConfig.weeklyDay]}, and only when there's something worth saying.`;
-const WEEKLY_UNSUB = "Unsubscribe";
 
 /** The weekly email's Hevini line: the member's code, or what Pro gets a free member. */
 function heviniWeekly(doc: Doc, d: Pick<HeviniData, "member" | "heviniOpen"> & { appUrl: string }) {
+  const h = doc.s.hevini;
+  const a = amounts(doc.locale);
   if (d.member) {
-    doc.pLink(`Your member price at Hevini: ${d.member.code} takes $${M.amount} off every order of $${M.minOrder}+. `, d.member.href, "Shop hevini.com", ".");
+    doc.pLink(h.weeklyMember(d.member.code, a.mOff, a.mMin), d.member.href, h.weeklyShop, ".");
   } else if (d.heviniOpen) {
-    doc.p(`Pro members get ${MEMBER_PERK_LINE}.`, { muted: true, small: true });
+    doc.p(h.weeklyUpsell(h.perkLine(a.mOff, a.mMin)), { muted: true, small: true });
   }
   return doc;
 }
@@ -443,119 +408,92 @@ export interface PlayerWeeklyData extends Common, Pick<HeviniData, "member" | "h
   stringer: { name: string; slug: string | null } | null;
 }
 
-function dueSubject(due: RacketHealth[]) {
-  const overdue = due.filter((r) => r.status === "overdue");
-  if (due.length > 1) return overdue.length ? `${due.length} rackets need fresh strings` : `${due.length} rackets are due a restring soon`;
-  const r = due[0];
-  if (r.status === "overdue") return `${r.name} is ${r.label.toLowerCase()}`;
-  if (r.daysLeft === 0) return `${r.name} is due a restring today`;
-  return `${r.name} is ${r.label.toLowerCase().replace(/^due /, "due a restring ")}`;
-}
-
 export function playerWeekly(d: PlayerWeeklyData): Rendered {
+  const doc = new Doc(d.locale);
+  const s = doc.s.playerWeekly;
   const anyOverdue = d.due.some((r) => r.status === "overdue");
-  const book = d.stringer?.slug ? { href: `${d.appUrl}/shops/${d.stringer.slug}`, label: `Book ${d.stringer.name}` } : { href: `${d.appUrl}/bag`, label: "Book a restring" };
-  const doc = new Doc()
-    .eyebrow("Your week in strings", anyOverdue ? L.C.red : L.C.grass)
-    .headline(anyOverdue ? "Time for fresh strings." : "A restring is coming up.")
-    .p(
-      `${hi(d.firstName)} ${
-        d.due.length === 1
-          ? `${d.due[0].name} ${d.due[0].status === "overdue" ? "is past its best" : "is nearly due"}.`
-          : `${d.due.length} of your rackets ${anyOverdue ? "need" : "are nearly due"} a restring.`
-      } Book it in now and you'll have it back for your next match.`,
-    )
+  const book = d.stringer?.slug ? { href: `${d.appUrl}/shops/${d.stringer.slug}`, label: s.bookShop(d.stringer.name) } : { href: `${d.appUrl}/bag`, label: s.book };
+  doc
+    .eyebrow(s.eyebrow, anyOverdue ? L.C.red : L.C.grass)
+    .headline(anyOverdue ? s.headlineOverdue : s.headlineSoon)
+    .p(s.status(doc.s.hi(d.firstName), d.due, anyOverdue))
     .rackets(d.rackets)
     .button(book.href, book.label)
-    .note(tipFor(d.weekKey), "grass", "Tip of the week:")
-    .pLink("Strung it already? ", `${d.appUrl}/bag`, "Log it in 10IS", " and the clock starts again.");
+    .note(tipFor(d.weekKey, doc.locale), "grass", doc.s.weekly.tipLabel)
+    .pLink(s.strungBefore, `${d.appUrl}/bag`, s.strungLink, s.strungAfter);
   heviniWeekly(doc, d);
   return doc.signoff().render(d, {
-    subject: dueSubject(d.due),
-    preheader: `${d.rackets.map((r) => `${r.name}: ${r.label}`).join(" · ")}`,
+    subject: s.subject(d.due),
+    preheader: `${d.rackets.map((r) => `${r.name}: ${racketLabel(r, doc.locale)}`).join(" · ")}`,
     tag: d.tag,
-    reason: WEEKLY_REASON(),
-    unsubscribeLabel: WEEKLY_UNSUB,
+    reason: doc.s.weekly.reason(emailConfig.weeklyDay),
+    unsubscribeLabel: doc.s.unsubscribe,
   });
 }
 
 export interface StringerWeeklyData extends Common, Pick<HeviniData, "member" | "heviniOpen"> {
   tag: string;
   weekKey: string;
-  shop: { name: string; slug: string; plan: string };
+  /** currency: the shop's prices (shops.currency, null = USD). country: for number formatting. */
+  shop: { name: string; slug: string; plan: string; currency?: string | null; country?: string | null };
   week: ShopWeek;
   own: { rackets: RacketHealth[]; due: RacketHealth[] };
 }
 
-const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: cents % 100 ? 2 : 0 })}`;
-
 export function stringerWeekly(d: StringerWeeklyData): Rendered {
+  const doc = new Doc(d.locale);
+  const s = doc.s.stringerWeekly;
   const w = d.week;
-  const doc = new Doc()
-    .eyebrow("Your shop this week")
-    .headline(`Your week at ${d.shop.name}.`)
-    .p(
-      `${hi(d.firstName)} ${
-        w.waiting > 0
-          ? `${w.waiting} booking ${w.waiting === 1 ? "request is" : "requests are"} waiting for you to accept.`
-          : w.finished > 0
-            ? `${w.finished} ${w.finished === 1 ? "racket" : "rackets"} off the machine in the last seven days. Nice work.`
-            : "Here's where the shop stands."
-      }`,
-    )
+  const revenue = money(w.revenueCents, { currency: d.shop.currency, locale: doc.locale, country: d.shop.country });
+  doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline(d.shop.name))
+    .p(`${doc.s.hi(d.firstName)} ${w.waiting > 0 ? s.waiting(w.waiting) : w.finished > 0 ? s.finished(w.finished) : s.stands}`)
     .stats([
-      { value: String(w.newBookings), label: "new bookings" },
-      { value: String(w.finished), label: "jobs finished" },
-      { value: money(w.revenueCents), label: "from finished jobs" },
-      { value: String(w.inQueue), label: "in the queue now" },
+      { value: String(w.newBookings), label: s.statNew },
+      { value: String(w.finished), label: s.statFinished },
+      { value: revenue, label: s.statRevenue },
+      { value: String(w.inQueue), label: s.statQueue },
     ]);
-  if (w.customersDue > 0) {
-    doc.note(
-      `${w.customersDue} of your ${w.customersDue === 1 ? "customer is" : "customers are"} due a restring in the next two weeks. Their reminder gives them a one-tap “book again” with you.`,
-      "grass",
-      "Coming back to you:",
-    );
-  }
-  doc.button(`${d.appUrl}/shop`, w.waiting ? "Review requests" : "Open my queue");
+  if (w.customersDue > 0) doc.note(s.customersDue(w.customersDue), "grass", s.customersDueLabel);
+  doc.button(`${d.appUrl}/shop`, w.waiting ? s.review : s.openQueue);
   if (d.own.due.length) {
-    doc.h2("Your own rackets").rackets(d.own.rackets);
+    doc.h2(s.ownRackets).rackets(d.own.rackets);
   }
   heviniWeekly(doc, d);
-  if (w.walkIns === 0) {
-    doc.p("Tip: log walk-ins with the customer's email. When the job's ready they get a link to add the racket to 10IS, and their reminder brings them back to you.", {
-      muted: true,
-      small: true,
-    });
-  }
+  if (w.walkIns === 0) doc.p(s.walkInTip, { muted: true, small: true });
   const subject =
     w.waiting > 0
-      ? `${w.waiting} booking ${w.waiting === 1 ? "request" : "requests"} waiting · ${d.shop.name}`
+      ? s.subjectWaiting(w.waiting, d.shop.name)
       : w.finished > 0
-        ? `${d.shop.name}: ${w.finished} ${w.finished === 1 ? "job" : "jobs"} finished this week`
+        ? s.subjectFinished(w.finished, d.shop.name)
         : w.customersDue > 0
-          ? `${w.customersDue} ${w.customersDue === 1 ? "customer" : "customers"} due a restring soon`
-          : `Your week at ${d.shop.name}`;
-  return doc.signoff("Here's to a full queue,").render(d, {
+          ? s.subjectDue(w.customersDue)
+          : s.subjectWeek(d.shop.name);
+  return doc.signoff(doc.s.welcome.fullQueue).render(d, {
     subject,
-    preheader: `${w.newBookings} new bookings · ${w.finished} finished · ${money(w.revenueCents)} · ${w.inQueue} in the queue`,
+    preheader: s.pre(w.newBookings, w.finished, revenue, w.inQueue),
     tag: d.tag,
-    reason: WEEKLY_REASON(),
-    unsubscribeLabel: WEEKLY_UNSUB,
+    reason: doc.s.weekly.reason(emailConfig.weeklyDay),
+    unsubscribeLabel: doc.s.unsubscribe,
   });
 }
 
 // ─── Opening day: the $10 welcome code for people who joined before the shop opened ──
+// Stays English for everyone: it's about hevini.com, a US store priced in dollars.
 
 export interface WelcomeCodeData extends Common {
   code: CodeLink;
 }
 
 export function welcomeCodeEmail(d: WelcomeCodeData): Rendered {
-  const doc = new Doc()
+  const doc = new Doc("en");
+  const hi = doc.s.hi(d.firstName);
+  doc
     .eyebrow("hevini.com is open", L.C.red)
     .headline("Your $10 is ready.")
     .p(
-      `${hi(d.firstName)} you joined 10IS before Hevini's shop opened, and we promised you a code for the day it did. Today's the day: tennis clothing and rackets from the team behind 10IS.`,
+      `${hi} you joined 10IS before Hevini's shop opened, and we promised you a code for the day it did. Today's the day: tennis clothing and rackets from the team behind 10IS.`,
     );
   doc.discount({
     eyebrow: "hevini.com · just for you",
@@ -575,6 +513,7 @@ export function welcomeCodeEmail(d: WelcomeCodeData): Rendered {
 }
 
 // ─── Member code (transactional: part of a paid plan) ───────────────────────
+// Stays English for everyone: it's about hevini.com, a US store priced in dollars.
 
 export interface MemberCodeData extends Common {
   plan: string;
@@ -584,13 +523,15 @@ export interface MemberCodeData extends Common {
 }
 
 export function memberCodeEmail(d: MemberCodeData): Rendered {
-  const doc = new Doc()
+  const doc = new Doc("en");
+  const hi = doc.s.hi(d.firstName);
+  doc
     .eyebrow(`10IS ${d.plan} · Hevini member price`, L.C.red)
     .headline(d.renewal ? "Your new Hevini member code." : "Member pricing at Hevini, switched on.")
     .p(
       d.renewal
-        ? `${hi(d.firstName)} member codes are refreshed once a year, so here's your new one. The old code has stopped working.`
-        : `${hi(d.firstName)} thanks for being a 10IS ${d.plan} member. It comes with member pricing at hevini.com, Hevini's own shop for tennis clothing and rackets.`,
+        ? `${hi} member codes are refreshed once a year, so here's your new one. The old code has stopped working.`
+        : `${hi} thanks for being a 10IS ${d.plan} member. It comes with member pricing at hevini.com, Hevini's own shop for tennis clothing and rackets.`,
     );
   memberBlock(doc, d.member, "Tennis clothing and rackets at hevini.com. Tap the button and the code is applied at checkout.");
   doc
@@ -614,54 +555,139 @@ export interface ReminderData extends Common {
   due: RacketHealth[];
 }
 
-export function reminderEmail(d: ReminderData, subject: string): Rendered {
-  return new Doc()
-    .eyebrow("Restring reminder", L.C.red)
-    .headline(d.due.length === 1 ? `${d.due[0].name} is due fresh strings.` : "Your strings are due.")
-    .p(`${hi(d.firstName)} here's where your strings stand:`)
+/** The reminder's subject in the reader's language: "Time to restring Match racket". */
+export function reminderSubject(due: Array<{ name: string }>, locale?: unknown) {
+  const s = tr(locale).reminder;
+  return due.length === 1 ? s.subjectOne(due[0].name) : s.subjectMany(due.length);
+}
+
+/** Leave out `subject` and it's written in the reader's language. */
+export function reminderEmail(d: ReminderData, subject?: string): Rendered {
+  const doc = new Doc(d.locale);
+  const s = doc.s.reminder;
+  return doc
+    .eyebrow(s.eyebrow, L.C.red)
+    .headline(d.due.length === 1 ? s.headlineOne(d.due[0].name) : s.headlineMany)
+    .p(s.lead(doc.s.hi(d.firstName)))
     .rackets(d.due)
-    .p("Fresh strings keep your feel consistent and protect your arm. When it's done, log it in 10IS and the clock starts again.")
-    .button(`${d.appUrl}/bag`, "Open my bag")
+    .p(s.body)
+    .button(`${d.appUrl}/bag`, s.button)
     .signoff()
     .render(d, {
-      subject,
-      preheader: d.due.map((r) => `${r.name}: ${r.label}`).join(" · "),
-      reason: "You're getting this because restring reminders are on. One email per set of strings.",
-      unsubscribeLabel: "Turn off reminder emails",
+      subject: subject ?? reminderSubject(d.due, doc.locale),
+      preheader: d.due.map((r) => `${r.name}: ${racketLabel(r, doc.locale)}`).join(" · "),
+      reason: s.reason,
+      unsubscribeLabel: s.unsub,
     });
 }
 
 // ─── Booking updates (transactional) ────────────────────────────────────────
 
+/** A booking email from finished words. The footer and sign-off follow `d.locale`. */
 export function bookingEmail(
   d: Common,
   o: { subject: string; eyebrow: string; headline: string; lines: string[]; button: { href: string; label: string } },
 ): Rendered {
-  const doc = new Doc().eyebrow(o.eyebrow).headline(o.headline);
+  const doc = new Doc(d.locale).eyebrow(o.eyebrow).headline(o.headline);
   for (const l of o.lines) doc.p(l);
   return doc.button(o.button.href, o.button.label).signoff().render(d, {
     subject: o.subject,
     preheader: o.lines[0] ?? o.headline,
-    reason: "You're getting this because of a restring booked through 10IS.",
+    reason: doc.s.booking.reason,
+  });
+}
+
+/** The status label a booking email's subject starts with ("Ready for pickup · Pure Aero"). */
+export function bookingStatusLabel(status: string, locale?: unknown) {
+  return tr(locale).booking.status[status] ?? status;
+}
+
+/** "Confirmed", "Ready for pickup" or "Declined", in the player's language. */
+export function bookingUpdateEmail(
+  d: Common,
+  o: { status: "accepted" | "ready" | "declined"; racketLabel: string; shopName: string; walkIn: boolean; claimCode?: string | null },
+): Rendered {
+  const s = tr(d.locale).booking;
+  const { status, racketLabel: racket, shopName: shop } = o;
+  const eyebrow = status === "ready" ? s.eyebrowReady : status === "accepted" ? s.eyebrowAccepted : s.eyebrowUpdate;
+  const line =
+    status === "ready"
+      ? s.lineReady(racket, shop)
+      : status === "accepted"
+        ? o.walkIn
+          ? s.lineQueued(racket, shop)
+          : s.lineAccepted(racket, shop)
+        : s.lineDeclined(shop);
+  const subject = `${s.status[status]} · ${racket}`;
+  if (o.walkIn) {
+    return bookingEmail(d, {
+      subject,
+      eyebrow,
+      headline: status === "ready" ? s.headlineReady : s.headlineQueued,
+      lines: [line, s.walkInLine(shop)],
+      button: { href: `${d.appUrl}/r/${o.claimCode}`, label: s.addRacket },
+    });
+  }
+  return bookingEmail(d, {
+    subject,
+    eyebrow,
+    headline: status === "ready" ? s.headlineReady : status === "accepted" ? s.headlineAccepted : s.headlineDeclined,
+    lines: [line],
+    button: status === "declined" ? { href: `${d.appUrl}/stringers`, label: s.findAnother } : { href: `${d.appUrl}/bookings`, label: s.track },
+  });
+}
+
+/** "Your racket is still waiting at Baseline Stringing." */
+export function pickupReminderEmail(
+  d: Common,
+  o: { racketLabel: string; shopName: string; days: number; where: string; openingHours?: string | null; phone?: string | null },
+): Rendered {
+  const s = tr(d.locale).pickup;
+  return bookingEmail(d, {
+    subject: s.subject(o.racketLabel, o.shopName),
+    eyebrow: s.eyebrow,
+    headline: s.headline,
+    lines: [s.line(o.shopName, o.racketLabel, o.days, o.where), ...(o.openingHours ? [s.hours(o.openingHours)] : []), ...(o.phone ? [s.call(o.phone)] : [])],
+    button: { href: `${d.appUrl}/bookings`, label: s.button },
   });
 }
 
 // ─── Your stringer joined (transactional) ───────────────────────────────────
 
 export function stringerJoined(d: Common & { shop: { name: string; slug: string; city: string | null } }): Rendered {
+  const doc = new Doc(d.locale);
+  const s = doc.s.stringerJoined;
   const book = `${d.appUrl}/shops/${d.shop.slug}?book=1`;
-  return new Doc()
-    .eyebrow("Your invite worked")
-    .headline(`${d.shop.name} is on 10IS.`)
-    .p(
-      `You invited them, and they've opened their shop${d.shop.city ? ` in ${d.shop.city}` : ""}. They're in your stringers now, so your next restring is two taps: pick a day, drop it off, and watch it go from queue to ready.`,
-    )
-    .button(book, `Book ${d.shop.name}`)
-    .p("Thanks for bringing them on. Every stringer who joins makes 10IS better for the players around you.", { muted: true, small: true })
+  return doc
+    .eyebrow(s.eyebrow)
+    .headline(s.headline(d.shop.name))
+    .p(s.body(d.shop.city))
+    .button(book, s.book(d.shop.name))
+    .p(s.thanks, { muted: true, small: true })
     .signoff()
     .render(d, {
-      subject: `${d.shop.name} joined 10IS. You can book them now`,
-      preheader: `You invited ${d.shop.name}. Your next restring is two taps.`,
-      reason: "You're getting this because you invited this stringer to 10IS.",
+      subject: s.subject(d.shop.name),
+      preheader: s.pre(d.shop.name),
+      reason: s.reason,
     });
+}
+
+// ─── Password reset (transactional) ─────────────────────────────────────────
+
+/** The password reset / set-a-password email: same plain look as before, in the reader's language. */
+export function passwordResetEmail(d: { firstName: string | null; link: string; hasPassword: boolean; locale?: unknown }) {
+  const s = tr(d.locale);
+  const p = s.password;
+  const hi = s.hi(d.firstName);
+  const action = d.hasPassword ? p.actionReset : p.actionSet;
+  // Our own words only need <, > and & escaped (apostrophes stay as typed, as they always were).
+  const t = (v: string) => v.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+  return {
+    subject: d.hasPassword ? p.subjectReset : p.subjectSet,
+    text: `${hi}\n\n${p.textLine(action)}\n${d.link}\n\n${p.ignore}`,
+    html: `<div lang="${L.esc(emailLocale(d.locale))}" style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0E1411">
+<p>${L.esc(hi)}</p><p>${t(p.htmlLine(action))}</p>
+<p><a href="${d.link}" style="display:inline-block;background:#C8102E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">${t(p.button)}</a></p>
+<p style="color:#5E665F;font-size:12px">${t(p.ignore)}</p></div>`,
+  };
 }
