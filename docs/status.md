@@ -9,7 +9,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs:** `docs/code-guides` (two code guides, docs only, waiting for review). #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
+- **Open PRs:** #30 two code guides (docs only, waiting for review). #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **Unpushed local work:** none known.
 - **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
@@ -17,7 +17,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
-### 2026-12-07 · Code guides session (branch `docs/code-guides`, docs only)
+### 2026-12-07 · Code guides session (PR #30, docs only)
 - Added `docs/guides/learn-the-10is-code.md` (founder's guide to the code) and `docs/guides/10is-technical-overview.md` (for investors and developers), also published as Claude docs (links at the top of each file). Measured: 368/368 tests in 44 files, 148 API routes, 27 tables.
 - Found while checking: the README plan table still shows $4.99 Pro / $1.99 Club; `CLAUDE.md` says welcome emails ignore a marketing opt-out, but the welcome series is opt-in only (matches `docs/email-guide.md`); the GitHub repo is public.
 - Next: founder reviews the PR; fix the README and CLAUDE.md wording; decide whether the repo should stay public.
