@@ -8,7 +8,10 @@ import { asyncHandler, publicUser, rateLimit, signIn } from "../auth";
 import { db, pool } from "../db";
 import { storage } from "../storage";
 import { recordActivity } from "../activity";
-import { appUrl, escapeHtml, mailer, sendEmail } from "../email";
+import { appUrl, mailer, sendEmail } from "../email";
+import { passwordResetEmail } from "../email/templates";
+import { localeOf } from "../i18n";
+import { isLocale } from "@shared/locales";
 import { log } from "../log";
 import { parseBody } from "./util";
 
@@ -52,19 +55,16 @@ passwordResetRouter.post(
         log(`reset requested for user ${user.id} (email not configured)`, "auth");
       } else {
         const link = `${appUrl()}/reset-password?token=${encodeURIComponent(token)}`;
-        const hi = user.firstName ? `Hi ${user.firstName},` : "Hi,";
-        const action = user.passwordHash ? "reset your 10IS password" : "set a password for your 10IS account";
+        // Their saved language; if they never picked one, the language of the page they asked from.
+        const email = passwordResetEmail({ firstName: user.firstName, link, hasPassword: !!user.passwordHash, locale: isLocale(user.locale) ? user.locale : localeOf(req) });
         await sendEmail({
           to: user.email,
           userId: user.id,
           category: "transactional",
           source: "password-reset",
-          subject: user.passwordHash ? "Reset your 10IS password" : "Set your 10IS password",
-          text: `${hi}\n\nUse this link to ${action}. It works once, for 1 hour:\n${link}\n\nIf you didn't ask for this, you can ignore this email; your password won't change.`,
-          html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0E1411">
-<p>${escapeHtml(hi)}</p><p>Use the button below to ${action}. It works once, for 1 hour.</p>
-<p><a href="${link}" style="display:inline-block;background:#C8102E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Choose a new password</a></p>
-<p style="color:#5E665F;font-size:12px">If you didn't ask for this, you can ignore this email; your password won't change.</p></div>`,
+          subject: email.subject,
+          text: email.text,
+          html: email.html,
         });
       }
     }

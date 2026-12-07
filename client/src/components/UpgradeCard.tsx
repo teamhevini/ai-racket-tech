@@ -2,7 +2,8 @@ import { Link } from "wouter";
 import { Lock, Tag } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
-import { MEMBER_PERK_SHORT } from "@shared/tiers";
+import { HEVINI_PERK } from "@shared/tiers";
+import { useTranslation } from "react-i18next";
 
 /**
  * Inline, friendly upsell shown wherever a free plan hits a limit. Every one also carries the
@@ -19,6 +20,8 @@ export function UpgradeCard({
   className?: string;
   compact?: boolean;
 }) {
+  const { t } = useTranslation("pricing");
+  const perk = t("perk.short", { amount: HEVINI_PERK.member.amount, shop: HEVINI_PERK.shopName, min: HEVINI_PERK.member.minOrder });
   return (
     <div
       className={cn(
@@ -40,12 +43,12 @@ export function UpgradeCard({
           <p className="mt-0.5 text-sm text-bg/70">{body}</p>
           <p className="mt-2 inline-flex items-start gap-1.5 rounded-xl bg-ball px-2.5 py-1.5 text-xs font-semibold text-ball-ink">
             <Tag className="mt-px size-3.5 shrink-0" aria-hidden />
-            <span>Pro also gets you {MEMBER_PERK_SHORT}.</span>
+            <span>{t("upgrade.also", { perk })}</span>
           </p>
         </div>
       </div>
       <Button asChild variant="ball" size="sm" className={cn("relative shrink-0", !compact && "mt-4 w-full sm:mt-0 sm:w-auto")}>
-        <Link href="/pricing">See plans</Link>
+        <Link href="/pricing">{t("upgrade.seePlans")}</Link>
       </Button>
     </div>
   );

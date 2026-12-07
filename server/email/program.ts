@@ -20,6 +20,7 @@ import { ledgerFor, recentlyMailed, recordSkip, retryable, sendOnce } from "./le
 import { pause, type Sender } from "./send";
 import { listUnsubscribeHeaders, mailer, recordEmailEvent, unsubscribeUrl } from "../email";
 import * as T from "./templates";
+import { emailLocale, formatDate, tr, type Locale } from "./strings";
 
 /**
  * The 10IS email programme: a welcome series for new members and a weekly email.
@@ -159,7 +160,15 @@ function common(user: User, list: "marketing" | "reminders") {
     appUrl: emailConfig.appUrl,
     postalAddress: emailConfig.postalAddress,
     unsubscribe: { url: unsubscribeUrl(user.email, list), list },
+    // The words follow the person's language; keys, schedules and opt-in checks never do.
+    locale: emailLocale(user.locale),
   };
+}
+
+/** This week's tag ("Weekly · Thu 3 Dec") in the reader's language. English keeps the slot's own tag. */
+function weeklyTag(slotTag: string, now: Date, locale: Locale) {
+  if (locale === "en") return slotTag;
+  return tr(locale).weekly.tag(formatDate(now, locale, emailConfig.timeZone, { weekday: "short", day: "numeric", month: "short" }));
 }
 
 /** Is hevini.com taking 10IS codes? (Then it's fair to tell free members what Pro gets them there.) */
@@ -184,7 +193,7 @@ async function renderWelcome(step: WelcomeStep, person: Person, hevini: T.Hevini
   const { user, shop } = person;
   const data = {
     ...common(user, "marketing"),
-    joined: fmt(user.createdAt ?? new Date(), { day: "numeric", month: "long" }),
+    joined: formatDate(user.createdAt ?? new Date(), emailLocale(user.locale), emailConfig.timeZone, { day: "numeric", month: "long" }),
     ...hevini,
   };
   const shopInfo = shop ? { name: shop.name, slug: shop.slug } : null;
@@ -335,7 +344,8 @@ export async function buildWeekly(
   hevini: Pick<T.HeviniData, "member" | "heviniOpen"> = { member: null, heviniOpen: false },
 ): Promise<{ email: T.Rendered } | { skip: string }> {
   const { user, shop } = person;
-  const base = { ...common(user, "marketing"), tag: slot.tag, weekKey: slot.key, ...hevini };
+  const c = common(user, "marketing");
+  const base = { ...c, tag: weeklyTag(slot.tag, now, c.locale), weekKey: slot.key, ...hevini };
   const rackets = await racketHealth(user.id, now);
   const due = rackets.filter(worthMentioning).sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0));
 
@@ -344,7 +354,7 @@ export async function buildWeekly(
     const busy = week.newBookings + week.finished + week.inQueue + week.customersDue > 0;
     if (!busy && !due.length) return { skip: "quiet week, nothing due" };
     return {
-      email: T.stringerWeekly({ ...base, shop: { name: shop.name, slug: shop.slug, plan: shop.plan }, week, own: { rackets, due } }),
+      email: T.stringerWeekly({ ...base, shop: { name: shop.name, slug: shop.slug, plan: shop.plan, currency: shop.currency, country: shop.country }, week, own: { rackets, due } }),
     };
   }
   if (!due.length) return { skip: rackets.length ? "no strings due within two weeks" : "no rackets" };

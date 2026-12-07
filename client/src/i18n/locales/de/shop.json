@@ -1,0 +1,81 @@
+{
+  "turnaround": {
+    "24": "Nächster Tag",
+    "48": "2 Tage",
+    "72": "3 Tage",
+    "168": "1 Woche"
+  },
+  "perks": {
+    "page": {
+      "title": "Eine Buchungsseite, die Spieler finden",
+      "body": "Dein Shop erscheint, wenn 10IS-Spieler in der Nähe einen Bespanner suchen, mit deinen Preisen und Bearbeitungszeiten."
+    },
+    "queue": {
+      "title": "Aufträge mit einer Hand verwalten",
+      "body": "Große Spannungsangaben, ein Klick bringt den Auftrag weiter. Spieler sehen den Status live, das Telefon klingelt seltener."
+    },
+    "history": {
+      "title": "Die Geschichte jedes Schlägers",
+      "body": "Deine Notizen und früheren Aufträge zu jedem Kundenschläger, bereit, wenn er das nächste Mal auf deiner Maschine liegt."
+    }
+  },
+  "new": {
+    "eyebrow": "10IS für Betriebe",
+    "title": "Eröffne deinen <em>Bespann</em>-Shop.",
+    "lead": "Zwei Minuten am Handy. Kostenlos für deine ersten {{count}} App-Buchungen pro Monat, Laufkundschaft unbegrenzt.",
+    "mine": "<b>Das ist die Einladung, die du verschickt hast.</b> So sieht sie {{name}}. Schick den Link weiter; wenn du hier selbst einen Shop eröffnest, wird er nicht verknüpft.",
+    "yourStringer": "dein Bespanner",
+    "invited": "{{name}} hat dich eingeladen.",
+    "invitedAnon": "Ein Spieler aus deiner Nähe hat dich eingeladen.",
+    "invitedBody": "Er verwaltet seine Schläger in 10IS. Eröffne deinen Shop (kostenlos) und er kann dich mit zwei Klicks buchen, mit Live-Status, damit er weiß, wann der Schläger fertig ist.",
+    "prefilled": "Wir haben deine Daten aus seiner Suche übernommen: Bitte prüfe sie unten.",
+    "used": "Diese Einladung wurde schon verwendet, aber du kannst unten trotzdem deinen eigenen Shop eröffnen.",
+    "invalid": "Dieser Einladungslink ist nicht mehr gültig, aber du kannst unten deinen Shop eröffnen.",
+    "yourShop": "Dein Shop",
+    "step2": "Schritt 2 von 2",
+    "step1": "Schritt 1 von 2",
+    "name": "Name des Shops",
+    "namePlaceholder": "z. B. Saitenservice Baseline",
+    "country": "Land",
+    "zip": "ZIP-Code",
+    "postcode": "Postleitzahl",
+    "city": "Ort",
+    "town": "Ort",
+    "findYouUS": "Spieler in der Nähe finden dich nach Entfernung zu deinem ZIP-Code, die nächsten zuerst. Niemand kann sich einen besseren Platz kaufen.",
+    "findYou": "Spieler in der Nähe finden dich nach Entfernung zu deiner Postleitzahl und deinem Ort, die nächsten zuerst. Niemand kann sich einen besseren Platz kaufen.",
+    "phone": "Telefon",
+    "address": "Straße und Hausnummer",
+    "addressHint": "Wo Spieler ihren Schläger abgeben. Wird auf deiner Seite angezeigt.",
+    "labour": "Arbeitspreis pro Schläger",
+    "otherAmount": "Arbeitspreis, anderer Betrag",
+    "beforeString": "Ohne Saite. Einen Expresszuschlag kannst du später hinzufügen.",
+    "currency": "Währung",
+    "turnaround": "Übliche Bearbeitungszeit",
+    "more": "Zertifikate und Maschine (optional)",
+    "certs": "Zertifikate",
+    "certsPlaceholder": "VDSB, ERSA",
+    "machine": "Maschine",
+    "machinePlaceholder": "Babolat Sensor",
+    "submit": "Shop eröffnen",
+    "free": "Kostenloser Tarif. Keine Karte nötig. Alles später änderbar.",
+    "openToast": "{{name}} ist eröffnet",
+    "openInvited": "{{name}} kann dich jetzt direkt aus der Erinnerung buchen.",
+    "openBody": "Lege deinen ersten Laufkunden an oder teile deine Seite, um Buchungen zu bekommen.",
+    "accountTitle": "Dein Konto",
+    "accountBody": "Dein Shop läuft über ein 10IS-Konto, dasselbe, das du als Spieler nutzen würdest. Die Shopdaten kommen als Nächstes.",
+    "filledIn": "Ausgefüllt",
+    "nextShop": "Weiter: dein Shop",
+    "haveAccount": "Ich habe schon ein Konto"
+  },
+  "link": {
+    "toast": "Mit {{name}} verknüpft",
+    "toastBody": "Die nächste Neubespannung kann mit zwei Klicks bei dir gebucht werden.",
+    "failed": "Verknüpfen fehlgeschlagen. Versuch es noch einmal.",
+    "thisPlayer": "Dieser Spieler",
+    "title": "{{name}} hat dich eingeladen",
+    "titleAnon": "Ein Spieler hat dich eingeladen",
+    "body": "Du bist schon als <b>{{shop}}</b> auf 10IS. Verknüpfe diese Einladung mit deinem Shop und der Spieler kann dich direkt buchen.",
+    "button": "Mit {{shop}} verknüpfen",
+    "notNow": "Später"
+  }
+}

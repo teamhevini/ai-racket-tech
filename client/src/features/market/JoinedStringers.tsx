@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
+import { Trans, useTranslation } from "react-i18next";
 
 interface Joined {
   id: number;
@@ -16,6 +17,7 @@ const KEY = ["/api/invites/joined"];
 /** "The stringer you invited just joined 10IS": shown until the player books or dismisses it. */
 export function JoinedStringers({ className }: { className?: string }) {
   const { signedIn } = useMe();
+  const { t } = useTranslation("market");
   const qc = useQueryClient();
   const q = useQuery<Joined[]>({ queryKey: KEY, enabled: signedIn, staleTime: 60_000 });
   const seen = useMutation({
@@ -30,17 +32,17 @@ export function JoinedStringers({ className }: { className?: string }) {
         <div key={j.id} role="status" className="relative flex flex-col gap-3 rounded-2xl bg-grass-soft p-4 pr-12 text-grass sm:flex-row sm:items-center">
           <PartyPopper className="size-5 shrink-0" aria-hidden />
           <p className="flex-1 text-sm leading-relaxed">
-            <span className="font-semibold">{j.shop.name} joined 10IS.</span> You invited them. They're in your stringers now and you can book them here.
+            <Trans t={t} i18nKey="joined.body" values={{ shop: j.shop.name }} components={{ b: <span className="font-semibold" /> }} />
           </p>
           <Button asChild size="sm" className="self-start sm:self-auto">
             <Link href={`/shops/${j.shop.slug}?book=1`} onClick={() => seen.mutate(j.id)}>
-              <CalendarCheck /> Book now
+              <CalendarCheck /> {t("joined.bookNow")}
             </Link>
           </Button>
           <button
             type="button"
             onClick={() => seen.mutate(j.id)}
-            aria-label={`Dismiss ${j.shop.name} joined`}
+            aria-label={t("joined.dismiss", { shop: j.shop.name })}
             className="absolute right-2 top-2 grid size-9 place-items-center rounded-full hover:bg-grass/10"
           >
             <X className="size-4" />

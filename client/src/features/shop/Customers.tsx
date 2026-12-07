@@ -4,15 +4,28 @@ import { BellRing, Search, Smartphone, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
-import { relativeDays } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { cents } from "@/features/market/types";
+import { useTranslation } from "react-i18next";
 import { ShopUpgrade } from "./ShopUpgrade";
-import type { Customer } from "./types";
-import { cents } from "./util";
+import type { Customer, ShopMe } from "./types";
+
+/** "3 days ago" in the reader's language; same buckets as relativeDays in lib/format. */
+function lastIn(d: string | null | undefined, lng: string): string {
+  if (!d) return "—";
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((day(new Date()) - day(new Date(d))) / 86_400_000);
+  const rtf = new Intl.RelativeTimeFormat(lng, { numeric: "auto" });
+  if (days < 7) return rtf.format(-days, "day");
+  if (days < 60) return rtf.format(-Math.round(days / 7), "week");
+  return rtf.format(-Math.round(days / 30), "month");
+}
 
 export function Customers() {
   const q = useQuery<{ pro: boolean; customers: Customer[] }>({ queryKey: ["/api/shop/customers"] });
   const [search, setSearch] = React.useState("");
+  const { t } = useTranslation("console");
+  const currency = useQuery<ShopMe>({ queryKey: ["/api/shop/me"] }).data?.shop?.currency ?? "USD";
 
   if (q.isLoading) {
     return (
@@ -23,7 +36,7 @@ export function Customers() {
       </div>
     );
   }
-  if (q.isError) return <EmptyState title="Couldn't load customers" body={(q.error as Error).message} action={<Button onClick={() => q.refetch()}>Try again</Button>} />;
+  if (q.isError) return <EmptyState title={t("customers.loadError")} body={(q.error as Error).message} action={<Button onClick={() => q.refetch()}>{t("common.tryAgain")}</Button>} />;
 
   const { pro, customers } = q.data!;
   const term = search.trim().toLowerCase();
@@ -39,36 +52,36 @@ export function Customers() {
           </span>
           <div>
             <p className="font-semibold">
-              {dueCount ? `${dueCount} regular${dueCount === 1 ? " is" : "s are"} due for a restring` : "No one's due right now"}
+              {dueCount ? t("customers.due", { count: dueCount }) : t("customers.noneDue")}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              When an app player's strings go dead, they get a one-tap “Rebook with you” in their 10IS app. No texts, no emails, no outreach from you — they come back when it's genuinely time.
+              {t("customers.dueBody")}
             </p>
           </div>
         </Card>
       ) : (
         <ShopUpgrade
-          title="Know who's due before they do"
-          body="Shop Pro flags regulars whose strings are past their best and puts a one-tap rebook with you in their app. No spam, just the right nudge."
+          title={t("customers.upgradeTitle")}
+          body={t("customers.upgradeBody")}
         />
       )}
 
       {customers.length > 0 && (
         <div className="relative max-w-md">
           <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone or racket" className="pl-11" aria-label="Search customers" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("customers.searchPlaceholder")} className="pl-11" aria-label={t("customers.searchAria")} />
         </div>
       )}
 
       {customers.length === 0 ? (
-        <EmptyState icon={<Users />} title="Your regulars will live here" body="Every finished job builds a customer card: what they play, what they've spent, and when they were last in." />
+        <EmptyState icon={<Users />} title={t("customers.emptyTitle")} body={t("customers.emptyBody")} />
       ) : list.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">No one matches “{search}”.</p>
+        <p className="py-10 text-center text-sm text-muted">{t("customers.noMatch", { search })}</p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
           {list.map((c, i) => (
             <li key={c.key} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}>
-              <CustomerCard c={c} pro={pro} />
+              <CustomerCard c={c} pro={pro} currency={currency} />
             </li>
           ))}
         </ul>
@@ -77,7 +90,8 @@ export function Customers() {
   );
 }
 
-function CustomerCard({ c, pro }: { c: Customer; pro: boolean }) {
+function CustomerCard({ c, pro, currency }: { c: Customer; pro: boolean; currency: string }) {
+  const { t, i18n } = useTranslation("console");
   const due = c.due ?? [];
   return (
     <Card className={cn("h-full p-5", due.length > 0 && "ring-clay/40")}>
@@ -90,31 +104,31 @@ function CustomerCard({ c, pro }: { c: Customer; pro: boolean }) {
                 {c.phone}
               </a>
             ) : (
-              c.email ?? "No contact saved"
+              c.email ?? t("customers.noContact")
             )}
           </p>
         </div>
         {c.app ? (
           <Badge tone="grass">
-            <Smartphone className="size-3" /> On 10IS
+            <Smartphone className="size-3" /> {t("customers.onApp")}
           </Badge>
         ) : (
-          <Badge>Walk-in</Badge>
+          <Badge>{t("common.walkIn")}</Badge>
         )}
       </div>
 
       <dl className="mt-4 grid grid-cols-3 gap-3">
         <div>
-          <dt className="text-xs text-muted">Jobs</dt>
+          <dt className="text-xs text-muted">{t("customers.jobs")}</dt>
           <dd className="font-mono text-lg font-semibold tabular">{c.jobs}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Spent</dt>
-          <dd className="font-mono text-lg font-semibold tabular">{cents(c.spentCents)}</dd>
+          <dt className="text-xs text-muted">{t("customers.spent")}</dt>
+          <dd className="font-mono text-lg font-semibold tabular">{cents(c.spentCents, currency)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Last in</dt>
-          <dd className="truncate text-sm font-medium leading-7">{relativeDays(c.lastAt)}</dd>
+          <dt className="text-xs text-muted">{t("customers.lastIn")}</dt>
+          <dd className="truncate text-sm font-medium leading-7">{lastIn(c.lastAt, i18n.language)}</dd>
         </div>
       </dl>
 
@@ -132,8 +146,8 @@ function CustomerCard({ c, pro }: { c: Customer; pro: boolean }) {
         <div className="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3">
           {due.map((d) => (
             <Badge key={d.label} tone={d.status === "overdue" ? "brand" : "clay"}>
-              <BellRing className="size-3" /> Due for a restring · {d.label}
-              {d.daysLeft != null ? (d.daysLeft < 0 ? ` (${Math.abs(d.daysLeft)}d over)` : ` (${d.daysLeft}d)`) : ""}
+              <BellRing className="size-3" /> {t("customers.dueBadge", { label: d.label })}
+              {d.daysLeft != null ? (d.daysLeft < 0 ? ` ${t("customers.daysOver", { n: Math.abs(d.daysLeft) })}` : ` ${t("customers.daysLeft", { n: d.daysLeft })}`) : ""}
             </Badge>
           ))}
         </div>

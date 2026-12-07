@@ -3,6 +3,9 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { money } from "@/lib/format";
 import type { BookingStatus, QueueItem } from "./types";
+import i18n from "i18next";
+
+const tc = (k: string, o?: Record<string, unknown>) => i18n.t(k, { ns: "console", ...o });
 
 export const cents = (n: number | null | undefined) => (n == null ? "—" : money(n / 100));
 
@@ -25,12 +28,12 @@ export const PRIMARY_NEXT: Partial<Record<BookingStatus, { to: BookingStatus; la
 };
 
 const DONE_TOAST: Partial<Record<BookingStatus, (name: string, app: boolean) => string>> = {
-  accepted: (n, app) => (app ? `Accepted — ${n} will see it in their app` : `Accepted ${n}'s racket`),
-  in_progress: (n) => `${n}'s racket is on the machine`,
-  ready: (n, app) => (app ? `Ready — ${n} sees it in the 10IS app` : `Ready for pickup — give ${n} a call`),
-  collected: (n) => `${n} collected — nice work`,
-  declined: (n) => `Declined ${n}'s request`,
-  cancelled: () => "Job cancelled",
+  accepted: (name, app) => tc(app ? "toast.acceptedApp" : "toast.accepted", { name }),
+  in_progress: (name) => tc("toast.inProgress", { name }),
+  ready: (name, app) => tc(app ? "toast.readyApp" : "toast.ready", { name }),
+  collected: (name) => tc("toast.collected", { name }),
+  declined: (name) => tc("toast.declined", { name }),
+  cancelled: () => tc("toast.cancelled"),
 };
 
 const fmtNum = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
@@ -49,7 +52,7 @@ export function stringText(b: Pick<QueueItem, "mains" | "crosses"> & { string?: 
     return b.crosses && b.crosses !== b.mains && b.crosses !== name ? `${name} / ${b.crosses}` : name;
   }
   if (b.mains && b.crosses && b.crosses !== b.mains) return `${b.mains} / ${b.crosses}`;
-  return b.mains ?? b.crosses ?? "String not set";
+  return b.mains ?? b.crosses ?? tc("common.stringNotSet");
 }
 
 /** "due in 3h", "overdue 2h", "due Thu". */
@@ -66,7 +69,7 @@ export function dueLabel(dueAt: string, now = Date.now()): { text: string; overd
 const dateTime = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 export const formatDateTime = (d: string | Date | null | undefined) => (d ? dateTime.format(new Date(d)) : "—");
 
-export const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Please try again.");
+export const errMsg = (e: unknown) => (e instanceof Error ? e.message : tc("toast.error"));
 
 export function invalidateShop(qc: QueryClient) {
   return qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/shop") });

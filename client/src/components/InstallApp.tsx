@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Download, MoreVertical, PlusSquare, Share, Smartphone, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ function dismissedRecently() {
  */
 export function InstallApp({ dismissible, className }: { dismissible?: boolean; className?: string }) {
   const { platform, prompt } = useInstall();
+  const { t } = useTranslation();
   const [hidden, setHidden] = React.useState(() => !!dismissible && dismissedRecently());
   const [steps, setSteps] = React.useState(false);
 
@@ -33,7 +35,7 @@ export function InstallApp({ dismissible, className }: { dismissible?: boolean; 
   async function install() {
     if (platform === "prompt") {
       const outcome = await prompt();
-      if (outcome === "accepted") toast.success("10IS is on your home screen");
+      if (outcome === "accepted") toast.success(t("install.done"));
       return;
     }
     setSteps(true);
@@ -53,17 +55,17 @@ export function InstallApp({ dismissible, className }: { dismissible?: boolean; 
       <Card className={cn("relative flex items-center gap-4 p-4 pr-3 sm:p-5", className)}>
         <img src="/icons/icon-192.png" alt="" className="size-12 shrink-0 rounded-[0.9rem] shadow-card" />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold leading-snug">Add 10IS to your home screen</p>
-          <p className="mt-0.5 text-sm leading-snug text-muted">Opens full screen like an app. No app store needed.</p>
+          <p className="font-semibold leading-snug">{t("install.title")}</p>
+          <p className="mt-0.5 text-sm leading-snug text-muted">{t("install.body")}</p>
         </div>
         <Button size="sm" className="shrink-0" onClick={install}>
-          {platform === "prompt" ? <Download /> : <Smartphone />} {platform === "prompt" ? "Install" : "How"}
+          {platform === "prompt" ? <Download /> : <Smartphone />} {platform === "prompt" ? t("install.install") : t("install.how")}
         </Button>
         {dismissible && (
           <button
             type="button"
             onClick={dismiss}
-            aria-label="Not now"
+            aria-label={t("install.notNow")}
             className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full bg-surface text-muted shadow-card ring-1 ring-line hover:text-ink"
           >
             <X className="size-3.5" />
@@ -86,15 +88,17 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 
 function InstallSteps({ open, onOpenChange, platform }: { open: boolean; onOpenChange: (v: boolean) => void; platform: string }) {
   const ios = platform === "ios" || platform === "ios-other-browser";
+  const { t } = useTranslation();
+  const b = <strong />;
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Add to home screen"
-      description={ios ? "Three taps in your browser. It then opens like an app." : "From your browser's menu. It then opens like an app."}
+      title={t("install.sheetTitle")}
+      description={ios ? t("install.iosDesc") : t("install.androidDesc")}
       footer={
         <Button size="lg" className="w-full" onClick={() => onOpenChange(false)}>
-          Got it
+          {t("install.gotIt")}
         </Button>
       }
     >
@@ -102,26 +106,29 @@ function InstallSteps({ open, onOpenChange, platform }: { open: boolean; onOpenC
         {ios ? (
           <>
             <Step n={1}>
-              Tap <Share className="mx-0.5 inline size-4 -translate-y-0.5" aria-label="Share" /> <strong>Share</strong>
-              {platform === "ios" ? " at the bottom of Safari (top right on iPad)." : " in your browser's toolbar or menu."}
+              <Trans
+                t={t}
+                i18nKey={platform === "ios" ? "install.ios1Safari" : "install.ios1Other"}
+                components={{ icon: <Share className="mx-0.5 inline size-4 -translate-y-0.5" aria-hidden />, b }}
+              />
             </Step>
             <Step n={2}>
-              Scroll down and tap <PlusSquare className="mx-0.5 inline size-4 -translate-y-0.5" aria-hidden /> <strong>Add to Home Screen</strong>.
+              <Trans t={t} i18nKey="install.ios2" components={{ icon: <PlusSquare className="mx-0.5 inline size-4 -translate-y-0.5" aria-hidden />, b }} />
             </Step>
             <Step n={3}>
-              Tap <strong>Add</strong>. Open 10IS from your home screen from now on.
+              <Trans t={t} i18nKey="install.ios3" components={{ b }} />
             </Step>
           </>
         ) : (
           <>
             <Step n={1}>
-              Open your browser menu <MoreVertical className="mx-0.5 inline size-4 -translate-y-0.5" aria-hidden />.
+              <Trans t={t} i18nKey="install.and1" components={{ icon: <MoreVertical className="mx-0.5 inline size-4 -translate-y-0.5" aria-hidden /> }} />
             </Step>
             <Step n={2}>
-              Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+              <Trans t={t} i18nKey="install.and2" components={{ b }} />
             </Step>
             <Step n={3}>
-              Confirm. Open 10IS from your home screen from now on.
+              {t("install.and3")}
             </Step>
           </>
         )}

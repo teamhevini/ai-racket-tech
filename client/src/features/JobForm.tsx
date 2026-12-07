@@ -1,5 +1,6 @@
 import * as React from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { Plus, Star } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Field, Input, Select, Textarea, UnitInput } from "@/components/ui/field";
@@ -50,6 +51,7 @@ export function JobForm({
   job?: StringJobJson | null;
   prefill?: JobPrefill;
 }) {
+  const { t } = useTranslation("bag");
   const [values, setValues] = React.useState<Values>(() => blank());
   const [hybrid, setHybrid] = React.useState<"full" | "hybrid">("full");
   const [error, setError] = React.useState<ApiError | Error | null>(null);
@@ -140,8 +142,8 @@ export function JobForm({
           ...(prefill?.recommendationRunId && !job ? { recommendationRunId: prefill.recommendationRunId } : {}),
         },
       });
-      toast.success(job ? "History updated" : `Restring logged for ${racket.nickname}`, {
-        description: job ? undefined : "Your reminder clock has been reset.",
+      toast.success(job ? t("jobForm.historyUpdated") : t("jobForm.logged", { name: racket.nickname }), {
+        description: job ? undefined : t("jobForm.clockReset"),
       });
       onOpenChange(false);
     } catch (err) {
@@ -156,54 +158,54 @@ export function JobForm({
       <Sheet
         open={open && !addingStringer}
         onOpenChange={onOpenChange}
-        title={job ? "Edit restring" : "Log a restring"}
-        description={job ? racket.nickname : `Fresh strings in ${racket.nickname}`}
+        title={job ? t("jobForm.editTitle") : t("jobForm.logTitle")}
+        description={job ? racket.nickname : t("jobForm.desc", { name: racket.nickname })}
         footer={
           <Button form="job-form" type="submit" className="w-full" size="lg" loading={save.isPending}>
-            {job ? "Save changes" : "Log restring"}
+            {job ? t("jobForm.save") : t("jobForm.log")}
           </Button>
         }
       >
         <form id="job-form" onSubmit={submit} className="space-y-5">
-          <Field label="Date strung" error={fieldError("strungAt")}>
+          <Field label={t("jobForm.dateStrung")} error={fieldError("strungAt")}>
             <Input type="date" value={values.strungAt} max={toDateInput()} onChange={set("strungAt")} required />
           </Field>
 
           <Segmented
-            label="String setup"
+            label={t("jobForm.setup")}
             value={hybrid}
             onChange={setHybrid}
             className="w-full"
             options={[
-              { value: "full", label: "Full bed" },
-              { value: "hybrid", label: "Hybrid" },
+              { value: "full", label: t("jobForm.full") },
+              { value: "hybrid", label: t("jobForm.hybrid") },
             ]}
           />
 
           <div className={cn("grid gap-3", hybrid === "hybrid" && "sm:grid-cols-2")}>
-            <Field label={hybrid === "hybrid" ? "Mains" : "String"} error={fieldError("mains")}>
+            <Field label={hybrid === "hybrid" ? t("jobForm.mains") : t("jobForm.string")} error={fieldError("mains")}>
               <Input value={values.mains} onChange={set("mains")} placeholder="Luxilon ALU Power" autoCapitalize="words" />
             </Field>
             {hybrid === "hybrid" && (
-              <Field label="Crosses" error={fieldError("crosses")}>
+              <Field label={t("jobForm.crosses")} error={fieldError("crosses")}>
                 <Input value={values.crosses} onChange={set("crosses")} placeholder="Babolat VS Touch" autoCapitalize="words" />
               </Field>
             )}
           </div>
 
           <div className={cn("grid gap-3", hybrid === "hybrid" ? "grid-cols-2" : "grid-cols-1")}>
-            <Field label={hybrid === "hybrid" ? "Mains tension" : "Tension"} error={fieldError("tensionMains")}>
+            <Field label={hybrid === "hybrid" ? t("jobForm.mainsTension") : t("jobForm.tension")} error={fieldError("tensionMains")}>
               <UnitInput unit="lbs" value={values.tensionMains} onChange={set("tensionMains")} placeholder="52" />
             </Field>
             {hybrid === "hybrid" && (
-              <Field label="Crosses tension" error={fieldError("tensionCrosses")}>
+              <Field label={t("jobForm.crossesTension")} error={fieldError("tensionCrosses")}>
                 <UnitInput unit="lbs" value={values.tensionCrosses} onChange={set("tensionCrosses")} placeholder="50" />
               </Field>
             )}
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-medium">Gauge</p>
+            <p className="mb-2 text-sm font-medium">{t("jobForm.gauge")}</p>
             <div className="flex flex-wrap gap-2">
               {GAUGES.map((g) => (
                 <Chip key={g} selected={values.gauge === g} onClick={() => setValues((v) => ({ ...v, gauge: v.gauge === g ? "" : g }))}>
@@ -214,9 +216,9 @@ export function JobForm({
           </div>
 
           <div className="grid grid-cols-[1fr_auto] items-end gap-2">
-            <Field label="Stringer" optional>
+            <Field label={t("jobForm.stringer")} optional>
               <Select value={values.stringerId} onChange={set("stringerId")}>
-                <option value="">{stringers.data?.length ? "Choose…" : "None saved yet"}</option>
+                <option value="">{stringers.data?.length ? t("jobForm.choose") : t("jobForm.none")}</option>
                 {stringers.data?.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.stringerName}
@@ -224,27 +226,27 @@ export function JobForm({
                 ))}
               </Select>
             </Field>
-            <Button type="button" variant="secondary" size="icon" onClick={() => setAddingStringer(true)} aria-label="Add a new stringer">
+            <Button type="button" variant="secondary" size="icon" onClick={() => setAddingStringer(true)} aria-label={t("jobForm.addStringer")}>
               <Plus />
             </Button>
           </div>
 
-          <Field label="Price" optional error={fieldError("price")}>
+          <Field label={t("jobForm.price")} optional error={fieldError("price")}>
             <UnitInput unit="USD" value={values.price} onChange={set("price")} placeholder="28" />
           </Field>
 
           <div>
             <p className="mb-2 text-sm font-medium">
-              How did it play? <span className="font-normal text-faint">Optional</span>
+              {t("jobForm.how")} <span className="font-normal text-faint">{t("optional", { ns: "common" })}</span>
             </p>
-            <div className="flex gap-1" role="radiogroup" aria-label="Rating">
+            <div className="flex gap-1" role="radiogroup" aria-label={t("jobForm.rating")}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
                   type="button"
                   role="radio"
                   aria-checked={values.rating === n}
-                  aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                  aria-label={t("jobForm.star", { count: n })}
                   onClick={() => setValues((v) => ({ ...v, rating: v.rating === n ? null : n }))}
                   className="grid size-11 place-items-center rounded-full transition-transform active:scale-90"
                 >
@@ -254,8 +256,8 @@ export function JobForm({
             </div>
           </div>
 
-          <Field label="Notes" optional>
-            <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder="Felt boardy after 10 hours, try 2 lbs lower next time." />
+          <Field label={t("jobForm.notes")} optional>
+            <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder={t("jobForm.notesPh")} />
           </Field>
 
           {error && !(error instanceof ApiError && error.field) && (

@@ -1,3 +1,4 @@
+import { countryOf } from "@shared/countries";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import type { User } from "@shared/schema";
 import { entitlementsFor, type Entitlements } from "@shared/tiers";
@@ -68,6 +69,8 @@ export function publicUser(user: User | undefined) {
       tier: "free" as const,
       isAdmin: false,
       entitlements: entitlementsFor("free"),
+      country: null,
+      locale: null,
     };
   }
   return {
@@ -78,6 +81,9 @@ export function publicUser(user: User | undefined) {
     tier: user.tier,
     isAdmin: user.isAdmin,
     entitlements: entitlementsFor(user.tier, user.isAdmin),
+    /** Always a country: accounts from before 10IS went worldwide are in the US. */
+    country: countryOf(user.country),
+    locale: user.locale ?? null,
   };
 }
 

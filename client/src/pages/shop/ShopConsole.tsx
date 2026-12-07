@@ -13,13 +13,15 @@ import { Insights } from "@/features/shop/Insights";
 import { Queue } from "@/features/shop/Queue";
 import { Settings } from "@/features/shop/Settings";
 import type { ShopMe } from "@/features/shop/types";
+import { useTranslation } from "react-i18next";
 
+/** Labels and titles live in console.json under tabs.<key>.label / tabs.<key>.title. */
 const TABS = [
-  { key: "queue", href: "/shop", label: "Queue", eyebrow: "Today", title: "The queue" },
-  { key: "customers", href: "/shop/customers", label: "Customers", eyebrow: "Regulars", title: "Customers" },
-  { key: "insights", href: "/shop/insights", label: "Insights", eyebrow: "How it's going", title: "Insights" },
-  { key: "settings", href: "/shop/settings", label: "Settings", eyebrow: "Your shop", title: "Settings" },
-  { key: "billing", href: "/shop/billing", label: "Billing", eyebrow: "Plan", title: "Billing" },
+  { key: "queue", href: "/shop" },
+  { key: "customers", href: "/shop/customers" },
+  { key: "insights", href: "/shop/insights" },
+  { key: "settings", href: "/shop/settings" },
+  { key: "billing", href: "/shop/billing" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -28,6 +30,7 @@ export default function ShopConsole() {
   const tabKey = (params.tab ?? "queue") as TabKey;
   const tab = TABS.find((t) => t.key === tabKey);
   const { me, signedIn, loading } = useMe();
+  const { t } = useTranslation("console");
   const q = useQuery<ShopMe>({ queryKey: ["/api/shop/me"], enabled: signedIn && !!me.shop });
 
   if (!loading && !signedIn) return <Redirect to={`/login?next=${encodeURIComponent(window.location.pathname)}`} />;
@@ -55,11 +58,11 @@ export default function ShopConsole() {
         <EmptyState
           className="mt-6"
           icon={<Store />}
-          title="Run your stringing on 10IS"
-          body="A public booking page, a job queue built for one hand behind the machine, and every customer's racket history in one place. Free to start."
+          title={t("console.emptyTitle")}
+          body={t("console.emptyBody")}
           action={
             <Button asChild size="lg">
-              <Link href="/shop/new">Open your shop</Link>
+              <Link href="/shop/new">{t("console.open")}</Link>
             </Button>
           }
         />
@@ -70,7 +73,7 @@ export default function ShopConsole() {
   if (q.isError || !shop || !q.data) {
     return (
       <Page>
-        <EmptyState title="Couldn't load your shop" body={(q.error as Error | null)?.message ?? "Please try again."} action={<Button onClick={() => q.refetch()}>Try again</Button>} />
+        <EmptyState title={t("console.loadError")} body={(q.error as Error | null)?.message ?? t("common.pleaseRetry")} action={<Button onClick={() => q.refetch()}>{t("common.tryAgain")}</Button>} />
       </Page>
     );
   }
@@ -86,31 +89,31 @@ export default function ShopConsole() {
           {pro ? <Badge tone="ball">Shop Pro</Badge> : <Badge>Shop</Badge>}
           {!shop.acceptingBookings && (
             <Link href="/shop/settings">
-              <Badge tone="clay">Bookings paused</Badge>
+              <Badge tone="clay">{t("console.paused")}</Badge>
             </Link>
           )}
         </div>
-        <h1 className="display mt-2 text-[2.5rem] leading-[1.02] sm:text-5xl">{tab.title}</h1>
+        <h1 className="display mt-2 text-[2.5rem] leading-[1.02] sm:text-5xl">{t(`tabs.${tab.key}.title`)}</h1>
       </header>
 
       {tab.key === "queue" && <InstallApp dismissible className="mb-5" />}
 
-      <nav aria-label="Shop sections" className="mb-6">
+      <nav aria-label={t("console.sections")} className="mb-6">
         <ul className="flex flex-wrap gap-2">
-          {TABS.map((t) => {
-            const active = t.key === tabKey;
-            const badge = t.key === "queue" && counts?.requested ? counts.requested : null;
+          {TABS.map((tb) => {
+            const active = tb.key === tabKey;
+            const badge = tb.key === "queue" && counts?.requested ? counts.requested : null;
             return (
-              <li key={t.key}>
+              <li key={tb.key}>
                 <Link
-                  href={t.href}
+                  href={tb.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-spring active:scale-[0.97]",
                     active ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-ink/30",
                   )}
                 >
-                  {t.label}
+                  {t(`tabs.${tb.key}.label`)}
                   {badge != null && (
                     <span className="grid min-w-5 place-items-center rounded-full bg-brand px-1.5 text-2xs font-bold leading-5 text-brand-ink">{badge}</span>
                   )}
@@ -137,15 +140,16 @@ export default function ShopConsole() {
 
 /** What 10IS is bringing back to this shop: the answer to "why would I use this?" */
 function Growth({ linkedCustomers, remindersThisMonth, notLinked }: NonNullable<ShopMe["growth"]>) {
+  const { t } = useTranslation("console");
   if (!linkedCustomers && !remindersThisMonth && !notLinked) return null;
   const items: Array<[number, string]> = [
-    [remindersThisMonth, remindersThisMonth === 1 ? "booking from a 10IS reminder this month" : "bookings from 10IS reminders this month"],
-    [linkedCustomers, linkedCustomers === 1 ? "walk-in customer on 10IS" : "walk-in customers on 10IS"],
+    [remindersThisMonth, t("growth.reminders", { count: remindersThisMonth })],
+    [linkedCustomers, t("growth.linked", { count: linkedCustomers })],
   ];
   return (
-    <section aria-label="Customers coming back through 10IS" className="mb-5 rounded-2xl bg-grass/10 p-4 ring-1 ring-grass/25">
+    <section aria-label={t("growth.aria")} className="mb-5 rounded-2xl bg-grass/10 p-4 ring-1 ring-grass/25">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
-        <BellRing className="size-4 text-grass" /> Coming back through 10IS
+        <BellRing className="size-4 text-grass" /> {t("growth.title")}
       </p>
       <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
         {items.map(([n, label]) => (
@@ -158,7 +162,7 @@ function Growth({ linkedCustomers, remindersThisMonth, notLinked }: NonNullable<
       </dl>
       {notLinked > 0 && (
         <p className="mt-2 text-sm text-muted">
-          {notLinked} walk-in {notLinked === 1 ? "job isn't" : "jobs aren't"} linked yet. Open one and send the customer their racket link.
+          {t("growth.notLinked", { count: notLinked })}
         </p>
       )}
     </section>

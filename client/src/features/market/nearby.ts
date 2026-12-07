@@ -20,7 +20,8 @@ export interface NearbyPlaceResult {
 export type NearbyResult = NearbyShopResult | NearbyPlaceResult;
 
 export interface NearbyResponse {
-  origin: { label: string; source: "gps" | "search" | "home"; saveAs: string | null };
+  /** country: where the search ran; unit: how that country measures distance. */
+  origin: { label: string; source: "gps" | "search" | "home"; saveAs: string | null; country?: string; unit?: "mi" | "km" };
   radiusMiles: number;
   results: NearbyResult[];
   total: number;
@@ -37,13 +38,16 @@ export type Spot = { kind: "gps"; lat: number; lng: number } | { kind: "text"; q
 export const DEFAULT_RADIUS = 30;
 export const WIDE_RADIUS = 100;
 
-export function nearbyUrl(spot: Spot, radius: number): string {
+/** A typed place is looked up in `country` (left out: the US, as before). */
+export function nearbyUrl(spot: Spot, radius: number, country?: string): string {
   const p = new URLSearchParams();
   if (spot.kind === "gps") {
     p.set("lat", spot.lat.toFixed(3));
     p.set("lng", spot.lng.toFixed(3));
-  } else if (spot.kind === "text") p.set("q", spot.q);
-  else p.set("home", "1");
+  } else if (spot.kind === "text") {
+    p.set("q", spot.q);
+    if (country && country !== "US") p.set("country", country);
+  } else p.set("home", "1");
   if (radius !== DEFAULT_RADIUS) p.set("radius", String(radius));
   return `/api/stringers/nearby?${p}`;
 }

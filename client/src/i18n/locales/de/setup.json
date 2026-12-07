@@ -1,0 +1,264 @@
+{
+  "progress": {
+    "eyebrow": "Dein Setup",
+    "prev": "Vorherige Frage",
+    "build": "Mein Setup erstellen",
+    "skip": "Überspringen",
+    "next": "Weiter"
+  },
+  "errors": {
+    "rate": "Du hast in kurzer Zeit viele Setups angefragt. Mach kurz Pause und versuch es in ein paar Minuten noch einmal.",
+    "generic": "Wir konnten dein Setup nicht erstellen. Bitte versuch es noch einmal."
+  },
+  "steps": {
+    "racket": {
+      "title": "Welchen Schläger bespannen wir?",
+      "sub": "Die Rahmendaten ändern alles: Steifigkeit, Saitenbild, Kopfgröße."
+    },
+    "level": {
+      "title": "Wie würdest du dein Niveau beschreiben?"
+    },
+    "experience": {
+      "title": "Wie lange spielst du schon?",
+      "sub": "Reines Polyester ist hart für Spieler, deren Technik sich noch entwickelt. Deshalb fragen wir."
+    },
+    "playstyle": {
+      "title": "Wie spielst du gern?"
+    },
+    "spin": {
+      "title": "Wie viel Spin spielst du?",
+      "sub": "Zwei Spieler können gleich schnell schwingen und trotzdem unterschiedliche Saiten brauchen."
+    },
+    "goals": {
+      "title": "Wovon willst du mehr?",
+      "sub": "Wähle bis zu drei."
+    },
+    "feel": {
+      "title": "Wie sollen sich die Saiten anfühlen?"
+    },
+    "swing": {
+      "title": "Wie schnell schwingst du?"
+    },
+    "injury": {
+      "title": "Probleme mit dem Arm?",
+      "sub": "Wir schützen deinen Arm vor allem anderen."
+    },
+    "frequency": {
+      "title": "Wie viel spielst du pro Woche?"
+    },
+    "history": {
+      "title": "Was spielst du gerade?",
+      "sub": "Optional, hilft uns aber, Saite und Spannung abzustimmen."
+    }
+  },
+  "level": {
+    "beginner": {
+      "label": "Anfänger",
+      "hint": "Ich lerne die Schläge"
+    },
+    "intermediate": {
+      "label": "Fortgeschritten",
+      "hint": "Stabile Ballwechsel, Vereinsspiele"
+    },
+    "advanced": {
+      "label": "Sehr fortgeschritten",
+      "hint": "Liga oder Turniere"
+    },
+    "professional": {
+      "label": "Pro / Elite",
+      "hint": "College, ITF, Trainer"
+    }
+  },
+  "experience": {
+    "under2": "Unter 2 Jahre",
+    "y2to5": "2–5 Jahre",
+    "y5to10": "5–10 Jahre",
+    "y10plus": "10+ Jahre"
+  },
+  "spin": {
+    "flat": {
+      "label": "Flach",
+      "hint": "Schlägt durch den Ball, knapp übers Netz"
+    },
+    "moderate": {
+      "label": "Etwas Spin",
+      "hint": "Topspin, wenn ich ihn brauche"
+    },
+    "heavy": {
+      "label": "Viel Spin",
+      "hint": "Viel Topspin bei den meisten Schlägen"
+    },
+    "extreme": {
+      "label": "Volle Peitsche bei jedem Ball",
+      "hint": "Hoch abspringende Bälle von der Grundlinie"
+    }
+  },
+  "feel": {
+    "crisp": {
+      "label": "Knackig und fest",
+      "hint": "Ich will spüren, wie der Ball die Saiten verlässt"
+    },
+    "muted": {
+      "label": "Weich und gedämpft",
+      "hint": "Gedämpft, schonend für den Arm"
+    },
+    "lively": {
+      "label": "Lebendig und kraftvoll",
+      "hint": "Der Ball taucht tief ins Saitenbett, mühelose Länge"
+    },
+    "unsure": {
+      "label": "Nicht sicher",
+      "hint": "Wähl für mich aus"
+    }
+  },
+  "stringType": {
+    "poly": "Poly",
+    "hybrid": "Hybrid",
+    "multi": "Multifilament",
+    "gut": "Naturdarm",
+    "unsure": "Nicht sicher"
+  },
+  "playstyle": {
+    "baseliner": {
+      "label": "Grundlinienspieler",
+      "hint": "Viel Topspin von hinten"
+    },
+    "aggressive": {
+      "label": "Offensiv",
+      "hint": "Flach, Power beim ersten Schlag"
+    },
+    "allCourt": {
+      "label": "Allrounder",
+      "hint": "Von allem etwas"
+    },
+    "serveVolley": {
+      "label": "Serve & Volley",
+      "hint": "Punkte am Netz beenden"
+    },
+    "defensive": {
+      "label": "Konterspieler",
+      "hint": "Bälle erlaufen und umlenken"
+    }
+  },
+  "goal": {
+    "Power": "Power",
+    "Control": "Kontrolle",
+    "Spin": "Spin",
+    "Comfort": "Komfort",
+    "Durability": "Haltbarkeit",
+    "Touch": "Gefühl"
+  },
+  "swing": {
+    "slow": {
+      "label": "Kompakt",
+      "hint": "Kürzere, kontrollierte Schwünge"
+    },
+    "medium": {
+      "label": "Mittel",
+      "hint": "Volle Schwünge, mittleres Tempo"
+    },
+    "fast": {
+      "label": "Schnell",
+      "hint": "Große, peitschende Schwünge"
+    }
+  },
+  "injury": {
+    "none": "Keine Probleme",
+    "elbow": "Ellbogen",
+    "shoulder": "Schulter",
+    "wrist": "Handgelenk"
+  },
+  "freq": {
+    "h1to2": "1–2 Stunden",
+    "h3to4": "3–4 Stunden",
+    "h5plus": "5+ Stunden"
+  },
+  "history": {
+    "typeLabel": "Bevorzugte Saitenart",
+    "currentString": "Aktuelle Saite",
+    "stringPlaceholder": "z. B. Luxilon ALU Power 125",
+    "currentTension": "Aktuelle Spannung",
+    "unit": "lbs"
+  },
+  "racket": {
+    "fromBag": "Aus meiner Tasche",
+    "custom": "Eigener Schläger",
+    "orSearch": "Oder im Katalog suchen",
+    "placeholder": "Marke oder Modell, z. B. Pure Aero",
+    "searchLabel": "Schlägerkatalog durchsuchen",
+    "searching": "Suche…",
+    "noMatch": "Kein Treffer. Wähle unten „Ich kenne meinen Schläger nicht“, dann schätzen wir.",
+    "stringing": "Bespannung für <b>{{name}}</b>",
+    "unknown": "Ich kenne meinen Schläger nicht",
+    "unknownHint": "Wir geben dir ein geschätztes Setup.",
+    "create": "<link>Erstelle ein kostenloses Konto</link>, um deine Setups zu speichern und Erinnerungen zur Neubespannung zu bekommen."
+  },
+  "thinking": {
+    "lines": [
+      "Wir lesen Steifigkeit und Saitenbild deines Rahmens…",
+      "Spin und Komfort werden abgewogen…",
+      "Die Spannung wird auf deinen Arm geprüft…",
+      "Passende Saiten werden ausgewählt…"
+    ],
+    "eyebrow": "Dein Techniker arbeitet",
+    "dialling": "{{label}} wird abgestimmt",
+    "building": "Dein Setup wird erstellt"
+  },
+  "rec": {
+    "confidence": {
+      "high": {
+        "label": "Hohe Sicherheit",
+        "body": "Erstellt aus den genauen Daten deines Rahmens und deinem vollständigen Spielerprofil."
+      },
+      "medium": {
+        "label": "Gute Sicherheit",
+        "body": "Auf deinen Rahmen und dein Spiel abgestimmt. Nenn uns beim nächsten Mal deine aktuellen Saiten, dann wird es noch genauer."
+      },
+      "estimated": {
+        "label": "Geschätzt",
+        "body": "Uns fehlten die Daten deines Schlägers, deshalb ist das eine gut begründete Schätzung."
+      }
+    },
+    "notFound": {
+      "title": "Setup nicht gefunden",
+      "body": "Der Link ist vielleicht falsch oder das Setup wurde gelöscht.",
+      "cta": "Neues Setup holen"
+    },
+    "shareTitle": "Mein 10IS-Saiten-Setup",
+    "linkCopied": "Link kopiert",
+    "linkCopiedBody": "Schick ihn deinem Bespanner oder einem Trainingspartner.",
+    "mySetups": "Meine Setups",
+    "back": "Zurück",
+    "share": "Teilen",
+    "title": "Dein Setup",
+    "titleFor": " für {{racket}}",
+    "fallback": "Unser KI-Techniker war ausgelastet, deshalb ist das eine sichere Basis. <link>Starte es noch einmal</link> in einer Minute für ein voll personalisiertes Setup.",
+    "mains": "Längssaiten",
+    "fullBed": "Komplette Bespannung",
+    "crosses": "Quersaiten",
+    "logToRacket": "Dieses Setup bei einem Schläger eintragen",
+    "saveToBag": "In meiner Tasche speichern: kostenlos registrieren",
+    "findStringer": "Bespanner finden",
+    "rate": "Dieses Setup bewerten",
+    "getStrung": "Neu bespannen lassen",
+    "getStrungBody": "Buche einen 10IS-Bespanner, das Setup ist schon eingetragen.",
+    "book": "Dieses Setup buchen",
+    "why": "Warum dieses Setup",
+    "note": "Notiz des Technikers",
+    "warnings": "Hinweise",
+    "alsoTry": "Auch einen Versuch wert",
+    "alsoTryNote": "Saiten sind Geschmackssache, sieh das also als Startpunkt, nicht als letztes Wort. Ein, zwei Wochen nach dem Bespannen sagst du uns in deiner Tasche, wie es sich anfühlt, und das nächste Setup passt sich an.",
+    "lbsGauge": "lbs · {{gauge}}",
+    "newSetup": "Neues Setup starten",
+    "whichRacket": "Welcher Schläger?",
+    "whichRacketDesc": "Wir füllen die Neubespannung mit diesem Setup vor.",
+    "bagEmpty": "Deine Tasche ist leer",
+    "bagEmptyBody": "Füge zuerst einen Schläger hinzu und trage dann dieses Setup dort ein.",
+    "addRacket": "Schläger hinzufügen",
+    "shareSheet": "Teile dein Setup",
+    "proTitle": "Teilen ist eine Pro-Funktion",
+    "proBody": "Schick Setups mit einem Link an deinen Bespanner oder deine Trainingspartner.",
+    "lbsTension": "lbs Spannung",
+    "gauge": "Stärke"
+  }
+}

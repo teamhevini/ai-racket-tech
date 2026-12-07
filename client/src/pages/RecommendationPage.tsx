@@ -18,15 +18,16 @@ import { formatDate } from "@/lib/format";
 import type { BagRacket, RecommendationRunResponse } from "@/lib/types";
 import type { RecommendationOutput } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { useTranslation, Trans } from "react-i18next";
 
 type Setup = RecommendationOutput["setup"]["mains"];
 
 const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
 
-const CONFIDENCE: Record<string, { label: string; tone: "grass" | "clay" | "neutral"; body: string }> = {
-  high: { label: "High confidence", tone: "grass", body: "Built from your exact frame specs and full player profile." },
-  medium: { label: "Good confidence", tone: "clay", body: "Tuned to your frame and game. Tell us your current strings next time for an even sharper result." },
-  estimated: { label: "Estimated", tone: "neutral", body: "We didn't have your racket's specs, so this is a well-reasoned estimate." },
+const CONFIDENCE: Record<string, { tone: "grass" | "clay" | "neutral" }> = {
+  high: { tone: "grass" },
+  medium: { tone: "clay" },
+  estimated: { tone: "neutral" },
 };
 
 /** First number in "52", "52 lbs", "52-54" or "50/52" — never glue the digits together. */
@@ -36,6 +37,7 @@ const numericTension = (t: string | undefined) => {
 };
 
 export default function RecommendationPage() {
+  const { t } = useTranslation("setup");
   const { runId } = useParams<{ runId: string }>();
   const id = Number(runId);
   const { signedIn, ent } = useMe();
@@ -63,11 +65,11 @@ export default function RecommendationPage() {
       <Page narrow>
         <EmptyState
           icon={<Info />}
-          title="Setup not found"
-          body="This link may be wrong or the setup was deleted."
+          title={t("rec.notFound.title")}
+          body={t("rec.notFound.body")}
           action={
             <Button asChild>
-              <Link href="/setup">Get a new setup</Link>
+              <Link href="/setup">{t("rec.notFound.cta")}</Link>
             </Button>
           }
         />
@@ -77,7 +79,8 @@ export default function RecommendationPage() {
 
   const data = q.data;
   const rec = data.recommendation;
-  const conf = CONFIDENCE[data.confidence] ?? CONFIDENCE.estimated;
+  const confKey = data.confidence in CONFIDENCE ? data.confidence : "estimated";
+  const conf = CONFIDENCE[confKey];
   const { mains, crosses } = rec.setup;
   const isHybrid = !!crosses && (crosses.stringFamily !== mains.stringFamily || crosses.exampleStrings[0] !== mains.exampleStrings[0]);
 
@@ -91,11 +94,11 @@ export default function RecommendationPage() {
     const url = `${window.location.origin}/recommendation/${data.runId}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "My 10IS string setup", url });
+        await navigator.share({ title: t("rec.shareTitle"), url });
         return;
       }
       await navigator.clipboard.writeText(url);
-      toast.success("Link copied", { description: "Send it to your stringer or a hitting partner." });
+      toast.success(t("rec.linkCopied"), { description: t("rec.linkCopiedBody") });
     } catch {
       /* share sheet dismissed */
     }
@@ -113,34 +116,31 @@ export default function RecommendationPage() {
       <div className="mb-6 flex items-center justify-between gap-3">
         <Button asChild variant="ghost" size="sm" className="-ml-3">
           <Link href={signedIn ? "/account?tab=history" : "/setup"}>
-            <ArrowLeft /> {signedIn ? "My setups" : "Back"}
+            <ArrowLeft /> {signedIn ? t("rec.mySetups") : t("rec.back")}
           </Link>
         </Button>
         <Button variant="secondary" size="sm" onClick={share}>
-          <Share2 /> Share
+          <Share2 /> {t("rec.share")}
         </Button>
       </div>
 
       <header className="mb-8 animate-fade-up">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Badge tone={conf.tone}>{conf.label}</Badge>
+          <Badge tone={conf.tone}>{t(`rec.confidence.${confKey}.label`)}</Badge>
           {data.createdAt && <span className="text-xs text-muted">{formatDate(data.createdAt)}</span>}
         </div>
         <h1 className="display text-[2.6rem] leading-[1.02] sm:text-6xl">
-          Your setup{data.racketLabel ? <span className="text-muted"> for {data.racketLabel}</span> : null}
+          {t("rec.title")}
+          {data.racketLabel ? <span className="text-muted">{t("rec.titleFor", { racket: data.racketLabel })}</span> : null}
         </h1>
-        <p className="mt-3 text-sm text-muted">{conf.body}</p>
+        <p className="mt-3 text-sm text-muted">{t(`rec.confidence.${confKey}.body`)}</p>
       </header>
 
       {data.fallback && (
         <div className="mb-6 flex gap-3 rounded-2xl bg-hard-soft px-4 py-3 text-sm text-hard">
           <Info className="mt-0.5 size-4 shrink-0" />
           <p>
-            Our AI technician was busy, so this is a safe baseline.{" "}
-            <Link href="/setup" className="font-semibold underline underline-offset-4">
-              Run it again
-            </Link>{" "}
-            in a minute for a fully personalised setup.
+            <Trans t={t} i18nKey="rec.fallback" components={{ link: <Link href="/setup" className="font-semibold underline underline-offset-4" /> }} />
           </p>
         </div>
       )}
@@ -169,8 +169,8 @@ export default function RecommendationPage() {
       <Card className="relative mb-4 overflow-hidden rounded-3xl p-0">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-ball/20 blur-3xl" />
         <div className={cn("relative grid divide-line", isHybrid ? "sm:grid-cols-2 sm:divide-x max-sm:divide-y" : "")}>
-          <SetupPanel label={isHybrid ? "Mains" : "Full bed"} setup={mains} />
-          {isHybrid && <SetupPanel label="Crosses" setup={crosses!} />}
+          <SetupPanel label={isHybrid ? t("rec.mains") : t("rec.fullBed")} setup={mains} />
+          {isHybrid && <SetupPanel label={t("rec.crosses")} setup={crosses!} />}
         </div>
       </Card>
 
@@ -179,22 +179,22 @@ export default function RecommendationPage() {
         <Button size="lg" onClick={signedIn ? startLog : undefined} asChild={!signedIn} className="sm:col-span-2">
           {signedIn ? (
             <>
-              <Briefcase /> Log this setup to a racket
+              <Briefcase /> {t("rec.logToRacket")}
             </>
           ) : (
             <Link href="/signup">
-              <Briefcase /> Save it to my bag — join free
+              <Briefcase /> {t("rec.saveToBag")}
             </Link>
           )}
         </Button>
         <Button asChild variant="secondary" size="lg">
           <Link href="/stringers">
-            <MapPin /> Find a stringer
+            <MapPin /> {t("rec.findStringer")}
           </Link>
         </Button>
         <Button asChild variant="secondary" size="lg">
           <Link href={`/feedback?run=${data.runId}`}>
-            <Star /> Rate this setup
+            <Star /> {t("rec.rate")}
           </Link>
         </Button>
       </div>
@@ -202,8 +202,8 @@ export default function RecommendationPage() {
       {/* Get it strung */}
       <Card className="-mt-6 mb-10 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="font-semibold">Get it strung</p>
-          <p className="text-sm text-muted">Book a 10IS stringer with this setup already filled in.</p>
+          <p className="font-semibold">{t("rec.getStrung")}</p>
+          <p className="text-sm text-muted">{t("rec.getStrungBody")}</p>
         </div>
         <BookRestringButton
           variant="ink"
@@ -218,14 +218,14 @@ export default function RecommendationPage() {
             recommendationRunId: data.isOwner ? data.runId : null,
           }}
         >
-          <CalendarCheck /> Book this setup
+          <CalendarCheck /> {t("rec.book")}
         </BookRestringButton>
       </Card>
 
       {rec.factors && rec.factors.length > 0 && (
         <section className="mb-8" aria-labelledby="why-title">
           <p id="why-title" className="eyebrow mb-3">
-            Why this setup
+            {t("rec.why")}
           </p>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface ring-1 ring-line/70">
             {rec.factors.map((f, i) => (
@@ -239,13 +239,13 @@ export default function RecommendationPage() {
       )}
 
       <section className="mb-8">
-        <p className="eyebrow mb-3">Technician's note</p>
+        <p className="eyebrow mb-3">{t("rec.note")}</p>
         <p className="text-[1.0625rem] leading-relaxed">{rec.explanation}</p>
         {rec.confidenceReason && !data.fallback && <p className="mt-3 text-sm text-muted">{rec.confidenceReason}</p>}
       </section>
 
       {rec.warnings.length > 0 && (
-        <section className="mb-8 space-y-2" aria-label="Warnings">
+        <section className="mb-8 space-y-2" aria-label={t("rec.warnings")}>
           {rec.warnings.map((w, i) => (
             <div key={i} className="flex gap-3 rounded-2xl bg-clay-soft px-4 py-3 text-sm text-clay">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
@@ -257,7 +257,7 @@ export default function RecommendationPage() {
 
       {rec.alternatives.length > 0 && (
         <section className="mb-10">
-          <p className="eyebrow mb-3">Also worth trying</p>
+          <p className="eyebrow mb-3">{t("rec.alsoTry")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {rec.alternatives.map((alt, i) => (
               <Card key={i} className="p-5">
@@ -269,15 +269,14 @@ export default function RecommendationPage() {
                   </div>
                   <div className="text-right">
                     <p className="font-mono text-xl font-semibold tabular">{alt.tension}</p>
-                    <p className="text-2xs text-muted">lbs · {alt.gauge}</p>
+                    <p className="text-2xs text-muted">{t("rec.lbsGauge", { gauge: alt.gauge })}</p>
                   </div>
                 </div>
               </Card>
             ))}
           </div>
           <p className="mt-4 text-sm text-muted">
-            Strings are personal, so treat this as where to start, not the final word. A week or two after it's strung, tell us how it
-            feels in your bag and the next setup adjusts.
+            {t("rec.alsoTryNote")}
           </p>
         </section>
       )}
@@ -290,22 +289,22 @@ export default function RecommendationPage() {
       <div className="flex justify-center">
         <Button asChild variant="ghost">
           <Link href="/setup">
-            <RotateCcw /> Start a new setup
+            <RotateCcw /> {t("rec.newSetup")}
           </Link>
         </Button>
       </div>
 
       {/* Pick which racket to log to */}
-      <Sheet open={picking} onOpenChange={setPicking} title="Which racket?" description="We'll pre-fill the restring with this setup.">
+      <Sheet open={picking} onOpenChange={setPicking} title={t("rec.whichRacket")} description={t("rec.whichRacketDesc")}>
         {bag.isLoading ? (
           <Skeleton className="h-20 w-full" />
         ) : (bag.data?.rackets.length ?? 0) === 0 ? (
           <EmptyState
-            title="Your bag is empty"
-            body="Add a racket first, then log this setup to it."
+            title={t("rec.bagEmpty")}
+            body={t("rec.bagEmptyBody")}
             action={
               <Button asChild>
-                <Link href="/bag?add=1">Add a racket</Link>
+                <Link href="/bag?add=1">{t("rec.addRacket")}</Link>
               </Button>
             }
           />
@@ -323,7 +322,7 @@ export default function RecommendationPage() {
                 >
                   <span>
                     <span className="block font-semibold">{r.nickname}</span>
-                    <span className="text-sm text-muted">{[r.brand, r.model].filter(Boolean).join(" ") || "Custom racket"}</span>
+                    <span className="text-sm text-muted">{[r.brand, r.model].filter(Boolean).join(" ") || t("racket.custom")}</span>
                   </span>
                   <ArrowLeft className="size-4 rotate-180 text-muted" />
                 </button>
@@ -337,8 +336,8 @@ export default function RecommendationPage() {
         <JobForm open={!!logFor} onOpenChange={(v) => !v && setLogFor(null)} racket={logFor} prefill={prefill} />
       )}
 
-      <Sheet open={shareGate} onOpenChange={setShareGate} title="Share your setup">
-        <UpgradeCard title="Sharing is a Pro feature" body="Send setups to your stringer or hitting partners with one link." />
+      <Sheet open={shareGate} onOpenChange={setShareGate} title={t("rec.shareSheet")}>
+        <UpgradeCard title={t("rec.proTitle")} body={t("rec.proBody")} />
       </Sheet>
     </Page>
   );
@@ -358,6 +357,7 @@ function prefillFrom(data: RecommendationRunResponse): JobPrefill {
 }
 
 function SetupPanel({ label, setup }: { label: string; setup: Setup }) {
+  const { t } = useTranslation("setup");
   return (
     <div className="p-6 sm:p-7">
       <p className="eyebrow mb-4">{label}</p>
@@ -370,11 +370,11 @@ function SetupPanel({ label, setup }: { label: string; setup: Setup }) {
       <div className="mt-6 flex items-end gap-6">
         <div>
           <p className="font-mono text-5xl font-semibold leading-none tabular text-brand">{setup.tension}</p>
-          <p className="mt-1.5 text-xs text-muted">lbs tension</p>
+          <p className="mt-1.5 text-xs text-muted">{t("rec.lbsTension")}</p>
         </div>
         <div>
           <p className="font-mono text-2xl font-semibold leading-none tabular">{setup.gauge}</p>
-          <p className="mt-1.5 text-xs text-muted">gauge</p>
+          <p className="mt-1.5 text-xs text-muted">{t("rec.gauge")}</p>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Trans, useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { Field, Input, Select, Switch, Textarea, UnitInput } from "@/components/ui/field";
@@ -41,10 +42,10 @@ const empty: Values = {
 };
 
 const HOURS = [
-  { v: "1.5", label: "1–2 h" },
-  { v: "3", label: "3–4 h" },
-  { v: "6", label: "5–7 h" },
-  { v: "10", label: "8+ h" },
+  { v: "1.5", key: "racketForm.hours1" },
+  { v: "3", key: "racketForm.hours2" },
+  { v: "6", key: "racketForm.hours3" },
+  { v: "10", key: "racketForm.hours4" },
 ];
 
 function fromCatalog(v: Values, r: CatalogRacket): Values {
@@ -74,6 +75,7 @@ export function RacketForm({
   initial?: CatalogRacket | null;
   onSaved?: (r: BagRacket) => void;
 }) {
+  const { t } = useTranslation("bag");
   const [values, setValues] = React.useState<Values>(empty);
   const [query, setQuery] = React.useState("");
   const [error, setError] = React.useState<ApiError | Error | null>(null);
@@ -136,7 +138,7 @@ export function RacketForm({
           restringIntervalDays: customInterval ? values.restringIntervalDays || null : null,
         },
       });
-      toast.success(racket ? "Racket updated" : `${saved.nickname} added to your bag`);
+      toast.success(racket ? t("racketForm.updated") : t("racketForm.added", { name: saved.nickname }));
       onSaved?.(saved);
       onOpenChange(false);
     } catch (err) {
@@ -151,11 +153,11 @@ export function RacketForm({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={racket ? "Edit racket" : "Add a racket"}
-      description={racket ? undefined : "Pick it from our catalog or type it in."}
+      title={racket ? t("racketForm.editTitle") : t("racketForm.addTitle")}
+      description={racket ? undefined : t("racketForm.addDesc")}
       footer={
         <Button form="racket-form" type="submit" className="w-full" size="lg" loading={save.isPending}>
-          {racket ? "Save changes" : "Add to my bag"}
+          {racket ? t("racketForm.saveChanges") : t("racketForm.addToBag")}
         </Button>
       }
     >
@@ -166,15 +168,15 @@ export function RacketForm({
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search 140+ frames — e.g. Blade 98"
+              placeholder={t("racketForm.searchPlaceholder")}
               className="pl-11"
-              aria-label="Search racket catalog"
+              aria-label={t("racketForm.searchLabel")}
             />
             {query.trim().length >= 2 && (
               <div className="absolute inset-x-0 top-full z-10 mt-2 max-h-64 overflow-y-auto rounded-xl bg-surface p-1 shadow-lift ring-1 ring-line">
-                {search.isLoading && <p className="px-3 py-2 text-sm text-muted">Searching…</p>}
+                {search.isLoading && <p className="px-3 py-2 text-sm text-muted">{t("racketForm.searching")}</p>}
                 {!search.isLoading && results.length === 0 && (
-                  <p className="px-3 py-2 text-sm text-muted">No match — just fill in the details below.</p>
+                  <p className="px-3 py-2 text-sm text-muted">{t("racketForm.noMatch")}</p>
                 )}
                 {results.map((r) => (
                   <button
@@ -200,65 +202,63 @@ export function RacketForm({
           </div>
         )}
 
-        <Field label="Nickname" hint="How you tell your rackets apart — “Match #1”, “The backup”." error={fieldError("nickname")}>
-          <Input value={values.nickname} onChange={set("nickname")} placeholder="Match racket" required maxLength={60} />
+        <Field label={t("racketForm.nickname")} hint={t("racketForm.nicknameHint")} error={fieldError("nickname")}>
+          <Input value={values.nickname} onChange={set("nickname")} placeholder={t("racketForm.nicknamePh")} required maxLength={60} />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Brand" optional>
+          <Field label={t("racketForm.brand")} optional>
             <Input value={values.brand} onChange={set("brand")} placeholder="Wilson" />
           </Field>
-          <Field label="Model" optional>
+          <Field label={t("racketForm.model")} optional>
             <Input value={values.model} onChange={set("model")} placeholder="Blade 98 v9" />
           </Field>
-          <Field label="Head size" optional>
+          <Field label={t("racketForm.headSize")} optional>
             <UnitInput unit="in²" value={values.headSize} onChange={set("headSize")} placeholder="98" />
           </Field>
-          <Field label="Pattern" optional>
+          <Field label={t("racketForm.pattern")} optional>
             <Input value={values.stringPattern} onChange={set("stringPattern")} placeholder="16x19" />
           </Field>
         </div>
 
         <fieldset className="space-y-4 rounded-2xl bg-surface-2/60 p-4">
-          <legend className="sr-only">Restring reminders</legend>
+          <legend className="sr-only">{t("racketForm.reminders")}</legend>
           <Switch
             checked={values.reminderEnabled}
             onCheckedChange={(v) => setValues((s) => ({ ...s, reminderEnabled: v }))}
-            label="Restring reminders"
-            description="We'll tell you when these strings are past their best."
+            label={t("racketForm.reminders")}
+            description={t("racketForm.remindersDesc")}
           />
           <div className={cn("space-y-4 transition-opacity", !values.reminderEnabled && "pointer-events-none opacity-40")}>
             <div>
-              <p className="mb-2 text-sm font-medium">How much do you play with it each week?</p>
+              <p className="mb-2 text-sm font-medium">{t("racketForm.hoursQ")}</p>
               <div className="flex flex-wrap gap-2">
                 {HOURS.map((h) => (
                   <Chip key={h.v} selected={values.hoursPerWeek === h.v} onClick={() => setValues((s) => ({ ...s, hoursPerWeek: h.v }))}>
-                    {h.label}
+                    {t(h.key)}
                   </Chip>
                 ))}
               </div>
             </div>
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className="text-muted">
-                {customInterval ? "Your own schedule" : (
-                  <>
-                    Suggested: every <strong className="font-semibold text-ink">{autoDays} days</strong>
-                  </>
+                {customInterval ? t("racketForm.ownSchedule") : (
+                  <Trans t={t} i18nKey="racketForm.suggested" values={{ days: autoDays }} components={{ b: <strong className="font-semibold text-ink" /> }} />
                 )}
               </span>
               <Button type="button" variant="link" size="sm" className="text-sm" onClick={() => setCustomInterval((c) => !c)}>
-                {customInterval ? "Use suggestion" : "Set my own"}
+                {customInterval ? t("racketForm.useSuggestion") : t("racketForm.setOwn")}
               </Button>
             </div>
             {customInterval && (
-              <Field label="Restring every" error={fieldError("restringIntervalDays")}>
+              <Field label={t("racketForm.every")} error={fieldError("restringIntervalDays")}>
                 <Select value={values.restringIntervalDays || ""} onChange={set("restringIntervalDays")} required>
                   <option value="" disabled>
-                    Choose…
+                    {t("racketForm.choose")}
                   </option>
                   {[7, 14, 21, 28, 42, 56, 84, 120, 180].map((d) => (
                     <option key={d} value={d}>
-                      {d % 7 === 0 ? `${d / 7} week${d === 7 ? "" : "s"}` : `${d} days`}
+                      {d % 7 === 0 ? t("racketForm.weeks", { count: d / 7 }) : t("racketForm.days", { count: d })}
                     </option>
                   ))}
                 </Select>
@@ -267,12 +267,12 @@ export function RacketForm({
           </div>
         </fieldset>
 
-        <Field label="Notes" optional>
-          <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder="Lead tape at 3 & 9, overgrip…" />
+        <Field label={t("racketForm.notes")} optional>
+          <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder={t("racketForm.notesPh")} />
         </Field>
 
         {error && (error instanceof ApiError && error.upgrade ? (
-          <UpgradeCard compact title="Your bag is full" body={error.message} />
+          <UpgradeCard compact title={t("racketForm.bagFull")} body={error.message} />
         ) : !(error instanceof ApiError && error.field) ? (
           <p className="text-sm text-brand" role="alert">
             {error.message}

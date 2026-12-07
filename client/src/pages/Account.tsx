@@ -1,5 +1,5 @@
 import { InstallApp } from "@/components/InstallApp";
-import { HomeLocation } from "@/features/account/HomeLocation";
+import { CountryAndLanguage, HomeLocation } from "@/features/account/HomeLocation";
 import { OpenYourShopCard } from "@/features/market/OpenYourShop";
 import * as React from "react";
 import { Link, useLocation, useSearch } from "wouter";
@@ -506,6 +506,7 @@ export default function Account() {
         {tab === "profile" && (
           <>
             <ProfileTab profile={p} />
+            <CountryAndLanguage />
             <HomeLocation />
           </>
         )}

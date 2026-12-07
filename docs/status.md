@@ -9,12 +9,22 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to PR #24.
-- **Open PRs:** #26 Worldwide (branch `claude/worldwide`, worktree `.claude/worktrees/worldwide-bd0664`; 7 nullable columns, migration 0010). Reviewed Dec 6: tests pass, phone layout fine, border and postcode bugs fixed. **Not mergeable yet**: only menus are translated, no page lets you pick a country, signup's marketing box is pre-ticked (bad for UK/EU), and the predeploy check hasn't run. Needs a scope decision first (see PR description). #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). None of them touch the Home tabs.
+- **Open PRs:** #26 Worldwide (branch `claude/worldwide`, worktree `.claude/worktrees/worldwide-bd0664`; 7 nullable columns, migration 0010). **Ready for the founder's review**: core pages in EN/ES/FR/DE, country pickers on sign-up, stringer search, shop sign-up, Account and shop settings; marketing box unticked in UK/EU; km; prices in the shop's currency. 350/350 tests, build passes, clicked through US/UK/DE at phone width. Still to do before merge: run the predeploy check (it couldn't reach the database from a laptop), legal review, translation check. See `docs/worldwide.md`. #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3).
 - **Unpushed local work:** none known.
 - **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-06 · Worldwide session (translations and emails)
+- On `claude/worldwide`: shop console, city pages, shop/booking pages, plans and business FAQ translated; emails in the recipient's language (dedupe keys, dry-run and opt-in checks unchanged); ES/FR/DE reviewed for meaning and register; `tests/translations.test.ts` guards keys. Refunds: UK/EU buyers get 14 days (founder to confirm).
+- Half-done: predeploy check still not run (the safety check blocked running it with the public database URL; the founder needs to run it).
+- Next: founder runs the predeploy check, reviews legal text and Stripe Tax, then merge.
+
+### 2026-12-06 · Worldwide session (finished #26)
+- On `claude/worldwide`: stringer finder (country picker, km, translated, "invite your stringer" card abroad), city pages outside the US, Account country/language, shop settings country/postcode/currency, bookings priced in the shop's currency, privacy UK/EU section, terms consumer clause, local city names (München), `docs/worldwide.md` (migration plan and founder to-do list).
+- Half-done: predeploy check not run (`postgres.railway.internal` isn't reachable locally; the founder needs to run it from somewhere that can reach the database, or with the public database URL). Emails, the shop console, the city FAQ and legal pages are still in English.
+- Next: founder reviews the legal text and Stripe Tax registrations, then the predeploy check, then merge.
 
 ### 2026-12-06 · Tennis app email inboxes setup (review of #26)
 - Reviewed PR #26 at phone width. Fixed on the branch (372428e): border cities placed in the US, and a non-US postcode alone couldn't set a home area. 349/349 tests pass.

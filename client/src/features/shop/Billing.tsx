@@ -10,11 +10,14 @@ import { api } from "@/lib/api";
 import { useRefreshMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
 import type { ShopMe } from "./types";
-import { PAYMENTS_OFF, errMsg, invalidateShop, isPaymentsOff } from "./util";
+import { errMsg, invalidateShop, isPaymentsOff } from "./util";
+import { Trans, useTranslation } from "react-i18next";
 
 export function Billing({ data }: { data: ShopMe }) {
   const shop = data.shop!;
   const pro = shop.plan === "pro";
+  const { t } = useTranslation("console");
+  const PAYMENTS_OFF = t("billing.paymentsOff");
   const qc = useQueryClient();
   const refreshMe = useRefreshMe();
   const [, navigate] = useLocation();
@@ -25,7 +28,7 @@ export function Billing({ data }: { data: ShopMe }) {
   const verify = useMutation({
     mutationFn: (id: string) => api("POST", "/api/shop/checkout/verify", { session_id: id }),
     onSuccess: async () => {
-      toast.success("Welcome to Shop Pro", { description: "Unlimited bookings, full histories and insights are on." });
+      toast.success(t("billing.welcome"), { description: t("billing.welcomeBody") });
       await Promise.all([refreshMe(), invalidateShop(qc)]);
     },
     onError: (e) => setNotice(isPaymentsOff(e) ? PAYMENTS_OFF : errMsg(e)),
@@ -41,7 +44,7 @@ export function Billing({ data }: { data: ShopMe }) {
 
   const redirect = (path: string) =>
     api<{ url: string | null }>("POST", path).then((r) => {
-      if (!r.url) throw new Error("Couldn't open Stripe. Please try again.");
+      if (!r.url) throw new Error(t("billing.stripeError"));
       window.location.href = r.url;
     });
   const checkout = useMutation({
@@ -61,7 +64,7 @@ export function Billing({ data }: { data: ShopMe }) {
     <div className="space-y-8">
       {verify.isPending && (
         <Card className="flex items-center gap-3 p-5">
-          <Loader2 className="size-5 animate-spin text-muted" /> Confirming your payment…
+          <Loader2 className="size-5 animate-spin text-muted" /> {t("billing.confirming")}
         </Card>
       )}
       {notice && (
@@ -74,17 +77,17 @@ export function Billing({ data }: { data: ShopMe }) {
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="eyebrow">Current plan</p>
+            <p className="eyebrow">{t("billing.current")}</p>
             <p className="display mt-1 text-4xl">{pro ? SHOP_PLANS.pro.name : SHOP_PLANS.free.name}</p>
-            <p className="mt-1 text-sm text-muted">{pro ? `${SHOP_PLANS.pro.price} ${SHOP_PLANS.pro.cadence}` : "Free forever"}</p>
+            <p className="mt-1 text-sm text-muted">{pro ? `${SHOP_PLANS.pro.price} ${t("billing.cadence.pro")}` : t("billing.freeForever")}</p>
           </div>
           {pro ? (
             <Button variant="outline" loading={portal.isPending} onClick={() => portal.mutate()} disabled={!shop.stripeCustomerId}>
-              <CreditCard /> Manage billing
+              <CreditCard /> {t("billing.manage")}
             </Button>
           ) : (
             <Button size="lg" loading={checkout.isPending} onClick={() => checkout.mutate()}>
-              Upgrade to Shop Pro
+              {t("billing.upgrade")}
             </Button>
           )}
         </div>
@@ -92,14 +95,14 @@ export function Billing({ data }: { data: ShopMe }) {
           <div className="mt-6">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span>
-                <span className="font-mono font-semibold tabular">{used}</span> of {limit} app bookings this month
+                <Trans t={t} i18nKey="billing.usage" values={{ used, limit }} components={{ b: <span className="font-mono font-semibold tabular" /> }} />
               </span>
-              <span className="text-muted">walk-ins unlimited</span>
+              <span className="text-muted">{t("billing.walkInsUnlimited")}</span>
             </div>
             <div className="mt-2 h-3 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used}>
               <div className={cn("h-full rounded-full transition-[width] duration-700 ease-spring", pct >= 100 ? "bg-brand" : pct >= 75 ? "bg-clay" : "bg-grass")} style={{ width: `${pct}%` }} />
             </div>
-            {pct >= 100 && <p className="mt-2 text-sm text-brand">You've used this month's app bookings. Upgrade for unlimited — walk-ins never count.</p>}
+            {pct >= 100 && <p className="mt-2 text-sm text-brand">{t("billing.limitReached")}</p>}
           </div>
         )}
       </Card>
@@ -113,23 +116,23 @@ export function Billing({ data }: { data: ShopMe }) {
               {k === "pro" && <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-ball/20 blur-3xl" />}
               <div className="relative flex items-center justify-between gap-2">
                 <p className="display text-3xl">{p.name}</p>
-                {current && <Badge tone={k === "pro" ? "ball" : "neutral"}>Your plan</Badge>}
+                {current && <Badge tone={k === "pro" ? "ball" : "neutral"}>{t("billing.yourPlan")}</Badge>}
               </div>
               <p className="relative mt-3">
                 <span className="font-mono text-4xl font-semibold tabular">{p.price}</span>
-                <span className={cn("ml-1.5 text-sm", k === "pro" ? "text-bg/60" : "text-muted")}>{p.cadence}</span>
+                <span className={cn("ml-1.5 text-sm", k === "pro" ? "text-bg/60" : "text-muted")}>{t(`billing.cadence.${k}`)}</span>
               </p>
               <ul className="relative mt-5 space-y-2.5 text-sm">
-                {p.features.map((f) => (
+                {p.features.map((f, i) => (
                   <li key={f} className="flex gap-2.5">
                     <Check className={cn("mt-0.5 size-4 shrink-0", k === "pro" ? "text-ball" : "text-grass")} />
-                    <span>{f}</span>
+                    <span>{t(`billing.features.${k}.${i}`, { defaultValue: f, n: FREE_SHOP_MONTHLY_BOOKINGS })}</span>
                   </li>
                 ))}
               </ul>
               {k === "pro" && !pro && (
                 <Button variant="ball" size="lg" className="relative mt-6 w-full" loading={checkout.isPending} onClick={() => checkout.mutate()}>
-                  Upgrade — {p.price}/mo
+                  {t("billing.upgradePrice", { price: p.price })}
                 </Button>
               )}
             </Card>
@@ -137,7 +140,7 @@ export function Billing({ data }: { data: ShopMe }) {
         })}
       </div>
       <p className="text-xs leading-relaxed text-muted">
-        Free shops take {FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month. Shop Pro is billed monthly through Stripe; cancel any time from Manage billing.
+        {t("billing.footnote", { n: FREE_SHOP_MONTHLY_BOOKINGS })}
       </p>
     </div>
   );

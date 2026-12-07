@@ -1,0 +1,81 @@
+{
+  "turnaround": {
+    "24": "Lendemain",
+    "48": "2 jours",
+    "72": "3 jours",
+    "168": "1 semaine"
+  },
+  "perks": {
+    "page": {
+      "title": "Une page de réservation que les joueurs trouvent",
+      "body": "Votre atelier apparaît quand des joueurs 10IS proches cherchent un cordeur, avec vos tarifs et vos délais."
+    },
+    "queue": {
+      "title": "Une file utilisable d'une main",
+      "body": "Tensions affichées en grand, un clic pour faire avancer chaque travail. Les joueurs suivent l'état en direct : le téléphone sonne moins."
+    },
+    "history": {
+      "title": "L'histoire de chaque raquette",
+      "body": "Vos notes et les travaux passés sur chaque raquette de vos clients, prêts la prochaine fois qu'elle est sur votre machine."
+    }
+  },
+  "new": {
+    "eyebrow": "10IS pour les pros",
+    "title": "Ouvrez votre atelier de <em>cordage</em>.",
+    "lead": "Deux minutes depuis votre téléphone. Gratuit pour vos {{count}} premières réservations via l'app chaque mois, clients au comptoir illimités.",
+    "mine": "<b>C'est l'invitation que vous avez envoyée.</b> C'est ce que verra {{name}}. Envoyez-lui le lien : ouvrir un atelier ici vous-même ne le reliera pas.",
+    "yourStringer": "votre cordeur",
+    "invited": "{{name}} vous a invité.",
+    "invitedAnon": "Un joueur près de chez vous vous a invité.",
+    "invitedBody": "Il suit ses raquettes dans 10IS. Ouvrez votre atelier (c'est gratuit) et il pourra vous réserver en deux clics, avec un suivi en direct jusqu'à ce que ce soit prêt.",
+    "prefilled": "Nous avons rempli vos informations à partir de sa recherche : vérifiez-les ci-dessous.",
+    "used": "Cette invitation a déjà été utilisée, mais vous pouvez ouvrir votre propre atelier ci-dessous.",
+    "invalid": "Ce lien d'invitation n'est plus valide, mais vous pouvez ouvrir votre atelier ci-dessous.",
+    "yourShop": "Votre atelier",
+    "step2": "Étape 2 sur 2",
+    "step1": "Étape 1 sur 2",
+    "name": "Nom de l'atelier",
+    "namePlaceholder": "p. ex. Cordage Baseline",
+    "country": "Pays",
+    "zip": "Code ZIP",
+    "postcode": "Code postal",
+    "city": "Ville",
+    "town": "Ville",
+    "findYouUS": "Les joueurs proches vous trouvent selon la distance depuis votre code ZIP, du plus proche au plus loin. Personne ne peut payer pour être mieux classé.",
+    "findYou": "Les joueurs proches vous trouvent selon la distance depuis votre code postal et votre ville, du plus proche au plus loin. Personne ne peut payer pour être mieux classé.",
+    "phone": "Téléphone",
+    "address": "Adresse",
+    "addressHint": "Où les joueurs déposent leur raquette. Affichée sur votre page.",
+    "labour": "Prix de la pose par raquette",
+    "otherAmount": "Prix de la pose, autre montant",
+    "beforeString": "Hors cordage. Vous pourrez ajouter un supplément express plus tard.",
+    "currency": "Devise",
+    "turnaround": "Délai habituel",
+    "more": "Certifications et machine (facultatif)",
+    "certs": "Certifications",
+    "certsPlaceholder": "ERSA, USRSA MRT",
+    "machine": "Machine",
+    "machinePlaceholder": "Babolat Sensor",
+    "submit": "Ouvrir mon atelier",
+    "free": "Formule gratuite. Sans carte bancaire. Tout est modifiable ensuite.",
+    "openToast": "{{name}} est ouvert",
+    "openInvited": "{{name}} peut maintenant vous réserver directement depuis son rappel.",
+    "openBody": "Ajoutez votre premier client au comptoir ou partagez votre page pour recevoir des réservations.",
+    "accountTitle": "Votre compte",
+    "accountBody": "Votre atelier repose sur un compte 10IS, le même que pour un joueur. Les informations de l'atelier viennent ensuite.",
+    "filledIn": "Rempli",
+    "nextShop": "Suivant : votre atelier",
+    "haveAccount": "J'ai déjà un compte"
+  },
+  "link": {
+    "toast": "Relié à {{name}}",
+    "toastBody": "Son prochain recordage peut être réservé chez vous en deux clics.",
+    "failed": "Impossible de relier. Réessayez.",
+    "thisPlayer": "Ce joueur",
+    "title": "{{name}} vous a invité",
+    "titleAnon": "Un joueur vous a invité",
+    "body": "Vous êtes déjà sur 10IS en tant que <b>{{shop}}</b>. Reliez cette invitation à votre atelier et le joueur pourra vous réserver directement.",
+    "button": "Relier à {{shop}}",
+    "notNow": "Plus tard"
+  }
+}

@@ -87,6 +87,10 @@ export default function Terms() {
         <p>
           If you believe you were charged in error, contact us at <Mail /> within 7 days and we will review your case.
         </p>
+        <p>
+          <strong>If you live in the UK, the EU, the EEA or Switzerland</strong>, you can cancel any new paid plan, including Pro Lifetime,
+          within 14 days of buying it and get a full refund. Email <Mail /> to do it. This comes on top of everything above.
+        </p>
 
         <h2>6. Stringers, shops and brands</h2>
         <p>These extra terms apply if you use 10IS for a business.</p>
@@ -151,6 +155,11 @@ export default function Terms() {
         <p>
           These terms are governed by the laws of the State of Maryland, United States, without regard to conflict of law principles. Any
           disputes shall be resolved in the courts of Maryland.
+        </p>
+        <p>
+          If you use 10IS as a consumer outside the United States, nothing in these terms takes away the protection the law of the country
+          you live in gives you and that can't be excluded by agreement, and you can bring a claim in the courts where you live. For the
+          14-day cancellation right in the UK and EU, see <a href="#refunds">Refunds</a>.
         </p>
 
         <h2>11. Changes to terms</h2>

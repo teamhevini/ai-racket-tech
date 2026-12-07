@@ -1,6 +1,6 @@
 import { reminderState, describeDaysLeft } from "@shared/reminders";
 import { emailConfig, scopedKey } from "./email/config";
-import { reminderEmail } from "./email/templates";
+import { reminderEmail, reminderSubject } from "./email/templates";
 import { storage } from "./storage";
 import { log } from "./log";
 import { runPickupReminders } from "./email/pickup";
@@ -56,13 +56,14 @@ export async function runReminderJob(opts: { send?: MailSender; now?: Date } = {
     if (dueRackets.length === 0) continue;
     due += dueRackets.length;
 
-    const subject =
-      dueRackets.length === 1 ? `Time to restring ${dueRackets[0].racket.nickname}` : `${dueRackets.length} rackets are due a restring`;
+    // In the player's own language (English when they haven't picked one). Never part of the idempotency key below.
+    const subject = reminderSubject(dueRackets.map(({ racket }) => ({ name: racket.nickname })), user.locale);
     const rendered = reminderEmail(
       {
         firstName: user.firstName?.trim() || null,
         appUrl: emailConfig.appUrl,
         postalAddress: emailConfig.postalAddress,
+        locale: user.locale,
         unsubscribe: { url: unsubscribeUrl(user.email, "reminders"), list: "reminders" },
         due: dueRackets.map(({ racket, state, job }) => ({
           id: racket.id,

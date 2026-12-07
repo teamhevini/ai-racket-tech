@@ -26,7 +26,7 @@ describe("home location", () => {
 
   it("sets from a ZIP, from City, ST, and clears", async () => {
     const { agent, user } = await signUp();
-    expect((await agent.get("/api/account/location")).body).toEqual({ homeCity: null, homeState: null, homeZip: null, locationSource: null });
+    expect((await agent.get("/api/account/location")).body).toEqual({ homeCity: null, homeState: null, homeZip: null, locationSource: null, country: "US" });
 
     const byZip = await agent.patch("/api/account/location").send({ text: "97214" });
     expect(byZip.status).toBe(200);
@@ -47,7 +47,7 @@ describe("home location", () => {
 
     const cleared = await agent.patch("/api/account/location").send({ clear: true });
     expect(cleared.status).toBe(200);
-    expect(cleared.body).toEqual({ homeCity: null, homeState: null, homeZip: null, locationSource: null });
+    expect(cleared.body).toEqual({ homeCity: null, homeState: null, homeZip: null, locationSource: null, country: "US" });
   });
 
   it("rejects places it can't find", async () => {

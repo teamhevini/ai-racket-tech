@@ -8,11 +8,11 @@ import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { DemoBadge, readableOn } from "@/features/market/bits";
 import { cents, type BrandResponse } from "@/features/market/types";
 import { cn } from "@/lib/utils";
-
-const KIND: Record<BrandResponse["kind"], string> = { string: "String company", racket: "Racket brand", retailer: "Retailer" };
+import { useTranslation } from "react-i18next";
 
 export default function BrandProfile() {
   const { slug } = useParams<{ slug: string }>();
+  const { t } = useTranslation("market");
   const q = useQuery<BrandResponse>({ queryKey: [`/api/brands/${slug}`] });
 
   if (q.isLoading) {
@@ -30,7 +30,7 @@ export default function BrandProfile() {
   if (q.isError || !q.data) {
     return (
       <Page narrow>
-        <EmptyState title="Brand not found" body="This brand page doesn't exist." />
+        <EmptyState title={t("brand.notFound")} body={t("brand.notFoundBody")} />
       </Page>
     );
   }
@@ -47,17 +47,17 @@ export default function BrandProfile() {
       >
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border-[28px] border-current opacity-[0.07]" />
         <div className="relative max-w-2xl">
-          <p className="text-2xs font-semibold uppercase tracking-[0.14em] opacity-70">{KIND[b.kind]}</p>
+          <p className="text-2xs font-semibold uppercase tracking-[0.14em] opacity-70">{t(`brand.kind.${b.kind}`)}</p>
           <h1 className="display mt-2 text-5xl leading-[0.98] sm:text-7xl">{b.name}</h1>
           {b.tagline && <p className="mt-3 text-[1.0625rem] leading-relaxed opacity-80">{b.tagline}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
             {b.verified ? (
               <Badge className="bg-white/90 text-[#1f5e3d]">
-                <BadgeCheck className="size-3.5" /> Verified brand
+                <BadgeCheck className="size-3.5" /> {t("common.verifiedBrand")}
               </Badge>
             ) : (
               <Badge className="bg-black/25 text-current">
-                <Info className="size-3.5" /> Listed from public information — not managed by {b.name}
+                <Info className="size-3.5" /> {t("brand.unmanaged", { name: b.name })}
               </Badge>
             )}
             {b.isDemo && <DemoBadge />}
@@ -65,7 +65,7 @@ export default function BrandProfile() {
           {b.website && (
             <Button asChild variant="secondary" size="sm" className="mt-6">
               <a href={normaliseWebsite(b.website) ?? undefined} target="_blank" rel="noopener noreferrer">
-                <Globe /> Website
+                <Globe /> {t("common.website")}
               </a>
             </Button>
           )}
@@ -81,19 +81,19 @@ export default function BrandProfile() {
       {b.programs.length > 0 && (
         <section className="mt-10" aria-labelledby="programs">
           <h2 id="programs" className="eyebrow mb-3">
-            Free samples
+            {t("brand.freeSamples")}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {b.programs.map((p) => (
               <Link key={p.id} href={`/strings/${p.stringId}`} className="group">
                 <Card className="h-full p-5 transition-all duration-300 ease-spring group-hover:-translate-y-0.5 group-hover:shadow-lift">
                   <Badge tone="ball">
-                    <Gift className="size-3.5" /> Brand-funded sample
+                    <Gift className="size-3.5" /> {t("common.brandFundedSample")}
                   </Badge>
                   <p className="display mt-3 text-2xl leading-tight">{p.title}</p>
                   {p.pitch && <p className="mt-1 text-sm text-muted">{p.pitch}</p>}
                   <p className="mt-3 inline-flex items-center gap-1 text-sm font-medium">
-                    Find a participating stringer <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                    {t("brand.findStringer")} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </p>
                 </Card>
               </Link>
@@ -104,10 +104,10 @@ export default function BrandProfile() {
 
       <section className="mt-10" aria-labelledby="strings">
         <h2 id="strings" className="eyebrow mb-3">
-          {b.kind === "retailer" ? "Strings" : `Strings by ${b.name}`}
+          {b.kind === "retailer" ? t("brand.strings") : t("brand.stringsBy", { name: b.name })}
         </h2>
         {b.strings.length === 0 ? (
-          <p className="text-sm text-muted">No strings listed yet.</p>
+          <p className="text-sm text-muted">{t("brand.noStrings")}</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {b.strings.map((s) => (

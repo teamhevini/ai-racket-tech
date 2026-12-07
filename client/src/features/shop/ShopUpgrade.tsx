@@ -2,9 +2,11 @@ import { Link } from "wouter";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 /** Shop Pro upsell, styled like the player app's UpgradeCard but pointing at shop billing. */
 export function ShopUpgrade({ title, body, className, compact }: { title: string; body: string; className?: string; compact?: boolean }) {
+  const { t } = useTranslation("console");
   return (
     <div className={cn("relative overflow-hidden rounded-2xl bg-ink p-5 text-bg", compact ? "flex items-center gap-4" : "sm:flex sm:items-center sm:gap-6", className)}>
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-ball/25 blur-2xl" />
@@ -18,7 +20,7 @@ export function ShopUpgrade({ title, body, className, compact }: { title: string
         </div>
       </div>
       <Button asChild variant="ball" size="sm" className={cn("relative shrink-0", !compact && "mt-4 w-full sm:mt-0 sm:w-auto")}>
-        <Link href="/shop/billing">Get Shop Pro</Link>
+        <Link href="/shop/billing">{t("upgrade.cta")}</Link>
       </Button>
     </div>
   );

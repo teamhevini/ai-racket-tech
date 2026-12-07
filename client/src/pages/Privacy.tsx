@@ -49,6 +49,10 @@ export default function Privacy() {
             stringer. We never message them for you; you choose how to share the link.
           </li>
           <li>
+            <strong>Country and language</strong> — the country and language you choose, so prices, distances, postcodes and emails
+            match where you are.
+          </li>
+          <li>
             <strong>Payment data</strong> — billing is handled entirely by Stripe. We never see or store your card number. We store only a
             Stripe customer ID and subscription ID to manage your plan.
           </li>
@@ -58,7 +62,7 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Location data</strong> — if you use the stringer search, your browser may share your approximate location. This is
-            used only to find nearby stringers and is not stored.
+            used only to find nearby stringers and is not stored. If you save a home area, we store only its town and postcode.
           </li>
         </ul>
 
@@ -159,21 +163,52 @@ export default function Privacy() {
           </li>
         </ul>
 
-        <h2>7. Cookies and offline storage</h2>
+        <h2 id="gdpr">7. If you're in the UK, the EU, the EEA or Switzerland</h2>
+        <p>
+          Hevini Sporting is the controller of your personal data. The UK GDPR, the EU GDPR and the Swiss data protection law give you the
+          rights below, and these are the legal bases we rely on:
+        </p>
+        <ul>
+          <li>
+            <strong>Contract</strong>: your account, rackets, reminders you turn on, bookings with shops and paid plans.
+          </li>
+          <li>
+            <strong>Consent</strong>: marketing emails (the box is unticked until you tick it) and Google Analytics cookies (off until you
+            allow them). You can withdraw either at any time, in Account or from the cookie notice, without affecting anything else.
+          </li>
+          <li>
+            <strong>Legitimate interests</strong>: keeping 10IS secure, preventing abuse, and cookieless, aggregate usage counts (Umami).
+          </li>
+          <li>
+            <strong>Legal obligation</strong>: tax and accounting records for payments.
+          </li>
+        </ul>
+        <p>
+          You can ask for a copy of your data (or download it yourself from Account), correct it, delete it, restrict or object to how we use
+          it, or take it elsewhere. Email <Mail /> and we'll answer within one month. You can also complain to your data protection
+          authority: the ICO in the UK, or the authority in your EU country.
+        </p>
+        <p>
+          10IS runs on servers in the United States, and several of the services above are US companies. When your data leaves the UK or
+          EU, we rely on the safeguards those providers offer for international transfers, such as the EU Standard Contractual Clauses and
+          the UK Addendum to them. We only look up the town you search from, never your exact location, and we don't sell your data.
+        </p>
+
+        <h2 id="cookies">8. Cookies and offline storage</h2>
         <p>
           We use a single session cookie to keep you logged in. It is HTTP-only, secure, and expires after 30 days. We also remember your
-          day/night theme choice in your browser. Google Analytics sets its own analytics cookies; Umami sets none. We do not use
-          advertising cookies. If you add 10IS to your home screen, your device keeps a copy of the app's pages and images so it opens
+          day/night theme, language and country choices in your browser. Google Analytics sets its own analytics cookies; in the UK, the
+          EU, the EEA and Switzerland it stays off unless you allow it. Umami sets none. We do not use advertising cookies. If you add 10IS to your home screen, your device keeps a copy of the app's pages and images so it opens
           fast and works offline. Your account data is never stored in that copy.
         </p>
 
-        <h2>8. Children's privacy</h2>
+        <h2>9. Children's privacy</h2>
         <p>
-          10IS is not directed at children under 13. We do not knowingly collect personal information from children. If you believe we
+          10IS is not directed at children under 13, or under the age where you live at which you can agree to this yourself (up to 16 in some EU countries). We do not knowingly collect personal information from children. If you believe we
           have collected information from a child, please contact us immediately.
         </p>
 
-        <h2>9. Contact</h2>
+        <h2>10. Contact</h2>
         <p>
           Questions about this policy? Contact us at <Mail />.
         </p>

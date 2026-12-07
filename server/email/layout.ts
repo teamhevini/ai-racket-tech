@@ -81,7 +81,7 @@ export function steps(items: Array<{ title: string; body: string; done?: boolean
 }
 
 /** A hevini.com code, big enough to read off a phone in a shop queue. */
-export function discountBlock(opts: { eyebrow: string; title: string; code: string; href: string; lead: string; fine: string }) {
+export function discountBlock(opts: { eyebrow: string; title: string; code: string; href: string; lead: string; fine: string; button?: string }) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 24px;background:${C.ink};border-radius:20px">
 <tr><td style="padding:24px 22px 8px">
 <p style="margin:0 0 6px;font:600 12px/16px ${SANS};letter-spacing:0.08em;text-transform:uppercase;color:${C.ball}">${esc(opts.eyebrow)}</p>
@@ -91,7 +91,7 @@ export function discountBlock(opts: { eyebrow: string; title: string; code: stri
 <span style="font:700 ${opts.code.length > 12 ? "18px/26px" : "24px/28px"} ${MONO};letter-spacing:${opts.code.length > 12 ? "0.02em" : "0.12em"};color:#FFFFFF;word-break:break-all">${esc(opts.code)}</span>
 </td></tr></table>
 </td></tr>
-<tr><td style="padding:8px 22px 22px">${button(opts.href, "Shop with my code", { color: C.ball, textColor: C.ink })}
+<tr><td style="padding:8px 22px 22px">${button(opts.href, opts.button ?? "Shop with my code", { color: C.ball, textColor: C.ink })}
 <p style="margin:-8px 0 0;font:400 12px/18px ${SANS};color:#9AA19B;text-align:center">${esc(opts.fine)}</p>
 </td></tr></table>`;
 }
@@ -145,8 +145,8 @@ export function divider() {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 20px"><tr><td style="border-top:1px solid ${C.line};font-size:0;line-height:0">&nbsp;</td></tr></table>`;
 }
 
-export function signoff(text = "See you on court,") {
-  return `<p style="margin:24px 0 0;font:400 16px/25px ${SANS};color:${C.ink}">${esc(text)}<br><span style="font:400 22px/30px ${SERIF}">The 10IS team</span><br><span style="font:400 13px/20px ${SANS};color:${C.muted}">Hevini Sporting &middot; just hit reply, it comes straight to us</span></p>`;
+export function signoff(text = "See you on court,", team = "The 10IS team", reply = "just hit reply, it comes straight to us") {
+  return `<p style="margin:24px 0 0;font:400 16px/25px ${SANS};color:${C.ink}">${esc(text)}<br><span style="font:400 22px/30px ${SERIF}">${esc(team)}</span><br><span style="font:400 13px/20px ${SANS};color:${C.muted}">Hevini Sporting &middot; ${esc(reply)}</span></p>`;
 }
 
 // ─── Page ───────────────────────────────────────────────────────────────────
@@ -163,18 +163,23 @@ export interface LayoutOpts {
   settingsUrl: string;
   postalAddress?: string;
   appUrl: string;
+  /** The reader's language, for `<html lang>`. Default English. */
+  lang?: string;
+  /** Footer words in the reader's language. Default English. */
+  emailSettings?: string;
+  madeBy?: string;
 }
 
 export function layout(o: LayoutOpts): string {
   const pad = "&nbsp;&zwnj;".repeat(40);
   const footerLinks = [
     o.unsubscribe ? `<a href="${esc(o.unsubscribe.url)}" style="color:${C.muted};text-decoration:underline">${esc(o.unsubscribe.label)}</a>` : "",
-    `<a href="${esc(o.settingsUrl)}" style="color:${C.muted};text-decoration:underline">Email settings</a>`,
+    `<a href="${esc(o.settingsUrl)}" style="color:${C.muted};text-decoration:underline">${esc(o.emailSettings ?? "Email settings")}</a>`,
   ]
     .filter(Boolean)
     .join(" &nbsp;&middot;&nbsp; ");
   return `<!doctype html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="${esc(o.lang ?? "en")}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -209,7 +214,7 @@ ${o.body}
 <tr><td style="padding:22px 12px 0;font:400 12px/19px ${SANS};color:${C.muted};text-align:center">
 <p style="margin:0 0 8px">${esc(o.reason)}</p>
 <p style="margin:0 0 8px">${footerLinks}</p>
-<p style="margin:0">10IS is made by Hevini Sporting${o.postalAddress ? ` &middot; ${esc(o.postalAddress)}` : ""} &middot; <a href="https://hevini.com" style="color:${C.muted};text-decoration:underline">hevini.com</a></p>
+<p style="margin:0">${esc(o.madeBy ?? "10IS is made by Hevini Sporting")}${o.postalAddress ? ` &middot; ${esc(o.postalAddress)}` : ""} &middot; <a href="https://hevini.com" style="color:${C.muted};text-decoration:underline">hevini.com</a></p>
 </td></tr>
 </table>
 </td></tr>
@@ -219,13 +224,13 @@ ${o.body}
 }
 
 /** Plain-text footer for the text version, which spam filters and some watches read. */
-export function textFooter(o: Pick<LayoutOpts, "reason" | "unsubscribe" | "settingsUrl" | "postalAddress">) {
+export function textFooter(o: Pick<LayoutOpts, "reason" | "unsubscribe" | "settingsUrl" | "postalAddress" | "emailSettings" | "madeBy">) {
   return [
     "\n—",
     o.reason,
     o.unsubscribe ? `${o.unsubscribe.label}: ${o.unsubscribe.url}` : "",
-    `Email settings: ${o.settingsUrl}`,
-    `10IS is made by Hevini Sporting${o.postalAddress ? `, ${o.postalAddress}` : ""} · hevini.com`,
+    `${o.emailSettings ?? "Email settings"}: ${o.settingsUrl}`,
+    `${o.madeBy ?? "10IS is made by Hevini Sporting"}${o.postalAddress ? `, ${o.postalAddress}` : ""} · hevini.com`,
   ]
     .filter((l) => l !== "")
     .join("\n");

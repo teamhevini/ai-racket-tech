@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { useSaveStringer } from "@/hooks/use-bag";
 import type { SavedStringerJson } from "@/lib/types";
+import { useTranslation } from "react-i18next";
 
 type Values = {
   stringerName: string;
@@ -37,6 +38,7 @@ export function StringerForm({
   const [values, setValues] = React.useState<Values>(empty);
   const [error, setError] = React.useState<{ field?: string; message: string } | null>(null);
   const save = useSaveStringer();
+  const { t } = useTranslation("market");
 
   React.useEffect(() => {
     if (!open) return;
@@ -63,11 +65,11 @@ export function StringerForm({
     setError(null);
     try {
       const saved = await save.mutateAsync({ id: stringer?.id, data: values });
-      toast.success(stringer ? "Stringer updated" : "alreadySaved" in saved && saved.alreadySaved ? "Already in your stringers" : "Stringer saved");
+      toast.success(stringer ? t("form.updated") : "alreadySaved" in saved && saved.alreadySaved ? t("form.already") : t("form.saved"));
       onSaved?.(saved);
       onOpenChange(false);
     } catch (err) {
-      setError({ field: err instanceof ApiError ? err.field : undefined, message: err instanceof Error ? err.message : "Couldn't save" });
+      setError({ field: err instanceof ApiError ? err.field : undefined, message: err instanceof Error ? err.message : t("form.saveError") });
     }
   }
 
@@ -77,34 +79,34 @@ export function StringerForm({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={stringer ? "Edit stringer" : "Save a stringer"}
-      description="Keep the people you trust with your rackets one tap away."
+      title={stringer ? t("form.editTitle") : t("form.addTitle")}
+      description={t("form.sub")}
       footer={
         <Button form="stringer-form" type="submit" className="w-full" size="lg" loading={save.isPending}>
-          {stringer ? "Save changes" : "Save stringer"}
+          {stringer ? t("form.saveChanges") : t("form.save")}
         </Button>
       }
     >
       <form id="stringer-form" onSubmit={submit} className="space-y-4">
-        <Field label="Name" error={fieldError("stringerName")}>
-          <Input value={values.stringerName} onChange={set("stringerName")} placeholder="Baseline Pro Shop" autoComplete="organization" required />
+        <Field label={t("form.name")} error={fieldError("stringerName")}>
+          <Input value={values.stringerName} onChange={set("stringerName")} placeholder={t("form.namePlaceholder")} autoComplete="organization" required />
         </Field>
-        <Field label="Address" optional error={fieldError("stringerAddress")}>
-          <Input value={values.stringerAddress} onChange={set("stringerAddress")} placeholder="Street, city" autoComplete="street-address" />
+        <Field label={t("form.address")} optional error={fieldError("stringerAddress")}>
+          <Input value={values.stringerAddress} onChange={set("stringerAddress")} placeholder={t("form.addressPlaceholder")} autoComplete="street-address" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Phone" optional error={fieldError("phone")}>
+          <Field label={t("form.phone")} optional error={fieldError("phone")}>
             <Input value={values.phone} onChange={set("phone")} type="tel" inputMode="tel" placeholder="+1 555 0100" autoComplete="tel" />
           </Field>
-          <Field label="Email" optional error={fieldError("email")}>
+          <Field label={t("form.email")} optional error={fieldError("email")}>
             <Input value={values.email} onChange={set("email")} type="email" inputMode="email" placeholder="shop@example.com" autoComplete="email" />
           </Field>
         </div>
-        <Field label="Website or booking link" optional error={fieldError("website")}>
+        <Field label={t("form.website")} optional error={fieldError("website")}>
           <Input value={values.website} onChange={set("website")} type="url" inputMode="url" placeholder="https://" />
         </Field>
-        <Field label="Notes" optional hint="Turnaround, who to ask for, what they charge, opening hours…">
-          <Textarea value={values.notes} onChange={set("notes")} placeholder="Ask for Sam — same-day if dropped off before 10am." />
+        <Field label={t("form.notes")} optional hint={t("form.notesHint")}>
+          <Textarea value={values.notes} onChange={set("notes")} placeholder={t("form.notesPlaceholder")} />
         </Field>
         {error && !error.field && (
           <p className="text-sm text-brand" role="alert">

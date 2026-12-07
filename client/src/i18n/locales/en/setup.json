@@ -1,0 +1,264 @@
+{
+  "progress": {
+    "eyebrow": "Your setup",
+    "prev": "Previous question",
+    "build": "Build my setup",
+    "skip": "Skip",
+    "next": "Continue"
+  },
+  "errors": {
+    "rate": "You've asked for a lot of setups in a short time. Take a breather and try again in a few minutes.",
+    "generic": "We couldn't build your setup. Please try again."
+  },
+  "steps": {
+    "racket": {
+      "title": "Which racket are we stringing?",
+      "sub": "Frame specs change everything — stiffness, pattern, head size."
+    },
+    "level": {
+      "title": "How would you describe your level?"
+    },
+    "experience": {
+      "title": "How long have you played?",
+      "sub": "Full polyester is hard on developing strokes, so this matters."
+    },
+    "playstyle": {
+      "title": "How do you like to play?"
+    },
+    "spin": {
+      "title": "How much spin do you hit?",
+      "sub": "Two players can swing equally fast and still need different strings."
+    },
+    "goals": {
+      "title": "What do you want more of?",
+      "sub": "Pick up to three."
+    },
+    "feel": {
+      "title": "How do you like strings to feel?"
+    },
+    "swing": {
+      "title": "How fast do you swing?"
+    },
+    "injury": {
+      "title": "Any arm trouble?",
+      "sub": "We'll protect your arm before anything else."
+    },
+    "frequency": {
+      "title": "How much do you play each week?"
+    },
+    "history": {
+      "title": "What are you using now?",
+      "sub": "Optional, but it helps us tune the string and tension."
+    }
+  },
+  "level": {
+    "beginner": {
+      "label": "Beginner",
+      "hint": "Learning the strokes"
+    },
+    "intermediate": {
+      "label": "Intermediate",
+      "hint": "Consistent rallies, club matches"
+    },
+    "advanced": {
+      "label": "Advanced",
+      "hint": "Competitive league or tournaments"
+    },
+    "professional": {
+      "label": "Pro / elite",
+      "hint": "College, ITF, coaching"
+    }
+  },
+  "experience": {
+    "under2": "Under 2 years",
+    "y2to5": "2–5 years",
+    "y5to10": "5–10 years",
+    "y10plus": "10+ years"
+  },
+  "spin": {
+    "flat": {
+      "label": "Flat",
+      "hint": "Drives through the ball, low net clearance"
+    },
+    "moderate": {
+      "label": "Some spin",
+      "hint": "Topspin when I need it"
+    },
+    "heavy": {
+      "label": "Lots of spin",
+      "hint": "Heavy topspin on most shots"
+    },
+    "extreme": {
+      "label": "Every ball, full whip",
+      "hint": "High, kicking balls from the baseline"
+    }
+  },
+  "feel": {
+    "crisp": {
+      "label": "Crisp and firm",
+      "hint": "I want to feel the ball leave the strings"
+    },
+    "muted": {
+      "label": "Soft and muted",
+      "hint": "Dampened, easy on the arm"
+    },
+    "lively": {
+      "label": "Lively and powerful",
+      "hint": "Pocketing, easy depth"
+    },
+    "unsure": {
+      "label": "Not sure",
+      "hint": "Pick for me"
+    }
+  },
+  "stringType": {
+    "poly": "Poly",
+    "hybrid": "Hybrid",
+    "multi": "Multifilament",
+    "gut": "Natural gut",
+    "unsure": "Not sure"
+  },
+  "playstyle": {
+    "baseliner": {
+      "label": "Baseliner",
+      "hint": "Heavy topspin from the back"
+    },
+    "aggressive": {
+      "label": "Aggressive",
+      "hint": "Flat, first-strike power"
+    },
+    "allCourt": {
+      "label": "All-court",
+      "hint": "A bit of everything"
+    },
+    "serveVolley": {
+      "label": "Serve & volley",
+      "hint": "Finishing at the net"
+    },
+    "defensive": {
+      "label": "Counter-puncher",
+      "hint": "Retrieve and redirect"
+    }
+  },
+  "goal": {
+    "Power": "Power",
+    "Control": "Control",
+    "Spin": "Spin",
+    "Comfort": "Comfort",
+    "Durability": "Durability",
+    "Touch": "Touch"
+  },
+  "swing": {
+    "slow": {
+      "label": "Compact",
+      "hint": "Shorter, controlled swings"
+    },
+    "medium": {
+      "label": "Moderate",
+      "hint": "Full swings, medium pace"
+    },
+    "fast": {
+      "label": "Fast",
+      "hint": "Big, whippy swings"
+    }
+  },
+  "injury": {
+    "none": "No issues",
+    "elbow": "Elbow",
+    "shoulder": "Shoulder",
+    "wrist": "Wrist"
+  },
+  "freq": {
+    "h1to2": "1–2 hours",
+    "h3to4": "3–4 hours",
+    "h5plus": "5+ hours"
+  },
+  "history": {
+    "typeLabel": "String type you prefer",
+    "currentString": "Current string",
+    "stringPlaceholder": "e.g. Luxilon ALU Power 125",
+    "currentTension": "Current tension",
+    "unit": "lbs"
+  },
+  "racket": {
+    "fromBag": "From my bag",
+    "custom": "Custom racket",
+    "orSearch": "Or search the catalog",
+    "placeholder": "Brand or model — e.g. Pure Aero",
+    "searchLabel": "Search racket catalog",
+    "searching": "Searching…",
+    "noMatch": "No match. Choose “I don't know” below and we'll estimate.",
+    "stringing": "Stringing <b>{{name}}</b>",
+    "unknown": "I don't know my racket",
+    "unknownHint": "We'll give you an estimated setup.",
+    "create": "<link>Create a free account</link> to save your setups and get restring reminders."
+  },
+  "thinking": {
+    "lines": [
+      "Reading your frame's stiffness and pattern…",
+      "Weighing spin against comfort…",
+      "Checking tension against your arm…",
+      "Picking specific strings…"
+    ],
+    "eyebrow": "Your technician is working",
+    "dialling": "Dialling in {{label}}",
+    "building": "Building your setup"
+  },
+  "rec": {
+    "confidence": {
+      "high": {
+        "label": "High confidence",
+        "body": "Built from your exact frame specs and full player profile."
+      },
+      "medium": {
+        "label": "Good confidence",
+        "body": "Tuned to your frame and game. Tell us your current strings next time for an even sharper result."
+      },
+      "estimated": {
+        "label": "Estimated",
+        "body": "We didn't have your racket's specs, so this is a well-reasoned estimate."
+      }
+    },
+    "notFound": {
+      "title": "Setup not found",
+      "body": "This link may be wrong or the setup was deleted.",
+      "cta": "Get a new setup"
+    },
+    "shareTitle": "My 10IS string setup",
+    "linkCopied": "Link copied",
+    "linkCopiedBody": "Send it to your stringer or a hitting partner.",
+    "mySetups": "My setups",
+    "back": "Back",
+    "share": "Share",
+    "title": "Your setup",
+    "titleFor": " for {{racket}}",
+    "fallback": "Our AI technician was busy, so this is a safe baseline. <link>Run it again</link> in a minute for a fully personalised setup.",
+    "mains": "Mains",
+    "fullBed": "Full bed",
+    "crosses": "Crosses",
+    "logToRacket": "Log this setup to a racket",
+    "saveToBag": "Save it to my bag — join free",
+    "findStringer": "Find a stringer",
+    "rate": "Rate this setup",
+    "getStrung": "Get it strung",
+    "getStrungBody": "Book a 10IS stringer with this setup already filled in.",
+    "book": "Book this setup",
+    "why": "Why this setup",
+    "note": "Technician's note",
+    "warnings": "Warnings",
+    "alsoTry": "Also worth trying",
+    "alsoTryNote": "Strings are personal, so treat this as where to start, not the final word. A week or two after it's strung, tell us how it feels in your bag and the next setup adjusts.",
+    "lbsGauge": "lbs · {{gauge}}",
+    "newSetup": "Start a new setup",
+    "whichRacket": "Which racket?",
+    "whichRacketDesc": "We'll pre-fill the restring with this setup.",
+    "bagEmpty": "Your bag is empty",
+    "bagEmptyBody": "Add a racket first, then log this setup to it.",
+    "addRacket": "Add a racket",
+    "shareSheet": "Share your setup",
+    "proTitle": "Sharing is a Pro feature",
+    "proBody": "Send setups to your stringer or hitting partners with one link.",
+    "lbsTension": "lbs tension",
+    "gauge": "gauge"
+  }
+}

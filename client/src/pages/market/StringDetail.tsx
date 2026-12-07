@@ -7,17 +7,14 @@ import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { SpecBar } from "@/features/market/bits";
 import { AffiliateDisclosure, OfferList } from "@/features/market/Offers";
 import { bookingQuery, cents, type StringDetailResponse } from "@/features/market/types";
+import { useTranslation } from "react-i18next";
 
-const SPECS = [
-  ["comfort", "Comfort"],
-  ["spin", "Spin"],
-  ["control", "Control"],
-  ["power", "Power"],
-  ["durability", "Durability"],
-] as const;
+/** Labels live in market.json under spec.<key>. */
+const SPECS = ["comfort", "spin", "control", "power", "durability"] as const;
 
 export default function StringDetail() {
   const { id } = useParams<{ id: string }>();
+  const { t } = useTranslation("market");
   const ref = new URLSearchParams(window.location.search).get("ref");
   const q = useQuery<StringDetailResponse>({ queryKey: [`/api/strings/${id}`] });
 
@@ -34,11 +31,11 @@ export default function StringDetail() {
     return (
       <Page narrow>
         <EmptyState
-          title="String not found"
-          body="It may have been removed from the catalogue."
+          title={t("string.notFound")}
+          body={t("string.notFoundBody")}
           action={
             <Button asChild variant="secondary">
-              <Link href="/setup">Get a string setup</Link>
+              <Link href="/setup">{t("string.getSetup")}</Link>
             </Button>
           }
         />
@@ -48,13 +45,13 @@ export default function StringDetail() {
 
   const s = q.data;
   const accent = s.brand?.accent ?? null;
-  const specs = SPECS.filter(([k]) => s[k] != null);
+  const specs = SPECS.filter((k) => s[k] != null);
   const bookHref = `/shops?${bookingQuery({ stringId: s.id, affiliateCode: ref })}`;
 
   return (
     <Page narrow className="pb-16">
       <Button variant="ghost" size="sm" className="-ml-3 mb-4" onClick={() => history.back()}>
-        <ArrowLeft /> Back
+        <ArrowLeft /> {t("common.back")}
       </Button>
 
       <section className="relative overflow-hidden rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line/70 sm:p-8">
@@ -63,7 +60,7 @@ export default function StringDetail() {
           {s.brand ? (
             <Link href={`/brands/${s.brand.slug}`} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
               {s.brand.name}
-              {s.brand.verified && <BadgeCheck className="size-4 text-grass" aria-label="Verified brand" />}
+              {s.brand.verified && <BadgeCheck className="size-4 text-grass" aria-label={t("common.verifiedBrand")} />}
             </Link>
           ) : (
             <span className="text-sm font-semibold">{s.brandName}</span>
@@ -75,15 +72,15 @@ export default function StringDetail() {
 
         <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-line pt-5">
           <div>
-            <dt className="text-xs text-muted">Gauges</dt>
+            <dt className="text-xs text-muted">{t("string.gauges")}</dt>
             <dd className="mt-1 font-mono text-sm font-semibold tabular">{s.gauges ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Stiffness</dt>
+            <dt className="text-xs text-muted">{t("string.stiffness")}</dt>
             <dd className="mt-1 font-mono text-sm font-semibold tabular">{s.stiffness ? `${s.stiffness} lb/in` : "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Set price</dt>
+            <dt className="text-xs text-muted">{t("string.setPrice")}</dt>
             <dd className="mt-1 font-mono text-sm font-semibold tabular">{cents(s.setPriceCents)}</dd>
           </div>
         </dl>
@@ -92,39 +89,39 @@ export default function StringDetail() {
           <div className="mt-5 flex items-center gap-2 rounded-2xl bg-surface-2/60 px-4 py-3 text-sm">
             <Star className="size-4 fill-current text-clay" aria-hidden />
             <span className="font-semibold tabular">{s.rating.avg.toFixed(1)}</span>
-            <span className="text-muted">from {s.rating.players} players who booked it through 10IS</span>
+            <span className="text-muted">{t("string.ratingFrom", { count: s.rating.players })}</span>
           </div>
         )}
 
         <Button asChild size="lg" className="mt-6 w-full">
           <Link href={bookHref}>
-            <CalendarCheck /> Book it strung
+            <CalendarCheck /> {t("string.bookStrung")}
           </Link>
         </Button>
       </section>
 
       <section className="mt-8" aria-labelledby="specs">
         <h2 id="specs" className="eyebrow mb-3">
-          Playing profile
+          {t("string.profile")}
         </h2>
         <Card className="p-5">
           {specs.length ? (
             <div className="space-y-4">
-              {specs.map(([k, label]) => (
-                <SpecBar key={k} label={label} value={s[k]!} accent={accent} />
+              {specs.map((k) => (
+                <SpecBar key={k} label={t(`spec.${k}`)} value={s[k]!} accent={accent} />
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted">Specs pending review.</p>
+            <p className="text-sm text-muted">{t("string.specsPending")}</p>
           )}
-          <p className="mt-4 text-2xs text-faint">Editorial scores out of 10, reviewed by 10IS. Brands can suggest specs but can't publish them unreviewed.</p>
+          <p className="mt-4 text-2xs text-faint">{t("string.specsNote")}</p>
         </Card>
       </section>
 
       {s.sampleShops.length > 0 && (
         <section className="mt-8" aria-labelledby="samples">
           <h2 id="samples" className="eyebrow mb-3">
-            Free sample at
+            {t("string.freeSampleAt")}
           </h2>
           <ul className="space-y-2">
             {s.sampleShops.map((p) => (
@@ -135,7 +132,7 @@ export default function StringDetail() {
                     <span className="block truncate font-semibold">{p.shopName}</span>
                     <span className="block truncate text-xs text-muted">
                       {p.title}
-                      {p.city ? ` · ${p.city}` : ""} · brand-funded sample
+                      {p.city ? ` · ${p.city}` : ""} · {t("string.brandFunded")}
                     </span>
                   </span>
                   <ArrowRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
@@ -148,7 +145,7 @@ export default function StringDetail() {
 
       <section className="mt-8" aria-labelledby="buy">
         <h2 id="buy" className="eyebrow mb-3">
-          Buy a set
+          {t("string.buy")}
         </h2>
         <Card className="px-5 py-2">
           <OfferList offers={s.offers} src="string-page" />

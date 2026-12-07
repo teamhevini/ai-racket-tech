@@ -8,6 +8,13 @@ import { FreshnessRing } from "@/components/FreshnessRing";
 import { Mark } from "@/components/Logo";
 import type { ReminderJson } from "@/lib/types";
 import { PLANS, MEMBER_PERK_SHORT } from "@shared/tiers";
+import { useTranslation, Trans } from "react-i18next";
+import { currentLocale } from "@/i18n";
+
+/** A short month and day in the current language, e.g. "Oct 14" or "14 oct". The demo year doesn't show. */
+function demoDate(month: number, day: number) {
+  return new Intl.DateTimeFormat(currentLocale(), { month: "short", day: "numeric" }).format(new Date(2026, month, day));
+}
 
 const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
 
@@ -63,31 +70,31 @@ function CourtLines({ className }: { className?: string }) {
 }
 
 function HeroPhone() {
+  const { t } = useTranslation("home");
   const days = useCountdown();
   const reminder = demoReminder(days);
-  const label =
-    days < 0 ? `${Math.abs(days)} day${days === -1 ? "" : "s"} overdue` : days === 0 ? "Due today" : `Due in ${days} days`;
+  const label = days < 0 ? t("status.overdue", { count: Math.abs(days) }) : days === 0 ? t("status.today") : t("status.dueIn", { count: days });
   return (
     <div className="relative mx-auto w-full max-w-[19rem]">
       <div aria-hidden className="absolute -inset-10 -z-10 rounded-full bg-ball/30 blur-3xl" />
       <Card className="rounded-[2rem] p-5 shadow-lift">
         <div className="flex items-center justify-between">
-          <p className="eyebrow">My bag</p>
+          <p className="eyebrow">{t("nav.bag", { ns: "common" })}</p>
           <Badge tone={reminder.status === "overdue" ? "brand" : reminder.status === "due-soon" ? "clay" : "grass"}>{label}</Badge>
         </div>
         <div className="mt-5 flex items-center gap-4">
           <FreshnessRing reminder={reminder} size={96} stroke={8} />
           <div className="min-w-0">
-            <p className="display text-2xl leading-tight">Match #1</p>
+            <p className="display text-2xl leading-tight">{t("landing.match1")}</p>
             <p className="text-sm text-muted">Wilson Blade 98 v9</p>
             <p className="mt-1 font-mono text-xs text-faint">ALU Power · 52 lbs</p>
           </div>
         </div>
         <div className="mt-5 space-y-2">
           {[
-            { d: "Oct 14", s: "ALU Power 125", t: "52", r: 5 },
-            { d: "Sep 9", s: "ALU Power 125", t: "53", r: 4 },
-            { d: "Aug 2", s: "RPM Blast 125", t: "54", r: 3 },
+            { d: demoDate(9, 14), s: "ALU Power 125", t: "52", r: 5 },
+            { d: demoDate(8, 9), s: "ALU Power 125", t: "53", r: 4 },
+            { d: demoDate(7, 2), s: "RPM Blast 125", t: "54", r: 3 },
           ].map((j, i) => (
             <div key={i} className="flex items-center justify-between rounded-xl bg-surface-2/70 px-3 py-2.5 text-sm">
               <span className="flex items-center gap-2">
@@ -100,7 +107,7 @@ function HeroPhone() {
           ))}
         </div>
         <Button className="mt-5 w-full" variant="ink" tabIndex={-1} aria-hidden>
-          Log a restring
+          {t("landing.logRestring")}
         </Button>
       </Card>
     </div>
@@ -108,35 +115,24 @@ function HeroPhone() {
 }
 
 const STEPS = [
-  {
-    icon: Sparkles,
-    title: "Get your setup",
-    body: "Tell us your racket, game and arm history. The AI technician picks the string, gauge and tension, and explains each choice.",
-  },
-  {
-    icon: History,
-    title: "Log every restring",
-    body: "Logging a restring takes about ten seconds. Your bag records the strings, tension, price and how they played.",
-  },
-  {
-    icon: Bell,
-    title: "Know when to restring",
-    body: "We work out when each racket is due from how often you play and which strings are in it, then remind you by email or in your calendar.",
-  },
+  { icon: Sparkles, title: "landing.step1Title", body: "landing.step1Body" },
+  { icon: History, title: "landing.step2Title", body: "landing.step2Body" },
+  { icon: Bell, title: "landing.step3Title", body: "landing.step3Body" },
 ];
 
 function FeatureHistory() {
+  const { t } = useTranslation("home");
   return (
     <Card className="p-5">
       <div className="flex items-baseline justify-between">
-        <p className="display text-2xl">Racket history</p>
-        <span className="font-mono text-xs text-faint">7 restrings</span>
+        <p className="display text-2xl">{t("landing.history")}</p>
+        <span className="font-mono text-xs text-faint">{t("landing.restrings", { count: 7 })}</span>
       </div>
       <ol className="relative mt-5 space-y-4 border-l border-line pl-5">
         {[
-          { d: "Nov 2", s: "Hyper-G 16L / VS Touch", t: "50/52 lbs", note: "Best feel yet" },
-          { d: "Sep 28", s: "Hyper-G 16L", t: "52 lbs", note: "A bit stiff" },
-          { d: "Aug 21", s: "RPM Blast 17", t: "53 lbs" },
+          { d: demoDate(10, 2), s: "Hyper-G 16L / VS Touch", t: "50/52 lbs", note: t("landing.note1") },
+          { d: demoDate(8, 28), s: "Hyper-G 16L", t: "52 lbs", note: t("landing.note2") },
+          { d: demoDate(7, 21), s: "RPM Blast 17", t: "53 lbs" },
         ].map((j, i) => (
           <li key={i} className="relative">
             <span className="absolute -left-[1.6rem] top-1 size-3 rounded-full border-2 border-surface bg-grass" />
@@ -150,9 +146,9 @@ function FeatureHistory() {
       </ol>
       <div className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4 text-center">
         {[
-          ["32", "avg days"],
-          ["51.6", "avg lbs"],
-          ["$186", "spent"],
+          ["32", t("landing.avgDays")],
+          ["51.6", t("landing.avgLbs")],
+          ["$186", t("landing.spent")],
         ].map(([v, l]) => (
           <div key={l}>
             <p className="font-mono text-lg font-semibold">{v}</p>
@@ -165,14 +161,15 @@ function FeatureHistory() {
 }
 
 function FeatureReminders() {
+  const { t } = useTranslation("home");
   return (
     <Card className="p-5">
-      <p className="display text-2xl">Restring reminders</p>
+      <p className="display text-2xl">{t("landing.reminders")}</p>
       <div className="mt-5 space-y-3">
         {[
-          { n: "Match #1", d: 12, i: 35 },
-          { n: "Backup", d: 3, i: 35 },
-          { n: "Old faithful", d: -6, i: 70 },
+          { n: t("landing.match1"), d: 12, i: 35 },
+          { n: t("landing.backup"), d: 3, i: 35 },
+          { n: t("landing.oldFaithful"), d: -6, i: 70 },
         ].map((r) => {
           const rem = demoReminder(r.d, r.i);
           return (
@@ -180,19 +177,19 @@ function FeatureReminders() {
               <FreshnessRing reminder={rem} size={44} stroke={5} label={false} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{r.n}</p>
-                <p className="text-xs text-muted">{r.d < 0 ? `${-r.d} days overdue` : `Due in ${r.d} days`}</p>
+                <p className="text-xs text-muted">{r.d < 0 ? t("status.overdue", { count: -r.d }) : t("status.dueIn", { count: r.d })}</p>
               </div>
-              {r.d < 0 && <Badge tone="brand">Restring</Badge>}
+              {r.d < 0 && <Badge tone="brand">{t("landing.restringBadge")}</Badge>}
             </div>
           );
         })}
       </div>
       <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5">
-          <Bell className="size-3.5" /> Email nudges
+          <Bell className="size-3.5" /> {t("landing.emailNudges")}
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5">
-          <CalendarPlus className="size-3.5" /> Add to calendar
+          <CalendarPlus className="size-3.5" /> {t("landing.addCal")}
         </span>
       </div>
     </Card>
@@ -200,9 +197,10 @@ function FeatureReminders() {
 }
 
 function FeatureStringers() {
+  const { t } = useTranslation("home");
   return (
     <Card className="p-5">
-      <p className="display text-2xl">Your stringers</p>
+      <p className="display text-2xl">{t("landing.yourStringers")}</p>
       <div className="mt-5 rounded-2xl bg-surface-2/70 p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -215,22 +213,23 @@ function FeatureStringers() {
             <Star className="size-3.5 fill-ball stroke-ball-ink/60" /> 4.9
           </span>
         </div>
-        <p className="mt-3 text-sm italic text-muted">“Ask for Sam — same-day before 10am.”</p>
+        <p className="mt-3 text-sm italic text-muted">{t("landing.quote")}</p>
         <div className="mt-4 flex gap-2">
           <span className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-surface py-2 text-xs font-semibold shadow-card">
-            <Phone className="size-3.5" /> Call
+            <Phone className="size-3.5" /> {t("landing.call")}
           </span>
           <span className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-surface py-2 text-xs font-semibold shadow-card">
-            <MapPin className="size-3.5" /> Directions
+            <MapPin className="size-3.5" /> {t("landing.directions")}
           </span>
         </div>
       </div>
-      <p className="mt-4 text-xs text-muted">5 restrings logged with Sam · last one 3 weeks ago</p>
+      <p className="mt-4 text-xs text-muted">{t("landing.logged", { count: 5 })}</p>
     </Card>
   );
 }
 
 export default function Landing() {
+  const { t } = useTranslation("home");
   return (
     <div className="overflow-x-clip">
       {/* ── Hero ── */}
@@ -239,24 +238,24 @@ export default function Landing() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:pb-24 lg:pt-24">
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
             <p className="eyebrow flex items-center gap-2">
-              <span className="size-2 rounded-full bg-ball ring-2 ring-ball/30" /> AI racket technician
+              <span className="size-2 rounded-full bg-ball ring-2 ring-ball/30" /> {t("landing.eyebrow")}
             </p>
             <h1 className="display mt-5 text-[3.5rem] leading-[0.95] sm:text-7xl lg:text-[5.5rem]">
-              Your racket,
+              {t("landing.h1a")}
               <br />
-              <em className="text-brand">dialled in.</em>
+              <em className="text-brand">{t("landing.h1b")}</em>
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
-              The right strings for your racket, and the nearest stringer to put them in. Free, nothing to download.
+              {t("landing.heroBody")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <Link href="/setup">
-                  Get my string setup <ArrowRight />
+                  {t("landing.cta")} <ArrowRight />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary">
-                <Link href="/signup">Join free</Link>
+                <Link href="/signup">{t("landing.join")}</Link>
               </Button>
             </div>
             <Link
@@ -266,17 +265,17 @@ export default function Landing() {
               <span className="grid size-7 place-items-center rounded-full bg-ball text-ball-ink">
                 <Wrench className="size-3.5" />
               </span>
-              String rackets? Open your shop on 10IS <ArrowRight className="size-4" />
+              {t("landing.openShop")} <ArrowRight className="size-4" />
             </Link>
             <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="size-4 text-grass" /> 11 questions
+                <Check className="size-4 text-grass" /> {t("landing.check1")}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="size-4 text-grass" /> 140+ frames
+                <Check className="size-4 text-grass" /> {t("landing.check2")}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="size-4 text-grass" /> No stiff poly for sore arms
+                <Check className="size-4 text-grass" /> {t("landing.check3")}
               </span>
             </p>
           </motion.div>
@@ -299,8 +298,8 @@ export default function Landing() {
       <section className="border-y border-line bg-surface/60">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
           <motion.div {...fadeUp} className="max-w-2xl">
-            <p className="eyebrow">How it works</p>
-            <h2 className="display mt-3 text-4xl leading-tight sm:text-5xl">From first setup to your fiftieth restring.</h2>
+            <p className="eyebrow">{t("landing.howEyebrow")}</p>
+            <h2 className="display mt-3 text-4xl leading-tight sm:text-5xl">{t("landing.howTitle")}</h2>
           </motion.div>
           <ol className="mt-12 grid gap-6 md:grid-cols-3">
             {STEPS.map((s, i) => (
@@ -311,8 +310,8 @@ export default function Landing() {
                   </span>
                   <span className="font-mono text-sm text-faint">0{i + 1}</span>
                 </div>
-                <h3 className="display mt-5 text-3xl">{s.title}</h3>
-                <p className="mt-2 leading-relaxed text-muted">{s.body}</p>
+                <h3 className="display mt-5 text-3xl">{t(s.title)}</h3>
+                <p className="mt-2 leading-relaxed text-muted">{t(s.body)}</p>
               </motion.li>
             ))}
           </ol>
@@ -322,9 +321,9 @@ export default function Landing() {
       {/* ── Feature showcase ── */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
         <motion.div {...fadeUp} className="max-w-2xl">
-          <p className="eyebrow">Your bag, remembered</p>
+          <p className="eyebrow">{t("landing.bagEyebrow")}</p>
           <h2 className="display mt-3 text-4xl leading-tight sm:text-5xl">
-            What's in every racket, and when it's <em className="text-clay">due</em>.
+            <Trans t={t} i18nKey="landing.bagTitle" components={{ em: <em className="text-clay" /> }} />
           </h2>
         </motion.div>
         <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -341,23 +340,22 @@ export default function Landing() {
         <motion.div {...fadeUp}>
           <Card className="grid gap-6 p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
             <div>
-              <p className="eyebrow">For stringers</p>
+              <p className="eyebrow">{t("landing.forStringers")}</p>
               <h2 className="display mt-3 text-4xl leading-tight sm:text-5xl">
-                Take bookings from players <em className="text-brand">near you</em>.
+                <Trans t={t} i18nKey="landing.stringersTitle" components={{ em: <em className="text-brand" /> }} />
               </h2>
               <p className="mt-3 max-w-md leading-relaxed text-muted">
-                Open your shop on 10IS from your phone in two minutes. Players nearby book you and see when the racket is ready. When their strings are due, the
-                reminder sends them back to you. Free to start, no card.
+                {t("landing.stringersBody")}
               </p>
             </div>
             <div className="flex flex-col gap-3">
               <Button asChild size="lg" variant="ink">
                 <Link href="/shop/new">
-                  <Wrench /> Open your shop
+                  <Wrench /> {t("landing.openYourShop")}
                 </Link>
               </Button>
               <Button asChild size="lg" variant="ghost">
-                <Link href="/business">How it works for shops</Link>
+                <Link href="/business">{t("landing.shopsHow")}</Link>
               </Button>
             </div>
           </Card>
@@ -373,20 +371,19 @@ export default function Landing() {
             <div>
               <div className="flex items-center gap-3">
                 <Mark className="size-10" />
-                <span className="text-sm text-bg/70">Built by Hevini Sporting</span>
+                <span className="text-sm text-bg/70">{t("landing.builtBy")}</span>
               </div>
-              <h2 className="display mt-6 text-4xl leading-tight sm:text-5xl">Free to start. Pro for less than a can of balls a month.</h2>
+              <h2 className="display mt-6 text-4xl leading-tight sm:text-5xl">{t("landing.pricingTitle")}</h2>
               <p className="mt-4 max-w-md text-bg/70">
-                Setups, reminders and saved stringers are free. Pro adds unlimited rackets, full history and Hevini member pricing for{" "}
-                {PLANS.pro.annualPrice} a year: {MEMBER_PERK_SHORT}. Club adds the live AI technician for {PLANS.club.annualPrice} a year.
+                {t("landing.pricingBody", { pro: PLANS.pro.annualPrice, perks: MEMBER_PERK_SHORT, club: PLANS.club.annualPrice })}
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg" variant="ball">
-                  <Link href="/signup">Join free</Link>
+                  <Link href="/signup">{t("landing.join")}</Link>
                 </Button>
                 <Button asChild size="lg" variant="ghost" className="text-bg hover:bg-bg/10">
                   <Link href="/pricing">
-                    Compare plans <ArrowRight />
+                    {t("landing.compare")} <ArrowRight />
                   </Link>
                 </Button>
               </div>
@@ -406,21 +403,21 @@ export default function Landing() {
       </section>
 
       {/* Footer links — the desktop footer is hidden on phones */}
-      <nav aria-label="About 10IS" className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-2 px-4 pb-6 text-sm text-muted md:hidden">
+      <nav aria-label={t("landing.aboutNav")} className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-2 px-4 pb-6 text-sm text-muted md:hidden">
         <Link href="/about" className="hover:text-ink">
-          About
+          {t("footer.about", { ns: "common" })}
         </Link>
         <Link href="/pricing" className="hover:text-ink">
-          Pricing
+          {t("footer.pricing", { ns: "common" })}
         </Link>
         <Link href="/business" className="hover:text-ink">
-          For business
+          {t("footer.business", { ns: "common" })}
         </Link>
         <Link href="/privacy" className="hover:text-ink">
-          Privacy
+          {t("footer.privacy", { ns: "common" })}
         </Link>
         <Link href="/terms" className="hover:text-ink">
-          Terms
+          {t("footer.terms", { ns: "common" })}
         </Link>
       </nav>
     </div>

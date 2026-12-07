@@ -42,8 +42,12 @@ import {
 import { applyBusinessCheckout, getStripe } from "./billing";
 import { newCode } from "./marketplace";
 import { parseBody, parseId } from "./util";
-import { normaliseState, resolvePlace } from "../geo";
-import { parseUsAddress } from "@shared/address";
+import { normaliseState, resolvePlace, resolvePlaceIn } from "../geo";
+import { parseAddress } from "@shared/address";
+import { SHOP_CURRENCIES, countryName, countryOf, currencyFor, isUS, normalisePostal, postalFor } from "@shared/countries";
+import { geocodeWithPlaces } from "../places";
+import { localeOf, t as tr } from "../i18n";
+import { checkoutOptions } from "../checkout-options";
 import { distanceMiles, sameName, shopPoint } from "../nearby";
 import { mailer } from "../email";
 import { emailConfig, scopedKey } from "../email/config";
@@ -71,6 +75,57 @@ function withShopPlace<T extends { city?: string | null; state?: string | null; 
   return out;
 }
 
+type PlaceFields = { city?: string | null; state?: string | null; zip?: string | null; country?: string; currency?: string };
+type ShopPlaceResult<T> = { ok: true; data: T & { lat?: number | null; lng?: number | null } } | { ok: false; field: string; message: string };
+
+/**
+ * Work out where a shop is from what it typed, in its own country.
+ *
+ * The US goes through withShopPlace exactly as before 10IS went worldwide. Outside
+ * the US the postcode is checked against the country's format, the town must be
+ * one we can find (offline town list, or Google for a postcode when a key is set),
+ * and the point is stored on the shop, since there's no offline postcode data to
+ * look it up from later. Nothing here ever falls back to another country's data.
+ */
+async function placeShop<T extends PlaceFields>(req: Request, data: T, current?: Shop): Promise<ShopPlaceResult<T>> {
+  const locale = localeOf(req);
+  const country = countryOf(data.country ?? current?.country);
+  const touchesPlace = data.country !== undefined || data.city !== undefined || data.zip !== undefined || data.state !== undefined;
+  if (data.currency && !(SHOP_CURRENCIES as readonly string[]).includes(data.currency)) {
+    return { ok: false, field: "currency", message: "Pick a currency from the list." };
+  }
+  if (isUS(country)) {
+    if (data.zip && !/^\d{5}$/.test(data.zip)) return { ok: false, field: "zip", message: tr(locale, "zipFormat") };
+    const out = withShopPlace(data, current);
+    // Moving back to the US from abroad: the ZIP places the shop again, so drop the stored point.
+    return { ok: true, data: current && !isUS(current.country) && touchesPlace ? { ...out, lat: null, lng: null } : out };
+  }
+  const out: T & { lat?: number | null; lng?: number | null } = { ...data, country, state: null };
+  // A new shop, or one that changed country, prices in that country's money unless it picked another.
+  if (!data.currency && (!current || countryOf(current.country) !== country)) out.currency = currencyFor(country);
+  if (!touchesPlace && current) return { ok: true, data };
+  const where = countryName(country, locale);
+  const zip = data.zip !== undefined ? data.zip : current?.zip ?? null;
+  const tidy = normalisePostal(country, zip);
+  if (tidy === null) {
+    return { ok: false, field: "zip", message: tr(locale, "postcodeFormat", { country: where, example: postalFor(country).example ?? "" }) };
+  }
+  out.zip = tidy || null;
+  const city = (data.city !== undefined ? data.city : current?.city ?? null)?.trim() || null;
+  if (!city) return { ok: false, field: "city", message: tr(locale, "needTown") };
+  // Most exact first: the postcode via Google, then the town offline, then the town via Google.
+  const town = resolvePlaceIn(city, country);
+  const enName = countryName(country, "en");
+  const point =
+    (tidy ? await geocodeWithPlaces(tidy, country, enName) : null) ??
+    (town ? { lat: town.latitude, lng: town.longitude } : null) ??
+    (await geocodeWithPlaces(city, country, enName));
+  if (!point) return { ok: false, field: "city", message: tr(locale, "townNotFound", { town: city, country: where }) };
+  out.lat = point.lat;
+  out.lng = point.lng;
+  return { ok: true, data: out };
+}
+
 export const shopsRouter = Router();
 
 const appUrl = (req: Request) => process.env.APP_URL ?? `${req.protocol}://${req.get("host")}`;
@@ -88,6 +143,9 @@ export function publicShop(s: Shop, extra: Record<string, unknown> = {}) {
     address: s.address,
     city: s.city,
     state: s.state,
+    /** Always set: null in the database means the US. */
+    country: countryOf(s.country),
+    currency: s.currency ?? currencyFor(s.country),
     phone: s.phone,
     email: s.email,
     website: s.website,
@@ -445,7 +503,9 @@ shopsRouter.post(
       if (taken) return res.status(409).json({ message: "That address is taken.", field: "slug" });
     }
     const { inviteCode, ...raw } = data;
-    const fields = withShopPlace(raw);
+    const placed = await placeShop(req, raw);
+    if (!placed.ok) return res.status(400).json({ message: placed.message, field: placed.field });
+    const fields = placed.data;
     const slug = fields.slug ?? (await uniqueSlug(shops, fields.name));
     const [shop] = await db
       .insert(shops)
@@ -501,7 +561,9 @@ shopsRouter.patch(
       const [taken] = await db.select({ id: shops.id }).from(shops).where(and(eq(shops.slug, data.slug), ne(shops.id, shop.id)));
       if (taken) return res.status(409).json({ message: "That address is taken.", field: "slug" });
     }
-    const [updated] = await db.update(shops).set(withShopPlace(data, shop)).where(eq(shops.id, shop.id)).returning();
+    const placed = await placeShop(req, data, shop);
+    if (!placed.ok) return res.status(400).json({ message: placed.message, field: placed.field });
+    const [updated] = await db.update(shops).set(placed.data).where(eq(shops.id, shop.id)).returning();
     res.json(updated);
   }),
 );
@@ -893,7 +955,9 @@ shopsRouter.post(
     const user = currentUser(req);
     const shop = await requireShop(req);
     if (shop.plan === "pro") return res.status(400).json({ message: "You're already on Shop Pro." });
+    const extra = checkoutOptions(req, { country: shop.country, hasCustomer: !!shop.stripeCustomerId, business: true });
     const session = await getStripe().checkout.sessions.create({
+      ...extra.session,
       mode: "subscription",
       customer: shop.stripeCustomerId ?? undefined,
       customer_email: shop.stripeCustomerId ? undefined : user.email,
@@ -904,6 +968,7 @@ shopsRouter.post(
             currency: "usd",
             product_data: { name: "10IS Shop Pro" },
             unit_amount: SHOP_PLANS.pro.amountCents,
+            ...extra.taxBehavior,
             recurring: { interval: "month" },
           },
           quantity: 1,
@@ -1138,9 +1203,10 @@ shopsRouter.get(
     const inviter = row.invite.inviterUserId ? (await usersByIds([row.invite.inviterUserId])).get(row.invite.inviterUserId) : undefined;
     const name = row.invite.placeName ?? row.stringer?.stringerName ?? "";
     const rawAddress = row.invite.placeAddress ?? row.stringer?.stringerAddress ?? null;
-    const parts = parseUsAddress(rawAddress);
+    // Google's one-line address says which country the shop is in ("…, Liverpool L1 8JQ, UK").
+    const parts = parseAddress(rawAddress);
     // A ZIP-less "Portland, OR" still tells us the state; fill the city from the ZIP when only that is known.
-    const zipPlace = parts.zip ? resolvePlace(parts.zip) : null;
+    const zipPlace = parts.zip && isUS(parts.country) ? resolvePlace(parts.zip) : null;
     const viewer = await loadUser(req);
     res.json({
       /** The player opened their own link (to check it): the page says so instead of "X invited you". */
@@ -1150,6 +1216,8 @@ shopsRouter.get(
       address: parts.street,
       city: parts.city ?? zipPlace?.city ?? null,
       zip: parts.zip,
+      /** Null when the address doesn't say: the form keeps the stringer's own guess. */
+      country: parts.country,
       phone: row.stringer?.phone ?? null,
       accepted: !!row.invite.acceptedAt,
     });
@@ -1179,8 +1247,11 @@ shopsRouter.post(
 function shopIsPlace(shop: Shop, name: string | null | undefined, address: string | null | undefined): boolean {
   if (!name || !sameName(shop.name, name)) return false;
   const here = shopPoint(shop);
-  const zip = parseUsAddress(address).zip;
-  const there = zip ? resolvePlace(zip) : null;
+  const parts = parseAddress(address);
+  if (parts.country && countryOf(parts.country) !== countryOf(shop.country)) return false;
+  const there = isUS(shop.country)
+    ? parts.zip ? resolvePlace(parts.zip) : null
+    : parts.city ? resolvePlaceIn(parts.city, shop.country) : null;
   if (!here || !there) return false;
   return distanceMiles(here, { lat: there.latitude, lng: there.longitude }) <= 10;
 }
@@ -1276,12 +1347,13 @@ async function emailInviterJoined(inv: typeof stringerInvites.$inferSelect, shop
   try {
     const send = mailer();
     if (!send || !inv.inviterUserId || inv.joinEmailedAt) return;
-    const [player] = await db.select({ email: users.email, firstName: users.firstName }).from(users).where(eq(users.id, inv.inviterUserId));
+    const [player] = await db.select({ email: users.email, firstName: users.firstName, locale: users.locale }).from(users).where(eq(users.id, inv.inviterUserId));
     if (!player) return;
     const rendered = stringerJoined({
       firstName: player.firstName,
       appUrl: emailConfig.appUrl,
       postalAddress: emailConfig.postalAddress,
+      locale: player.locale,
       shop: { name: shop.name, slug: shop.slug, city: shop.city },
     });
     await send({

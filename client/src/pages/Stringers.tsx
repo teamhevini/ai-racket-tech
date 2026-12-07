@@ -38,12 +38,11 @@ import { InviteStringerButton, InviteStringerSheet, locallyInvited } from "@/fea
 import { JoinedStringers } from "@/features/market/JoinedStringers";
 import { OpenYourShopCard } from "@/features/market/OpenYourShop";
 import { DemoBadge, RatingInline, RunBy10isBadge } from "@/features/market/bits";
-import { ACTIVE_STATUSES, bookingQuery, cents, prefillFromSearch, turnaroundLabel, type PlayerBooking } from "@/features/market/types";
+import { ACTIVE_STATUSES, bookingQuery, cents, prefillFromSearch, type PlayerBooking } from "@/features/market/types";
 import {
   DEFAULT_RADIUS,
   WIDE_RADIUS,
   geolocationPermission,
-  milesLabel,
   nearbyUrl,
   storeSpot,
   storedSpot,
@@ -58,6 +57,23 @@ import { api, ApiError, get } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { MyStringer, SavedStringerJson } from "@/lib/types";
+import { Trans, useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { countryName, distanceUnitFor, isUS, postalFor, type DistanceUnit } from "@shared/countries";
+import { CountrySelect } from "@/components/intl/CountrySelect";
+import { useCountry } from "@/hooks/use-country";
+import { formatDistance, radiusLabel } from "@/lib/intl";
+
+/** A town people recognise, for the search box's example. */
+const EXAMPLE_TOWN: Record<string, string> = {
+  GB: "Liverpool", IE: "Dublin", CA: "Toronto", AU: "Melbourne", NZ: "Auckland", DE: "München", AT: "Wien", CH: "Zürich",
+  FR: "Lyon", BE: "Bruxelles", ES: "Valencia", MX: "Guadalajara", AR: "Córdoba", IT: "Milano", NL: "Utrecht", PT: "Porto", SE: "Göteborg",
+};
+
+function turnaroundText(t: TFunction, hours: number) {
+  if (hours <= 24) return hours <= 4 ? t("turnaround.hours", { count: hours }) : t("turnaround.sameDay");
+  return t("turnaround.days", { count: Math.round(hours / 24) });
+}
 
 type Tab = "near" | "mine";
 
@@ -81,6 +97,7 @@ interface HomeArea {
  */
 export default function Stringers() {
   const { signedIn } = useMe();
+  const { t } = useTranslation("stringers");
   const mine = useMyStringers(signedIn);
   const [tab, setTab] = React.useState<Tab>(() => (new URLSearchParams(window.location.search).get("tab") === "mine" ? "mine" : "near"));
   const bookings = useQuery<PlayerBooking[]>({ queryKey: ["/api/bookings"], enabled: signedIn });
@@ -98,24 +115,20 @@ export default function Stringers() {
   return (
     <Page>
       <header className="mb-5 sm:mb-8">
-        <p className="eyebrow mb-2">Stringers</p>
+        <p className="eyebrow mb-2">{t("eyebrow")}</p>
         <h1 className="display text-[2.5rem] leading-[1] sm:text-6xl">
-          Book a stringer <em className="text-brand">near you</em>
+          <Trans t={t} i18nKey="title" components={{ em: <em className="text-brand" /> }} />
         </h1>
-        <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-muted">
-          {carry
-            ? "Pick a shop and your racket, strings and tension come with you."
-            : "Every stringer nearby, nearest first. Book the ones on 10IS in two taps, and invite the rest."}
-        </p>
+        <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-muted">{carry ? t("subCarry") : t("sub")}</p>
       </header>
 
       {past.length > 0 && (
         <Link href="/bookings" className="group mb-5 block">
           <div className="flex items-center justify-between gap-4 rounded-2xl bg-ink px-5 py-4 text-bg transition-transform duration-300 ease-spring group-active:scale-[0.99]">
             <div className="min-w-0">
-              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ball">Your restrings</p>
+              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ball">{t("yourRestrings")}</p>
               <p className="mt-0.5 truncate font-medium">
-                {active.length ? `${active.length} in progress · ${active[0].shop.name}` : `${past.length} past booking${past.length === 1 ? "" : "s"}`}
+                {active.length ? t("inProgress", { count: active.length, shop: active[0].shop.name }) : t("pastBookings", { count: past.length })}
               </p>
             </div>
             <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
@@ -126,17 +139,17 @@ export default function Stringers() {
       <JoinedStringers className="mb-5" />
 
       <Segmented
-        label="Stringers view"
+        label={t("view")}
         value={tab}
         onChange={setTab}
         className="mb-5 w-full sm:w-auto"
         options={[
-          { value: "near", label: "Near me" },
+          { value: "near", label: t("tabNear") },
           {
             value: "mine",
             label: (
               <span className="inline-flex items-center gap-1.5">
-                My stringers
+                {t("tabMine")}
                 {savedCount > 0 && <span className="rounded-full bg-surface-2 px-1.5 text-2xs tabular text-muted">{savedCount}</span>}
               </span>
             ),
@@ -155,8 +168,8 @@ export default function Stringers() {
               <Store className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">Every shop on 10IS</p>
-              <p className="text-sm text-muted">Browse them all, A to Z.</p>
+              <p className="font-semibold">{t("everyShop")}</p>
+              <p className="text-sm text-muted">{t("everyShopBody")}</p>
             </div>
             <ArrowRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
           </Card>
@@ -169,15 +182,16 @@ export default function Stringers() {
 
 /** "Stringers by city": every city with a 10IS shop, so each city page is one tap (and one link) away. */
 function CityLinks() {
-  const cities = useQuery<Array<{ city: string; state: string; path: string; shops: number }>>({ queryKey: ["/api/stringers/cities"], staleTime: 10 * 60_000 });
+  const { t, i18n } = useTranslation("stringers");
+  const cities = useQuery<Array<{ city: string; state: string; country?: string; path: string; shops: number }>>({ queryKey: ["/api/stringers/cities"], staleTime: 10 * 60_000 });
   if (!cities.data?.length) return null;
   return (
     <section className="mt-12">
-      <h2 className="eyebrow mb-3">Stringers by city</h2>
+      <h2 className="eyebrow mb-3">{t("byCity")}</h2>
       <div className="flex flex-wrap gap-2">
         {cities.data.map((c) => (
           <Link key={c.path} href={c.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-card ring-1 ring-line hover:ring-ink/20">
-            {c.city}, {c.state}
+            {c.city}, {c.country && !isUS(c.country) ? countryName(c.country, i18n.language) : c.state}
           </Link>
         ))}
       </div>
@@ -189,6 +203,11 @@ function CityLinks() {
 
 function NearMe({ carry }: { carry: string }) {
   const { signedIn, loading: meLoading } = useMe();
+  const { t } = useTranslation("stringers");
+  const { country: myCountry } = useCountry();
+  // Which country a typed place is in. Starts at the person's own; the box can change it for one search.
+  const [country, setCountry] = React.useState(myCountry);
+  React.useEffect(() => setCountry(myCountry), [myCountry]);
   const qc = useQueryClient();
   const saved = useMyStringers(signedIn);
   const home = useQuery<HomeArea>({ queryKey: ["/api/account/location"], enabled: signedIn, staleTime: 5 * 60_000 });
@@ -209,7 +228,10 @@ function NearMe({ carry }: { carry: string }) {
   React.useEffect(() => {
     if (decided || meLoading || (signedIn && home.isLoading)) return;
     setDecided(true);
-    const near = new URLSearchParams(window.location.search).get("near")?.trim();
+    const params = new URLSearchParams(window.location.search);
+    const near = params.get("near")?.trim();
+    const inCountry = params.get("country")?.trim().toUpperCase();
+    if (inCountry && /^[A-Z]{2}$/.test(inCountry)) setCountry(inCountry);
     if (near && near.length >= 2) return setSpot({ kind: "text", q: near.slice(0, 120) });
     if (signedIn && (home.data?.homeZip || home.data?.homeCity)) return setSpot({ kind: "home" });
     const stored = storedSpot();
@@ -238,7 +260,7 @@ function NearMe({ carry }: { carry: string }) {
     storeSpot({ kind: "text", q: t });
   }
 
-  const url = spot ? nearbyUrl(spot, radius) : null;
+  const url = spot ? nearbyUrl(spot, radius, country) : null;
   const search = useQuery<NearbyResponse>({
     queryKey: [url],
     queryFn: () => get<NearbyResponse>(url!),
@@ -248,14 +270,17 @@ function NearMe({ carry }: { carry: string }) {
   });
   const data = search.data;
   const err = search.error;
+  const searchCountry = data?.origin.country ?? country;
+  const unit: DistanceUnit = data?.origin.unit ?? distanceUnitFor(searchCountry);
+  const r = (miles: number) => radiusLabel(miles, unit);
 
   const saveHome = useMutation({
-    mutationFn: (text: string) => api<HomeArea>("PATCH", "/api/account/location", { text }),
+    mutationFn: (text: string) => api<HomeArea>("PATCH", "/api/account/location", { text, country: searchCountry }),
     onSuccess: (d) => {
       qc.setQueryData(["/api/account/location"], d);
-      toast.success("Home area saved", { description: "Stringers near it show straight away next time. Change it any time in Account." });
+      toast.success(t("saveHome.saved"), { description: t("saveHome.savedBody") });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Couldn't save that."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("saveHome.failed")),
   });
 
   const savedPlaceIds = new Set((saved.data ?? []).map((s) => s.stringerPlaceId).filter(Boolean));
@@ -272,6 +297,8 @@ function NearMe({ carry }: { carry: string }) {
         onSearch={searchText}
         onCancel={spot ? () => setEditing(false) : undefined}
         initial={spot?.kind === "text" ? spot.q : ""}
+        country={country}
+        onCountry={setCountry}
       />
     );
   }
@@ -281,9 +308,9 @@ function NearMe({ carry }: { carry: string }) {
   return (
     <div className="space-y-4">
       <OriginBar
-        label={data?.origin.label ?? (spot.kind === "gps" ? "your location" : spot.kind === "text" ? spot.q : "your home area")}
+        label={data?.origin.label ?? (spot.kind === "gps" ? t("origin.yourLocation") : spot.kind === "text" ? spot.q : t("origin.yourHome"))}
         source={spot.kind === "gps" ? "gps" : spot.kind === "home" ? "home" : "search"}
-        radius={radius}
+        radius={r(radius)}
         onChange={() => setEditing(true)}
       />
 
@@ -291,15 +318,14 @@ function NearMe({ carry }: { carry: string }) {
         <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
           <MapPin className="hidden size-5 shrink-0 text-grass sm:block" aria-hidden />
           <p className="flex-1 text-sm leading-relaxed">
-            <span className="font-semibold">Save {data.origin.saveAs} as your home area?</span>{" "}
-            <span className="text-muted">You'll see stringers here straight away next time. City-level only, never your exact location.</span>
+            <span className="font-semibold">{t("saveHome.q", { place: data.origin.saveAs })}</span> <span className="text-muted">{t("saveHome.body")}</span>
           </p>
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" onClick={() => setDismissedSave(data.origin.saveAs)}>
-              Not now
+              {t("saveHome.notNow")}
             </Button>
             <Button size="sm" variant="ink" loading={saveHome.isPending} onClick={() => saveHome.mutate(data.origin.saveAs!)}>
-              <Check /> Save
+              <Check /> {t("saveHome.save")}
             </Button>
           </div>
         </Card>
@@ -308,15 +334,15 @@ function NearMe({ carry }: { carry: string }) {
       {nudge && !signedIn && (
         <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
           <div className="flex-1">
-            <p className="font-semibold">Save stringers to your account</p>
-            <p className="mt-0.5 text-sm text-muted">A free account keeps your stringers, rackets and restring history together.</p>
+            <p className="font-semibold">{t("nudge.title")}</p>
+            <p className="mt-0.5 text-sm text-muted">{t("nudge.body")}</p>
           </div>
           <div className="flex gap-2">
             <Button asChild variant="ghost" size="sm">
-              <Link href="/login?next=/stringers">Log in</Link>
+              <Link href="/login?next=/stringers">{t("nudge.logIn")}</Link>
             </Button>
             <Button asChild size="sm">
-              <Link href="/signup?next=/stringers">Join free</Link>
+              <Link href="/signup?next=/stringers">{t("nudge.join")}</Link>
             </Button>
           </div>
         </Card>
@@ -327,16 +353,16 @@ function NearMe({ carry }: { carry: string }) {
       {err && (
         <EmptyState
           icon={<MapPin />}
-          title={err instanceof ApiError && err.status === 404 ? "We couldn't find that place" : "Search is resting"}
-          body={err instanceof ApiError && err.message ? err.message : "Stringer search is unavailable right now. Try again in a moment."}
+          title={err instanceof ApiError && err.status === 404 ? t("error.notFound") : t("error.resting")}
+          body={err instanceof ApiError && err.message ? err.message : t("error.restingBody")}
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button variant="ink" onClick={() => setEditing(true)}>
-                <Search /> Try another place
+                <Search /> {t("error.another")}
               </Button>
               {!(err instanceof ApiError && err.status === 404) && (
                 <Button variant="secondary" onClick={() => search.refetch()}>
-                  Try again
+                  {t("error.again")}
                 </Button>
               )}
             </div>
@@ -348,8 +374,7 @@ function NearMe({ carry }: { carry: string }) {
         <p className="flex items-start gap-2 rounded-2xl bg-surface-2/70 px-4 py-3 text-sm text-muted">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            Showing shops on 10IS only.{" "}
-            {data.places === "error" ? "Our search of every local stringer is down for a moment." : "Search of every local stringer isn't switched on here."}
+            {t("onlyShops")} {data.places === "error" ? t("placesDown") : t("placesOff")}
           </span>
         </p>
       )}
@@ -357,27 +382,28 @@ function NearMe({ carry }: { carry: string }) {
       {data && data.results.length === 0 && (
         <EmptyState
           icon={<Search />}
-          title={`No stringers within ${data.radiusMiles} mi`}
+          title={t("empty.title", { radius: r(data.radiusMiles) })}
           body={
-            <>
-              We looked around <span className="font-medium text-ink">{data.origin.label}</span>
-              {data.places !== "ok" ? " for shops on 10IS" : ""}. {radius < WIDE_RADIUS ? "Try a wider area, or" : "Try"} a nearby city. Club pro shops often
-              string too: ask at the front desk, then add them and invite them to 10IS.
-            </>
+            <Trans
+              t={t}
+              i18nKey="empty.body"
+              values={{ place: data.origin.label, onlyShops: data.places !== "ok" ? t("empty.onlyShops") : "" }}
+              components={{ b: <span className="font-medium text-ink" /> }}
+            />
           }
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
               {radius < WIDE_RADIUS && (
                 <Button variant="ink" onClick={() => setRadius(WIDE_RADIUS)}>
-                  Search within {WIDE_RADIUS} mi
+                  {t("empty.wider", { radius: r(WIDE_RADIUS) })}
                 </Button>
               )}
               <Button variant="secondary" onClick={() => setEditing(true)}>
-                <Search /> Another place
+                <Search /> {t("empty.another")}
               </Button>
               {signedIn && (
                 <Button variant="ghost" onClick={() => setAddingOwn(true)}>
-                  <Plus /> Add a stringer you know
+                  <Plus /> {t("empty.addOwn")}
                 </Button>
               )}
             </div>
@@ -385,28 +411,31 @@ function NearMe({ carry }: { carry: string }) {
         />
       )}
 
+      {data && shops.length === 0 && !isUS(searchCountry) && <InviteYourStringer country={searchCountry} />}
+
       {data && data.results.length > 0 && (
         <>
           <p className="text-sm text-muted">
-            <span className="font-semibold text-ink tabular">{data.total}</span> stringer{data.total === 1 ? "" : "s"} within {data.radiusMiles} mi
+            <Trans t={t} i18nKey="summary" count={data.total} values={{ radius: r(data.radiusMiles) }} components={{ b: <span className="font-semibold text-ink tabular" /> }} />
             {shops.length > 0 && (
               <>
                 {" "}
-                · <span className="font-semibold text-grass">{shops.length} on 10IS</span>
+                · <span className="font-semibold text-grass">{t("onTenis", { count: shops.length })}</span>
               </>
             )}
-            . Nearest first; shops can't pay to rank higher.{" "}
+            . {t("fair")}{" "}
             <Link href="/how-we-rank" className="underline underline-offset-2">
-              How we rank
+              {t("howWeRank")}
             </Link>
           </p>
           <ul className="grid gap-3 md:grid-cols-2">
             {data.results.map((r, i) => (
               <li key={r.key} className="min-w-0 animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
                 {r.kind === "shop" ? (
-                  <ShopResultCard result={r} carry={carry} />
+                  <ShopResultCard result={r} carry={carry} unit={unit} />
                 ) : (
                   <PlaceResultCard
+                    unit={unit}
                     result={r}
                     saved={r.saved || savedPlaceIds.has(r.place.placeId)}
                     invited={r.invited || justInvited.has(r.place.placeId)}
@@ -419,13 +448,13 @@ function NearMe({ carry }: { carry: string }) {
           </ul>
           {data.limited && (
             <UpgradeCard
-              title={`See all ${data.total} stringers`}
-              body={`Free shows every 10IS shop and the nearest ${data.results.filter((r) => r.kind === "place").length} others. Pro shows every stringer near you.`}
+              title={t("seeAll", { count: data.total })}
+              body={t("seeAllBody", { count: data.results.filter((x) => x.kind === "place").length })}
             />
           )}
           {radius < WIDE_RADIUS && data.results.length < 4 && (
             <button type="button" onClick={() => setRadius(WIDE_RADIUS)} className="text-sm font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
-              Search a wider area ({WIDE_RADIUS} mi)
+              {t("widerLink", { radius: r(WIDE_RADIUS) })}
             </button>
           )}
         </>
@@ -471,13 +500,21 @@ function LocationPrimer({
   onSearch,
   onCancel,
   initial,
+  country,
+  onCountry,
 }: {
   state: ReturnType<typeof useGeolocation>["state"];
   onLocate: () => void;
   onSearch: (q: string) => void;
   onCancel?: () => void;
   initial: string;
+  country: string;
+  onCountry: (c: string) => void;
 }) {
+  const { t } = useTranslation("stringers");
+  const us = isUS(country);
+  // Short enough for a phone-width box: a town people know, else a postcode.
+  const example = EXAMPLE_TOWN[country] ?? postalFor(country).example ?? countryName(country);
   const [q, setQ] = React.useState(initial);
   const input = React.useRef<HTMLInputElement>(null);
   const blocked = state === "denied" || state === "unavailable";
@@ -490,22 +527,18 @@ function LocationPrimer({
       <span className="grid size-12 place-items-center rounded-full bg-ball text-ball-ink">
         <MapPin className="size-5" />
       </span>
-      <h2 className="display mt-4 text-3xl leading-tight">Who strings near you?</h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-        Share your location once and we'll list every stringer nearby, nearest first. We use it for this search only and never store where you are.
-      </p>
+      <h2 className="display mt-4 text-3xl leading-tight">{t("primer.title")}</h2>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{t("primer.body")}</p>
 
       {!blocked && (
         <Button size="lg" className="mt-5 w-full sm:w-auto" onClick={onLocate} loading={state === "locating"}>
-          {state !== "locating" && <LocateFixed />} Use my location
+          {state !== "locating" && <LocateFixed />} {t("primer.locate")}
         </Button>
       )}
 
       {blocked && (
         <p role="alert" className="mt-5 rounded-2xl bg-clay/10 px-4 py-3 text-sm leading-relaxed text-ink">
-          {state === "denied"
-            ? "Location is turned off for 10IS. Type your ZIP code or city below, or allow location for this site in your browser settings."
-            : "We couldn't get your location just now. Type your ZIP code or city below."}
+          {state === "denied" ? t(us ? "primer.deniedUS" : "primer.denied") : t(us ? "primer.unavailableUS" : "primer.unavailable")}
         </p>
       )}
 
@@ -517,7 +550,7 @@ function LocationPrimer({
         }}
       >
         <label htmlFor="near-q" className="mb-2 block text-sm font-medium">
-          {blocked ? "Your ZIP code or city" : "Or type a ZIP code or city"}
+          {blocked ? t(us ? "primer.labelBlockedUS" : "primer.labelBlocked") : t(us ? "primer.labelUS" : "primer.label")}
         </label>
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -527,7 +560,7 @@ function LocationPrimer({
               ref={input}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="e.g. 97214 or Austin"
+              placeholder={us ? t("primer.placeholderUS") : t("primer.placeholder", { example })}
               className="pl-11"
               enterKeyHint="search"
               autoComplete="postal-code"
@@ -535,43 +568,53 @@ function LocationPrimer({
             />
           </div>
           <Button type="submit" variant="ink" disabled={q.trim().length < 2} className="shrink-0">
-            Search
+            {t("primer.search")}
           </Button>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <label htmlFor="near-country" className="shrink-0 text-sm text-muted">
+            {t("primer.country")}
+          </label>
+          <CountrySelect id="near-country" value={country} onChange={onCountry} className="h-10 max-w-[16rem] text-sm" />
         </div>
       </form>
 
       {onCancel && (
         <Button variant="ghost" size="sm" className="-ml-3 mt-3" onClick={onCancel}>
-          Cancel
+          {t("primer.cancel")}
         </Button>
       )}
     </Card>
   );
 }
 
-function OriginBar({ label, source, radius, onChange }: { label: string; source: "gps" | "search" | "home"; radius: number; onChange: () => void }) {
+function OriginBar({ label, source, radius, onChange }: { label: string; source: "gps" | "search" | "home"; radius: string; onChange: () => void }) {
+  const { t } = useTranslation("stringers");
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-2.5 shadow-card ring-1 ring-line">
       {source === "gps" ? <Navigation className="size-4 shrink-0 text-grass" aria-hidden /> : <MapPin className="size-4 shrink-0 text-grass" aria-hidden />}
       <p className="min-w-0 flex-1 truncate text-sm">
-        <span className="text-muted">{source === "home" ? "Near home · " : "Near "}</span>
+        <span className="text-muted">{source === "home" ? t("origin.nearHome") : t("origin.near")}</span>
         <span className="font-semibold">{label}</span>
-        <span className="hidden text-muted sm:inline"> · within {radius} mi</span>
+        <span className="hidden text-muted sm:inline">{t("origin.within", { radius })}</span>
       </p>
       <Button variant="ghost" size="sm" className="-mr-2 shrink-0" onClick={onChange}>
-        Change
+        {t("origin.change")}
       </Button>
     </div>
   );
 }
 
-function Distance({ d }: { d: number | null }) {
-  const label = milesLabel(d);
+function Distance({ d, unit = "mi" }: { d: number | null; unit?: DistanceUnit }) {
+  const { t } = useTranslation("stringers");
+  // Shops are placed by postcode or town, so very short distances are only roughly right.
+  const label = d == null ? null : (unit === "km" ? d * 1.609344 : d) < 1 ? t("card.underOne", { unit }) : formatDistance(d, unit);
   if (!label) return null;
   return <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold tabular text-ink">{label}</span>;
 }
 
-export function ShopResultCard({ result, carry }: { result: NearbyShopResult; carry: string }) {
+export function ShopResultCard({ result, carry, unit = "mi" }: { result: NearbyShopResult; carry: string; unit?: DistanceUnit }) {
+  const { t } = useTranslation("stringers");
   const s = result.shop;
   const profile = `/shops/${s.slug}`;
   const book = `${profile}?${carry || "book=1"}`;
@@ -581,17 +624,17 @@ export function ShopResultCard({ result, carry }: { result: NearbyShopResult; ca
         <Link href={profile} className="min-w-0 hover:underline">
           <h3 className="display text-2xl leading-tight">{s.name}</h3>
         </Link>
-        <Distance d={result.distanceMiles} />
+        <Distance d={result.distanceMiles} unit={unit} />
       </div>
-      <p className="mt-1 truncate text-sm text-muted">{[s.address, s.city].filter(Boolean).join(", ") || s.tagline || "Stringing shop"}</p>
+      <p className="mt-1 truncate text-sm text-muted">{[s.address, s.city].filter(Boolean).join(", ") || s.tagline || t("card.shop")}</p>
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <Badge tone="grass">
-          <CalendarCheck className="size-3" /> On 10IS
+          <CalendarCheck className="size-3" /> {t("card.onTenis")}
         </Badge>
-        {!s.acceptingBookings && <Badge>Not taking bookings</Badge>}
+        {!s.acceptingBookings && <Badge>{t("card.notTaking")}</Badge>}
         {result.saved && (
           <Badge>
-            <BookmarkCheck className="size-3" /> Your stringer
+            <BookmarkCheck className="size-3" /> {t("card.yours")}
           </Badge>
         )}
         {s.isDemo && <DemoBadge />}
@@ -600,25 +643,25 @@ export function ShopResultCard({ result, carry }: { result: NearbyShopResult; ca
       </div>
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span className="inline-flex items-center gap-1">
-          <Wrench className="size-3.5" aria-hidden /> From <span className="font-mono font-semibold tabular text-ink">{cents(s.labourCents)}</span>
+          <Wrench className="size-3.5" aria-hidden /> {t("card.from")} <span className="font-mono font-semibold tabular text-ink">{cents(s.labourCents, s.currency)}</span>
         </span>
         <span className="inline-flex items-center gap-1">
-          <Clock className="size-3.5" aria-hidden /> {turnaroundLabel(s.turnaroundHours)}
+          <Clock className="size-3.5" aria-hidden /> {turnaroundText(t, s.turnaroundHours)}
         </span>
       </p>
       <div className="mt-auto flex gap-2 pt-4">
         {s.acceptingBookings ? (
           <Button asChild size="md" className="flex-1">
             <Link href={book}>
-              <CalendarCheck /> Book
+              <CalendarCheck /> {t("card.book")}
             </Link>
           </Button>
         ) : (
           <Button asChild size="md" variant="secondary" className="flex-1">
-            <Link href={profile}>View shop</Link>
+            <Link href={profile}>{t("card.viewShop")}</Link>
           </Button>
         )}
-        <Button asChild size="md" variant="outline" aria-label={`Directions to ${s.name}`}>
+        <Button asChild size="md" variant="outline" aria-label={t("card.directions", { name: s.name })}>
           <a href={directionsUrl(s.name, [s.address, s.city].filter(Boolean).join(", "))} target="_blank" rel="noopener noreferrer">
             <Navigation />
           </a>
@@ -634,19 +677,22 @@ function PlaceResultCard({
   invited,
   onInvite,
   onSave,
+  unit = "mi",
 }: {
+  unit?: DistanceUnit;
   result: NearbyPlaceResult;
   saved: boolean;
   invited: boolean;
   onInvite: () => void;
   onSave: () => void;
 }) {
+  const { t } = useTranslation("stringers");
   const p = result.place;
   return (
     <Card className="flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 font-semibold leading-snug">{p.name}</h3>
-        <Distance d={result.distanceMiles} />
+        <Distance d={result.distanceMiles} unit={unit} />
       </div>
       <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
         <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
@@ -659,35 +705,78 @@ function PlaceResultCard({
             {p.ratingCount != null && <span className="font-normal opacity-70">({p.ratingCount})</span>}
           </Badge>
         )}
-        {p.openNow === true && <Badge tone="grass">Open now</Badge>}
-        {p.openNow === false && <Badge>Closed now</Badge>}
+        {p.openNow === true && <Badge tone="grass">{t("card.openNow")}</Badge>}
+        {p.openNow === false && <Badge>{t("card.closedNow")}</Badge>}
         {saved && (
           <Badge>
-            <BookmarkCheck className="size-3" /> Saved
+            <BookmarkCheck className="size-3" /> {t("card.saved")}
           </Badge>
         )}
-        <span className="text-xs text-muted">Not on 10IS yet</span>
+        <span className="text-xs text-muted">{t("card.notYet")}</span>
       </div>
       <div className="mt-auto flex gap-2 pt-4">
         {invited ? (
-          <Button size="md" variant="secondary" className="flex-1 text-grass" onClick={onInvite} aria-label={`Invited. Share the invite to ${p.name} again`}>
-            <Check /> Invited
+          <Button size="md" variant="secondary" className="flex-1 text-grass" onClick={onInvite} aria-label={t("card.invitedAgain", { name: p.name })}>
+            <Check /> {t("card.invited")}
           </Button>
         ) : (
           <Button size="md" variant="ink" className="flex-1" onClick={onInvite}>
-            <Send /> Invite to 10IS
+            <Send /> {t("card.invite")}
           </Button>
         )}
-        <Button asChild size="md" variant="outline" aria-label={`Directions to ${p.name}`}>
+        <Button asChild size="md" variant="outline" aria-label={t("card.directions", { name: p.name })}>
           <a href={directionsUrl(p.name, p.address, p.placeId)} target="_blank" rel="noopener noreferrer">
             <Navigation />
           </a>
         </Button>
         {!saved && (
-          <Button size="md" variant="outline" onClick={onSave} aria-label={`Save ${p.name} to my stringers`}>
+          <Button size="md" variant="outline" onClick={onSave} aria-label={t("card.save", { name: p.name })}>
             <Bookmark />
           </Button>
         )}
+      </div>
+    </Card>
+  );
+}
+
+/**
+ * Where 10IS has no shops yet, the player still gets a next step: send their own stringer
+ * a sign-up link that opens in their country. The rest of 10IS (bag, setups, reminders)
+ * doesn't need a shop at all.
+ */
+function InviteYourStringer({ country }: { country: string }) {
+  const { t } = useTranslation("stringers");
+  const link = `${window.location.origin}/shop/new?country=${country}`;
+  async function share() {
+    const text = t("invite.shareText");
+    try {
+      if (navigator.share) return await navigator.share({ text, url: link });
+    } catch {
+      return; // they closed the share sheet
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${link}`);
+      toast.success(t("invite.copied"), { description: t("invite.copiedBody") });
+    } catch {
+      window.prompt(t("invite.copiedBody"), link);
+    }
+  }
+  return (
+    <Card className="p-5 ring-2 ring-ball/40 sm:p-6">
+      <span className="grid size-10 place-items-center rounded-full bg-ball text-ball-ink">
+        <Send className="size-4" />
+      </span>
+      <h3 className="display mt-3 text-2xl leading-tight">{t("invite.title")}</h3>
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{t("invite.body")}</p>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <Button variant="ink" onClick={share}>
+          <Send /> {t("invite.share")}
+        </Button>
+        <Button asChild variant="ghost">
+          <Link href={`/shop/new?country=${country}`}>
+            <Wrench /> {t("invite.own")}
+          </Link>
+        </Button>
       </div>
     </Card>
   );
@@ -701,10 +790,11 @@ function MyStringers() {
   const [editing, setEditing] = React.useState<SavedStringerJson | null>(null);
   const [adding, setAdding] = React.useState(false);
   const [removing, setRemoving] = React.useState<MyStringer | null>(null);
+  const { t } = useTranslation("market");
 
   if (list.isLoading) return <ListSkeleton />;
   if (list.error) {
-    return <EmptyState title="Couldn't load your stringers" body={(list.error as Error).message} action={<Button variant="secondary" onClick={() => list.refetch()}>Try again</Button>} />;
+    return <EmptyState title={t("mine.loadError")} body={(list.error as Error).message} action={<Button variant="secondary" onClick={() => list.refetch()}>{t("common.tryAgain")}</Button>} />;
   }
 
   const stringers = list.data ?? [];
@@ -714,11 +804,11 @@ function MyStringers() {
       {stringers.length === 0 ? (
         <EmptyState
           icon={<Wrench />}
-          title="No stringers saved yet"
-          body="Save the shop or person who strings your rackets. You can link every restring to them and keep their number handy."
+          title={t("mine.emptyTitle")}
+          body={t("mine.emptyBody")}
           action={
             <Button onClick={() => setAdding(true)}>
-              <Plus /> Add a stringer
+              <Plus /> {t("mine.add")}
             </Button>
           }
         />
@@ -732,7 +822,7 @@ function MyStringers() {
             ))}
           </ul>
           <Button variant="secondary" onClick={() => setAdding(true)} className="w-full sm:w-auto">
-            <Plus /> Add a stringer manually
+            <Plus /> {t("mine.addManually")}
           </Button>
         </>
       )}
@@ -742,20 +832,20 @@ function MyStringers() {
       <ConfirmSheet
         open={!!removing}
         onOpenChange={(v) => !v && setRemoving(null)}
-        title="Remove stringer?"
+        title={t("mine.removeTitle")}
         body={
           <>
-            <strong className="text-ink">{removing?.stringerName}</strong> will be removed from your list.
-            {removing && removing.jobCount > 0 && " Your restring history stays — those entries just won't show a stringer."}
+            <Trans t={t} i18nKey="mine.removeBody" values={{ name: removing?.stringerName ?? "" }} components={{ b: <strong className="text-ink" /> }} />
+            {removing && removing.jobCount > 0 && ` ${t("mine.removeHistory")}`}
           </>
         }
-        confirmLabel="Remove"
+        confirmLabel={t("mine.remove")}
         loading={del.isPending}
         onConfirm={() =>
           removing &&
           del.mutate(removing.id, {
             onSuccess: () => {
-              toast.success("Stringer removed");
+              toast.success(t("mine.removed"));
               setRemoving(null);
             },
           })
@@ -766,6 +856,8 @@ function MyStringers() {
 }
 
 function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringer; onEdit: () => void; onDelete: () => void }) {
+  const { t } = useTranslation("market");
+  const first = s.stringerName.split(/\s+/)[0];
   return (
     <Card className="flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
@@ -779,10 +871,10 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
           )}
         </div>
         <div className="-mr-2 -mt-1 flex shrink-0">
-          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={`Edit ${s.stringerName}`}>
+          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={t("mine.edit", { name: s.stringerName })}>
             <Pencil />
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label={`Remove ${s.stringerName}`} className="hover:text-brand">
+          <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label={t("mine.removeName", { name: s.stringerName })} className="hover:text-brand">
             <Trash2 />
           </Button>
         </div>
@@ -791,11 +883,11 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
       <p className="mt-3 text-xs text-muted">
         {s.jobCount > 0 ? (
           <>
-            <span className="font-semibold text-ink tabular">{s.jobCount}</span> restring{s.jobCount === 1 ? "" : "s"}
-            {s.lastJobAt && <> · last {formatDate(s.lastJobAt)}</>}
+            <Trans t={t} i18nKey="mine.jobs" count={s.jobCount} values={{ count: s.jobCount }} components={{ b: <span className="font-semibold text-ink tabular" /> }} />
+            {s.lastJobAt && <> · {t("mine.last", { date: formatDate(s.lastJobAt) })}</>}
           </>
         ) : (
-          "No restrings logged with them yet"
+          t("mine.noJobs")
         )}
       </p>
 
@@ -803,10 +895,10 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
 
       {s.shopSlug ? (
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-grass-soft px-4 py-3">
-          <p className="text-sm font-medium text-grass">Takes bookings on 10IS</p>
+          <p className="text-sm font-medium text-grass">{t("mine.takesBookings")}</p>
           <Button asChild size="sm">
             <Link href={`/shops/${s.shopSlug}?book=1`}>
-              <CalendarCheck /> Book
+              <CalendarCheck /> {t("mine.book")}
             </Link>
           </Button>
         </div>
@@ -816,16 +908,16 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
             <p className="flex items-start gap-2 text-sm text-muted">
               <Check className="mt-0.5 size-4 shrink-0 text-grass" aria-hidden />
               <span>
-                <span className="font-semibold text-grass">Invited.</span> We'll tell you when {s.stringerName.split(/\s+/)[0]} opens their shop on 10IS.
+                <Trans t={t} i18nKey="mine.invited" values={{ name: first }} components={{ b: <span className="font-semibold text-grass" /> }} />
               </span>
             </p>
           ) : (
-            <p className="text-sm text-muted">Book {s.stringerName.split(/\s+/)[0]} in two taps next time: invite them to take bookings on 10IS. It's free for them.</p>
+            <p className="text-sm text-muted">{t("mine.inviteNudge", { name: first })}</p>
           )}
           <InviteStringerButton savedStringerId={s.id} name={s.stringerName} size="sm" variant="secondary" className="mt-3">
             {s.invited ? (
               <>
-                <Send /> Share the invite again
+                <Send /> {t("mine.shareAgain")}
               </>
             ) : undefined}
           </InviteStringerButton>
@@ -836,28 +928,28 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
         {s.phone && (
           <Button asChild size="sm" variant="ink">
             <a href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>
-              <Phone /> Call
+              <Phone /> {t("mine.call")}
             </a>
           </Button>
         )}
         {s.email && (
           <Button asChild size="sm" variant="outline">
             <a href={`mailto:${s.email}`}>
-              <Mail /> Email
+              <Mail /> {t("common.email")}
             </a>
           </Button>
         )}
         {s.website && (
           <Button asChild size="sm" variant="outline">
             <a href={normaliseWebsite(s.website) ?? undefined} target="_blank" rel="noopener noreferrer">
-              <Globe /> Website
+              <Globe /> {t("common.website")}
             </a>
           </Button>
         )}
         {(s.stringerAddress || s.stringerPlaceId) && (
           <Button asChild size="sm" variant="outline">
             <a href={directionsUrl(s.stringerName, s.stringerAddress, s.stringerPlaceId)} target="_blank" rel="noopener noreferrer">
-              <Navigation /> Directions
+              <Navigation /> {t("common.directions")}
             </a>
           </Button>
         )}
@@ -867,18 +959,19 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
 }
 
 function SignedOutMine() {
+  const { t } = useTranslation("market");
   return (
     <EmptyState
       icon={<Bookmark />}
-      title="Keep your stringers together"
-      body="Save the people who string your rackets, link every restring to them, and get reminded when it's time to go back."
+      title={t("mine.signedOutTitle")}
+      body={t("mine.signedOutBody")}
       action={
         <div className="flex gap-2">
           <Button asChild variant="ghost">
-            <Link href="/login">Log in</Link>
+            <Link href="/login">{t("mine.logIn")}</Link>
           </Button>
           <Button asChild>
-            <Link href="/signup">Join free</Link>
+            <Link href="/signup">{t("mine.join")}</Link>
           </Button>
         </div>
       }
@@ -887,8 +980,9 @@ function SignedOutMine() {
 }
 
 function ListSkeleton() {
+  const { t } = useTranslation("market");
   return (
-    <div className="grid gap-3 md:grid-cols-2" aria-busy="true" aria-label="Loading">
+    <div className="grid gap-3 md:grid-cols-2" aria-busy="true" aria-label={t("common.loading")}>
       {[0, 1, 2, 3].map((i) => (
         <Skeleton key={i} className="h-40 rounded-2xl" />
       ))}
