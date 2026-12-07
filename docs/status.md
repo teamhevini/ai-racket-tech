@@ -8,13 +8,20 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Now
 
-- **Live on 10is.app:** everything on `main` up to PR #24.
-- **Open PRs:** #26 Worldwide (branch `claude/worldwide`, worktree `.claude/worktrees/worldwide-bd0664`; 7 nullable columns, migration 0010). **Ready for the founder's review**: core pages in EN/ES/FR/DE, country pickers on sign-up, stringer search, shop sign-up, Account and shop settings; marketing box unticked in UK/EU; km; prices in the shop's currency. 350/350 tests, build passes, clicked through US/UK/DE at phone width. Still to do before merge: run the predeploy check (it couldn't reach the database from a laptop), legal review, translation check. See `docs/worldwide.md`. #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3).
+- **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
+- **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
+- **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **Unpushed local work:** none known.
 - **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-06 · Worldwide session (merged and deployed)
+- Predeploy check against production: adds the 7 columns, deletes nothing. Merged #26 and Railway deployed it (SUCCESS). Live pages checked at phone width.
+- Set shop id 3 (Liverpool, UK; it had been filed as Liverpool, NY) to country GB, currency GBP, Liverpool town-centre coordinates. No other rows touched.
+- How to run the predeploy check from a laptop (the app's DATABASE_URL is Railway-internal): `railway run --service Postgres --environment production sh -c 'DATABASE_URL="$DATABASE_PUBLIC_URL" npm run predeploy:check'`. CLAUDE.md still shows the old command.
+- No backup taken first (no pg_dump on this Mac); the change was additive only.
 
 ### 2026-12-06 · Worldwide session (translations and emails)
 - On `claude/worldwide`: shop console, city pages, shop/booking pages, plans and business FAQ translated; emails in the recipient's language (dedupe keys, dry-run and opt-in checks unchanged); ES/FR/DE reviewed for meaning and register; `tests/translations.test.ts` guards keys. Refunds: UK/EU buyers get 14 days (founder to confirm).
