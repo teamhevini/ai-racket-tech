@@ -17,6 +17,10 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
+### 2026-12-09 · Main session (racket menu)
+- On `claude/racket-menu`: signed-in members on phones now get the ☰ menu (racket catalog, strings, tension calculator, pricing, about, contact). Before this, only signed-out visitors had it, so members had no way to reach `/rackets` on a phone. The "Open your shop" card is hidden for people who already have a shop, and the log-in buttons only show when signed out. `client/src/components/Layout.tsx` only. 368/368 tests pass and tsc is clean.
+- Open question for the founder: the full catalog (146 frames) is a paid perk (`fullCatalog` in `shared/tiers.ts`). Free members and visitors see 3 per brand (36).
+
 ### 2026-12-06 · Worldwide session (merged and deployed)
 - Predeploy check against production: adds the 7 columns, deletes nothing. Merged #26 and Railway deployed it (SUCCESS). Live pages checked at phone width.
 - Set shop id 3 (Liverpool, UK; it had been filed as Liverpool, NY) to country GB, currency GBP, Liverpool town-centre coordinates. No other rows touched.
