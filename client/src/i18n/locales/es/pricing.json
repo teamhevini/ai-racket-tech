@@ -18,7 +18,6 @@
     "proUnlimited": "Raquetas ilimitadas en tu bolsa",
     "proHistory": "Historial completo de encordados de cada raqueta",
     "proStringers": "Todos los encordadores cerca de ti",
-    "proCatalog": "El catálogo completo de raquetas",
     "proShare": "Enlaces de ajuste para compartir",
     "noSponsored": "Sin anuncios patrocinados",
     "clubEverythingPro": "Todo lo de Pro",
@@ -57,6 +56,7 @@
       "rackets": "Hasta {{count}} raquetas en tu bolsa",
       "reminders": "Recordatorios de encordado y exportación al calendario",
       "ai": "Recomendaciones de cordaje con IA",
+      "catalog": "El catálogo completo de raquetas: todos los marcos y especificaciones",
       "history": "Los últimos {{count}} encordados de cada raqueta",
       "stringers": "Los {{count}} mejores encordadores cerca de ti",
       "welcome": "Código de bienvenida de un solo uso: {{perk}}"

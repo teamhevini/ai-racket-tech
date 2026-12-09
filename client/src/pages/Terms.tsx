@@ -57,11 +57,11 @@ export default function Terms() {
         <ul>
           <li>
             <strong>Free</strong> — AI string setups, up to 3 rackets in your bag with your latest 3 restrings shown for each, restring
-            reminders, saved stringers, and a preview of stringer search and the racket catalog. No payment required.
+            reminders, saved stringers, the full racket catalog, and a preview of stringer search. No payment required.
           </li>
           <li>
             <strong>Pro ($6.99/month or $49/year)</strong> — Unlimited rackets, full restring history for every racket, every stringer search
-            result, the full racket catalog, shareable setup links and no sponsored placements. Billed via Stripe; cancel anytime and keep
+            result, shareable setup links and no sponsored placements. Billed via Stripe; cancel anytime and keep
             access to the end of the period. Pro bought earlier as a one-time purchase stays active for good.
           </li>
           <li>

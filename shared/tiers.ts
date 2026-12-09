@@ -6,8 +6,6 @@ export const FREE_RACKET_LIMIT = 3;
 export const FREE_HISTORY_LIMIT = 3;
 /** Free accounts see this many stringer search results. */
 export const FREE_STRINGER_RESULTS = 3;
-/** Free accounts can browse this many catalog rackets per brand. */
-export const FREE_CATALOG_PER_BRAND = 3;
 
 export interface Entitlements {
   tier: UserTier;
@@ -16,7 +14,6 @@ export interface Entitlements {
   unlimitedRackets: boolean;
   fullHistory: boolean;
   allStringers: boolean;
-  fullCatalog: boolean;
   share: boolean;
   chat: boolean;
   emailReminders: boolean;
@@ -34,7 +31,6 @@ export function entitlementsFor(tier: UserTier, isAdmin = false): Entitlements {
     unlimitedRackets: isPaid,
     fullHistory: isPaid,
     allStringers: isPaid,
-    fullCatalog: isPaid,
     share: isPaid,
     chat: isClub,
     emailReminders: true,
@@ -80,7 +76,6 @@ export type PlanFeatureKey =
   | "proUnlimited"
   | "proHistory"
   | "proStringers"
-  | "proCatalog"
   | "proShare"
   | "noSponsored"
   | "clubEverythingPro"
@@ -121,7 +116,6 @@ const PRO_FEATURES: readonly PlanFeature[] = [
   ["proUnlimited", "Unlimited rackets in your bag"],
   ["proHistory", "Full restring history for every racket"],
   ["proStringers", "Every stringer near you"],
-  ["proCatalog", "The full racket catalog"],
   ["proShare", "Shareable setup links"],
   ["noSponsored", "No sponsored placements"],
 ];

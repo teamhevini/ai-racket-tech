@@ -95,6 +95,7 @@ export default function Pricing() {
         { text: t("page.freeFeatures.rackets", { count: FREE_RACKET_LIMIT }) },
         { text: t("page.freeFeatures.reminders") },
         { text: t("page.freeFeatures.ai") },
+        { text: t("page.freeFeatures.catalog") },
         { text: t("page.freeFeatures.history", { count: FREE_HISTORY_LIMIT }) },
         { text: t("page.freeFeatures.stringers", { count: FREE_STRINGER_RESULTS }) },
         { text: t("page.freeFeatures.welcome", { perk: welcomeShort(t) }), kind: "welcome" },
