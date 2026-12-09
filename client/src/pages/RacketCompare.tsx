@@ -174,6 +174,7 @@ export default function RacketCompare() {
           <ScoreChart items={items} />
           {items.length >= 2 && <SuitsYou items={items} />}
           <SpecsTable items={items} />
+          <InThreeD items={items} />
           <HowItPlays items={items} />
           <Method />
         </div>
@@ -399,6 +400,53 @@ function SuitsYou({ items }: { items: ProfiledRacket[] }) {
 }
 
 // ─── Specs ──────────────────────────────────────────────────────────────────
+
+const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
+
+/** Every frame in 3D, side by side. three.js only downloads once this scrolls near the screen. */
+function InThreeD({ items }: { items: ProfiledRacket[] }) {
+  const ref = React.useRef<HTMLElement>(null);
+  const [near, setNear] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setNear(true);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "300px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section ref={ref} aria-labelledby="in3d">
+      <h2 id="in3d" className="display text-3xl">
+        See them in 3D
+      </h2>
+      <p className="mt-2 text-sm text-muted">Drag any frame to spin it. Shapes and colours are drawn from published specs and photos.</p>
+      <div className={cn("mt-4 grid gap-2 sm:gap-4", items.length === 1 ? "grid-cols-1" : items.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+        {items.map((x, i) => (
+          <div key={x.racket.id} className="min-w-0 rounded-2xl bg-surface p-2 shadow-card ring-1 ring-line sm:p-3">
+            <p className="flex items-start gap-1.5 px-1 text-xs font-semibold leading-tight sm:text-sm">
+              <SlotDot slot={i} size="sm" />
+              <span className="min-w-0 break-words">{x.racket.model}</span>
+            </p>
+            <div className={cn("sm:h-[22rem]", items.length === 3 ? "h-[12rem]" : "h-[15rem]")}>
+              {near && (
+                <React.Suspense fallback={null}>
+                  <Holo r={x.racket} />
+                </React.Suspense>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Holo({ r }: { r: CatalogRacket }) {
+  // Stable props, so a refetch doesn't rebuild the 3D scene.
+  const racket = React.useMemo(() => ({ brand: r.brand, model: r.model, beamWidth: r.beamWidth }), [r.brand, r.model, r.beamWidth]);
+  const specs = React.useMemo(() => ({ headSize: r.headSize, pattern: r.stringPattern }), [r.headSize, r.stringPattern]);
+  return <HoloRacket compact showLabels={false} showHint={false} className="h-full" racket={racket} specs={specs} />;
+}
 
 function SpecsTable({ items }: { items: ProfiledRacket[] }) {
   const measured = items.some((x) => x.profile.specs.measuredBy);

@@ -4,7 +4,7 @@ import type { InsertRacket } from "@shared/schema";
 
 export const RACKET_CATALOG: InsertRacket[] = [
     // ── HEVINI (featured) ──
-    { brand: "Hevini", model: "Solution 1", headSize: 97, stringPattern: "16x19", weightUnstrung: 300, balance: "7 pts HL", stiffnessRa: 68, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 55, sourceUrl: "https://hevini.com", level: "advanced" },
+    { brand: "Hevini", model: "Solution 1", headSize: 97, stringPattern: "16x19", weightUnstrung: 300, balance: "6 pts HL", stiffnessRa: 68, beamWidth: "21mm", recTensionMin: 50, recTensionMax: 60, sourceUrl: "https://hevini.com", level: "advanced" },
 
     // ── WILSON ──
     // Defyer line (2026) – featured
@@ -16,11 +16,11 @@ export const RACKET_CATALOG: InsertRacket[] = [
     { brand: "Wilson", model: "Blade 100 v9", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 62, beamWidth: "23mm", recTensionMin: 50, recTensionMax: 60 },
     { brand: "Wilson", model: "Blade 104 v9", headSize: 104, stringPattern: "16x19", weightUnstrung: 290, balance: "4 pts HL", stiffnessRa: 60, beamWidth: "23mm", recTensionMin: 50, recTensionMax: 60 },
     { brand: "Wilson", model: "Clash 100 v2", headSize: 100, stringPattern: "16x19", weightUnstrung: 295, balance: "5 pts HL", stiffnessRa: 55, beamWidth: "24.5mm", recTensionMin: 48, recTensionMax: 58 },
-    { brand: "Wilson", model: "Clash 98 v2", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 55, beamWidth: "24mm", recTensionMin: 48, recTensionMax: 58 },
+    { brand: "Wilson", model: "Clash 98 v2", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 60, beamWidth: "24mm", recTensionMin: 48, recTensionMax: 58 },
     { brand: "Wilson", model: "Pro Staff 97 v14", headSize: 97, stringPattern: "16x19", weightUnstrung: 315, balance: "7 pts HL", stiffnessRa: 63, beamWidth: "21.5mm", recTensionMin: 50, recTensionMax: 60 },
     { brand: "Wilson", model: "Pro Staff 97L v14", headSize: 97, stringPattern: "16x19", weightUnstrung: 290, balance: "4 pts HL", stiffnessRa: 63, beamWidth: "21.5mm", recTensionMin: 50, recTensionMax: 60 },
     { brand: "Wilson", model: "Ultra 100 v4", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 68, beamWidth: "25mm", recTensionMin: 50, recTensionMax: 60 },
-    { brand: "Wilson", model: "Shift 99 v1", headSize: 99, stringPattern: "16x20", weightUnstrung: 300, balance: "5 pts HL", stiffnessRa: 59, beamWidth: "22mm", recTensionMin: 50, recTensionMax: 60 },
+    { brand: "Wilson", model: "Shift 99 v1", headSize: 99, stringPattern: "16x20", weightUnstrung: 300, balance: "5 pts HL", stiffnessRa: 67, beamWidth: "22mm", recTensionMin: 50, recTensionMax: 60 },
     { brand: "Wilson", model: "Burn 100 v5", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 68, beamWidth: "27mm", recTensionMin: 50, recTensionMax: 60 },
     { brand: "Wilson", model: "Blade 98 v8 16x19", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "8 pts HL", stiffnessRa: 62, beamWidth: "21mm", recTensionMin: 50, recTensionMax: 60, level: "advanced" },
     { brand: "Wilson", model: "Blade 98 v8 18x20", headSize: 98, stringPattern: "18x20", weightUnstrung: 305, balance: "8 pts HL", stiffnessRa: 62, beamWidth: "21mm", recTensionMin: 50, recTensionMax: 60, level: "advanced" },
@@ -39,16 +39,15 @@ export const RACKET_CATALOG: InsertRacket[] = [
     { brand: "Babolat", model: "Pure Aero 2026", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 66, beamWidth: "23/26/23mm", recTensionMin: 50, recTensionMax: 59, year: 2026 },
     { brand: "Babolat", model: "Pure Aero 98 2026", headSize: 98, stringPattern: "16x20", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 65, beamWidth: "21/23/22mm", recTensionMin: 50, recTensionMax: 59, year: 2026 },
     { brand: "Babolat", model: "Pure Aero 98 2023", headSize: 98, stringPattern: "16x20", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 66, beamWidth: "21/23/22mm", recTensionMin: 50, recTensionMax: 59 },
-    { brand: "Babolat", model: "Pure Aero 100 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "6 pts HL", stiffnessRa: 69, beamWidth: "23/26/23mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Babolat", model: "Pure Aero Rafa 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "5 pts HL", stiffnessRa: 70, beamWidth: "23/26/23mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Babolat", model: "Pure Aero Plus 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "6 pts HL", stiffnessRa: 69, beamWidth: "23/26/23mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Babolat", model: "Pure Drive 2021", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 71, beamWidth: "23/26/23mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Babolat", model: "Pure Drive 98 2025", headSize: 98, stringPattern: "16x20", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 72, beamWidth: "21/23/21mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Babolat", model: "Pure Drive Tour 2021", headSize: 100, stringPattern: "16x19", weightUnstrung: 315, balance: "4 pts HL", stiffnessRa: 71, beamWidth: "23/26/23mm", recTensionMin: 50, recTensionMax: 59 },
-    { brand: "Babolat", model: "Pure Strike 97 v4", headSize: 97, stringPattern: "18x20", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 68, beamWidth: "21mm", recTensionMin: 50, recTensionMax: 59 },
-    { brand: "Babolat", model: "Pure Strike 100 v4", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 67, beamWidth: "23mm", recTensionMin: 50, recTensionMax: 59 },
+    { brand: "Babolat", model: "Pure Strike 97 v4", headSize: 97, stringPattern: "18x20", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 63, beamWidth: "21mm", recTensionMin: 50, recTensionMax: 59 },
+    { brand: "Babolat", model: "Pure Strike 100 v4", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 63, beamWidth: "23mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Babolat", model: "Pure Strike VS 2022", headSize: 99, stringPattern: "18x20", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 62, beamWidth: "21mm", recTensionMin: 50, recTensionMax: 59 },
-    { brand: "Babolat", model: "Pure Aero 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 71, beamWidth: "23-26mm", recTensionMin: 55, recTensionMax: 62, level: "intermediate" },
+    { brand: "Babolat", model: "Pure Aero 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 65, beamWidth: "23-26mm", recTensionMin: 55, recTensionMax: 62, level: "intermediate" },
     { brand: "Babolat", model: "Pure Aero Team 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 285, balance: "2 pts HL", stiffnessRa: 69, beamWidth: "23-26mm", recTensionMin: 52, recTensionMax: 60, level: "beginner" },
     { brand: "Babolat", model: "Pure Aero Lite 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 270, balance: "0 pts HL", stiffnessRa: 69, beamWidth: "23-26mm", recTensionMin: 50, recTensionMax: 58, level: "beginner" },
     { brand: "Babolat", model: "Pure Drive Plus 2021", headSize: 100, stringPattern: "16x19", weightUnstrung: 295, balance: "4 pts HL", stiffnessRa: 72, beamWidth: "23-26mm", recTensionMin: 55, recTensionMax: 62, level: "intermediate" },
@@ -72,15 +71,15 @@ export const RACKET_CATALOG: InsertRacket[] = [
     { brand: "Head", model: "Gravity MP 2023", headSize: 100, stringPattern: "16x20", weightUnstrung: 295, balance: "3 pts HL", stiffnessRa: 59, beamWidth: "21/23/22mm", recTensionMin: 48, recTensionMax: 57 },
     { brand: "Head", model: "Gravity Pro 2024", headSize: 100, stringPattern: "18x20", weightUnstrung: 315, balance: "5 pts HL", stiffnessRa: 58, beamWidth: "21/23/22mm", recTensionMin: 48, recTensionMax: 57 },
     { brand: "Head", model: "Gravity Pro 2025", headSize: 100, stringPattern: "18x20", weightUnstrung: 315, balance: "5 pts HL", stiffnessRa: 57, beamWidth: "21/23/22mm", recTensionMin: 48, recTensionMax: 57 },
-    { brand: "Head", model: "Extreme MP 2022", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "2 pts HL", stiffnessRa: 70, beamWidth: "25mm", recTensionMin: 52, recTensionMax: 62 },
+    { brand: "Head", model: "Extreme MP 2022", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "2 pts HL", stiffnessRa: 66, beamWidth: "25mm", recTensionMin: 52, recTensionMax: 62 },
     { brand: "Head", model: "Extreme MP L 2024", headSize: 100, stringPattern: "16x19", weightUnstrung: 285, balance: "2 pts HL", stiffnessRa: 68, beamWidth: "25mm", recTensionMin: 50, recTensionMax: 60 },
-    { brand: "Head", model: "Boom MP 2024", headSize: 100, stringPattern: "16x19", weightUnstrung: 295, balance: "3 pts HL", stiffnessRa: 66, beamWidth: "25mm", recTensionMin: 50, recTensionMax: 59 },
+    { brand: "Head", model: "Boom MP 2024", headSize: 100, stringPattern: "16x19", weightUnstrung: 295, balance: "3 pts HL", stiffnessRa: 62, beamWidth: "25mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Head", model: "Boom Pro 2024", headSize: 100, stringPattern: "18x20", weightUnstrung: 305, balance: "4 pts HL", stiffnessRa: 67, beamWidth: "25mm", recTensionMin: 50, recTensionMax: 59 },
     { brand: "Head", model: "Prestige MP 2023", headSize: 99, stringPattern: "18x19", weightUnstrung: 310, balance: "6 pts HL", stiffnessRa: 63, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 57 },
     { brand: "Head", model: "Prestige Pro 2023", headSize: 99, stringPattern: "18x20", weightUnstrung: 320, balance: "7 pts HL", stiffnessRa: 63, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 57 },
     { brand: "Head", model: "Prestige Tour 2023", headSize: 99, stringPattern: "18x20", weightUnstrung: 335, balance: "9 pts HL", stiffnessRa: 63, beamWidth: "21mm", recTensionMin: 50, recTensionMax: 58 },
     { brand: "Head", model: "Speed S 2024", headSize: 105, stringPattern: "16x19", weightUnstrung: 285, balance: "2 pts HL", stiffnessRa: 65, beamWidth: "23mm", recTensionMin: 50, recTensionMax: 60, level: "beginner" },
-    { brand: "Head", model: "Gravity Pro 2023", headSize: 100, stringPattern: "16x20", weightUnstrung: 315, balance: "6 pts HL", stiffnessRa: 59, beamWidth: "23mm", recTensionMin: 48, recTensionMax: 58, level: "advanced" },
+    { brand: "Head", model: "Gravity Pro 2023", headSize: 100, stringPattern: "16x20", weightUnstrung: 315, balance: "6 pts HL", stiffnessRa: 63, beamWidth: "23mm", recTensionMin: 48, recTensionMax: 58, level: "advanced" },
     { brand: "Head", model: "Gravity MP L 2023", headSize: 100, stringPattern: "16x20", weightUnstrung: 275, balance: "2 pts HL", stiffnessRa: 59, beamWidth: "23mm", recTensionMin: 46, recTensionMax: 56, level: "beginner" },
     { brand: "Head", model: "Prestige Mid 2023", headSize: 93, stringPattern: "18x20", weightUnstrung: 335, balance: "9 pts HL", stiffnessRa: 63, beamWidth: "19mm", recTensionMin: 52, recTensionMax: 62, level: "pro" },
     { brand: "Head", model: "Radical MP L 2023", headSize: 98, stringPattern: "18x20", weightUnstrung: 280, balance: "2 pts HL", stiffnessRa: 64, beamWidth: "22mm", recTensionMin: 48, recTensionMax: 58, level: "intermediate" },
@@ -97,7 +96,7 @@ export const RACKET_CATALOG: InsertRacket[] = [
     { brand: "Yonex", model: "VCORE 100 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "3 pts HL", stiffnessRa: 66, beamWidth: "23/26/22mm", recTensionMin: 45, recTensionMax: 60 },
     { brand: "Yonex", model: "Percept 97 2023", headSize: 97, stringPattern: "16x19", weightUnstrung: 310, balance: "5 pts HL", stiffnessRa: 62, beamWidth: "22mm", recTensionMin: 45, recTensionMax: 60 },
     { brand: "Yonex", model: "Percept 97H 2023", headSize: 97, stringPattern: "18x20", weightUnstrung: 320, balance: "7 pts HL", stiffnessRa: 62, beamWidth: "22mm", recTensionMin: 45, recTensionMax: 60 },
-    { brand: "Yonex", model: "Percept 100 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "3 pts HL", stiffnessRa: 60, beamWidth: "23mm", recTensionMin: 45, recTensionMax: 60 },
+    { brand: "Yonex", model: "Percept 100 2023", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "3 pts HL", stiffnessRa: 66, beamWidth: "23mm", recTensionMin: 45, recTensionMax: 60 },
     { brand: "Yonex", model: "VCORE Pro 97 2020", headSize: 97, stringPattern: "16x19", weightUnstrung: 310, balance: "5 pts HL", stiffnessRa: 60, beamWidth: "21mm", recTensionMin: 45, recTensionMax: 60 },
     { brand: "Yonex", model: "VCORE Pro 97D", headSize: 97, stringPattern: "16x19", weightUnstrung: 320, balance: "6 pts HL", stiffnessRa: 61, beamWidth: "21mm", recTensionMin: 45, recTensionMax: 60 },
     { brand: "Yonex", model: "VCORE 98L 2023", headSize: 98, stringPattern: "16x19", weightUnstrung: 285, balance: "4 pts HL", stiffnessRa: 66, beamWidth: "22mm", recTensionMin: 45, recTensionMax: 60, level: "intermediate" },
@@ -153,7 +152,7 @@ export const RACKET_CATALOG: InsertRacket[] = [
     { brand: "Solinco", model: "Blackout 285 v2 2025", headSize: 100, stringPattern: "16x19", weightUnstrung: 285, balance: "3 pts HL", stiffnessRa: 67, beamWidth: "23.5/26/23mm", recTensionMin: 45, recTensionMax: 55, level: "intermediate", year: 2025 },
     { brand: "Solinco", model: "Whiteout 305", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 65, beamWidth: "22mm", recTensionMin: 45, recTensionMax: 55 },
     { brand: "Solinco", model: "Whiteout 305 XTD 18x20", headSize: 98, stringPattern: "18x20", weightUnstrung: 305, balance: "7 pts HL", stiffnessRa: 65, beamWidth: "22mm", recTensionMin: 45, recTensionMax: 55 },
-    { brand: "Solinco", model: "Blackout 300", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 64, beamWidth: "23mm", recTensionMin: 45, recTensionMax: 55 },
+    { brand: "Solinco", model: "Blackout 300", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 71, beamWidth: "23mm", recTensionMin: 45, recTensionMax: 55 },
     { brand: "Solinco", model: "Whiteout 290", headSize: 98, stringPattern: "16x19", weightUnstrung: 290, balance: "3 pts HL", stiffnessRa: 64, beamWidth: "22mm", recTensionMin: 45, recTensionMax: 55 },
 
     // ── VÖLKL ──
@@ -184,4 +183,14 @@ export const RACKET_CATALOG: InsertRacket[] = [
 
     // ── PACIFIC ──
     { brand: "Pacific", model: "X Force Pro 2022", headSize: 98, stringPattern: "16x19", weightUnstrung: 310, balance: "7 pts HL", stiffnessRa: 63, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 58, level: "advanced" },
+];
+
+/**
+ * Catalog rows that duplicated another frame. On boot each is merged into the row it
+ * duplicated: saved recommendations are re-pointed, then the duplicate row is removed.
+ */
+export const MERGED_DUPLICATES: Array<{ brand: string; model: string; into: string }> = [
+  // Same frame as "Pure Aero 2023", listed twice with conflicting balance and RA.
+  // The Rafa and Plus 2023 versions are different frames and stay.
+  { brand: "Babolat", model: "Pure Aero 100 2023", into: "Pure Aero 2023" },
 ];

@@ -161,3 +161,32 @@ describe("compare API and page", () => {
     expect(res.text).toContain("Compare rackets");
   });
 });
+
+describe("catalog corrections", () => {
+  it("merges the duplicate Pure Aero 2023 row into the kept one, moving its saved recommendations", async () => {
+    await getApp();
+    const { db } = await import("../server/db");
+    const { rackets, recommendationRuns } = await import("../shared/schema");
+    const { eq } = await import("drizzle-orm");
+    const { seedCatalog } = await import("../server/seed");
+    const { storage } = await import("../server/storage");
+    // Recreate the old duplicate with a recommendation pointing at it, as production has it.
+    const dup = await storage.createRacket({ brand: "Babolat", model: "Pure Aero 100 2023", headSize: 100, stringPattern: "16x19" });
+    const [run] = await db.insert(recommendationRuns).values({ racketId: dup.id, inputsJson: {}, outputJson: {}, confidence: "high" } as typeof recommendationRuns.$inferInsert).returning();
+    await seedCatalog();
+    const kept = await storage.findRacket("Babolat", "Pure Aero 2023");
+    expect(await storage.findRacket("Babolat", "Pure Aero 100 2023")).toBeUndefined();
+    const [after] = await db.select().from(recommendationRuns).where(eq(recommendationRuns.id, run.id));
+    expect(after.racketId).toBe(kept!.id);
+    expect((await db.select().from(rackets).where(eq(rackets.id, dup.id))).length).toBe(0);
+  });
+
+  it("uses the maker's Solution 1 specs and Tennis Warehouse's measured stiffness", () => {
+    const s1 = find("Hevini", "Solution 1");
+    expect([s1.headSize, s1.weightUnstrung, s1.balance, s1.recTensionMin, s1.recTensionMax]).toEqual([97, 300, "6 pts HL", 50, 60]);
+    for (const e of RACKET_EVIDENCE) {
+      if (!e.measured?.ra) continue;
+      expect(find(e.brand, e.model).stiffnessRa, `${e.brand} ${e.model}`).toBe(e.measured.ra);
+    }
+  });
+});
