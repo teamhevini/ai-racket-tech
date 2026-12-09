@@ -8,10 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { Badge, Card, Chip, EmptyState, PageHeader, Skeleton } from "@/components/ui/surface";
 import { Sheet } from "@/components/ui/sheet";
-import { UpgradeCard } from "@/components/UpgradeCard";
 import { useMe } from "@/hooks/use-me";
 import type { CatalogRacket } from "@/lib/types";
-import { FREE_CATALOG_PER_BRAND } from "@shared/tiers";
 import { stringGuidance } from "@shared/string-guidance";
 import { racketPath } from "@shared/seo-paths";
 import { COMPANY_URL } from "@shared/contact";
@@ -38,7 +36,7 @@ function brandOrder(a: string, b: string) {
 
 
 export default function Rackets() {
-  const { ent, signedIn } = useMe();
+  const { signedIn } = useMe();
   const { data = [], isLoading, error, refetch } = useQuery<CatalogRacket[]>({
     queryKey: ["/api/rackets/search"],
     staleTime: 10 * 60_000,
@@ -48,7 +46,6 @@ export default function Rackets() {
   const [sort, setSort] = React.useState<Sort>("featured");
   const [selected, setSelected] = React.useState<CatalogRacket | null>(null);
   const [addToBag, setAddToBag] = React.useState<CatalogRacket | null>(null);
-  const full = ent.fullCatalog;
 
   const brands = React.useMemo(
     () => Array.from(new Set(data.map((r) => r.brand))).sort(brandOrder),
@@ -80,20 +77,8 @@ export default function Rackets() {
     return list;
   }, [data, query, brand, sort]);
 
-  // Free plan: first few frames of each brand are open; the rest are previewed, locked.
-  const { visible, lockedCount, lockedPreview } = React.useMemo(() => {
-    if (full) return { visible: filtered, lockedCount: 0, lockedPreview: [] as CatalogRacket[] };
-    const perBrand = new Map<string, number>();
-    const brandRank = new Map<number, number>();
-    for (const r of [...data].sort((a, b) => brandOrder(a.brand, b.brand) || Number(isFeatured(b)) - Number(isFeatured(a)) || a.model.localeCompare(b.model))) {
-      const n = perBrand.get(r.brand) ?? 0;
-      brandRank.set(r.id, n);
-      perBrand.set(r.brand, n + 1);
-    }
-    const open = filtered.filter((r) => (brandRank.get(r.id) ?? 0) < FREE_CATALOG_PER_BRAND);
-    const locked = filtered.filter((r) => (brandRank.get(r.id) ?? 0) >= FREE_CATALOG_PER_BRAND);
-    return { visible: open, lockedCount: locked.length, lockedPreview: locked.slice(0, 3) };
-  }, [filtered, data, full]);
+  // The whole catalog is open to everyone, signed in or not, on every plan.
+  const visible = filtered;
 
   return (
     <Page>
@@ -181,7 +166,6 @@ export default function Rackets() {
         <>
           <p className="mb-3 text-sm text-muted">
             {filtered.length} racket{filtered.length === 1 ? "" : "s"}
-            {!full && lockedCount > 0 && ` · ${visible.length} open on the free plan`}
           </p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((r, i) => (
@@ -191,28 +175,6 @@ export default function Rackets() {
             ))}
           </ul>
         </>
-      )}
-
-      {!full && lockedCount > 0 && (
-        <section className="mt-6" aria-label="Locked rackets">
-          <div className="relative overflow-hidden rounded-2xl">
-            <ul className="pointer-events-none grid select-none gap-3 opacity-50 blur-[6px] sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
-              {lockedPreview.map((r) => (
-                <li key={r.id}>
-                  <RacketCard racket={r} />
-                </li>
-              ))}
-            </ul>
-            <div className="absolute inset-0 grid place-items-center bg-gradient-to-b from-bg/30 via-bg/70 to-bg p-4">
-              <div className="w-full max-w-lg">
-                <UpgradeCard
-                  title={`${lockedCount} more racket${lockedCount === 1 ? "" : "s"} in the catalog`}
-                  body={`Free shows the top ${FREE_CATALOG_PER_BRAND} frames per brand. Pro opens every frame and spec.`}
-                />
-              </div>
-            </div>
-          </div>
-        </section>
       )}
 
       <RacketSheet

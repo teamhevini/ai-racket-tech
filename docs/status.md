@@ -17,6 +17,10 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
+### 2026-12-09 · Main session (free racket catalog)
+- On `claude/free-catalog`: the founder decided the full catalog (146 frames) is free for everyone, signed in or not. Removed `fullCatalog` and `FREE_CATALOG_PER_BRAND` from `shared/tiers.ts`, the locked section on `/rackets`, and the "full racket catalog" line from Pro (pricing.json in all four languages, plus Terms). Added "The full racket catalog" to the Free plan list in all four languages. Prices unchanged.
+- Checked at 375 px signed out and signed in on the free plan: 146 cards, no lock. 368/368 tests pass and tsc is clean.
+
 ### 2026-12-09 · Main session (racket menu)
 - On `claude/racket-menu`: signed-in members on phones now get the ☰ menu (racket catalog, strings, tension calculator, pricing, about, contact). Before this, only signed-out visitors had it, so members had no way to reach `/rackets` on a phone. The "Open your shop" card is hidden for people who already have a shop, and the log-in buttons only show when signed out. `client/src/components/Layout.tsx` only. 368/368 tests pass and tsc is clean.
 - Open question for the founder: the full catalog (146 frames) is a paid perk (`fullCatalog` in `shared/tiers.ts`). Free members and visitors see 3 per brand (36).
