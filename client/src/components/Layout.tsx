@@ -136,13 +136,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
             {loading ? (
               <div className="h-9 w-20" />
             ) : signedIn ? (
-              <Link
-                href="/account"
-                className="grid size-9 place-items-center rounded-full bg-ink text-sm font-semibold text-bg transition-transform active:scale-95"
-                aria-label={t("nav.account")}
-              >
-                {(me.firstName?.[0] ?? me.email?.[0] ?? "?").toUpperCase()}
-              </Link>
+              <>
+                <Link
+                  href="/account"
+                  className="grid size-9 place-items-center rounded-full bg-ink text-sm font-semibold text-bg transition-transform active:scale-95"
+                  aria-label={t("nav.account")}
+                >
+                  {(me.firstName?.[0] ?? me.email?.[0] ?? "?").toUpperCase()}
+                </Link>
+                <PhoneMenu signedIn hasShop={!!me.shop} />
+              </>
             ) : (
               <>
                 <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
@@ -151,7 +154,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Button asChild variant="ink" size="sm">
                   <Link href="/signup">{t("nav.joinFree")}</Link>
                 </Button>
-                <SignedOutMenu />
+                <PhoneMenu signedIn={false} hasShop={false} />
               </>
             )}
           </div>
@@ -215,8 +218,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Phones have no top nav or footer: everything else, including the way in for stringers, lives here. */
-function SignedOutMenu() {
+/**
+ * Phones have no top nav or footer: everything the five tabs leave out lives here (the racket catalog,
+ * strings, tools, the way in for stringers), for members as well as visitors.
+ */
+function PhoneMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [location] = useLocation();
   React.useEffect(() => setOpen(false), [location]);
@@ -238,6 +244,7 @@ function SignedOutMenu() {
       </Button>
       <Sheet open={open} onOpenChange={setOpen} title={t("nav.menu")}>
         <div className="space-y-4">
+          {!hasShop && (
           <Link href="/shop/new" className="group flex items-center gap-4 rounded-2xl bg-ink px-4 py-4 text-bg">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball text-ball-ink">
               <Wrench className="size-5" />
@@ -248,6 +255,7 @@ function SignedOutMenu() {
             </span>
             <ArrowRight className="size-5 shrink-0" />
           </Link>
+          )}
           <nav aria-label={t("nav.more")} className="divide-y divide-line rounded-2xl bg-surface ring-1 ring-line">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="flex items-center justify-between px-4 py-3.5 text-[0.9375rem] font-medium">
@@ -255,14 +263,16 @@ function SignedOutMenu() {
               </Link>
             ))}
           </nav>
-          <div className="grid grid-cols-2 gap-2">
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/login">{t("nav.logIn")}</Link>
-            </Button>
-            <Button asChild variant="ink" size="lg">
-              <Link href="/signup">{t("nav.joinFree")}</Link>
-            </Button>
-          </div>
+          {!signedIn && (
+            <div className="grid grid-cols-2 gap-2">
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/login">{t("nav.logIn")}</Link>
+              </Button>
+              <Button asChild variant="ink" size="lg">
+                <Link href="/signup">{t("nav.joinFree")}</Link>
+              </Button>
+            </div>
+          )}
           <div className="flex justify-center pt-1">
             <LanguagePicker />
           </div>
