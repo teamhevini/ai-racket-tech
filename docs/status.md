@@ -18,6 +18,12 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
+### 2026-12-09 · Racket compare session (unslop pass, same PR)
+- Ran an unslop (AI-writing) check over the whole site. Full findings: shared notes folder `unslop-audit-2026-12-09.md` (tier 2 and 3 not done yet).
+- Fixed the top six on `claude/racket-compare-cd7c52`: "Most popular" badge on the brand Insights plan → "Recommended" (no data behind it); racket review lines rewritten in one plain voice with duplicates merged (evidence rebuilt, sources unchanged); recommendation prompt (2–3 sentence explanations, confidenceReason = what would change the pick, warnings empty when none, style bans); chat prompt (no openers/sign-offs, say when a spec is unknown); About page rewritten from facts already on the site; shop pitch ("Two short steps", "tensions in large type") in all 4 languages.
+- Also: restring email "Book it" → "them" for 2+ rackets (all 4 languages); stiffness now matches Tennis Warehouse on all 26 measured frames (a test checks it).
+- Next: tier 2 items in the audit file; needs the founder's OK on wording.
+
 ### 2026-12-09 · Racket compare session (open PR, not merged)
 - On `claude/racket-compare-cd7c52`: free `/rackets/compare` (2–3 frames: dot chart, "which suits you", specs side by side, how each plays, sources) plus "How it plays" on racket pages, links from the catalog and the phone menu. Scores come from player reviews (Tennis Warehouse, Tennisnerd, Reddit, Talk Tennis, YouTube transcripts) summarised in our words, cited, no reviewer names. No schema change; data in `shared/racket-evidence.ts`, engine in `shared/racket-profile.ts`. String recommendations now get the play scores too.
 - Fairness: one formula for every brand, tested by swapping brands. Hevini's notes show as labelled maker notes and never feed a score. Solution 1 is "limited" (0 independent reviews), so every score is marked estimated.

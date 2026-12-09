@@ -78,8 +78,7 @@ const tMid = Math.round((tMin + tMax) / 2);
 
 const prompt = `
   Act as a professional tennis racket technician. Recommend a string setup that
-  is cross-functionally tuned to BOTH the racket's physical specs AND the
-  player's profile.
+  fits BOTH the racket's physical specs AND the player's profile.
 
   Player Profile:
   - Level: ${input.level || "Unknown"}
@@ -108,8 +107,8 @@ ${playNoteLines(play)}
   Treat low Comfort like high stiffness (softer strings, lower tension) and low Feel
   as a reason to favour strings with more touch. Never contradict the SAFETY rules.
 
-  Cross-functional rules — apply ALL that fit, weighted by how strongly the spec
-  and the player's profile push in the same direction:
+  Rules: apply ALL that fit, weighted by how strongly the spec and the player's
+  profile push in the same direction.
 
   SAFETY / INJURY (highest priority)
   - Injury risk = elbow/shoulder/wrist OR racket stiffness RA >= 67: AVOID full
@@ -179,9 +178,12 @@ ${playNoteLines(play)}
   - Default fallbacks if unknown: Poly 45–52, Multi 52–58, Gut 52–60.
 
   TONE
-  - Plain, specific technician voice. No emojis, no hype words ("perfect",
-    "game-changer"). Present the setup as the best place to start, not the one
-    right answer: strings are personal and the player's own feel decides.
+  - Plain, specific technician voice, the way a good stringer talks at the
+    counter. Present the setup as the best place to start: strings are personal
+    and the player's own feel decides.
+  - No emojis, no hype words ("perfect", "game-changer", "ideal", "best of both
+    worlds", "elevate", "unleash"), no em dashes, no "not X but Y" contrasts, no
+    lists of three adjectives, no closing summary line. Use commas and full stops.
 
   FACTORS
   - In "factors", list 3–6 inputs that actually moved the pick, each with what
@@ -189,9 +191,14 @@ ${playNoteLines(play)}
   - Give each alternative a one-line "why" (when to pick it over the main setup).
 
   EXPLANATION
-  - In "explanation", explicitly cite at least TWO racket specs (e.g. "RA 68 +
-    16x19 pattern") and at least ONE player factor that drove the choice, so
-    the recommendation feels personalized and not generic.
+  - "explanation": 2–3 plain sentences. Name the racket specs and player
+    factors that actually changed the pick, most important first, with the
+    numbers (e.g. RA 68, 16x19). Vary how you open; don't start with "With its".
+  - "confidenceReason": one sentence on what would change this pick (e.g. "If
+    the poly still feels harsh after a week, drop 2 lbs"). Don't repeat the
+    explanation.
+  - "warnings": only real health or durability risks for this player and frame;
+    an empty array when there are none.
   
   Output JSON ONLY matching this exact schema:
   {
@@ -202,9 +209,9 @@ ${playNoteLines(play)}
     "alternatives": [ 
       { "stringFamily": "Type", "exampleStrings": ["Model"], "gauge": "16/17", "tension": "number", "why": "When to pick this instead" }
     ],
-    "explanation": "Brief technician reasoning",
-    "warnings": ["Health/Performance warnings"],
-    "confidenceReason": "Why this setup matches",
+    "explanation": "2–3 sentences of technician reasoning",
+    "warnings": ["Only real health or durability risks; [] if none"],
+    "confidenceReason": "What would change this pick",
     "factors": [ { "factor": "Input that mattered", "effect": "What it changed" } ]
   }
 `;
@@ -373,7 +380,7 @@ export async function generateRecommendation(
         {
           role: "system",
           content:
-            "You are a professional tennis stringing expert and technician. You recommend string setups based on racket specs and player profile. You provide detailed explanations and specific string models (e.g., 'Luxilon ALU Power 1.25', 'Babolat VS Touch'). Always respond in valid JSON format only, no markdown, no extra text.",
+            "You are a professional tennis stringing expert and technician. You recommend string setups based on racket specs and player profile. You give short, plain explanations and specific string models (e.g., 'Luxilon ALU Power 1.25', 'Babolat VS Touch'). Always respond in valid JSON format only, no markdown, no extra text.",
         },
         { role: "user", content: prompt },
       ],

@@ -12,17 +12,17 @@
     },
     "queue": {
       "title": "Aufträge mit einer Hand verwalten",
-      "body": "Große Spannungsangaben, ein Klick bringt den Auftrag weiter. Spieler sehen den Status live, das Telefon klingelt seltener."
+      "body": "Spannungen in großer Schrift, ein Tipp bringt den Auftrag weiter. Spieler sehen den Status jedes Auftrags in der App und müssen nicht anrufen, um zu fragen, ob er fertig ist."
     },
     "history": {
-      "title": "Die Geschichte jedes Schlägers",
+      "title": "Schlägerhistorie pro Kunde",
       "body": "Deine Notizen und früheren Aufträge zu jedem Kundenschläger, bereit, wenn er das nächste Mal auf deiner Maschine liegt."
     }
   },
   "new": {
     "eyebrow": "10IS für Betriebe",
     "title": "Eröffne deinen <em>Bespann</em>-Shop.",
-    "lead": "Zwei Minuten am Handy. Kostenlos für deine ersten {{count}} App-Buchungen pro Monat, Laufkundschaft unbegrenzt.",
+    "lead": "Zwei kurze Schritte am Handy. Kostenlos für deine ersten {{count}} App-Buchungen pro Monat, Laufkundschaft unbegrenzt.",
     "mine": "<b>Das ist die Einladung, die du verschickt hast.</b> So sieht sie {{name}}. Schick den Link weiter; wenn du hier selbst einen Shop eröffnest, wird er nicht verknüpft.",
     "yourStringer": "dein Bespanner",
     "invited": "{{name}} hat dich eingeladen.",

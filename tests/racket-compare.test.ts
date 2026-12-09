@@ -185,8 +185,8 @@ describe("catalog corrections", () => {
     const s1 = find("Hevini", "Solution 1");
     expect([s1.headSize, s1.weightUnstrung, s1.balance, s1.recTensionMin, s1.recTensionMax]).toEqual([97, 300, "6 pts HL", 50, 60]);
     for (const e of RACKET_EVIDENCE) {
-      if (!e.measured?.ra) continue;
-      expect(find(e.brand, e.model).stiffnessRa, `${e.brand} ${e.model}`).toBe(e.measured.ra);
+      if (!e.measured?.flexRa) continue;
+      expect(find(e.brand, e.model).stiffnessRa, `${e.brand} ${e.model}`).toBe(e.measured.flexRa);
     }
   });
 });

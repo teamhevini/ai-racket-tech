@@ -207,14 +207,14 @@ const STATIC: Record<string, () => SeoPage> = {
   "/shop/new": () =>
     page({
       title: "Open your tennis stringing shop on 10IS (free)",
-      description: `Two minutes from your phone: players nearby book restrings online, see live status, and come back when their reminder fires. Free for ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month, unlimited walk-ins.`,
+      description: `Two short steps on your phone: players nearby book restrings online, see live status, and come back when their reminder fires. Free for ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month, unlimited walk-ins.`,
       canonical: "/shop/new",
       jsonLd: [crumbs([["10IS", "/"], ["For business", "/business"], ["Open your shop", "/shop/new"]])],
       body: shell(
-        `<h1>Open your stringing shop</h1><p>Two minutes from your phone. Free for your first ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings every month, with unlimited walk-ins. Players near you find you by distance, nearest first; nobody can pay to rank higher.</p>${ul([
+        `<h1>Open your stringing shop</h1><p>Two short steps on your phone. Free for your first ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings every month, with unlimited walk-ins. Players near you find you by distance, nearest first; nobody can pay to rank higher.</p>${ul([
           "A booking page players find, with your prices and turnaround.",
           "A queue for one hand: one tap to move a job on, live status for the player.",
-          "Every racket's story: your notes and past jobs on each customer's racket.",
+          "Racket history per customer: your notes and past jobs on each customer's racket.",
         ])}${footerLinks()}`,
       ),
     }),

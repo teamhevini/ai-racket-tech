@@ -12,17 +12,17 @@
     },
     "queue": {
       "title": "A queue for one hand",
-      "body": "Huge tensions, one tap to move a job on. Players see status live, so the phone stops ringing."
+      "body": "Tensions in large type and one tap to move a job on. Players see each job's status in the app, so they don't need to call to ask if it's ready."
     },
     "history": {
-      "title": "Every racket's story",
+      "title": "Racket history per customer",
       "body": "Your notes and past jobs on each customer's racket, ready the next time it's on your bench."
     }
   },
   "new": {
     "eyebrow": "10IS for Business",
     "title": "Open your <em>stringing</em> shop.",
-    "lead": "Two minutes from your phone. Free for your first {{count}} app bookings every month, with unlimited walk-ins.",
+    "lead": "Two short steps on your phone. Free for your first {{count}} app bookings every month, with unlimited walk-ins.",
     "mine": "<b>This is the invite you sent.</b> It's what {{name}} will see. Send the link to them; opening a shop here yourself won't link it.",
     "yourStringer": "your stringer",
     "invited": "{{name}} invited you.",

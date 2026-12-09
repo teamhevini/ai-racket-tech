@@ -73,7 +73,7 @@ export function PlanTab({ brand }: { brand: BrandJson }) {
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="eyebrow">{p.name}</p>
-                {current ? <Badge tone="grass">Current plan</Badge> : featured ? <Badge tone="ball">Most popular</Badge> : null}
+                {current ? <Badge tone="grass">Current plan</Badge> : featured ? <Badge tone="ball">Recommended</Badge> : null}
               </div>
               <p className="mt-4 flex items-baseline gap-2">
                 <span className="display text-5xl leading-none tabular">{p.price}</span>
