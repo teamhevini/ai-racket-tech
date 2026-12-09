@@ -18,6 +18,7 @@ const Feedback = lazy(() => import("@/pages/Feedback"));
 const Stringers = lazy(() => import("@/pages/Stringers"));
 const Rackets = lazy(() => import("@/pages/Rackets"));
 const RacketPage = lazy(() => import("@/pages/RacketPage"));
+const RacketCompare = lazy(() => import("@/pages/RacketCompare"));
 const CityStringers = lazy(() => import("@/pages/CityStringers"));
 const StringsGuide = lazy(() => import("@/pages/StringsGuide"));
 const Tools = lazy(() => import("@/pages/Tools"));
@@ -87,6 +88,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/stringers/, "Book a stringer near you"],
   [/^\/shops\/./, "Stringer"],
   [/^\/shops/, "Book a stringer near you"],
+  [/^\/rackets\/compare/, "Compare rackets"],
   [/^\/rackets\/./, "Racket specs and string tension"],
   [/^\/rackets/, "Racket catalog"],
   [/^\/strings\/best\//, "Tennis string guide"],
@@ -158,6 +160,7 @@ function PlayerRoutes() {
           {/* Cities outside the US: /gb/stringers/liverpool (country first; codes like CA and DE are also US states). */}
           <Route path="/:country/stringers/:city" component={CityStringers} />
           <Route path="/rackets" component={Rackets} />
+          <Route path="/rackets/compare" component={RacketCompare} />
           <Route path="/rackets/:id" component={RacketPage} />
           <Route path="/pricing" component={Pricing} />
           <Route path="/payment-success" component={PaymentSuccess} />

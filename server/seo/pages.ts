@@ -10,6 +10,7 @@ import { BUSINESS_FAQ } from "@shared/business-faq";
 import { GUIDES, guideBySlug, guideFaq, rankForGuide } from "@shared/string-guides";
 import { FREQUENCY_FAQ, TENSION_FAQ } from "@shared/tools";
 import { companyInfo } from "../trust";
+import { catalogProfiles } from "../racket-profiles";
 import { distanceUnitFor, milesToKm } from "@shared/countries";
 
 /**
@@ -441,6 +442,23 @@ async function racketsPage(): Promise<SeoPage> {
   });
 }
 
+async function compareRacketsPage(): Promise<SeoPage> {
+  const { catalog, profiles } = await catalogProfiles();
+  // Same rule as the in-app picker: a frame counts only with at least two independent play sources.
+  const profiled = catalog.filter((r) => profiles.get(r.id)?.coverage !== "limited").sort((x, y) => `${x.brand} ${x.model}`.localeCompare(`${y.brand} ${y.model}`));
+  return page({
+    title: "Compare tennis rackets: how they actually play | 10IS",
+    description: `Put two or three rackets side by side: power, control, spin, comfort, feel, swing and forgiveness, scored from player reviews and measured specs, with every source cited. ${profiled.length} frames have play profiles.`,
+    canonical: "/rackets/compare",
+    jsonLd: [crumbs([["10IS", "/"], ["Rackets", "/rackets"], ["Compare", "/rackets/compare"]])],
+    body: shell(
+      `<h1>Compare rackets</h1><p>How each frame actually plays: contact, feedback and vibration, swing, forgiveness, and who it suits. Scores come from public reviews and measured specs, summarised in our own words, with sources listed.</p><h2>Frames with play profiles</h2>${ul(
+        profiled.map((r) => a(`/rackets/compare?ids=${r.id}`, `${r.brand} ${r.model}`)),
+      )}<p>${a("/rackets", "All rackets")}</p>${footerLinks()}`,
+    ),
+  });
+}
+
 async function racketPage(param: string): Promise<SeoPage> {
   const id = leadingId(param);
   const [r] = id ? await db.select().from(rackets).where(eq(rackets.id, id)) : [];
@@ -642,6 +660,7 @@ export async function seoFor(rawPath: string): Promise<SeoPage> {
   if ((m = /^\/([a-z]{2})\/stringers\/([a-z0-9-]+)$/i.exec(path))) return cityPageFor(await worldCityPage(m[1], m[2].toLowerCase()));
   if ((m = /^\/shops\/([^/]+)$/.exec(path))) return shopPage(decodeURIComponent(m[1]));
   if (path === "/rackets") return racketsPage();
+  if (path === "/rackets/compare") return compareRacketsPage();
   if ((m = /^\/rackets\/([^/]+)$/.exec(path))) return racketPage(m[1]);
   if (path === "/strings") return stringsIndexPage();
   if ((m = /^\/strings\/best\/([a-z-]+)$/.exec(path))) return guidePage(m[1]);

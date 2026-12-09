@@ -35,6 +35,10 @@
     --board-ink: 244 242 232;
     --board-muted: 150 178 160;
     --board-line: 36 70 52;
+    /* Compare tool: one colour per slot (A, B, C), never per brand. Validated for colour-blind separation. */
+    --series-a: 37 125 224;
+    --series-b: 244 114 48;
+    --series-c: 0 184 148;
     color-scheme: light;
   }
 
@@ -63,6 +67,9 @@
     --board-ink: 240 239 232;
     --board-muted: 128 150 136;
     --board-line: 34 48 40;
+    --series-a: 51 140 237;
+    --series-b: 231 102 36;
+    --series-c: 0 168 136;
     color-scheme: dark;
   }
 

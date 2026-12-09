@@ -6,6 +6,7 @@ import { storage } from "../storage";
 import { confidenceFor, generateRecommendation, type LastSetup } from "../recommend-engine";
 import { parseBody, parseId } from "./util";
 import { recordRecommendationSignals } from "../b2b";
+import { profileForRacket } from "../racket-profiles";
 
 export const recommendRouter = Router();
 
@@ -58,7 +59,11 @@ recommendRouter.post(
       }
     }
     const confidence = confidenceFor(input);
-    const { output, fallback } = await generateRecommendation(input, racket, last);
+    const profile = await profileForRacket(racket?.id);
+    const play = profile
+      ? { scores: profile.scores.map((x) => ({ label: x.label, score: x.score, estimated: x.confidence === "estimate" })), swingweight: profile.specs.swingweight, ra: profile.specs.ra }
+      : null;
+    const { output, fallback } = await generateRecommendation(input, racket, last, play);
     const run = await storage.createRecommendationRun({
       racketId: racket?.id ?? null,
       racketLabel: racket ? `${racket.brand} ${racket.model}` : null,

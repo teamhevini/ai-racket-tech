@@ -27,6 +27,22 @@ export function confidenceFor(input: OnboardingInputs): "high" | "medium" | "est
   return "high";
 }
 
+/**
+ * How the frame plays, from the racket compare profiles: scores 1–10 against popular frames and any measured
+ * specs. Same for every frame; the engine never sees a brand preference.
+ */
+export interface PlayNotes {
+  scores: Array<{ label: string; score: number; estimated: boolean }>;
+  swingweight: { value: number; measured: boolean };
+  ra: { value: number; measured: boolean };
+}
+
+export function playNoteLines(play: PlayNotes | null | undefined): string {
+  if (!play) return "  Not available";
+  const scores = play.scores.map((s) => `${s.label} ${s.score}${s.estimated ? " (estimated from specs)" : ""}`).join(", ");
+  return `  ${scores}. Strung swingweight ${play.swingweight.value}${play.swingweight.measured ? " (measured)" : " (estimated)"}; stiffness RA ${play.ra.value}${play.ra.measured ? " (measured)" : " (listed)"}.`;
+}
+
 /** The last restring on the player's own racket, with how they said it played. */
 export interface LastSetup {
   mains: string | null;
@@ -49,7 +65,7 @@ function lastSetupLines(last: LastSetup | null | undefined): string {
   return `  - ${strings} at ${tension}. Player said it played: ${last.feel ? FEEL_TEXT[last.feel] : "no check-in yet"}.`;
 }
 
-export function buildPrompt(input: OnboardingInputs, racketSpecs: Racket | null | undefined, last?: LastSetup | null): string {
+export function buildPrompt(input: OnboardingInputs, racketSpecs: Racket | null | undefined, last?: LastSetup | null, play?: PlayNotes | null): string {
 const ra = racketSpecs?.stiffnessRa;
 const pattern = racketSpecs?.stringPattern;
 const headSize = racketSpecs?.headSize;
@@ -84,6 +100,13 @@ ${lastSetupLines(last)}
 
   Racket Specs:
   ${racketSpecs ? JSON.stringify(racketSpecs) : "Unknown Racket"}
+
+  How This Racket Plays (scored 1–10 against popular frames, from independent player
+  reviews where they exist, otherwise estimated from specs as marked; a measured RA
+  overrides the listed one):
+${playNoteLines(play)}
+  Treat low Comfort like high stiffness (softer strings, lower tension) and low Feel
+  as a reason to favour strings with more touch. Never contradict the SAFETY rules.
 
   Cross-functional rules — apply ALL that fit, weighted by how strongly the spec
   and the player's profile push in the same direction:
@@ -339,9 +362,10 @@ export async function generateRecommendation(
   input: OnboardingInputs,
   racketSpecs: Racket | null | undefined,
   last?: LastSetup | null,
+  play?: PlayNotes | null,
 ): Promise<{ output: RecommendationOutput; fallback: boolean }> {
   if (!aiConfigured()) return { output: fallbackRecommendation(input, racketSpecs, last), fallback: true };
-  const prompt = buildPrompt(input, racketSpecs, last);
+  const prompt = buildPrompt(input, racketSpecs, last, play);
   const call = async () => {
     const completion = await getOpenAI().chat.completions.create({
       model: AI_MODEL,

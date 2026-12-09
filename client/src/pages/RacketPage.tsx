@@ -12,6 +12,7 @@ import { racketFaq, racketSpecs } from "@shared/racket-faq";
 import { stringGuidance } from "@shared/string-guidance";
 import { StiffnessBar } from "@/pages/Rackets";
 import NotFound from "@/pages/not-found";
+import { PlayProfile } from "@/features/PlayProfile";
 
 const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
 
@@ -120,6 +121,8 @@ export default function RacketPage() {
       </div>
 
       <RacketIn3D key={r.id} r={r} />
+
+      <PlayProfile key={`p${r.id}`} racket={r} />
 
       {guidance.length > 0 && (
         <section className="mt-10">

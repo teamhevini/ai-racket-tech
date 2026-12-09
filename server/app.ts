@@ -11,6 +11,7 @@ import { bagRouter } from "./routes/bag";
 import { stringersRouter } from "./routes/stringers";
 import { locationRouter } from "./routes/location";
 import { recommendRouter } from "./routes/recommend";
+import { racketProfilesRouter } from "./routes/racket-profiles";
 import { billingRouter } from "./routes/billing";
 import { adminRouter } from "./routes/admin";
 import { adminCcRouter } from "./routes/admin-cc";
@@ -120,6 +121,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.use(stringersRouter);
   app.use(locationRouter);
   app.use(recommendRouter);
+  app.use(racketProfilesRouter);
   app.use(billingRouter);
   app.use(adminCcRouter);
   app.use(adminRouter);
