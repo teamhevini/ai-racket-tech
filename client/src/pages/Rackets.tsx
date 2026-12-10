@@ -2,7 +2,7 @@ import * as React from "react";
 import { RacketForm } from "@/features/RacketForm";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Briefcase, ExternalLink, Lock, Search, X } from "lucide-react";
+import { ArrowRight, Briefcase, Columns3, ExternalLink, Lock, Search, X } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
@@ -90,6 +90,13 @@ export default function Rackets() {
           </>
         }
         description="Head size, pattern, stiffness and tension range for every current frame — and what to string it with."
+        action={
+          <Button asChild variant="secondary">
+            <Link href="/rackets/compare">
+              <Columns3 /> Compare how they play
+            </Link>
+          </Button>
+        }
       />
 
       <div className="sticky top-16 z-20 -mx-4 mb-6 space-y-3 bg-bg/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
@@ -265,6 +272,11 @@ function RacketCard({ racket: r, onOpen }: { racket: CatalogRacket; onOpen?: () 
           <Button asChild size="sm" variant="ghost">
             <Link href={racketPath(r)}>Specs</Link>
           </Button>
+          <Button asChild size="sm" variant="ghost">
+            <Link href={`/rackets/compare?ids=${r.id}`} aria-label={`Compare the ${r.brand} ${r.model}`}>
+              Compare
+            </Link>
+          </Button>
         </div>
       )}
     </Card>
@@ -313,6 +325,11 @@ function RacketSheet({
             <Button asChild variant="ghost" className="w-full">
               <Link href={racketPath(r)} onClick={onClose}>
                 Full specs and tension guide
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" className="w-full">
+              <Link href={`/rackets/compare?ids=${r.id}`} onClick={onClose}>
+                <Columns3 /> Compare it with another racket
               </Link>
             </Button>
             {signedIn && (

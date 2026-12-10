@@ -1,13 +1,14 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "./db";
-import { rackets } from "@shared/schema";
+import { rackets, recommendationRuns } from "@shared/schema";
 import { storage } from "./storage";
-import { RACKET_CATALOG } from "./seed-data";
+import { MERGED_DUPLICATES, RACKET_CATALOG } from "./seed-data";
 import { ADMIN_EMAIL } from "./auth";
 import { log } from "./log";
 
 /**
- * Bring the racket catalog up to date without ever deleting rows.
+ * Bring the racket catalog up to date. Rows are never deleted, except a known
+ * duplicate (MERGED_DUPLICATES), whose history moves to the row it duplicated first.
  * Existing rackets keep their ids (so recommendation history keeps pointing at
  * the right frame); specs are refreshed and new frames are added.
  */
@@ -32,7 +33,18 @@ export async function seedCatalog(): Promise<void> {
       updated++;
     }
   }
-  if (added || updated) log(`catalog: ${added} added, ${updated} updated`, "seed");
+  let merged = 0;
+  for (const dup of MERGED_DUPLICATES) {
+    const from = byKey.get(`${dup.brand}|${dup.model}`);
+    const into = byKey.get(`${dup.brand}|${dup.into}`);
+    if (!from || !into) continue;
+    await db.transaction(async (tx) => {
+      await tx.update(recommendationRuns).set({ racketId: into.id }).where(eq(recommendationRuns.racketId, from.id));
+      await tx.delete(rackets).where(eq(rackets.id, from.id));
+    });
+    merged++;
+  }
+  if (added || updated || merged) log(`catalog: ${added} added, ${updated} updated, ${merged} duplicates merged`, "seed");
 }
 
 export async function seedAdmin(): Promise<void> {

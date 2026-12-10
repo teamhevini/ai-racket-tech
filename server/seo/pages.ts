@@ -10,6 +10,7 @@ import { BUSINESS_FAQ } from "@shared/business-faq";
 import { GUIDES, guideBySlug, guideFaq, rankForGuide } from "@shared/string-guides";
 import { FREQUENCY_FAQ, TENSION_FAQ } from "@shared/tools";
 import { companyInfo } from "../trust";
+import { catalogProfiles } from "../racket-profiles";
 import { distanceUnitFor, milesToKm } from "@shared/countries";
 
 /**
@@ -206,14 +207,14 @@ const STATIC: Record<string, () => SeoPage> = {
   "/shop/new": () =>
     page({
       title: "Open your tennis stringing shop on 10IS (free)",
-      description: `Two minutes from your phone: players nearby book restrings online, see live status, and come back when their reminder fires. Free for ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month, unlimited walk-ins.`,
+      description: `Two short steps on your phone: players nearby book restrings online, see live status, and come back when their reminder fires. Free for ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings a month, unlimited walk-ins.`,
       canonical: "/shop/new",
       jsonLd: [crumbs([["10IS", "/"], ["For business", "/business"], ["Open your shop", "/shop/new"]])],
       body: shell(
-        `<h1>Open your stringing shop</h1><p>Two minutes from your phone. Free for your first ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings every month, with unlimited walk-ins. Players near you find you by distance, nearest first; nobody can pay to rank higher.</p>${ul([
+        `<h1>Open your stringing shop</h1><p>Two short steps on your phone. Free for your first ${FREE_SHOP_MONTHLY_BOOKINGS} app bookings every month, with unlimited walk-ins. Players near you find you by distance, nearest first; nobody can pay to rank higher.</p>${ul([
           "A booking page players find, with your prices and turnaround.",
           "A queue for one hand: one tap to move a job on, live status for the player.",
-          "Every racket's story: your notes and past jobs on each customer's racket.",
+          "Racket history per customer: your notes and past jobs on each customer's racket.",
         ])}${footerLinks()}`,
       ),
     }),
@@ -441,6 +442,23 @@ async function racketsPage(): Promise<SeoPage> {
   });
 }
 
+async function compareRacketsPage(): Promise<SeoPage> {
+  const { catalog, profiles } = await catalogProfiles();
+  // Same rule as the in-app picker: a frame counts only with at least two independent play sources.
+  const profiled = catalog.filter((r) => profiles.get(r.id)?.coverage !== "limited").sort((x, y) => `${x.brand} ${x.model}`.localeCompare(`${y.brand} ${y.model}`));
+  return page({
+    title: "Compare tennis rackets: how they actually play | 10IS",
+    description: `Put two or three rackets side by side: power, control, spin, comfort, feel, swing and forgiveness, scored from player reviews and measured specs, with every source cited. ${profiled.length} frames have play profiles.`,
+    canonical: "/rackets/compare",
+    jsonLd: [crumbs([["10IS", "/"], ["Rackets", "/rackets"], ["Compare", "/rackets/compare"]])],
+    body: shell(
+      `<h1>Compare rackets</h1><p>How each frame actually plays: contact, feedback and vibration, swing, forgiveness, and who it suits. Scores come from public reviews and measured specs, summarised in our own words, with sources listed.</p><h2>Frames with play profiles</h2>${ul(
+        profiled.map((r) => a(`/rackets/compare?ids=${r.id}`, `${r.brand} ${r.model}`)),
+      )}<p>${a("/rackets", "All rackets")}</p>${footerLinks()}`,
+    ),
+  });
+}
+
 async function racketPage(param: string): Promise<SeoPage> {
   const id = leadingId(param);
   const [r] = id ? await db.select().from(rackets).where(eq(rackets.id, id)) : [];
@@ -642,6 +660,7 @@ export async function seoFor(rawPath: string): Promise<SeoPage> {
   if ((m = /^\/([a-z]{2})\/stringers\/([a-z0-9-]+)$/i.exec(path))) return cityPageFor(await worldCityPage(m[1], m[2].toLowerCase()));
   if ((m = /^\/shops\/([^/]+)$/.exec(path))) return shopPage(decodeURIComponent(m[1]));
   if (path === "/rackets") return racketsPage();
+  if (path === "/rackets/compare") return compareRacketsPage();
   if ((m = /^\/rackets\/([^/]+)$/.exec(path))) return racketPage(m[1]);
   if (path === "/strings") return stringsIndexPage();
   if ((m = /^\/strings\/best\/([a-z-]+)$/.exec(path))) return guidePage(m[1]);

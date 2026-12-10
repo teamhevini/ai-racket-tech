@@ -129,7 +129,7 @@ export function seoHtml(template: (req: Request) => Promise<string>) {
 // ─── sitemap.xml and robots.txt ─────────────────────────────────────────────
 
 const STATIC_URLS = [
-  "/", "/stringers", "/setup", "/rackets", "/strings", ...GUIDES.map((g) => `/strings/best/${g.slug}`), "/tools/string-tension", "/tools/restring-frequency",
+  "/", "/stringers", "/setup", "/rackets", "/rackets/compare", "/strings", ...GUIDES.map((g) => `/strings/best/${g.slug}`), "/tools/string-tension", "/tools/restring-frequency",
   "/shop/new", "/business", "/pricing", "/stringers/all", "/how-we-rank", "/about", "/contact", "/privacy", "/terms",
 ];
 

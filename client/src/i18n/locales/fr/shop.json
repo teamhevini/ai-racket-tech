@@ -12,17 +12,17 @@
     },
     "queue": {
       "title": "Une file utilisable d'une main",
-      "body": "Tensions affichées en grand, un clic pour faire avancer chaque travail. Les joueurs suivent l'état en direct : le téléphone sonne moins."
+      "body": "Tensions affichées en grand, un toucher pour faire avancer chaque travail. Les joueurs suivent l'état de chaque travail dans l'app et n'ont pas besoin d'appeler pour savoir si c'est prêt."
     },
     "history": {
-      "title": "L'histoire de chaque raquette",
+      "title": "Historique des raquettes par client",
       "body": "Vos notes et les travaux passés sur chaque raquette de vos clients, prêts la prochaine fois qu'elle est sur votre machine."
     }
   },
   "new": {
     "eyebrow": "10IS pour les pros",
     "title": "Ouvrez votre atelier de <em>cordage</em>.",
-    "lead": "Deux minutes depuis votre téléphone. Gratuit pour vos {{count}} premières réservations via l'app chaque mois, clients au comptoir illimités.",
+    "lead": "Deux étapes courtes depuis votre téléphone. Gratuit pour vos {{count}} premières réservations via l'app chaque mois, clients au comptoir illimités.",
     "mine": "<b>C'est l'invitation que vous avez envoyée.</b> C'est ce que verra {{name}}. Envoyez-lui le lien : ouvrir un atelier ici vous-même ne le reliera pas.",
     "yourStringer": "votre cordeur",
     "invited": "{{name}} vous a invité.",

@@ -13,7 +13,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 describe("frame profiles", () => {
   it("resolves every catalog racket to a valid profile", () => {
-    expect(RACKET_CATALOG.length).toBeGreaterThanOrEqual(146);
+    expect(RACKET_CATALOG.length).toBeGreaterThanOrEqual(145);
     for (const r of RACKET_CATALOG) {
       const p = resolveFrameProfile(r);
       const where = `${r.brand} ${r.model}`;

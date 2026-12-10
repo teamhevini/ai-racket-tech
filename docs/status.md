@@ -11,11 +11,24 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
+- **Racket compare (open PR, not merged):** branch `claude/racket-compare-cd7c52` adds `/rackets/compare` and "How it plays" on racket pages. 34 full play profiles, 4 partial, Solution 1 limited (no independent reviews yet). Also fixes Solution 1 specs, 10 RA values and the duplicate Pure Aero 2023. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** none known.
 - **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-09 · Racket compare session (unslop pass, same PR)
+- Ran an unslop (AI-writing) check over the whole site. Full findings: shared notes folder `unslop-audit-2026-12-09.md` (tier 2 and 3 not done yet).
+- Fixed the top six on `claude/racket-compare-cd7c52`: "Most popular" badge on the brand Insights plan → "Recommended" (no data behind it); racket review lines rewritten in one plain voice with duplicates merged (evidence rebuilt, sources unchanged); recommendation prompt (2–3 sentence explanations, confidenceReason = what would change the pick, warnings empty when none, style bans); chat prompt (no openers/sign-offs, say when a spec is unknown); About page rewritten from facts already on the site; shop pitch ("Two short steps", "tensions in large type") in all 4 languages.
+- Also: restring email "Book it" → "them" for 2+ rackets (all 4 languages); stiffness now matches Tennis Warehouse on all 26 measured frames (a test checks it).
+- Next: tier 2 items in the audit file; needs the founder's OK on wording.
+
+### 2026-12-09 · Racket compare session (open PR, not merged)
+- On `claude/racket-compare-cd7c52`: free `/rackets/compare` (2–3 frames: dot chart, "which suits you", specs side by side, how each plays, sources) plus "How it plays" on racket pages, links from the catalog and the phone menu. Scores come from player reviews (Tennis Warehouse, Tennisnerd, Reddit, Talk Tennis, YouTube transcripts) summarised in our words, cited, no reviewer names. No schema change; data in `shared/racket-evidence.ts`, engine in `shared/racket-profile.ts`. String recommendations now get the play scores too.
+- Fairness: one formula for every brand, tested by swapping brands. Hevini's notes show as labelled maker notes and never feed a score. Solution 1 is "limited" (0 independent reviews), so every score is marked estimated.
+- Founder follow-up, same PR: Solution 1 set to the maker's spec (97 in², 300 g / 10.6 oz, 6 pts HL, 50–60 lbs). Stiffness (RA) on 10 frames set to Tennis Warehouse's measurement. "Pure Aero 100 2023" merged into "Pure Aero 2023" on boot (`MERGED_DUPLICATES` in `server/seed-data.ts`: saved recommendations move over, then the row is deleted; catalog is now 145). Compare page shows every chosen frame in 3D (any of the catalog). The "Featured" sort keeps Hevini on top (founder's call).
+- Next: founder reviews and merges the PR; refresh evidence when Solution 1 gets reviews.
 
 ### 2026-12-09 · Main session (free racket catalog)
 - On `claude/free-catalog`: the founder decided the full catalog (146 frames) is free for everyone, signed in or not. Removed `fullCatalog` and `FREE_CATALOG_PER_BRAND` from `shared/tiers.ts`, the locked section on `/rackets`, and the "full racket catalog" line from Pro (pricing.json in all four languages, plus Terms). Added "The full racket catalog" to the Free plan list in all four languages. Prices unchanged.

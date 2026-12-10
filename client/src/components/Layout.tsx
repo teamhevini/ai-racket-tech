@@ -229,6 +229,7 @@ function PhoneMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean 
   const { t } = useTranslation();
   const links = [
     { href: "/rackets", label: t("menu.catalog") },
+    { href: "/rackets/compare", label: t("menu.compare") },
     { href: "/strings", label: t("menu.strings") },
     { href: "/tools/string-tension", label: t("menu.tension") },
     { href: "/pricing", label: t("menu.pricing") },

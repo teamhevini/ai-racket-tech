@@ -275,7 +275,7 @@ const en = {
         due.length === 1
           ? `${due[0].name} ${due[0].status === "overdue" ? "is past its best" : "is nearly due"}.`
           : `${due.length} of your rackets ${anyOverdue ? "need" : "are nearly due"} a restring.`
-      } Book it in now and you'll have it back for your next match.`,
+      } Book ${due.length === 1 ? "it" : "them"} in now and you'll have ${due.length === 1 ? "it" : "them"} back for your next match.`,
     bookShop: (name: string) => `Book ${name}`,
     book: "Book a restring",
     strungBefore: "Strung it already? ",
@@ -580,7 +580,7 @@ const es: EmailStrings = {
         due.length === 1
           ? `${due[0].name} ${due[0].status === "overdue" ? "ya no está en su mejor momento" : "está a punto de tocar"}.`
           : `${due.length} de tus raquetas ${anyOverdue ? "necesitan" : "están a punto de necesitar"} un encordado.`
-      } Resérvalo ahora y la tendrás de vuelta para tu próximo partido.`,
+      } ${due.length === 1 ? "Resérvalo ahora y la tendrás" : "Resérvalo ahora y las tendrás"} de vuelta para tu próximo partido.`,
     bookShop: (name) => `Reservar en ${name}`,
     book: "Reservar un encordado",
     strungBefore: "¿Ya la encordaste? ",
@@ -883,7 +883,7 @@ const fr: EmailStrings = {
         due.length === 1
           ? `${due[0].name} ${due[0].status === "overdue" ? "a fait son temps" : "est presque à recorder"}.`
           : `${due.length} de vos raquettes ${anyOverdue ? "doivent être recordées" : "sont presque à recorder"}.`
-      } Réservez maintenant et vous l'aurez pour votre prochain match.`,
+      } Réservez maintenant et vous ${due.length === 1 ? "l'aurez" : "les aurez"} pour votre prochain match.`,
     bookShop: (name) => `Réserver chez ${name}`,
     book: "Réserver un recordage",
     strungBefore: "Déjà recordée ? ",
@@ -1186,7 +1186,7 @@ const de: EmailStrings = {
         due.length === 1
           ? `${due[0].name} ${due[0].status === "overdue" ? "hat seine beste Zeit hinter sich" : "ist bald fällig"}.`
           : `${due.length} deiner Schläger ${anyOverdue ? "brauchen" : "brauchen bald"} eine neue Bespannung.`
-      } Buch jetzt, dann hast du ihn zum nächsten Match zurück.`,
+      } Buch jetzt, dann hast du ${due.length === 1 ? "ihn" : "sie"} zum nächsten Match zurück.`,
     bookShop: (name) => `${name} buchen`,
     book: "Bespannung buchen",
     strungBefore: "Schon neu bespannt? ",

@@ -706,6 +706,7 @@ export default function HoloRacket({
   compact,
   racket,
   showLabels = true,
+  showHint = true,
 }: {
   specs: HoloSpecs;
   className?: string;
@@ -714,6 +715,8 @@ export default function HoloRacket({
   racket?: RacketLike | null;
   /** Spec callouts around the frame; off where the page already lists the specs. */
   showLabels?: boolean;
+  /** The "Drag to spin" pill; off where the page says it once for several frames. */
+  showHint?: boolean;
 }) {
   const wrap = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -1270,7 +1273,7 @@ export default function HoloRacket({
           <p className="truncate font-mono text-xs font-semibold text-ink">{l.value}</p>
         </div>
       ))}
-      {hint && (
+      {hint && showHint && (
         <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink/80 px-3 py-1 text-[0.6875rem] font-medium text-bg">
           Drag to spin · tap the strings
         </p>
