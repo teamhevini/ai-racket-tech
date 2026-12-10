@@ -8,15 +8,19 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Now
 
-- **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
+- **Live on 10is.app:** everything on `main` up to PR #33 (racket compare), deployed Dec 10 at 12:35 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
-- **Racket compare (open PR, not merged):** branch `claude/racket-compare-cd7c52` adds `/rackets/compare` and "How it plays" on racket pages. 34 full play profiles, 4 partial, Solution 1 limited (no independent reviews yet). Also fixes Solution 1 specs, 10 RA values and the duplicate Pure Aero 2023. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
+- **Racket compare: live.** PR #33 merged and deployed Dec 10 at 12:35 ET (Railway SUCCESS). `/rackets/compare` with 3D frames, "How it plays" on racket pages, 34 full profiles, catalog fixes (Solution 1 spec, 26 measured RA values, duplicate Pure Aero 2023 removed), and the top-six unslop fixes. Tier 2–3 writing fixes are still open (shared notes folder `unslop-audit-2026-12-09.md`).
 - **Unpushed local work:** none known.
 - **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-10 · Racket compare session (merged and deployed)
+- Founder approved; merged PR #33 (no schema change). Railway deploy SUCCESS. Checked live: `/rackets/compare` loads with 3D frames at phone width, Solution 1 shows 6 pts HL / 50–60 lbs, only one Pure Aero 2023 left, new About page is up.
+- Next: tier 2 writing fixes from the audit file.
 
 ### 2026-12-09 · Racket compare session (unslop pass, same PR)
 - Ran an unslop (AI-writing) check over the whole site. Full findings: shared notes folder `unslop-audit-2026-12-09.md` (tier 2 and 3 not done yet).
