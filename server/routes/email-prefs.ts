@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
-import { eq } from "drizzle-orm";
+import { and, eq, gte } from "drizzle-orm";
 import { emailEvents, type User } from "@shared/schema";
 import { asyncHandler, rateLimit } from "../auth";
 import { db } from "../db";
@@ -20,7 +20,24 @@ const limit = rateLimit({ windowMs: 15 * 60_000, max: 60 });
 const BAD_TOKEN = "This unsubscribe link isn't valid. Use the link from your most recent 10IS email.";
 const categorySchema = z.enum(["marketing", "reminders", "all"]);
 
+/** How long after unsubscribing the same link can undo it. */
+const UNDO_MS = 60 * 60_000;
+
+/**
+ * The link never expires and gets forwarded with the email, so on its own it can only take people off
+ * lists. Turning mail back on needs a fresh unsubscribe from this address (an undo) or a signed-in account.
+ */
+async function canResubscribe(email: string) {
+  const [recent] = await db
+    .select({ id: emailEvents.id })
+    .from(emailEvents)
+    .where(and(eq(emailEvents.email, email), eq(emailEvents.kind, "unsubscribe"), gte(emailEvents.createdAt, new Date(Date.now() - UNDO_MS))))
+    .limit(1);
+  return !!recent;
+}
+
 async function statusFor(email: string) {
+  const undo = await canResubscribe(email);
   const user = await storage.getUserByEmail(email);
   if (user) {
     const all = !!user.unsubscribedAt;
@@ -28,6 +45,7 @@ async function statusFor(email: string) {
       email: maskEmail(email),
       hasAccount: true,
       unsubscribedAll: all,
+      canResubscribe: undo,
       categories: { marketing: !all && user.emailMarketing, reminders: !all && user.reminderEnabled },
     };
   }
@@ -40,6 +58,7 @@ async function statusFor(email: string) {
     email: maskEmail(email),
     hasAccount: false,
     unsubscribedAll: s.all,
+    canResubscribe: undo,
     // Without an account there's no reminder mail; product news is the only list.
     categories: { marketing: !s.all && !s.marketing, reminders: false },
   };
@@ -87,6 +106,9 @@ const change = (subscribe: boolean) =>
     if (!data) return;
     const email = tokenEmail(data.token, res);
     if (!email) return;
+    if (subscribe && !(await canResubscribe(email))) {
+      return res.status(403).json({ message: "To turn these emails back on, sign in to 10IS and use Account → Notifications, or email hello@10is.app." });
+    }
     await applyPreference(email, data.category, subscribe, "link");
     res.json(await statusFor(email));
   });

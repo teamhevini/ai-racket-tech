@@ -1,0 +1,1 @@
+ALTER TABLE "recommendation_runs" ADD COLUMN "fallback" boolean DEFAULT false NOT NULL;

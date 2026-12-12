@@ -7,7 +7,7 @@ import { asyncHandler, currentUser, loadUser, publicUser, requireAuth } from "..
 import { storage } from "../storage";
 import { db } from "../db";
 import { brands, shops, users } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { parseBody } from "./util";
 import { recordPlanChange } from "../plan-events";
 import { perkView, reconcileMemberCodes, syncPerkSoon } from "../perk";
@@ -104,41 +104,64 @@ export async function checkoutStillLive(session: Stripe.Checkout.Session): Promi
  */
 async function cancelReplacedSubscription(previous: string | null | undefined, next: string | null | undefined) {
   if (!previous || !next || previous === next) return;
+  await cancelQuietly(previous);
+}
+
+async function cancelQuietly(id: string) {
   try {
-    await getStripe().subscriptions.cancel(previous, { prorate: true });
+    await getStripe().subscriptions.cancel(id, { prorate: true });
   } catch (err) {
     // Already cancelled, or unknown to this Stripe account: nothing left to bill.
-    console.error(`[billing] couldn't cancel replaced subscription ${previous}:`, err instanceof Error ? err.message : err);
+    console.error(`[billing] couldn't cancel subscription ${id}:`, err instanceof Error ? err.message : err);
   }
 }
 
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : x?.id ?? null);
 
-async function applyCheckoutSession(session: Stripe.Checkout.Session): Promise<UserTier | null> {
+async function applyCheckoutSession(session: Stripe.Checkout.Session, attempt = 1): Promise<UserTier | null> {
   const userId = Number(session.metadata?.userId ?? session.client_reference_id);
   const tier = session.metadata?.tier as "pro" | "club" | undefined;
   if (!userId || !tier) return null;
   if (!(await checkoutStillLive(session))) return null;
   const user = await storage.getUserById(userId);
   if (!user) return null;
-  // Never downgrade Club to Pro because of an old Pro receipt.
-  const nextTier: UserTier = user.tier === "club" && tier === "pro" ? "club" : tier;
   const subscription = idOf(session.subscription);
+  // A Pro checkout finishing after the member already moved to Club (an old tab, a late webhook) must not
+  // replace or cancel the Club subscription. Keep Club as it is and cancel the stray Pro one instead.
+  if (user.tier === "club" && tier === "pro") {
+    if (subscription && subscription !== user.stripeSubscriptionId) await cancelQuietly(subscription);
+    return "club";
+  }
+  const nextTier: UserTier = tier;
   // checkoutStillLive above means an ended subscription (a late webhook, an old success link)
   // never switches the plan, or its Hevini code, back on.
   const billing = session.metadata?.lifetime === "1" ? "once" : session.metadata?.interval === "month" ? "month" : "year";
   const alreadyMember = user.tier !== "free";
-  await storage.updateUser(user.id, {
-    tier: nextTier,
-    stripeCustomerId: idOf(session.customer) ?? user.stripeCustomerId,
-    stripeSubscriptionId: subscription ?? user.stripeSubscriptionId,
-    // The Hevini perk counts from when someone started paying. Moving Pro → Club keeps that date
-    // (they've been paying all along); a once-off payment beats a subscription interval.
-    planInterval: alreadyMember && user.planInterval === "once" ? "once" : billing,
-    paidSince: alreadyMember && user.paidSince ? user.paidSince : new Date(),
-    // A fresh checkout is paid; later "past due" news arrives by webhook and pauses the perk.
-    planStatus: null,
-  });
+  // Conditional on the plan we just read: the success page's verify call and the webhook usually arrive
+  // together, and only the first may cancel the old subscription and log the change.
+  const [updated] = await db
+    .update(users)
+    .set({
+      tier: nextTier,
+      stripeCustomerId: idOf(session.customer) ?? user.stripeCustomerId,
+      stripeSubscriptionId: subscription ?? user.stripeSubscriptionId,
+      // The Hevini perk counts from when someone started paying. Moving Pro → Club keeps that date
+      // (they've been paying all along); a once-off payment beats a subscription interval.
+      planInterval: alreadyMember && user.planInterval === "once" ? "once" : billing,
+      paidSince: alreadyMember && user.paidSince ? user.paidSince : new Date(),
+      // A fresh checkout is paid; later "past due" news arrives by webhook and pauses the perk.
+      planStatus: null,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(users.id, user.id), eq(users.tier, user.tier), sql`${users.stripeSubscriptionId} is not distinct from ${user.stripeSubscriptionId}`))
+    .returning({ tier: users.tier });
+  if (!updated) {
+    // Someone else changed the plan in between. Read it again and re-apply: the same checkout is then a no-op,
+    // and a different one still gets its replaced subscription cancelled, so nobody pays for two.
+    if (attempt < 3) return applyCheckoutSession(session, attempt + 1);
+    const now = await storage.getUserById(user.id);
+    return now && now.tier !== "free" ? now.tier : null;
+  }
   await cancelReplacedSubscription(user.stripeSubscriptionId, subscription);
   // Plan log for the command centre (no-op when the tier didn't change, e.g. verify then webhook).
   const interval = session.metadata?.lifetime === "1" ? "lifetime" : session.metadata?.interval === "month" ? "month" : "year";
@@ -151,7 +174,7 @@ async function applyCheckoutSession(session: Stripe.Checkout.Session): Promise<U
  * the browser's verify call. Returns the updated row, or null if the session
  * doesn't (or no longer) entitle anything.
  */
-export async function applyBusinessCheckout(session: Stripe.Checkout.Session) {
+export async function applyBusinessCheckout(session: Stripe.Checkout.Session, attempt = 1): Promise<{ kind: "shop"; row: typeof shops.$inferSelect } | { kind: "brand"; row: typeof brands.$inferSelect } | null> {
   if (!(await checkoutStillLive(session))) return null;
   const customer = idOf(session.customer);
   const subscription = idOf(session.subscription);
@@ -160,7 +183,17 @@ export async function applyBusinessCheckout(session: Stripe.Checkout.Session) {
     const id = Number(session.metadata.shopId);
     const [before] = await db.select({ plan: shops.plan, ownerUserId: shops.ownerUserId, sub: shops.stripeSubscriptionId }).from(shops).where(eq(shops.id, id));
     if (!before) return null;
-    const [row] = await db.update(shops).set({ plan: "pro", ...ids }).where(eq(shops.id, id)).returning();
+    // Only the first of verify and webhook gets to switch the plan, cancel the old subscription and log it.
+    const [row] = await db
+      .update(shops)
+      .set({ plan: "pro", ...ids })
+      .where(and(eq(shops.id, id), eq(shops.plan, before.plan), sql`${shops.stripeSubscriptionId} is not distinct from ${before.sub}`))
+      .returning();
+    if (!row) {
+      if (attempt < 3) return applyBusinessCheckout(session, attempt + 1);
+      const [now] = await db.select().from(shops).where(eq(shops.id, id));
+      return now && now.stripeSubscriptionId === subscription ? { kind: "shop" as const, row: now } : null;
+    }
     await cancelReplacedSubscription(before.sub, subscription);
     await recordPlanChange({ subjectType: "shop", subjectId: id, userId: before.ownerUserId, fromPlan: before.plan, toPlan: "pro", interval: "month", source: "stripe" });
     return { kind: "shop" as const, row };
@@ -170,7 +203,17 @@ export async function applyBusinessCheckout(session: Stripe.Checkout.Session) {
     const plan = session.metadata.plan === "partner" ? "partner" : "insights";
     const [before] = await db.select({ plan: brands.plan, ownerUserId: brands.ownerUserId, sub: brands.stripeSubscriptionId }).from(brands).where(eq(brands.id, id));
     if (!before) return null;
-    const [row] = await db.update(brands).set({ plan, ...ids }).where(eq(brands.id, id)).returning();
+    // Only the first of verify and webhook gets to switch the plan, cancel the old subscription and log it.
+    const [row] = await db
+      .update(brands)
+      .set({ plan, ...ids })
+      .where(and(eq(brands.id, id), eq(brands.plan, before.plan), sql`${brands.stripeSubscriptionId} is not distinct from ${before.sub}`))
+      .returning();
+    if (!row) {
+      if (attempt < 3) return applyBusinessCheckout(session, attempt + 1);
+      const [now] = await db.select().from(brands).where(eq(brands.id, id));
+      return now && now.stripeSubscriptionId === subscription ? { kind: "brand" as const, row: now } : null;
+    }
     await cancelReplacedSubscription(before.sub, subscription);
     await recordPlanChange({ subjectType: "brand", subjectId: id, userId: before.ownerUserId, fromPlan: before.plan, toPlan: plan, interval: "month", source: "stripe" });
     return { kind: "brand" as const, row };

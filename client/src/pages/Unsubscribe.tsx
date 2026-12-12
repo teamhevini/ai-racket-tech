@@ -12,6 +12,8 @@ interface Status {
   email: string;
   hasAccount: boolean;
   unsubscribedAll: boolean;
+  /** Turning mail back on from the link only works as an undo, soon after unsubscribing. */
+  canResubscribe: boolean;
   categories: { marketing: boolean; reminders: boolean };
 }
 
@@ -114,19 +116,31 @@ export default function Unsubscribe() {
                 <li key={c} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
                     <p className="text-[1.0625rem] font-medium leading-snug">{LABEL[c]}</p>
-                    <p className="text-sm leading-snug text-muted">{on ? DESC[c] : "You're not getting these."}</p>
+                    <p className="text-sm leading-snug text-muted">
+                      {on
+                        ? DESC[c]
+                        : status.canResubscribe
+                          ? "You're not getting these."
+                          : status.hasAccount
+                            ? "You're not getting these. Sign in to turn them back on."
+                            : "You're not getting these. Email hello@10is.app to turn them back on."}
+                    </p>
                   </div>
-                  <Button
-                    type="button"
-                    className="shrink-0 px-4 text-sm"
-                    variant="secondary"
-                    loading={busy === `${c}:${!on}`}
-                    disabled={!!busy}
-                    onClick={() => change(c, !on)}
-                    aria-label={on ? `Unsubscribe from ${LABEL[c].toLowerCase()}` : `Resubscribe to ${LABEL[c].toLowerCase()}`}
-                  >
-                    {on ? "Unsubscribe" : "Resubscribe"}
-                  </Button>
+                  {!on && !status.canResubscribe ? (
+                    <span className="shrink-0 text-sm text-muted">Off</span>
+                  ) : (
+                    <Button
+                      type="button"
+                      className="shrink-0 px-4 text-sm"
+                      variant="secondary"
+                      loading={busy === `${c}:${!on}`}
+                      disabled={!!busy}
+                      onClick={() => change(c, !on)}
+                      aria-label={on ? `Unsubscribe from ${LABEL[c].toLowerCase()}` : `Resubscribe to ${LABEL[c].toLowerCase()}`}
+                    >
+                      {on ? "Unsubscribe" : "Resubscribe"}
+                    </Button>
+                  )}
                 </li>
               );
             })}
