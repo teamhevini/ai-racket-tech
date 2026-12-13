@@ -14,9 +14,16 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Racket compare (open PR, not merged):** branch `claude/racket-compare-cd7c52` adds `/rackets/compare` and "How it plays" on racket pages. 34 full play profiles, 4 partial, Solution 1 limited (no independent reviews yet). Also fixes Solution 1 specs, 10 RA values and the duplicate Pure Aero 2023. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** none known.
 - **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
-- **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
+- **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). The Railway `RESEND_API_KEY` must have sending access to 10is.app (replaced Dec 12; the old key only covered the old domain). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-13 · Main session (email outage fixed)
+- From Dec 6 to Dec 12 every 10IS email failed: Resend answered 403 "This API key is not authorized to send emails from 10is.app". The sender moved to hello@10is.app (PR #24) but the Railway key was limited to the old domain. Founder made a new key limited to 10is.app and set it in Railway on Dec 12. No code change.
+- 14 sends had failed (3 retries each). With the founder's OK, reset the 3 welcome emails (ledger rows 89, 96, 102) to one more attempt; all 3 sent at 17:00 ET Dec 12. Day-11 welcome steps are already sending again.
+- Left alone: 7 `player-reminders` and 3 `stringer-walk-ins` (day 5) are past their 2-day grace window, so the app won't send them even if reset; 1 `stringer-weekly` from Dec 10 is stale (next weekly Dec 17).
+- Also seen in logs: Stripe can't find the subscriptions for users 2 and 4 (every 5 min). Likely test-mode subscriptions; founder to confirm.
+- Next: if a sender address ever changes again, check the Resend key's domain before deploying.
 
 ### 2026-12-09 · Racket compare session (unslop pass, same PR)
 - Ran an unslop (AI-writing) check over the whole site. Full findings: shared notes folder `unslop-audit-2026-12-09.md` (tier 2 and 3 not done yet).
