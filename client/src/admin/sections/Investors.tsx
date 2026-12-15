@@ -19,6 +19,7 @@ interface Liquidity {
 interface InvestorsData {
   asOf: string;
   headline: {
+    gmv30Cents?: number;
     totalAccounts: number;
     mau: number;
     mrrCents: number;
@@ -123,7 +124,16 @@ export default function Investors() {
   const h = d.headline;
   const asOf = asOfFmt.format(new Date(d.asOf));
   const s = d.series;
-  const L = (k: keyof Liquidity) => s.map((p) => ({ t: p.t, v: p.liquidity[k] }));
+  // Per-month figures (activity, signups, liquidity, cohorts) only count finished months:
+  // on the 1st, "December so far" would read as a collapse. Point-in-time lines keep today.
+  const asOfDate = new Date(d.asOf);
+  const thisMonth = `${asOfDate.getUTCFullYear()}-${String(asOfDate.getUTCMonth() + 1).padStart(2, "0")}`;
+  const partial = s.length > 1 && s[s.length - 1].t.startsWith(thisMonth);
+  const done = partial ? s.slice(0, -1) : s;
+  const doneCohorts = partial
+    ? d.cohorts.filter((c) => !c.t.startsWith(thisMonth)).map((c) => ({ ...c, values: c.values.slice(0, -1) }))
+    : d.cohorts;
+  const L = (k: keyof Liquidity) => done.map((p) => ({ t: p.t, v: p.liquidity[k] }));
   const latest = s[s.length - 1];
 
   return (
@@ -162,7 +172,7 @@ export default function Investors() {
           { label: "Accounts CMGR · 6M", value: growth(h.cmgrAccounts6) },
           { label: "MRR CMGR · 3M", value: growth(h.cmgrMrr3) },
           { label: "MRR CMGR · 6M", value: growth(h.cmgrMrr6) },
-          { label: "GMV · this month", value: fmt(latest?.liquidity.gmvCents ?? 0, "cents", { compact: true }), sub: "collected bookings" },
+          { label: "GMV · 30 days", value: fmt(d.headline.gmv30Cents ?? 0, "cents", { compact: true }), sub: "collected bookings" },
         ]}
       />
 
@@ -170,15 +180,15 @@ export default function Investors() {
         <Panel title="Accounts" subtitle="Total at each month end">
           <TrendChart data={s.map((p) => ({ t: p.t, v: p.accounts }))} series={[{ key: "v", label: "Accounts", color: "grass" }]} bucket="month" height={220} />
         </Panel>
-        <Panel title="Monthly active accounts" subtitle="Distinct accounts active in the month">
-          <TrendChart data={s.map((p) => ({ t: p.t, v: p.mau }))} series={[{ key: "v", label: "MAU", color: "hard" }]} kind="bar" bucket="month" height={220} />
+        <Panel title="Monthly active accounts" subtitle={partial ? "Distinct accounts active in the month · finished months" : "Distinct accounts active in the month"}>
+          <TrendChart data={done.map((p) => ({ t: p.t, v: p.mau }))} series={[{ key: "v", label: "MAU", color: "hard" }]} kind="bar" bucket="month" height={220} />
         </Panel>
         <Panel title="MRR" subtitle="At each month end, list price">
           <TrendChart data={s.map((p) => ({ t: p.t, v: p.mrrCents }))} series={[{ key: "v", label: "MRR", color: "grass" }]} format="cents" bucket="month" height={220} />
         </Panel>
-        <Panel title="New signups by type" subtitle="Per month">
+        <Panel title="New signups by type" subtitle={partial ? "Per month · finished months" : "Per month"}>
           <TrendChart
-            data={s.map((p) => ({ t: p.t, ...Object.fromEntries(TYPES.map((x) => [x.key, p.signups[x.key]])) }))}
+            data={done.map((p) => ({ t: p.t, ...Object.fromEntries(TYPES.map((x) => [x.key, p.signups[x.key]])) }))}
             series={TYPES.map((x) => ({ key: x.key, label: x.label, color: x.color }))}
             kind="bar"
             stacked
@@ -190,7 +200,7 @@ export default function Investors() {
       </div>
 
       <Panel title="Retention by signup month" subtitle="% of each month's new accounts active in later months (M0 = signup month)">
-        <CohortGrid cohorts={d.cohorts.map((c) => ({ cohort: c.cohort, size: c.size, values: c.values }))} />
+        <CohortGrid cohorts={doneCohorts.map((c) => ({ cohort: c.cohort, size: c.size, values: c.values }))} />
       </Panel>
 
       <Panel title="Marketplace liquidity" subtitle="Players and stringers finding each other through 10IS">

@@ -122,3 +122,15 @@ describe("stringer search capture", () => {
     expect((await storage.getUserById(user.id))!.homeCity).toBeNull();
   });
 });
+
+describe("city centroids", () => {
+  it("ignore bad records in the ZIP data (New York has one with a flipped longitude)", async () => {
+    const { lookupCity } = await import("../server/geo");
+    const nyc = lookupCity("New York", "NY")!;
+    expect(nyc.longitude).toBeLessThan(-73.8);
+    expect(nyc.longitude).toBeGreaterThan(-74.1);
+    const bk = lookupCity("Brooklyn", "NY")!;
+    // Brooklyn to Manhattan is a few miles, not ~48.
+    expect(Math.abs(nyc.longitude - bk.longitude)).toBeLessThan(0.15);
+  });
+});
