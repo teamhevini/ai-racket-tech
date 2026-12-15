@@ -33,6 +33,7 @@ const Unsubscribe = lazy(() => import("@/pages/Unsubscribe"));
 // The command centre has its own full-screen shell, outside the player layout.
 const AdminApp = lazy(() => import("@/admin/AdminApp"));
 const About = lazy(() => import("@/pages/About"));
+const Courts = lazy(() => import("@/pages/Courts"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 const Terms = lazy(() => import("@/pages/Terms"));
@@ -102,6 +103,7 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/how-we-rank/, "How we rank"],
   [/^\/about/, "About"],
   [/^\/contact/, "Contact"],
+  [/^\/courts/, "Book a court: preview"],
   [/^\/privacy/, "Privacy"],
   [/^\/terms/, "Terms"],
   [/^\/login/, "Log in"],
@@ -172,6 +174,7 @@ function PlayerRoutes() {
           <Route path="/account" component={Account} />
           <Route path="/about" component={About} />
           <Route path="/contact" component={Contact} />
+          <Route path="/courts" component={Courts} />
           <Route path="/privacy" component={Privacy} />
           <Route path="/terms" component={Terms} />
           <Route path="/business" component={Business} />

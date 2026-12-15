@@ -23,6 +23,7 @@ import { seedStrings, seedDemo } from "./b2b-seed";
 import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
+import { interestRouter } from "./routes/interest";
 import { registerSeoFiles } from "./seo/render";
 import { runPickupReminders } from "./email/pickup";
 import { registerTrustRoutes, securityHeaders } from "./trust";
@@ -117,6 +118,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.use(accountRouter);
   app.use(passwordResetRouter);
   app.use(emailPrefsRouter);
+  app.use(interestRouter);
   app.use(bagRouter);
   app.use(stringersRouter);
   app.use(locationRouter);

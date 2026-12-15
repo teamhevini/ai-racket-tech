@@ -831,6 +831,37 @@ export const passwordResets = pgTable(
   (t) => [index("password_resets_user_idx").on(t.userId)],
 );
 
+/**
+ * "Tell me when it opens" on the court booking preview: one row per player, removed when they
+ * tap again. Court booking itself doesn't exist yet. When it does, tell everyone here in the
+ * app; email only those with emailMarketing on, re-checked right before sending.
+ */
+export const courtWaitlist = pgTable("court_waitlist", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Requests sent from the contact form. Choices are ids from shared/contact-form.ts. */
+export const contactRequests = pgTable(
+  "contact_requests",
+  {
+    id: serial("id").primaryKey(),
+    // Set when they were signed in, so the request goes with the account when it's deleted.
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+    businessType: text("business_type").notNull(),
+    need: text("need").notNull(),
+    size: text("size").notNull(),
+    email: text("email").notNull(),
+    note: text("note"),
+    // Claimed once before we email ourselves about it, so a retry can't send it twice.
+    notifiedAt: timestamp("notified_at"),
+    answeredAt: timestamp("answered_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("contact_requests_created_idx").on(t.createdAt)],
+);
+export type ContactRequest = typeof contactRequests.$inferSelect;
+
 // ─── B2B input schemas ──────────────────────────────────────────────────────
 const slugText = z
   .string()

@@ -1,5 +1,7 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { CompareChart, Donut, TrendChart } from "../charts";
-import { fmt, fmtChange, useCc, type Metric, type Point, type RangeInfo, type Token } from "../lib";
+import { ago, fmt, fmtChange, useCc, type Metric, type Point, type RangeInfo, type Token } from "../lib";
 import { BarList, ErrorNote, LoadingGrid, Panel, ScoreCard, ScoreGrid, Scoreboard, SectionHeader } from "../ui";
 
 interface Row {
@@ -165,6 +167,53 @@ export default function Engagement() {
             ))}
           </div>
         </div>
+      </Panel>
+      <Requests />
+    </div>
+  );
+}
+
+interface RequestsPayload {
+  courtWaitlist: number;
+  open: number;
+  requests: Array<{ id: number; business: string; need: string; size: string; email: string; note: string | null; answered: boolean; createdAt: string }>;
+}
+
+/** Contact form requests, and how many players asked to hear when court booking opens. */
+function Requests() {
+  const key = ["/api/admin/cc/requests"] as const;
+  const qc = useQueryClient();
+  const q = useQuery<RequestsPayload>({ queryKey: key });
+  const mark = useMutation({
+    mutationFn: (x: { id: number; answered: boolean }) => api("PATCH", `${key[0]}/${x.id}`, { answered: x.answered }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: key }),
+  });
+  if (q.error) return <ErrorNote error={q.error} />;
+  if (!q.data) return null;
+  return (
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <Panel title="Court booking" subtitle="Players who tapped “Tell me when it opens”">
+        <p className="text-4xl font-semibold tabular-nums">{fmt(q.data.courtWaitlist)}</p>
+      </Panel>
+      <Panel title="Contact form" subtitle={`${q.data.open} waiting for an answer`} bodyClassName="p-0">
+        <ul className="divide-y divide-line/60">
+          {q.data.requests.map((r) => (
+            <li key={r.id} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {r.need} <span className="font-normal text-muted">· {r.business} · {r.size}</span>
+                </p>
+                <a href={`mailto:${r.email}`} className="break-all text-muted underline underline-offset-4">{r.email}</a>
+                {r.note && <p className="mt-1 whitespace-pre-wrap break-words">{r.note}</p>}
+                <p className="text-xs text-faint">{ago(r.createdAt)}</p>
+              </div>
+              <button type="button" disabled={mark.isPending} onClick={() => mark.mutate({ id: r.id, answered: !r.answered })} className="shrink-0 rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium">
+                {r.answered ? "Reopen" : "Mark answered"}
+              </button>
+            </li>
+          ))}
+          {!q.data.requests.length && <li className="px-4 py-8 text-center text-sm text-muted">No requests yet.</li>}
+        </ul>
       </Panel>
     </div>
   );

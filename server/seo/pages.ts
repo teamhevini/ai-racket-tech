@@ -234,6 +234,8 @@ const STATIC: Record<string, () => SeoPage> = {
       jsonLd: [organization(), crumbs([["10IS", "/"], ["About", "/about"]])],
       body: shell(`<h1>About 10IS</h1><p>10IS is built by Hevini Sporting for players who want their strings right and their stringer close.</p>${footerLinks()}`),
     }),
+  // Example data only, so search engines stay out of it.
+  "/courts": () => ({ ...noindex("Book a court: preview · 10IS"), body: shell(`<h1>Book a court: coming soon</h1><p>This is a preview with an example club. Court booking isn't open yet.</p>${footerLinks()}`) }),
   "/contact": () => {
     const company = companyInfo();
     return page({

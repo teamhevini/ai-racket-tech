@@ -239,7 +239,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <Footer />
 
-      {/* Thumb-reachable tab bar on phones */}
+      {/* Thumb-reachable tab bar on phones. The court preview keeps its own panel at the bottom instead. */}
+      {location !== "/courts" && <>
       <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-bg via-bg/80 to-transparent md:hidden" />
       <nav
         aria-label={t("nav.main")}
@@ -271,6 +272,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           })}
         </ul>
       </nav>
+      </>}
     </div>
   );
 }
