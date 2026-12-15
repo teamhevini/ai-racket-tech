@@ -260,7 +260,7 @@ function DoneList({ query, onOpen }: { query: { data?: QueueItem[]; isLoading: b
   const rows = query.data ?? [];
   if (!rows.length) return <EmptyState icon={<ClipboardList />} title={t("queue.doneEmptyTitle")} body={t("queue.doneEmptyBody")} />;
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line/70">
+    <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
       {rows.map((j) => (
         <li key={j.id}>
           <button type="button" onClick={() => onOpen(j.id)} className="flex min-h-16 w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-surface-2 sm:px-5">

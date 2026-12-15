@@ -40,7 +40,7 @@ export default function Business() {
         <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full border-[40px] border-bg/[0.05]" />
         <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/4 size-96 rounded-full bg-ball/10 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
-          <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ball">{t("biz.heroEyebrow")}</p>
+          <p className="text-sm font-medium text-ball">{t("biz.heroEyebrow")}</p>
           <h1 className="display mt-4 max-w-3xl text-[3rem] leading-[0.95] sm:text-7xl lg:text-8xl">
             <Trans t={t} i18nKey="biz.heroTitle" components={{ em: <em className="text-ball" /> }} />
           </h1>
@@ -92,7 +92,7 @@ export default function Business() {
         <section aria-labelledby="promise" className="mt-16 overflow-hidden rounded-3xl bg-grass-soft p-6 sm:mt-24 sm:p-10">
           <div className="flex items-center gap-2 text-grass">
             <ShieldCheck className="size-5" />
-            <p className="text-2xs font-semibold uppercase tracking-[0.14em]">{t("biz.promiseEyebrow")}</p>
+            <p className="text-sm font-medium">{t("biz.promiseEyebrow")}</p>
           </div>
           <h2 id="promise" className="display mt-3 max-w-2xl text-4xl leading-tight sm:text-5xl">
             {t("biz.promiseTitle")}
@@ -167,7 +167,7 @@ export default function Business() {
         </section>
 
         {/* Final CTA */}
-        <section className="mt-16 rounded-3xl bg-surface p-6 text-center shadow-card ring-1 ring-line/70 sm:mt-24 sm:p-12">
+        <section className="mt-16 rounded-3xl bg-surface p-6 text-center sm:mt-24 sm:p-12">
           <h2 className="display mx-auto max-w-xl text-4xl leading-tight sm:text-5xl">{t("biz.finalTitle")}</h2>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">

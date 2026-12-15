@@ -1,0 +1,54 @@
+{
+  "preview": "Vorschau",
+  "previewNote": "Beispielclub und -zeiten. Hier lässt sich noch nichts buchen.",
+  "now": "{{busy}} von {{total}} Plätzen gerade belegt. Bespanner bis {{time}} da.",
+  "later": "{{total}} Plätze. Bespanner von {{from}} bis {{time}} da.",
+  "day": "Tag wählen",
+  "today": "Heute",
+  "priceHour": "Preis pro Stunde",
+  "court": "Platz {{n}}",
+  "courtOn": "Platz {{n}}, {{surface}}",
+  "surface": {
+    "hard": "Hartplatz",
+    "clay": "Sand"
+  },
+  "open": "Frei",
+  "taken": "Belegt",
+  "picked": "Gewählt",
+  "slot": "{{court}} um {{time}}: {{state}}",
+  "range": "{{day}}, {{from}} bis {{to}}",
+  "noFees": "gesamt, keine Gebühren",
+  "extra": {
+    "lights": "Flutlicht",
+    "indoor": "Halle",
+    "machine": "Ballmaschine",
+    "water": "Wasser"
+  },
+  "length": "Dauer",
+  "hours": "{{n}} Std.",
+  "book": "Platz {{n}} buchen",
+  "cancel": "Bis 30 Min. vorher kostenlos stornieren",
+  "pick": "Wähle eine freie Zeit",
+  "twoHoursTaken": "Die nächste Stunde ist belegt",
+  "check": {
+    "title": "Buchung prüfen",
+    "court": "Platz",
+    "time": "Zeit",
+    "pay": "Du zahlst",
+    "total": "{{price}} gesamt",
+    "plans": "Falls etwas dazwischenkommt",
+    "string": "Schläger gleich bespannen lassen",
+    "stringBody": "Gib ihn ab, wenn du spielst",
+    "add": "Dazu",
+    "added": "Dabei"
+  },
+  "end": {
+    "title": "Das ist eine Vorschau",
+    "body": "Die Platzbuchung ist noch nicht offen. Es wurde nichts gebucht oder berechnet.",
+    "tell": "Sag mir, wenn es losgeht",
+    "on": "Du stehst auf der Liste",
+    "onBody": "Wir sagen dir hier in der App Bescheid, wenn es losgeht. Tippe noch einmal, um die Liste zu verlassen.",
+    "join": "Kostenlos anmelden und Bescheid bekommen",
+    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+  }
+}

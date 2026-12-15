@@ -2,36 +2,10 @@
   "greeting": {
     "morning": "Bonjour",
     "afternoon": "Bon après-midi",
-    "evening": "Bonsoir"
-  },
-  "status": {
-    "never": "Aucun recordage enregistré",
-    "overdue_one": "{{count}} jour de retard",
-    "overdue_other": "{{count}} jours de retard",
-    "today": "À faire aujourd'hui",
-    "tomorrow": "À faire demain",
-    "dueIn_one": "À faire dans {{count}} jour",
-    "dueIn_other": "À faire dans {{count}} jours"
+    "evening": "Bonsoir",
+    "named": "{{greeting}}, {{name}}"
   },
   "dash": {
-    "titleNamed": "Le <em>sac</em> de {{name}}",
-    "titleYou": "Votre <em>sac</em>",
-    "emptyTitle": "Commencez par votre raquette",
-    "emptyBody": "Ajoutez les raquettes que vous utilisez, notez leur dernier recordage et 10IS vous dira quand il faut un cordage neuf.",
-    "addRacket": "Ajouter une raquette",
-    "getSetup": "Obtenir un réglage de cordage",
-    "dueLabel": "À recorder",
-    "dueEyebrow": "Recordage à faire",
-    "doneIt": "Fait",
-    "rackets": "Raquettes",
-    "manage": "Gérer",
-    "tip": "Astuce : touchez une raquette et notez son dernier recordage pour activer son rappel.",
-    "aiTitle": "Obtenez un réglage de cordage par IA",
-    "aiBody": "Adapté à votre cadre, votre jeu et votre bras.",
-    "mine": "Mes cordeurs ({{count}})",
-    "find": "Trouver un cordeur",
-    "mineBody": "Appelez, réservez ou lancez l'itinéraire en un clic.",
-    "findBody": "Tous les cordeurs près de chez vous, du plus proche au plus loin. Réservez en deux clics.",
     "bizQ": "Vous tenez un atelier ou une marque ?",
     "bizLink": "10IS pour les pros"
   },
@@ -88,5 +62,67 @@
     "pricingBody": "Les réglages, les rappels et les cordeurs enregistrés sont gratuits. Pro ajoute des raquettes illimitées, l'historique complet et les tarifs membres Hevini pour {{pro}} par an : {{perks}}. Club ajoute le technicien IA en direct pour {{club}} par an.",
     "compare": "Comparer les offres",
     "aboutNav": "À propos de 10IS"
+  },
+  "loadError": "Impossible de charger vos raquettes",
+  "next": {
+    "aria": "Votre prochain recordage",
+    "choose": "Choisir une raquette",
+    "more_one": "{{count}} autre raquette dans votre sac",
+    "more_other": "{{count}} autres raquettes dans votre sac",
+    "label": "À recorder dans",
+    "labelLate": "En retard de",
+    "labelNever": "Dernier recordage",
+    "tellUs": "Date à ajouter",
+    "today": "Aujourd'hui",
+    "days_one": "jour",
+    "days_other": "jours",
+    "due": "Prévu le {{date}}",
+    "wasDue": "Prévu le {{date}}",
+    "noteNever": "Nous pourrons alors vous prévenir",
+    "book": "Réserver un cordeur",
+    "did": "C'est fait",
+    "logFirst": "Noter le dernier recordage",
+    "open": "Ouvrir"
+  },
+  "life": {
+    "title": "La durée de vos cordages",
+    "empty": "Notez deux recordages pour voir combien de jours chaque cordage a tenu.",
+    "aria": "Nombre de jours de chaque cordage : {{list}}"
+  },
+  "court": {
+    "title": "Réserver un court",
+    "soon": "Bientôt disponible",
+    "preview": "Voir un aperçu"
+  },
+  "short": {
+    "shop": "À l'atelier",
+    "stringer": "Cordeurs",
+    "stringerTitle": "Près de chez moi",
+    "stringerNote": "Du plus proche au plus loin",
+    "strings": "Nouveau cordage",
+    "stringsTitle": "Trouver mon meilleur réglage",
+    "stringsNote": "11 questions rapides",
+    "bag": "Votre sac",
+    "bagTitle_one": "{{count}} raquette",
+    "bagTitle_other": "{{count}} raquettes",
+    "bagNote": "{{name}} passe en premier",
+    "yours": "Votre cordeur",
+    "catalog": "Raquettes",
+    "catalogTitle": "Parcourir le catalogue",
+    "catalogNote": "Comparez-en deux ou trois",
+    "booking": "Votre réservation"
+  },
+  "start": {
+    "welcome": "Bienvenue",
+    "welcomeNamed": "Bienvenue, {{name}}",
+    "title": "Commencez par votre raquette",
+    "body": "Nous vous dirons quand changer le cordage.",
+    "add": "Ajouter ma raquette",
+    "nextTitle": "La suite",
+    "step2": "Dites-nous quand elle a été cordée",
+    "step2Body": "Une date approximative suffit",
+    "step3": "Recevez votre rappel",
+    "step3Body": "Il s'affiche ici même",
+    "unsure": "Vous hésitez sur le cordage ?"
   }
 }

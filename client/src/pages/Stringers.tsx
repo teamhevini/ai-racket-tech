@@ -124,9 +124,9 @@ export default function Stringers() {
 
       {past.length > 0 && (
         <Link href="/bookings" className="group mb-5 block">
-          <div className="flex items-center justify-between gap-4 rounded-2xl bg-ink px-5 py-4 text-bg transition-transform duration-300 ease-spring group-active:scale-[0.99]">
+          <div className="flex items-center justify-between gap-4 rounded-2xl bg-panel px-5 py-4 text-panel-ink transition-transform duration-300 ease-spring group-active:scale-[0.99]">
             <div className="min-w-0">
-              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ball">{t("yourRestrings")}</p>
+              <p className="text-sm font-medium text-ball">{t("yourRestrings")}</p>
               <p className="mt-0.5 truncate font-medium">
                 {active.length ? t("inProgress", { count: active.length, shop: active[0].shop.name }) : t("pastBookings", { count: past.length })}
               </p>
@@ -190,7 +190,7 @@ function CityLinks() {
       <h2 className="eyebrow mb-3">{t("byCity")}</h2>
       <div className="flex flex-wrap gap-2">
         {cities.data.map((c) => (
-          <Link key={c.path} href={c.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-card ring-1 ring-line hover:ring-ink/20">
+          <Link key={c.path} href={c.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium hover:ring-ink/20">
             {c.city}, {c.country && !isUS(c.country) ? countryName(c.country, i18n.language) : c.state}
           </Link>
         ))}
@@ -591,7 +591,7 @@ function LocationPrimer({
 function OriginBar({ label, source, radius, onChange }: { label: string; source: "gps" | "search" | "home"; radius: string; onChange: () => void }) {
   const { t } = useTranslation("stringers");
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-2.5 shadow-card ring-1 ring-line">
+    <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-2.5">
       {source === "gps" ? <Navigation className="size-4 shrink-0 text-grass" aria-hidden /> : <MapPin className="size-4 shrink-0 text-grass" aria-hidden />}
       <p className="min-w-0 flex-1 truncate text-sm">
         <span className="text-muted">{source === "home" ? t("origin.nearHome") : t("origin.near")}</span>

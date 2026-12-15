@@ -69,14 +69,14 @@ function SamplesLocked() {
   const checkout = useBrandCheckout();
   const plan = BRAND_PLANS.partner;
   return (
-    <Card className="relative overflow-hidden bg-ink p-6 text-bg sm:p-10">
+    <Card className="relative overflow-hidden bg-panel p-6 text-panel-ink sm:p-10">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-ball/20 blur-3xl" />
       <div className="relative max-w-xl">
         <span className="grid size-11 place-items-center rounded-full bg-ball text-ball-ink">
           <Lock className="size-5" />
         </span>
         <h2 className="display mt-5 text-4xl leading-tight">Sample programmes come with Partner</h2>
-        <p className="mt-2 text-sm leading-relaxed text-bg/70">
+        <p className="mt-2 text-sm leading-relaxed text-panel-ink/70">
           Fund installs at partner stringers, then see who rated it and who came back to buy it at full price.
         </p>
         <ul className="mt-5 space-y-2">
@@ -91,8 +91,8 @@ function SamplesLocked() {
           <Button variant="ball" size="lg" loading={checkout.isPending} onClick={() => checkout.mutate("partner")}>
             <Sparkles /> Upgrade to Partner
           </Button>
-          <p className="text-sm text-bg/70">
-            <span className="font-semibold text-bg tabular">{plan.price}</span> {plan.cadence}
+          <p className="text-sm text-panel-ink/70">
+            <span className="font-semibold text-panel-ink tabular">{plan.price}</span> {plan.cadence}
           </p>
         </div>
       </div>

@@ -114,7 +114,7 @@ export default function Feedback() {
                       onClick={() => setRatings((r) => ({ ...r, [s.key]: on ? null : n }))}
                       className={cn(
                         "h-12 rounded-xl font-mono text-lg font-semibold tabular ring-1 transition-all duration-200 ease-spring active:scale-95",
-                        on ? "bg-ink text-bg ring-ink" : "bg-surface-2/60 text-muted ring-transparent hover:ring-line",
+                        on ? "bg-ball text-ball-ink ring-ball" : "bg-surface-2/60 text-muted ring-transparent hover:ring-line",
                       )}
                     >
                       {n}

@@ -564,7 +564,7 @@ function Stepper({ label, lower, raise, value, onChange }: { label: string; lowe
           type="button"
           onClick={() => onChange(clamp(value - 1))}
           aria-label={lower}
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-surface shadow-card ring-1 ring-line transition-transform active:scale-90"
+          className="grid size-12 shrink-0 place-items-center rounded-full bg-surface transition-transform active:scale-90"
         >
           <Minus className="size-5" />
         </button>
@@ -576,7 +576,7 @@ function Stepper({ label, lower, raise, value, onChange }: { label: string; lowe
           type="button"
           onClick={() => onChange(clamp(value + 1))}
           aria-label={raise}
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-surface shadow-card ring-1 ring-line transition-transform active:scale-90"
+          className="grid size-12 shrink-0 place-items-center rounded-full bg-surface transition-transform active:scale-90"
         >
           <Plus className="size-5" />
         </button>

@@ -174,7 +174,7 @@ export function SponsoredPreview({ brandName, s, headline }: { brandName: string
   return (
     <div className="rounded-2xl border border-line bg-bg p-3">
       <p className="mb-2 px-1 text-[10px] uppercase tracking-wider text-faint">Preview · below the player's setup</p>
-      <div className="rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line/70">
+      <div className="rounded-2xl bg-surface p-4">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Sponsored</span>
           <span className="text-[11px] text-faint">by {brandName}</span>

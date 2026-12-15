@@ -105,16 +105,16 @@ export function ShareAreaChart({
         </svg>
         {h && hover != null && (
           <div
-            className="pointer-events-none absolute top-0 z-10 w-max -translate-x-1/2 rounded-xl bg-ink px-3 py-2 text-xs text-bg shadow-lift"
+            className="pointer-events-none absolute top-0 z-10 w-max -translate-x-1/2 rounded-xl bg-panel px-3 py-2 text-xs text-panel-ink shadow-lift"
             style={{ left: `${Math.min(85, Math.max(15, (x(hover) / W) * 100))}%` }}
           >
-            <p className="text-bg/60">Week of {weekLabel(h.week)}</p>
+            <p className="text-panel-ink/60">Week of {weekLabel(h.week)}</p>
             {h.share == null ? (
-              <p className="mt-0.5 text-bg/80">{SUPPRESSED_NOTE}</p>
+              <p className="mt-0.5 text-panel-ink/80">{SUPPRESSED_NOTE}</p>
             ) : (
               <>
                 <p className="mt-0.5 font-semibold tabular">{pct(h.share)} share</p>
-                <p className="tabular text-bg/70">
+                <p className="tabular text-panel-ink/70">
                   {int(h.recommended ?? 0)} of {int(h.total ?? 0)} picks
                 </p>
               </>

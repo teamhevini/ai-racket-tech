@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl bg-surface shadow-card ring-1 ring-line/70", className)} {...props} />;
+  return <div className={cn("rounded-3xl bg-surface", className)} {...props} />;
 }
 
 type Tone = "neutral" | "brand" | "grass" | "clay" | "hard" | "ball";
@@ -111,7 +111,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             "flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ease-spring",
-            value === o.value ? "bg-ink text-bg shadow-card" : "text-muted hover:text-ink",
+            value === o.value ? "bg-ball text-ball-ink" : "text-muted hover:text-ink",
           )}
         >
           {o.label}
@@ -132,8 +132,8 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "rounded-full border px-4 py-2.5 text-sm font-medium transition-all duration-200 ease-spring active:scale-[0.97]",
-        selected ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-ink/30",
+        "min-h-11 rounded-full border px-4 py-2.5 text-sm font-medium transition-all duration-200 ease-spring active:scale-[0.97]",
+        selected ? "border-ball bg-ball text-ball-ink" : "border-line bg-surface text-ink hover:border-ink/30",
         className,
       )}
       {...props}

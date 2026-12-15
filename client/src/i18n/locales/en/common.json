@@ -1,9 +1,9 @@
 {
   "nav": {
     "home": "Home",
-    "bag": "My bag",
+    "bag": "Bag",
     "setup": "Setup",
-    "getSetup": "Get a setup",
+    "getSetup": "Find my strings",
     "stringers": "Stringers",
     "account": "Account",
     "rackets": "Rackets",
@@ -12,14 +12,17 @@
     "queue": "Queue",
     "brand": "Brand",
     "forBusiness": "For business",
-    "pricing": "Pricing",
+    "pricing": "Prices",
     "skip": "Skip to content",
     "main": "Main",
     "menu": "Menu",
     "more": "More",
     "homeLink": "10IS home",
     "dayMode": "Switch to day mode",
-    "nightMode": "Switch to night mode"
+    "nightMode": "Switch to night mode",
+    "reminders": "Reminders",
+    "remindersDue_one": "Reminders: {{count}} racket due",
+    "remindersDue_other": "Reminders: {{count}} rackets due"
   },
   "menu": {
     "openShop": "String rackets? Open your shop",
@@ -28,23 +31,26 @@
     "compare": "Compare rackets",
     "strings": "Tennis strings compared",
     "tension": "String tension calculator",
-    "pricing": "Pricing",
+    "pricing": "Prices",
     "business": "10IS for business",
     "rank": "How we rank stringers",
     "about": "About",
-    "contact": "Contact"
+    "contact": "Contact",
+    "findStringer": "Find a stringer",
+    "openShopShort": "Open a shop",
+    "openBrand": "Set up a brand"
   },
   "footer": {
-    "by": "by Hevini Sporting",
+    "by": "Made by Hevini Sporting",
     "about": "About",
-    "pricing": "Pricing",
-    "strings": "Strings",
-    "tension": "Tension calculator",
+    "pricing": "Prices",
     "business": "For business",
     "rank": "How we rank",
     "privacy": "Privacy",
     "terms": "Terms",
-    "contact": "Contact"
+    "contact": "Contact",
+    "players": "Players",
+    "forBusiness": "Business"
   },
   "lang": {
     "label": "Language",
@@ -71,7 +77,8 @@
     "notNow": "Not now",
     "tryAgain": "Try again",
     "change": "Change",
-    "close": "Close"
+    "close": "Close",
+    "back": "Back"
   },
   "loading": "Loading",
   "optional": "Optional",

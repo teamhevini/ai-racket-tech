@@ -1,0 +1,54 @@
+{
+  "preview": "Preview",
+  "previewNote": "Example club and times. Nothing here can be booked yet.",
+  "now": "{{busy}} of {{total}} courts in use now. Stringer here until {{time}}.",
+  "later": "{{total}} courts. Stringer here {{from}} to {{time}}.",
+  "day": "Choose a day",
+  "today": "Today",
+  "priceHour": "Price an hour",
+  "court": "Court {{n}}",
+  "courtOn": "Court {{n}}, {{surface}}",
+  "surface": {
+    "hard": "hard",
+    "clay": "clay"
+  },
+  "open": "Open",
+  "taken": "Taken",
+  "picked": "Picked",
+  "slot": "{{court}} at {{time}}: {{state}}",
+  "range": "{{day}}, {{from}} to {{to}}",
+  "noFees": "total, no fees",
+  "extra": {
+    "lights": "Lights",
+    "indoor": "Indoor",
+    "machine": "Ball machine",
+    "water": "Water"
+  },
+  "length": "How long",
+  "hours": "{{n}} hr",
+  "book": "Book Court {{n}}",
+  "cancel": "Cancel free until 30 min before",
+  "pick": "Pick an open time",
+  "twoHoursTaken": "The next hour is taken",
+  "check": {
+    "title": "Check your booking",
+    "court": "Court",
+    "time": "Time",
+    "pay": "You pay",
+    "total": "{{price}} total",
+    "plans": "If plans change",
+    "string": "Get my racket strung too",
+    "stringBody": "Drop it off when you play",
+    "add": "Add",
+    "added": "Added"
+  },
+  "end": {
+    "title": "This is a preview",
+    "body": "Court booking isn't open yet. Nothing was booked or charged.",
+    "tell": "Tell me when it opens",
+    "on": "You're on the list",
+    "onBody": "We'll tell you here in the app when it opens. Tap again to leave the list.",
+    "join": "Join free to get told",
+    "failed": "That didn't work. Please try again."
+  }
+}

@@ -521,17 +521,17 @@ function OptionList({
             onClick={() => onPick(o.value)}
             className={cn(
               "flex min-h-[3.75rem] items-center justify-between gap-4 rounded-2xl px-5 py-3.5 text-left ring-1 transition-all duration-200 ease-spring active:scale-[0.985]",
-              on ? "bg-ink text-bg ring-ink" : "bg-surface ring-line hover:ring-ink/30",
+              on ? "bg-ball text-ball-ink ring-ball" : "bg-surface ring-transparent hover:ring-ink/30",
             )}
           >
             <span>
               <span className="block font-semibold">{o.label}</span>
-              {o.hint && <span className={cn("text-sm", on ? "text-bg/70" : "text-muted")}>{o.hint}</span>}
+              {o.hint && <span className={cn("text-sm", on ? "text-ball-muted" : "text-muted")}>{o.hint}</span>}
             </span>
             <span
               className={cn(
                 "grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors",
-                on ? "border-ball bg-ball text-ball-ink" : "border-line",
+                on ? "border-ball-ink bg-ball-ink text-ball" : "border-line",
               )}
             >
               {on && <Check className="size-3.5" />}
@@ -582,12 +582,12 @@ function RacketStep({
                   aria-pressed={on}
                   className={cn(
                     "flex min-w-[10rem] shrink-0 flex-col items-start rounded-2xl p-4 text-left ring-1 transition-all duration-200 ease-spring active:scale-[0.98]",
-                    on ? "bg-ink text-bg ring-ink" : "bg-surface ring-line hover:ring-ink/30",
+                    on ? "bg-ball text-ball-ink ring-ball" : "bg-surface ring-transparent hover:ring-ink/30",
                   )}
                 >
-                  <Briefcase className={cn("mb-3 size-4", on ? "text-ball" : "text-muted")} />
+                  <Briefcase className={cn("mb-3 size-4", on ? "text-ball-ink" : "text-muted")} />
                   <span className="font-semibold">{r.nickname}</span>
-                  <span className={cn("text-xs", on ? "text-bg/70" : "text-muted")}>
+                  <span className={cn("text-xs", on ? "text-ball-muted" : "text-muted")}>
                     {[r.brand, r.model].filter(Boolean).join(" ") || t("racket.custom")}
                   </span>
                 </button>
@@ -662,13 +662,13 @@ function RacketStep({
         aria-pressed={state.unknownRacket}
         className={cn(
           "flex w-full items-center gap-3 rounded-2xl px-5 py-4 text-left ring-1 transition-colors",
-          state.unknownRacket ? "bg-ink text-bg ring-ink" : "bg-transparent ring-line hover:ring-ink/30",
+          state.unknownRacket ? "bg-ball text-ball-ink ring-ball" : "bg-surface ring-transparent hover:ring-ink/30",
         )}
       >
         <HelpCircle className="size-5 shrink-0" />
         <span>
           <span className="block font-semibold">{t("racket.unknown")}</span>
-          <span className={cn("text-sm", state.unknownRacket ? "text-bg/70" : "text-muted")}>{t("racket.unknownHint")}</span>
+          <span className={cn("text-sm", state.unknownRacket ? "text-ball-muted" : "text-muted")}>{t("racket.unknownHint")}</span>
         </span>
       </button>
 

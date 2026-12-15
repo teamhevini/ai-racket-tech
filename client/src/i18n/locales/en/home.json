@@ -2,36 +2,10 @@
   "greeting": {
     "morning": "Good morning",
     "afternoon": "Good afternoon",
-    "evening": "Good evening"
-  },
-  "status": {
-    "never": "No restring logged",
-    "overdue_one": "{{count}} day overdue",
-    "overdue_other": "{{count}} days overdue",
-    "today": "Due today",
-    "tomorrow": "Due tomorrow",
-    "dueIn_one": "Due in {{count}} day",
-    "dueIn_other": "Due in {{count}} days"
+    "evening": "Good evening",
+    "named": "{{greeting}}, {{name}}"
   },
   "dash": {
-    "titleNamed": "{{name}}'s <em>bag</em>",
-    "titleYou": "Your <em>bag</em>",
-    "emptyTitle": "Start with your racket",
-    "emptyBody": "Add the rackets you play with, log when they were last strung, and 10IS will tell you when they need fresh strings.",
-    "addRacket": "Add a racket",
-    "getSetup": "Get a string setup",
-    "dueLabel": "Due for a restring",
-    "dueEyebrow": "Restring due",
-    "doneIt": "Done it",
-    "rackets": "Rackets",
-    "manage": "Manage",
-    "tip": "Tip: tap a racket and log its last restring to start its reminder.",
-    "aiTitle": "Get an AI string setup",
-    "aiBody": "Tuned to your frame, swing and arm.",
-    "mine": "My stringers ({{count}})",
-    "find": "Find a stringer",
-    "mineBody": "Call, book or get directions in a tap.",
-    "findBody": "Every stringer near you, nearest first. Book in two taps.",
     "bizQ": "Run a shop or a brand?",
     "bizLink": "10IS for Business"
   },
@@ -88,5 +62,67 @@
     "pricingBody": "Setups, reminders and saved stringers are free. Pro adds unlimited rackets, full history and Hevini member pricing for {{pro}} a year: {{perks}}. Club adds the live AI technician for {{club}} a year.",
     "compare": "Compare plans",
     "aboutNav": "About 10IS"
+  },
+  "loadError": "We couldn't load your rackets",
+  "next": {
+    "aria": "Your next restring",
+    "choose": "Choose a racket",
+    "more_one": "{{count}} more racket in your bag",
+    "more_other": "{{count}} more rackets in your bag",
+    "label": "Restring in",
+    "labelLate": "Late by",
+    "labelNever": "Last restring",
+    "tellUs": "Add a date",
+    "today": "Today",
+    "days_one": "day",
+    "days_other": "days",
+    "due": "Due {{date}}",
+    "wasDue": "Was due {{date}}",
+    "noteNever": "Then we can remind you",
+    "book": "Book a stringer",
+    "did": "I did it",
+    "logFirst": "Add my last restring",
+    "open": "Open racket"
+  },
+  "life": {
+    "title": "How long your strings lasted",
+    "empty": "Log two restrings and you'll see how many days each set lasted.",
+    "aria": "Days each set of strings lasted: {{list}}"
+  },
+  "court": {
+    "title": "Book a court",
+    "soon": "Coming soon",
+    "preview": "See a preview"
+  },
+  "short": {
+    "shop": "At the shop",
+    "stringer": "Stringers",
+    "stringerTitle": "Find one near me",
+    "stringerNote": "Nearest first",
+    "strings": "New strings",
+    "stringsTitle": "Find my best setup",
+    "stringsNote": "11 quick questions",
+    "bag": "Your bag",
+    "bagTitle_one": "{{count}} racket",
+    "bagTitle_other": "{{count}} rackets",
+    "bagNote": "{{name}} is due first",
+    "yours": "Your stringer",
+    "catalog": "Rackets",
+    "catalogTitle": "Browse the catalog",
+    "catalogNote": "Compare any two or three",
+    "booking": "Your booking"
+  },
+  "start": {
+    "welcome": "Welcome",
+    "welcomeNamed": "Welcome, {{name}}",
+    "title": "Start with your racket",
+    "body": "We'll tell you when it needs new strings.",
+    "add": "Add my racket",
+    "nextTitle": "What comes next",
+    "step2": "Tell us when it was strung",
+    "step2Body": "A rough date is fine",
+    "step3": "Get your reminder",
+    "step3Body": "It shows up right here",
+    "unsure": "Not sure what strings to use?"
   }
 }

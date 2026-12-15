@@ -155,7 +155,7 @@ export default function RacketCompare() {
               <li key={`${a.id}-${b.id}`}>
                 <Link
                   href={`/rackets/compare?ids=${a.id},${b.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3.5 text-sm shadow-card ring-1 ring-line transition-shadow hover:shadow-lift"
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3.5 text-sm transition-shadow hover:shadow-lift"
                 >
                   <span className="min-w-0">
                     <span className="font-semibold">{a.brand} {a.model}</span> <span className="text-muted">vs</span>{" "}
@@ -422,7 +422,7 @@ function InThreeD({ items }: { items: ProfiledRacket[] }) {
       <p className="mt-2 text-sm text-muted">Drag any frame to spin it. Shapes and colours are drawn from published specs and photos.</p>
       <div className={cn("mt-4 grid gap-2 sm:gap-4", items.length === 1 ? "grid-cols-1" : items.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
         {items.map((x, i) => (
-          <div key={x.racket.id} className="min-w-0 rounded-2xl bg-surface p-2 shadow-card ring-1 ring-line sm:p-3">
+          <div key={x.racket.id} className="min-w-0 rounded-2xl bg-surface p-2 sm:p-3">
             <p className="flex items-start gap-1.5 px-1 text-xs font-semibold leading-tight sm:text-sm">
               <SlotDot slot={i} size="sm" />
               <span className="min-w-0 break-words">{x.racket.model}</span>
@@ -466,7 +466,7 @@ function SpecsTable({ items }: { items: ProfiledRacket[] }) {
       <h2 id="specs" className="display mb-4 text-3xl">
         Specs side by side
       </h2>
-      <div className="overflow-x-auto rounded-2xl bg-surface shadow-card ring-1 ring-line">
+      <div className="overflow-x-auto rounded-2xl bg-surface">
         <table className="w-full min-w-[20rem] text-xs sm:text-sm">
           <thead>
             <tr className="border-b border-line text-left">

@@ -4,7 +4,7 @@ import type { ReminderJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const toneFor = (status: ReminderJson["status"]) =>
-  status === "overdue" ? "rgb(var(--brand))" : status === "due-soon" ? "rgb(var(--clay))" : status === "fresh" ? "rgb(var(--grass))" : "rgb(var(--faint))";
+  status === "overdue" ? "rgb(var(--brand-text))" : status === "due-soon" ? "rgb(var(--clay))" : status === "fresh" ? "rgb(var(--grass))" : "rgb(var(--faint))";
 
 /**
  * How much life is left in a set of strings, drawn as a ring that drains

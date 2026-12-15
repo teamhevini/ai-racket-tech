@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-xl border border-line bg-surface px-4 text-ink placeholder:text-faint shadow-[inset_0_1px_0_rgb(var(--shadow)/0.03)] transition-colors duration-150 hover:border-ink/25 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:opacity-60 aria-[invalid=true]:border-brand";
+  "w-full rounded-2xl border border-line bg-surface px-4 text-ink placeholder:text-faint transition-colors duration-150 hover:border-ink/25 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:opacity-60 aria-[invalid=true]:border-brand";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, ...props }, ref) => <input ref={ref} className={cn(control, "h-12", className)} {...props} />,
+  ({ className, ...props }, ref) => <input ref={ref} className={cn(control, "h-[3.25rem]", className)} {...props} />,
 );
 Input.displayName = "Input";
 
@@ -21,7 +21,7 @@ Textarea.displayName = "Textarea";
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, children, ...props }, ref) => (
     <div className="relative">
-      <select ref={ref} className={cn(control, "h-12 appearance-none pr-10", className)} {...props}>
+      <select ref={ref} className={cn(control, "h-[3.25rem] appearance-none pr-10", className)} {...props}>
         {children}
       </select>
       <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />

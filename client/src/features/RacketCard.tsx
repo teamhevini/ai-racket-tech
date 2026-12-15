@@ -17,7 +17,7 @@ export function RacketCard({ racket, className }: { racket: BagRacket; className
     <Link
       href={`/bag/${racket.id}`}
       className={cn(
-        "group flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line/70 transition-all duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99] sm:p-5",
+        "group flex items-center gap-4 rounded-2xl bg-surface p-4 transition-all duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-lift active:scale-[0.99] sm:p-5",
         className,
       )}
     >

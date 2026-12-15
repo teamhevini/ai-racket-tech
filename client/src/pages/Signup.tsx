@@ -86,7 +86,7 @@ export default function Signup() {
               onClick={() => setRole(o.value)}
               className={cn(
                 "flex min-h-14 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-semibold transition-all duration-200 ease-spring",
-                role === o.value ? "bg-ink text-bg shadow-card" : "bg-surface-2 text-muted hover:text-ink",
+                role === o.value ? "bg-ball text-ball-ink" : "bg-surface-2 text-muted hover:text-ink",
               )}
             >
               <o.icon className="size-4 shrink-0" /> {o.label}

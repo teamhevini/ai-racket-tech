@@ -1,44 +1,58 @@
-import { InstallApp } from "@/components/InstallApp";
-import { JoinedStringers } from "@/features/market/JoinedStringers";
 import * as React from "react";
 import { lazy, Suspense } from "react";
 import { Link } from "wouter";
-import { ArrowRight, Briefcase, MapPin, Plus, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { ArrowRight, ArrowUpRight, ChevronRight, Sparkles } from "lucide-react";
+import { InstallApp } from "@/components/InstallApp";
+import { Draw } from "@/components/Draw";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
-import { RacketCard } from "@/features/RacketCard";
-import { RacketForm } from "@/features/RacketForm";
+import { EmptyState } from "@/components/ui/surface";
 import { JobForm } from "@/features/JobForm";
+import { RacketForm } from "@/features/RacketForm";
+import { JoinedStringers } from "@/features/market/JoinedStringers";
+import { ACTIVE_STATUSES, type PlayerBooking } from "@/features/market/types";
+import { CourtButton } from "@/features/home/CourtButton";
+import { RestringPanel, StartPanel } from "@/features/home/RestringPanel";
+import { StringLife } from "@/features/home/StringLife";
 import { useBag, useMyStringers } from "@/hooks/use-bag";
 import { useMe } from "@/hooks/use-me";
-import type { BagRacket, ReminderJson } from "@/lib/types";
-import { useTranslation, Trans } from "react-i18next";
-import type { TFunction } from "i18next";
+import type { BagRacket } from "@/lib/types";
 
 const Landing = lazy(() => import("./Landing"));
+
+/** Remembers that this device was signed in, so Home can show its own loading screen right away. */
+const HINT = "10is-member";
+const hinted = () => {
+  try {
+    return localStorage.getItem(HINT) === "1";
+  } catch {
+    return false;
+  }
+};
 
 function greeting(t: TFunction) {
   const h = new Date().getHours();
   return h < 12 ? t("greeting.morning") : h < 18 ? t("greeting.afternoon") : t("greeting.evening");
 }
 
-/** Same wording rules as statusText in FreshnessRing, translated. */
-function reminderText(r: ReminderJson, t: TFunction) {
-  if (r.status === "never") return t("status.never");
-  if (r.daysLeft === null) return "";
-  if (r.daysLeft < 0) return t("status.overdue", { count: Math.abs(r.daysLeft) });
-  if (r.daysLeft === 0) return t("status.today");
-  if (r.daysLeft === 1) return t("status.tomorrow");
-  return t("status.dueIn", { count: r.daysLeft });
-}
-
 export default function Home() {
   const { signedIn, loading } = useMe();
-  if (loading) return <Page><Skeleton className="h-40 rounded-3xl" /></Page>;
+  React.useEffect(() => {
+    if (loading) return;
+    try {
+      if (signedIn) localStorage.setItem(HINT, "1");
+      else localStorage.removeItem(HINT);
+    } catch {
+      /* private mode */
+    }
+  }, [signedIn, loading]);
+  if (loading) return hinted() ? <Waiting /> : <div className="min-h-[80vh]" />;
   if (!signedIn) {
     return (
-      <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <Suspense fallback={<div className="min-h-[80vh]" />}>
         <Landing />
       </Suspense>
     );
@@ -46,126 +60,94 @@ export default function Home() {
   return <Dashboard />;
 }
 
+const GRID = "grid gap-3 lg:grid-cols-[2fr_1fr]";
+const none = () => undefined;
+
+/** Home before we know anything: the big card with its ring filling up. */
+function Waiting() {
+  return (
+    <Page className="pt-2 sm:pt-6">
+      <div className="mb-4 h-10 sm:mb-6 sm:h-14" />
+      <div className={GRID}>
+        <RestringPanel rackets={[]} selected={null} onSelect={none} onLog={none} loading />
+        <div className="flex flex-col gap-3">
+          <StringLife racketId={null} />
+          <CourtButton />
+        </div>
+      </div>
+    </Page>
+  );
+}
+
+/** Most urgent first; rackets that were never logged go last. */
+const urgency = (r: BagRacket) => (r.reminderEnabled ? 0 : 10_000) + (r.reminder.daysLeft ?? 5_000);
+
 function Dashboard() {
   const { t } = useTranslation("home");
   const { me } = useMe();
   const bag = useBag();
-  const stringers = useMyStringers();
   const [adding, setAdding] = React.useState(false);
   const [logFor, setLogFor] = React.useState<BagRacket | null>(null);
+  const [picked, setPicked] = React.useState<number | null>(null);
 
-  const rackets = bag.data?.rackets ?? [];
-  const due = rackets
-    .filter((r) => r.reminderEnabled && (r.reminder.status === "overdue" || r.reminder.status === "due-soon"))
-    .sort((a, b) => (a.reminder.daysLeft ?? 0) - (b.reminder.daysLeft ?? 0));
-  const neverLogged = rackets.filter((r) => r.reminder.status === "never");
+  const rackets = [...(bag.data?.rackets ?? [])].sort((a, b) => urgency(a) - urgency(b));
+  const selected = rackets.find((r) => r.id === picked) ?? rackets[0] ?? null;
+  const empty = !bag.isLoading && !bag.isError && rackets.length === 0;
 
   return (
-    <Page>
-      <header className="mb-8">
-        <p className="eyebrow mb-2">{greeting(t)}</p>
-        <h1 className="display text-[2.75rem] leading-[1] sm:text-6xl">
-          <Trans t={t} i18nKey={me.firstName ? "dash.titleNamed" : "dash.titleYou"} values={{ name: me.firstName }} components={{ em: <em className="text-brand" /> }} />
-        </h1>
-      </header>
+    <Page className="pt-2 sm:pt-6">
+      <h1 className="display mb-4 truncate pb-1 text-[2.125rem] leading-[1.1] sm:mb-6 sm:text-5xl">
+        {empty
+          ? me.firstName
+            ? t("start.welcomeNamed", { name: me.firstName })
+            : t("start.welcome")
+          : me.firstName
+            ? t("greeting.named", { greeting: greeting(t), name: me.firstName })
+            : greeting(t)}
+      </h1>
 
-      <JoinedStringers className="mb-6" />
-      <InstallApp dismissible className="mb-6" />
+      <JoinedStringers className="mb-3" />
 
-      {bag.isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-28 rounded-3xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-        </div>
-      ) : rackets.length === 0 ? (
+      {bag.isError ? (
         <EmptyState
-          icon={<Briefcase />}
-          title={t("dash.emptyTitle")}
-          body={t("dash.emptyBody")}
+          title={t("loadError")}
+          body={(bag.error as Error).message}
           action={
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <Button size="lg" onClick={() => setAdding(true)}>
-                <Plus /> {t("dash.addRacket")}
-              </Button>
-              <Button asChild size="lg" variant="secondary">
-                <Link href="/setup">
-                  <Sparkles /> {t("dash.getSetup")}
-                </Link>
-              </Button>
-            </div>
+            <Button onClick={() => bag.refetch()}>
+              {t("actions.tryAgain", { ns: "common" })}
+            </Button>
           }
         />
+      ) : empty ? (
+        <NewAccount onAdd={() => setAdding(true)} />
       ) : (
         <>
-          {due.length > 0 && (
-            <section aria-label={t("dash.dueLabel")} className="mb-8 overflow-hidden rounded-3xl bg-ink p-5 text-bg sm:p-7">
-              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ball">{t("dash.dueEyebrow")}</p>
-              <ul className="mt-3 divide-y divide-bg/10">
-                {due.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                    <Link href={`/bag/${r.id}`} className="min-w-0">
-                      <p className="display truncate text-2xl leading-tight">{r.nickname}</p>
-                      <p className="text-sm text-bg/65">{reminderText(r.reminder, t)}</p>
-                    </Link>
-                    <Button variant="ball" size="sm" onClick={() => setLogFor(r)}>
-                      {t("dash.doneIt")}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section aria-labelledby="rackets-title">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 id="rackets-title" className="text-sm font-semibold text-muted">
-                {t("dash.rackets")}
-              </h2>
-              <Link href="/bag" className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:underline">
-                {t("dash.manage")} <ArrowRight className="size-4" />
-              </Link>
+          <div className={GRID}>
+            <RestringPanel rackets={rackets} selected={selected} onSelect={setPicked} onLog={setLogFor} loading={bag.isLoading} className="lg:min-h-[33rem]" />
+            <div className="flex flex-col gap-3">
+              <StringLife racketId={selected?.id ?? null} className="lg:flex-1" />
+              <CourtButton />
+              <div className="hidden lg:block">
+                <AtTheShop />
+              </div>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              {rackets.map((r) => (
-                <RacketCard key={r.id} racket={r} />
-              ))}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <div className="lg:hidden">
+              <AtTheShop />
             </div>
-            {neverLogged.length > 0 && (
-              <p className="mt-3 text-sm text-muted">
-                {t("dash.tip")}
-              </p>
-            )}
-          </section>
+            <Shortcut href="/setup" label={t("short.strings")} title={t("short.stringsTitle")} note={t("short.stringsNote")} />
+            {/* The phone has tabs for these two; a wide screen has room to say more. */}
+            <Shortcut className="max-lg:hidden" href="/bag" label={t("short.bag")} title={t("short.bagTitle", { count: rackets.length })} note={rackets[0] ? t("short.bagNote", { name: rackets[0].nickname }) : undefined} />
+            <YourStringer className="max-lg:hidden" />
+          </div>
         </>
       )}
 
-      <section className="mt-10 grid gap-3 sm:grid-cols-2">
-        <Link href="/setup" className="group">
-          <Card className="h-full p-5 transition-all duration-300 ease-spring group-hover:-translate-y-0.5 group-hover:shadow-lift">
-            <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-brand">
-              <Sparkles className="size-5" />
-            </span>
-            <h3 className="display mt-4 text-2xl">{t("dash.aiTitle")}</h3>
-            <p className="mt-1 text-sm text-muted">{t("dash.aiBody")}</p>
-          </Card>
-        </Link>
-        <Link href={stringers.data?.length ? "/stringers?tab=mine" : "/stringers"} className="group">
-          <Card className="h-full p-5 transition-all duration-300 ease-spring group-hover:-translate-y-0.5 group-hover:shadow-lift">
-            <span className="grid size-10 place-items-center rounded-full bg-grass-soft text-grass">
-              <MapPin className="size-5" />
-            </span>
-            <h3 className="display mt-4 text-2xl">
-              {stringers.data?.length ? t("dash.mine", { count: stringers.data.length }) : t("dash.find")}
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              {stringers.data?.length ? t("dash.mineBody") : t("dash.findBody")}
-            </p>
-          </Card>
-        </Link>
-      </section>
+      <InstallApp dismissible className="mt-3" />
 
-      <p className="mt-10 text-center text-sm text-muted">
-        <Link href="/business" className="inline-flex items-center gap-1 hover:text-ink">
+      <p className="mt-8 text-center text-sm text-muted">
+        <Link href="/business" className="inline-flex min-h-11 items-center gap-1 hover:text-ink">
           {t("dash.bizQ")} <span className="font-medium text-ink">{t("dash.bizLink")}</span> <ArrowRight className="size-3.5" />
         </Link>
       </p>
@@ -173,5 +155,76 @@ function Dashboard() {
       <RacketForm open={adding} onOpenChange={setAdding} />
       {logFor && <JobForm open={!!logFor} onOpenChange={(v) => !v && setLogFor(null)} racket={logFor} />}
     </Page>
+  );
+}
+
+function Shortcut({ href, label, title, note, className }: { href: string; label: string; title: string; note?: string; className?: string }) {
+  return (
+    <Link href={href} className={`flex h-full min-h-[5.75rem] flex-col justify-between gap-3 rounded-3xl bg-surface p-4 transition-transform duration-150 ease-ios active:scale-[0.98] lg:p-5 ${className ?? ""}`}>
+      <span className="flex items-start justify-between gap-2 text-[0.9375rem] text-muted">
+        {label}
+        <Draw className="text-ink">
+          <ArrowUpRight className="size-[1.125rem]" />
+        </Draw>
+      </span>
+      <span className="min-w-0">
+        <span className="line-clamp-2 text-[1.0625rem] font-medium leading-tight lg:text-lg">{title}</span>
+        {note && <span className="mt-0.5 hidden truncate text-sm text-muted lg:block">{note}</span>}
+      </span>
+    </Link>
+  );
+}
+
+/** A racket at a 10IS shop right now, or the way to find a stringer. */
+function AtTheShop() {
+  const { t } = useTranslation("home");
+  const bookings = useQuery<PlayerBooking[]>({ queryKey: ["/api/bookings"], staleTime: 30_000 });
+  const b = (bookings.data ?? []).find((x) => ACTIVE_STATUSES.includes(x.status));
+  if (!b) return <Shortcut href="/stringers" label={t("short.stringer")} title={t("short.stringerTitle")} note={t("short.stringerNote")} />;
+  const there = b.status === "in_progress" || b.status === "ready";
+  return <Shortcut href="/bookings" label={there ? t("short.shop") : t("short.booking")} title={t(`badge.${b.status}`, { ns: "market" })} note={b.shop.name} />;
+}
+
+function YourStringer({ className }: { className?: string }) {
+  const { t } = useTranslation("home");
+  const saved = useMyStringers();
+  const s = saved.data?.[0];
+  return s ? (
+    <Shortcut className={className} href="/stringers?tab=mine" label={t("short.yours")} title={s.stringerName} note={s.stringerAddress ?? undefined} />
+  ) : (
+    <Shortcut className={className} href="/rackets" label={t("short.catalog")} title={t("short.catalogTitle")} note={t("short.catalogNote")} />
+  );
+}
+
+function NewAccount({ onAdd }: { onAdd: () => void }) {
+  const { t } = useTranslation("home");
+  return (
+    <div className={GRID}>
+      <StartPanel onAdd={onAdd} className="min-h-[20rem] lg:min-h-[30rem]" />
+      <div className="flex flex-col gap-3">
+        <h2 className="mt-2 px-1 font-medium lg:mt-0">{t("start.nextTitle")}</h2>
+        <ol start={2} className="divide-y divide-line rounded-3xl bg-surface">
+          {[2, 3].map((n) => (
+            <li key={n} className="flex items-center gap-4 px-4 py-3.5">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-[0.9375rem]">
+                {n}
+              </span>
+              <span>
+                <span className="block font-medium">{t(`start.step${n}`)}</span>
+                <span className="block text-[0.9375rem] text-muted">{t(`start.step${n}Body`)}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <Link href="/setup" className="flex min-h-14 items-center gap-3 rounded-full bg-surface px-5 font-medium transition-transform active:scale-[0.985]">
+          <Draw>
+            <Sparkles className="size-5" />
+          </Draw>
+          <span className="flex-1">{t("start.unsure")}</span>
+          <ChevronRight className="size-5 text-muted" />
+        </Link>
+        <CourtButton />
+      </div>
+    </div>
   );
 }

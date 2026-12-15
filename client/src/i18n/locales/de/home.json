@@ -2,36 +2,10 @@
   "greeting": {
     "morning": "Guten Morgen",
     "afternoon": "Guten Tag",
-    "evening": "Guten Abend"
-  },
-  "status": {
-    "never": "Noch keine Neubespannung eingetragen",
-    "overdue_one": "{{count}} Tag überfällig",
-    "overdue_other": "{{count}} Tage überfällig",
-    "today": "Heute fällig",
-    "tomorrow": "Morgen fällig",
-    "dueIn_one": "Fällig in {{count}} Tag",
-    "dueIn_other": "Fällig in {{count}} Tagen"
+    "evening": "Guten Abend",
+    "named": "{{greeting}}, {{name}}"
   },
   "dash": {
-    "titleNamed": "{{name}}s <em>Tasche</em>",
-    "titleYou": "Deine <em>Tasche</em>",
-    "emptyTitle": "Fang mit deinem Schläger an",
-    "emptyBody": "Füge die Schläger hinzu, die du spielst, trag ein, wann sie zuletzt bespannt wurden, und 10IS sagt dir, wann neue Saiten fällig sind.",
-    "addRacket": "Schläger hinzufügen",
-    "getSetup": "Saiten-Setup holen",
-    "dueLabel": "Neubespannung fällig",
-    "dueEyebrow": "Neubespannung fällig",
-    "doneIt": "Erledigt",
-    "rackets": "Schläger",
-    "manage": "Verwalten",
-    "tip": "Tipp: Tippe auf einen Schläger und trag seine letzte Neubespannung ein, um die Erinnerung zu starten.",
-    "aiTitle": "KI-Saiten-Setup holen",
-    "aiBody": "Abgestimmt auf deinen Rahmen, Schlag und Arm.",
-    "mine": "Meine Bespanner ({{count}})",
-    "find": "Bespanner finden",
-    "mineBody": "Anrufen, buchen oder Route starten mit einem Klick.",
-    "findBody": "Alle Bespanner in deiner Nähe, die nächsten zuerst. Buchen mit zwei Klicks.",
     "bizQ": "Führst du einen Shop oder eine Marke?",
     "bizLink": "10IS für Betriebe"
   },
@@ -88,5 +62,67 @@
     "pricingBody": "Setups, Erinnerungen und gespeicherte Bespanner sind kostenlos. Pro bringt unbegrenzt Schläger, den vollen Verlauf und Hevini-Mitgliedspreise für {{pro}} im Jahr: {{perks}}. Club bringt den KI-Techniker live für {{club}} im Jahr.",
     "compare": "Pläne vergleichen",
     "aboutNav": "Über 10IS"
+  },
+  "loadError": "Deine Schläger konnten nicht geladen werden",
+  "next": {
+    "aria": "Deine nächste Neubespannung",
+    "choose": "Schläger wählen",
+    "more_one": "{{count}} weiterer Schläger in deiner Tasche",
+    "more_other": "{{count}} weitere Schläger in deiner Tasche",
+    "label": "Neu bespannen in",
+    "labelLate": "Überfällig seit",
+    "labelNever": "Letzte Bespannung",
+    "tellUs": "Datum fehlt",
+    "today": "Heute",
+    "days_one": "Tag",
+    "days_other": "Tagen",
+    "due": "Fällig am {{date}}",
+    "wasDue": "War am {{date}} fällig",
+    "noteNever": "Dann können wir dich erinnern",
+    "book": "Bespanner buchen",
+    "did": "Erledigt",
+    "logFirst": "Letzte Bespannung eintragen",
+    "open": "Öffnen"
+  },
+  "life": {
+    "title": "So lange hielten deine Saiten",
+    "empty": "Trag zwei Neubespannungen ein, dann siehst du, wie viele Tage jeder Satz gehalten hat.",
+    "aria": "So viele Tage hielt jeder Saitensatz: {{list}}"
+  },
+  "court": {
+    "title": "Platz buchen",
+    "soon": "Kommt bald",
+    "preview": "Vorschau ansehen"
+  },
+  "short": {
+    "shop": "Im Shop",
+    "stringer": "Bespanner",
+    "stringerTitle": "In meiner Nähe finden",
+    "stringerNote": "Die nächsten zuerst",
+    "strings": "Neue Saiten",
+    "stringsTitle": "Mein bestes Setup finden",
+    "stringsNote": "11 kurze Fragen",
+    "bag": "Deine Tasche",
+    "bagTitle_one": "{{count}} Schläger",
+    "bagTitle_other": "{{count}} Schläger",
+    "bagNote": "{{name}} ist zuerst dran",
+    "yours": "Dein Bespanner",
+    "catalog": "Schläger",
+    "catalogTitle": "Katalog ansehen",
+    "catalogNote": "Zwei oder drei vergleichen",
+    "booking": "Deine Buchung"
+  },
+  "start": {
+    "welcome": "Willkommen",
+    "welcomeNamed": "Willkommen, {{name}}",
+    "title": "Fang mit deinem Schläger an",
+    "body": "Wir sagen dir, wann er neue Saiten braucht.",
+    "add": "Schläger hinzufügen",
+    "nextTitle": "So geht es weiter",
+    "step2": "Sag uns, wann er bespannt wurde",
+    "step2Body": "Ein ungefähres Datum reicht",
+    "step3": "Lass dich erinnern",
+    "step3Body": "Sie erscheint genau hier",
+    "unsure": "Unsicher, welche Saiten passen?"
   }
 }

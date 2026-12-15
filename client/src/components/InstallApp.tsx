@@ -66,7 +66,7 @@ export function InstallApp({ dismissible, className }: { dismissible?: boolean; 
             type="button"
             onClick={dismiss}
             aria-label={t("install.notNow")}
-            className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full bg-surface text-muted shadow-card ring-1 ring-line hover:text-ink"
+            className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full bg-surface text-muted hover:text-ink"
           >
             <X className="size-3.5" />
           </button>

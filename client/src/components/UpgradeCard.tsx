@@ -25,7 +25,7 @@ export function UpgradeCard({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-ink p-5 text-bg",
+        "relative overflow-hidden rounded-2xl bg-panel p-5 text-panel-ink",
         compact ? "flex items-center gap-4" : "sm:flex sm:items-center sm:gap-6",
         className,
       )}
@@ -40,7 +40,7 @@ export function UpgradeCard({
         </span>
         <div className="min-w-0">
           <p className="font-semibold">{title}</p>
-          <p className="mt-0.5 text-sm text-bg/70">{body}</p>
+          <p className="mt-0.5 text-sm text-panel-ink/70">{body}</p>
           <p className="mt-2 inline-flex items-start gap-1.5 rounded-xl bg-ball px-2.5 py-1.5 text-xs font-semibold text-ball-ink">
             <Tag className="mt-px size-3.5 shrink-0" aria-hidden />
             <span>{t("upgrade.also", { perk })}</span>

@@ -190,7 +190,7 @@ export default function ShopNew() {
           <ul className="mt-8 hidden space-y-5 lg:block">
             {PERKS.map(({ icon: Icon, key }) => (
               <li key={key} className="flex gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-card ring-1 ring-line">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink">
                   <Icon className="size-5" />
                 </span>
                 <div>

@@ -47,7 +47,7 @@ export default function BrandProfile() {
       >
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border-[28px] border-current opacity-[0.07]" />
         <div className="relative max-w-2xl">
-          <p className="text-2xs font-semibold uppercase tracking-[0.14em] opacity-70">{t(`brand.kind.${b.kind}`)}</p>
+          <p className="text-sm font-medium opacity-70">{t(`brand.kind.${b.kind}`)}</p>
           <h1 className="display mt-2 text-5xl leading-[0.98] sm:text-7xl">{b.name}</h1>
           {b.tagline && <p className="mt-3 text-[1.0625rem] leading-relaxed opacity-80">{b.tagline}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
