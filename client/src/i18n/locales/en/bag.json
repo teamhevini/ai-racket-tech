@@ -1,21 +1,23 @@
 {
   "bag": {
-    "eyebrow": "My bag",
-    "title": "Your rackets",
-    "description": "Every frame you play with, how fresh its strings are, and when it's due next.",
-    "add": "Add racket",
+    "add": "Add a racket",
     "loadError": "Couldn't load your bag",
-    "emptyTitle": "Your bag is empty",
-    "emptyBody": "Add the rackets you play with. Log each restring and we'll remind you when the strings are past their best.",
-    "addFirst": "Add your first racket",
-    "dueLabel": "Due for a restring",
     "fullTitle": "Free plan holds {{limit}} rackets",
     "fullBody": "Upgrade for unlimited rackets and the full restring history of every one.",
-    "count": "{{n}} of {{limit}} rackets on the free plan · <link>go unlimited</link>"
+    "count": "{{n}} of {{limit}} rackets on the free plan · <link>go unlimited</link>",
+    "count2_one": "{{count}} racket.",
+    "count2_other": "{{count}} rackets.",
+    "first": "{{name}} is due first."
   },
   "card": {
     "remindersOff": "Reminders off",
-    "strung": "Strung {{when}} · {{n}} in history"
+    "noDate": "no date yet",
+    "left_one": "day left",
+    "left_other": "days left",
+    "late_one": "day late",
+    "late_other": "days late",
+    "book": "Book",
+    "log": "Log a restring"
   },
   "racketForm": {
     "editTitle": "Edit racket",

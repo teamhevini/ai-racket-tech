@@ -2,7 +2,7 @@ import * as React from "react";
 import { useLocation, Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Search, Briefcase, HelpCircle } from "lucide-react";
+import { ArrowLeft, Check, Search, Briefcase, HelpCircle } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/surface";
@@ -278,21 +278,18 @@ export default function Setup() {
   if (submit.isPending) return <Thinking label={state.racketLabel} />;
 
   return (
-    <Page narrow className="flex min-h-[calc(100dvh-4rem)] flex-col">
-      <div className="mb-8">
-        <div className="mb-3 flex items-center justify-between text-xs text-muted">
-          <span className="eyebrow">{t("progress.eyebrow")}</span>
-          <span className="tabular">
-            {step + 1} / {STEPS.length}
-          </span>
+    <Page narrow className="flex min-h-[calc(100dvh-4rem)] flex-col pt-2 sm:pt-8">
+      <div className="mb-7">
+        <div className="mb-2.5 flex items-center justify-between text-sm text-muted">
+          <span>{t("progress.eyebrow")}</span>
+          <span className="tabular">{t("progress.of", { n: step + 1, total: STEPS.length })}</span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
-          <motion.div
-            className="h-full rounded-full bg-brand"
-            initial={{ width: 0 }}
-            animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          />
+        <div className="flex gap-1" role="progressbar" aria-label={t("progress.eyebrow")} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+          {STEPS.map((s, i) => (
+            <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-line">
+              <span className={cn("block h-full origin-left rounded-full bg-[#5F7212] transition-transform duration-500 ease-ios dark:bg-ball", i > step && "scale-x-0")} />
+            </span>
+          ))}
         </div>
       </div>
 
@@ -339,8 +336,7 @@ export default function Setup() {
             <ArrowLeft />
           </Button>
           <Button className="flex-1" size="lg" onClick={() => go(1)} disabled={!canContinue}>
-            {last ? t("progress.build") : current.id === "history" ? t("progress.skip") : t("progress.next")}
-            {last ? <Check /> : <ArrowRight />}
+            {last ? t("progress.build") : t("progress.nextIs", { step: t(`short.${STEPS[step + 1].id}`) })}
           </Button>
         </div>
       </div>
@@ -520,18 +516,18 @@ function OptionList({
             aria-checked={on}
             onClick={() => onPick(o.value)}
             className={cn(
-              "flex min-h-[3.75rem] items-center justify-between gap-4 rounded-2xl px-5 py-3.5 text-left ring-1 transition-all duration-200 ease-spring active:scale-[0.985]",
-              on ? "bg-ball text-ball-ink ring-ball" : "bg-surface ring-transparent hover:ring-ink/30",
+              "flex min-h-[4.25rem] items-center justify-between gap-4 rounded-3xl px-5 py-3.5 text-left transition-[transform,background-color] duration-150 ease-ios active:scale-[0.985]",
+              on ? "bg-ball text-ball-ink" : "bg-surface hover:bg-surface-2",
             )}
           >
             <span>
-              <span className="block font-semibold">{o.label}</span>
+              <span className="block text-[1.0625rem] font-medium">{o.label}</span>
               {o.hint && <span className={cn("text-sm", on ? "text-ball-muted" : "text-muted")}>{o.hint}</span>}
             </span>
             <span
               className={cn(
-                "grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors",
-                on ? "border-ball-ink bg-ball-ink text-ball" : "border-line",
+                "grid size-6 shrink-0 place-items-center rounded-full transition-opacity",
+                on ? "bg-ball-ink text-ball" : "opacity-0",
               )}
             >
               {on && <Check className="size-3.5" />}
@@ -667,7 +663,7 @@ function RacketStep({
       >
         <HelpCircle className="size-5 shrink-0" />
         <span>
-          <span className="block font-semibold">{t("racket.unknown")}</span>
+          <span className="block text-[1.0625rem] font-medium">{t("racket.unknown")}</span>
           <span className={cn("text-sm", state.unknownRacket ? "text-ball-muted" : "text-muted")}>{t("racket.unknownHint")}</span>
         </span>
       </button>

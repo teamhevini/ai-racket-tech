@@ -1,8 +1,7 @@
 {
-  "eyebrow": "Bespanner",
-  "title": "Buche einen Bespanner <em>in deiner Nähe</em>",
+  "title": "In deiner Nähe",
   "subCarry": "Wähle einen Shop: Schläger, Saite und Spannung nimmst du mit.",
-  "sub": "Alle Bespanner in der Nähe, die nächsten zuerst. Buche die auf 10IS mit zwei Klicks und lade die anderen ein.",
+  "sub": "Die nächsten zuerst. Kein Shop kann sich nach oben kaufen.",
   "yourRestrings": "Deine Bespannungen",
   "inProgress": "{{count}} in Arbeit · {{shop}}",
   "pastBookings_one": "{{count}} frühere Buchung",
@@ -84,7 +83,6 @@
   "summary_one": "<b>{{count}}</b> Bespanner im Umkreis von {{radius}}",
   "summary_other": "<b>{{count}}</b> Bespanner im Umkreis von {{radius}}",
   "onTenis": "{{count}} auf 10IS",
-  "fair": "Die nächsten zuerst; Shops können sich keinen besseren Platz kaufen.",
   "howWeRank": "So sortieren wir",
   "seeAll": "Alle {{count}} Bespanner ansehen",
   "seeAllBody": "Gratis siehst du alle 10IS-Shops und die {{count}} nächsten anderen. Mit Pro siehst du alle Bespanner in deiner Nähe.",

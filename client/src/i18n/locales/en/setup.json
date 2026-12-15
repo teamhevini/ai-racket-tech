@@ -3,8 +3,8 @@
     "eyebrow": "Your setup",
     "prev": "Previous question",
     "build": "Build my setup",
-    "skip": "Skip",
-    "next": "Continue"
+    "of": "{{n}} of {{total}}",
+    "nextIs": "Next: {{step}}"
   },
   "errors": {
     "rate": "You've asked for a lot of setups in a short time. Take a breather and try again in a few minutes.",
@@ -13,7 +13,7 @@
   "steps": {
     "racket": {
       "title": "Which racket are we stringing?",
-      "sub": "Frame specs change everything — stiffness, pattern, head size."
+      "sub": "Head size, string pattern and stiffness all change the answer."
     },
     "level": {
       "title": "How would you describe your level?"
@@ -40,8 +40,8 @@
       "title": "How fast do you swing?"
     },
     "injury": {
-      "title": "Any arm trouble?",
-      "sub": "We'll protect your arm before anything else."
+      "title": "Does your arm hurt when you play?",
+      "sub": "We keep stiff strings away from sore arms."
     },
     "frequency": {
       "title": "How much do you play each week?"
@@ -163,10 +163,10 @@
     }
   },
   "injury": {
-    "none": "No issues",
-    "elbow": "Elbow",
-    "shoulder": "Shoulder",
-    "wrist": "Wrist"
+    "none": "No pain",
+    "elbow": "My elbow",
+    "shoulder": "My shoulder",
+    "wrist": "My wrist"
   },
   "freq": {
     "h1to2": "1–2 hours",
@@ -201,7 +201,7 @@
       "Picking specific strings…"
     ],
     "eyebrow": "Your technician is working",
-    "dialling": "Dialling in {{label}}",
+    "dialling": "Finding strings for {{label}}",
     "building": "Building your setup"
   },
   "rec": {
@@ -260,5 +260,18 @@
     "proBody": "Send setups to your stringer or hitting partners with one link.",
     "lbsTension": "lbs tension",
     "gauge": "gauge"
+  },
+  "short": {
+    "racket": "your racket",
+    "level": "your level",
+    "experience": "years playing",
+    "playstyle": "how you play",
+    "spin": "your spin",
+    "goals": "what you want",
+    "feel": "string feel",
+    "swing": "your swing",
+    "injury": "your arm",
+    "frequency": "how often you play",
+    "history": "your strings now"
   }
 }

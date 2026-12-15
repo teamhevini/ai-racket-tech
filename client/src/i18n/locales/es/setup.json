@@ -3,8 +3,8 @@
     "eyebrow": "Tu ajuste",
     "prev": "Pregunta anterior",
     "build": "Crear mi ajuste",
-    "skip": "Omitir",
-    "next": "Continuar"
+    "of": "{{n}} de {{total}}",
+    "nextIs": "Siguiente: {{step}}"
   },
   "errors": {
     "rate": "Has pedido muchos ajustes en poco tiempo. Respira un momento e inténtalo de nuevo en unos minutos.",
@@ -13,7 +13,7 @@
   "steps": {
     "racket": {
       "title": "¿Qué raqueta vamos a encordar?",
-      "sub": "Las especificaciones del marco lo cambian todo: rigidez, patrón de cordaje, tamaño de cabeza."
+      "sub": "El tamaño de cabeza, el patrón y la rigidez cambian la respuesta."
     },
     "level": {
       "title": "¿Cómo describirías tu nivel?"
@@ -40,8 +40,8 @@
       "title": "¿Qué velocidad tiene tu swing?"
     },
     "injury": {
-      "title": "¿Alguna molestia en el brazo?",
-      "sub": "Cuidaremos tu brazo antes que nada."
+      "title": "¿Te duele el brazo al jugar?",
+      "sub": "No ponemos cordajes rígidos a brazos doloridos."
     },
     "frequency": {
       "title": "¿Cuánto juegas cada semana?"
@@ -163,10 +163,10 @@
     }
   },
   "injury": {
-    "none": "Sin molestias",
-    "elbow": "Codo",
-    "shoulder": "Hombro",
-    "wrist": "Muñeca"
+    "none": "Sin dolor",
+    "elbow": "El codo",
+    "shoulder": "El hombro",
+    "wrist": "La muñeca"
   },
   "freq": {
     "h1to2": "1–2 horas",
@@ -201,7 +201,7 @@
       "Eligiendo cordajes concretos…"
     ],
     "eyebrow": "Tu técnico está trabajando",
-    "dialling": "Afinando {{label}}",
+    "dialling": "Buscando cordaje para {{label}}",
     "building": "Creando tu ajuste"
   },
   "rec": {
@@ -260,5 +260,18 @@
     "proBody": "Envía ajustes a tu encordador o a tus compañeros de juego con un solo enlace.",
     "lbsTension": "lbs de tensión",
     "gauge": "calibre"
+  },
+  "short": {
+    "racket": "tu raqueta",
+    "level": "tu nivel",
+    "experience": "años jugando",
+    "playstyle": "cómo juegas",
+    "spin": "tu efecto",
+    "goals": "qué buscas",
+    "feel": "el tacto",
+    "swing": "tu golpeo",
+    "injury": "tu brazo",
+    "frequency": "cuánto juegas",
+    "history": "tu cordaje actual"
   }
 }

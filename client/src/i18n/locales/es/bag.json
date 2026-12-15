@@ -1,21 +1,23 @@
 {
   "bag": {
-    "eyebrow": "Mi bolsa",
-    "title": "Tus raquetas",
-    "description": "Todas las raquetas con las que juegas, el estado de su cordaje y cuándo toca el próximo encordado.",
     "add": "Añadir raqueta",
     "loadError": "No pudimos cargar tu bolsa",
-    "emptyTitle": "Tu bolsa está vacía",
-    "emptyBody": "Añade las raquetas con las que juegas. Registra cada encordado y te avisaremos cuando el cordaje esté gastado.",
-    "addFirst": "Añade tu primera raqueta",
-    "dueLabel": "Toca encordar",
     "fullTitle": "El plan gratis admite {{limit}} raquetas",
     "fullBody": "Mejora tu plan para tener raquetas ilimitadas y el historial completo de encordados de cada una.",
-    "count": "{{n}} de {{limit}} raquetas en el plan gratis · <link>pasa a ilimitado</link>"
+    "count": "{{n}} de {{limit}} raquetas en el plan gratis · <link>pasa a ilimitado</link>",
+    "count2_one": "{{count}} raqueta.",
+    "count2_other": "{{count}} raquetas.",
+    "first": "{{name}} es la primera."
   },
   "card": {
     "remindersOff": "Recordatorios desactivados",
-    "strung": "Encordada {{when}} · {{n}} en el historial"
+    "noDate": "sin fecha",
+    "left_one": "día restante",
+    "left_other": "días restantes",
+    "late_one": "día de retraso",
+    "late_other": "días de retraso",
+    "book": "Reservar",
+    "log": "Anotar encordado"
   },
   "racketForm": {
     "editTitle": "Editar raqueta",

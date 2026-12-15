@@ -1,8 +1,7 @@
 {
-  "eyebrow": "Encordadores",
-  "title": "Reserva un encordador <em>cerca de ti</em>",
+  "title": "Cerca de ti",
   "subCarry": "Elige un taller y tu raqueta, cordaje y tensión van contigo.",
-  "sub": "Todos los encordadores cercanos, del más cercano al más lejano. Reserva en dos toques los que están en 10IS e invita al resto.",
+  "sub": "El más cercano primero. Ningún taller puede pagar por subir.",
   "yourRestrings": "Tus encordados",
   "inProgress": "{{count}} en curso · {{shop}}",
   "pastBookings_one": "{{count}} reserva anterior",
@@ -84,7 +83,6 @@
   "summary_one": "<b>{{count}}</b> encordador a menos de {{radius}}",
   "summary_other": "<b>{{count}}</b> encordadores a menos de {{radius}}",
   "onTenis": "{{count}} en 10IS",
-  "fair": "Del más cercano al más lejano; los talleres no pueden pagar para aparecer más arriba.",
   "howWeRank": "Cómo ordenamos",
   "seeAll": "Ver los {{count}} encordadores",
   "seeAllBody": "El plan gratis muestra todos los talleres de 10IS y los {{count}} más cercanos del resto. Pro muestra todos los encordadores cerca de ti.",

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-2xl border border-line bg-surface px-4 text-ink placeholder:text-faint transition-colors duration-150 hover:border-ink/25 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:opacity-60 aria-[invalid=true]:border-brand";
+  "w-full rounded-2xl border border-line bg-surface px-4 text-ink placeholder:text-faint transition-colors duration-150 hover:border-ink/25 focus:border-ink/50 focus:outline-none focus:ring-4 focus:ring-ink/10 disabled:opacity-60 aria-[invalid=true]:border-brand";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => <input ref={ref} className={cn(control, "h-[3.25rem]", className)} {...props} />,

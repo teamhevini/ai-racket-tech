@@ -113,13 +113,12 @@ export default function Stringers() {
   const savedCount = signedIn ? mine.data?.length ?? 0 : 0;
 
   return (
-    <Page>
-      <header className="mb-5 sm:mb-8">
-        <p className="eyebrow mb-2">{t("eyebrow")}</p>
-        <h1 className="display text-[2.5rem] leading-[1] sm:text-6xl">
+    <Page className="pt-2 sm:pt-6">
+      <header className="mb-4 sm:mb-6">
+        <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">
           <Trans t={t} i18nKey="title" components={{ em: <em className="text-brand" /> }} />
         </h1>
-        <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-muted">{carry ? t("subCarry") : t("sub")}</p>
+        <p className="mt-1.5 max-w-xl text-[0.9375rem] leading-relaxed text-muted">{carry ? t("subCarry") : t("sub")}</p>
       </header>
 
       {past.length > 0 && (
@@ -423,7 +422,7 @@ function NearMe({ carry }: { carry: string }) {
                 · <span className="font-semibold text-grass">{t("onTenis", { count: shops.length })}</span>
               </>
             )}
-            . {t("fair")}{" "}
+            .{" "}
             <Link href="/how-we-rank" className="underline underline-offset-2">
               {t("howWeRank")}
             </Link>
@@ -432,9 +431,10 @@ function NearMe({ carry }: { carry: string }) {
             {data.results.map((r, i) => (
               <li key={r.key} className="min-w-0 animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
                 {r.kind === "shop" ? (
-                  <ShopResultCard result={r} carry={carry} unit={unit} />
+                  <ShopResultCard n={i + 1} result={r} carry={carry} unit={unit} />
                 ) : (
                   <PlaceResultCard
+                    n={i + 1}
                     unit={unit}
                     result={r}
                     saved={r.saved || savedPlaceIds.has(r.place.placeId)}
@@ -613,16 +613,23 @@ function Distance({ d, unit = "mi" }: { d: number | null; unit?: DistanceUnit })
   return <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold tabular text-ink">{label}</span>;
 }
 
-export function ShopResultCard({ result, carry, unit = "mi" }: { result: NearbyShopResult; carry: string; unit?: DistanceUnit }) {
+/** Its place in the list. Nearest first is the only order; nobody can pay to move up. */
+function Rank({ n, shop }: { n?: number; shop?: boolean }) {
+  if (!n) return null;
+  return <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-full text-[0.9375rem] font-medium tabular", shop ? "bg-ball text-ball-ink" : "bg-surface-2")}>{n}</span>;
+}
+
+export function ShopResultCard({ n, result, carry, unit = "mi" }: { n?: number; result: NearbyShopResult; carry: string; unit?: DistanceUnit }) {
   const { t } = useTranslation("stringers");
   const s = result.shop;
   const profile = `/shops/${s.slug}`;
   const book = `${profile}?${carry || "book=1"}`;
   return (
-    <Card className="flex h-full flex-col p-5 ring-2 ring-grass/25">
-      <div className="flex items-start justify-between gap-3">
-        <Link href={profile} className="min-w-0 hover:underline">
-          <h3 className="display text-2xl leading-tight">{s.name}</h3>
+    <Card className="flex h-full flex-col p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <Rank n={n} shop />
+        <Link href={profile} className="min-w-0 flex-1 pt-1.5 hover:underline">
+          <h3 className="text-lg font-medium leading-tight">{s.name}</h3>
         </Link>
         <Distance d={result.distanceMiles} unit={unit} />
       </div>
@@ -651,7 +658,7 @@ export function ShopResultCard({ result, carry, unit = "mi" }: { result: NearbyS
       </p>
       <div className="mt-auto flex gap-2 pt-4">
         {s.acceptingBookings ? (
-          <Button asChild size="md" className="flex-1">
+          <Button asChild size="md" variant="ball" className="flex-1">
             <Link href={book}>
               <CalendarCheck /> {t("card.book")}
             </Link>
@@ -672,6 +679,7 @@ export function ShopResultCard({ result, carry, unit = "mi" }: { result: NearbyS
 }
 
 function PlaceResultCard({
+  n,
   result,
   saved,
   invited,
@@ -679,6 +687,7 @@ function PlaceResultCard({
   onSave,
   unit = "mi",
 }: {
+  n: number;
   unit?: DistanceUnit;
   result: NearbyPlaceResult;
   saved: boolean;
@@ -689,9 +698,10 @@ function PlaceResultCard({
   const { t } = useTranslation("stringers");
   const p = result.place;
   return (
-    <Card className="flex h-full flex-col p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 font-semibold leading-snug">{p.name}</h3>
+    <Card className="flex h-full flex-col p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <Rank n={n} />
+        <h3 className="min-w-0 flex-1 pt-1.5 text-lg font-medium leading-tight">{p.name}</h3>
         <Distance d={result.distanceMiles} unit={unit} />
       </div>
       <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
@@ -720,7 +730,7 @@ function PlaceResultCard({
             <Check /> {t("card.invited")}
           </Button>
         ) : (
-          <Button size="md" variant="ink" className="flex-1" onClick={onInvite}>
+          <Button size="md" variant="secondary" className="flex-1" onClick={onInvite}>
             <Send /> {t("card.invite")}
           </Button>
         )}
@@ -762,7 +772,7 @@ function InviteYourStringer({ country }: { country: string }) {
     }
   }
   return (
-    <Card className="p-5 ring-2 ring-ball/40 sm:p-6">
+    <Card className="p-5 sm:p-6">
       <span className="grid size-10 place-items-center rounded-full bg-ball text-ball-ink">
         <Send className="size-4" />
       </span>

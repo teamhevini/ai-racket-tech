@@ -1,21 +1,23 @@
 {
   "bag": {
-    "eyebrow": "Meine Tasche",
-    "title": "Deine Schläger",
-    "description": "Alle Schläger, die du spielst, wie frisch ihre Saiten sind und wann die nächste Neubespannung fällig ist.",
     "add": "Schläger hinzufügen",
     "loadError": "Deine Tasche konnte nicht geladen werden",
-    "emptyTitle": "Deine Tasche ist leer",
-    "emptyBody": "Füge die Schläger hinzu, die du spielst. Trag jede Neubespannung ein, und wir erinnern dich, wenn die Saiten durch sind.",
-    "addFirst": "Ersten Schläger hinzufügen",
-    "dueLabel": "Neubespannung fällig",
     "fullTitle": "Kostenloser Tarif: {{limit}} Schläger",
     "fullBody": "Wechsle den Tarif für unbegrenzt viele Schläger und den kompletten Bespannungsverlauf jedes Schlägers.",
-    "count": "{{n}} von {{limit}} Schlägern im kostenlosen Tarif · <link>unbegrenzt nutzen</link>"
+    "count": "{{n}} von {{limit}} Schlägern im kostenlosen Tarif · <link>unbegrenzt nutzen</link>",
+    "count2_one": "{{count}} Schläger.",
+    "count2_other": "{{count}} Schläger.",
+    "first": "{{name}} ist zuerst dran."
   },
   "card": {
     "remindersOff": "Erinnerungen aus",
-    "strung": "Bespannt {{when}} · {{n}} im Verlauf"
+    "noDate": "kein Datum",
+    "left_one": "Tag übrig",
+    "left_other": "Tage übrig",
+    "late_one": "Tag zu spät",
+    "late_other": "Tage zu spät",
+    "book": "Buchen",
+    "log": "Eintragen"
   },
   "racketForm": {
     "editTitle": "Schläger bearbeiten",
