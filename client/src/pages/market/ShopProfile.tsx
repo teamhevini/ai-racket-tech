@@ -90,7 +90,7 @@ export default function ShopProfile() {
 
   return (
     <Page narrow className="pb-28 md:pb-16">
-      <Button asChild variant="ghost" size="sm" className="-ml-3 mb-4">
+      <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4">
         <Link href="/stringers">
           <ArrowLeft /> {t("shop.back")}
         </Link>

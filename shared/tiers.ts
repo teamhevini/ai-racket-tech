@@ -182,7 +182,7 @@ export function planPrice(plan: "pro" | "club", interval: BillingInterval) {
 export const FREE_SHOP_MONTHLY_BOOKINGS = 20;
 /** Insights never show a group with fewer distinct players than this. */
 export const K_ANONYMITY = 5;
-/** 10IS keeps this share of a sample programme's install fee; the stringer gets the rest. */
+/** 10IS keeps this share of a sample program's install fee; the stringer gets the rest. */
 export const SAMPLE_PLATFORM_FEE_PCT = 20;
 
 /** `features` (English, for the server) and `featureKeys` (for translated pages) from one list. */
@@ -237,7 +237,7 @@ export const BRAND_PLANS = {
     amountCents: 0,
     ...withKeys([
       ["brandPage", "Verified brand page"],
-      ["brandCatalogue", "Manage your string catalogue and specs"],
+      ["brandCatalogue", "Manage your string catalog and specs"],
       ["brandSponsored", "Sponsored placements, pay per click"],
       ["brandReporting", "Campaign reporting"],
     ]),
@@ -252,7 +252,7 @@ export const BRAND_PLANS = {
       ["brandDemand", "Demand: how often the AI recommends you vs. the category"],
       ["brandRetention", "Retention: who re-strings with you and where switchers go"],
       ["brandRatings", "Ratings by string, level and playstyle"],
-      ["brandPseudo", `Pseudonymised and aggregated, never below ${K_ANONYMITY} players per group`],
+      ["brandPseudo", `Pseudonymized and aggregated, never below ${K_ANONYMITY} players per group`],
     ]),
   },
   partner: {
@@ -262,7 +262,7 @@ export const BRAND_PLANS = {
     amountCents: 199000,
     ...withKeys([
       ["partnerAll", "Everything in Insights"],
-      ["partnerSamples", "Sample programmes through partner stringers"],
+      ["partnerSamples", "Sample programs through partner stringers"],
       ["partnerTracking", "Sample-to-rebuy tracking"],
       ["partnerReport", "Quarterly category report"],
     ]),

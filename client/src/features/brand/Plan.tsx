@@ -115,7 +115,7 @@ export function PlanTab({ brand }: { brand: BrandJson }) {
           );
         })}
       </div>
-      <Note>Billed monthly through Stripe. Cancel any time; your listing and catalogue stay live on the free plan.</Note>
+      <Note>Billed monthly through Stripe. Cancel any time; your listing and catalog stay live on the free plan.</Note>
     </div>
   );
 }

@@ -82,7 +82,7 @@ export default function Claim() {
     <Page narrow>
       <p className="eyebrow">From {shop}</p>
       <h1 className="display mt-2 text-[2.25rem] leading-[1.05] sm:text-5xl">
-        Hi {d.firstName}, keep your {d.racketLabel} dialled in
+        Hi {d.firstName}, know when your {d.racketLabel} needs new strings
       </h1>
 
       <section className="mt-7 overflow-hidden rounded-3xl bg-ink text-bg">

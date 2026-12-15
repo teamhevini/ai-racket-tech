@@ -70,7 +70,7 @@ export default function Feedback() {
 
   return (
     <Page narrow>
-      <Button asChild variant="ghost" size="sm" className="-ml-3 mb-4">
+      <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4">
         <Link href={`/recommendation/${runId}`}>
           <ArrowLeft /> Back to setup
         </Link>

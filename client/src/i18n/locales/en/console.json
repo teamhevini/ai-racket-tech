@@ -37,7 +37,7 @@
     "in_progress": "On the machine",
     "ready": "Ready for pickup",
     "collected": "Collected",
-    "cancelled": "Cancelled",
+    "cancelled": "Canceled",
     "declined": "Declined"
   },
   "next": {
@@ -95,13 +95,13 @@
     "upgrade": "Upgrade to Shop Pro",
     "usage": "<b>{{used}}</b> of {{limit}} app bookings this month",
     "walkInsUnlimited": "walk-ins unlimited",
-    "limitReached": "You've used this month's app bookings. Upgrade for unlimited — walk-ins never count.",
+    "limitReached": "You've used this month's app bookings. Upgrade for unlimited. Walk-ins never count.",
     "yourPlan": "Your plan",
     "cadence": {
       "free": "forever",
       "pro": "per month"
     },
-    "upgradePrice": "Upgrade — {{price}}/mo",
+    "upgradePrice": "Upgrade for {{price}}/mo",
     "footnote": "Free shops take {{n}} app bookings a month. Shop Pro is billed monthly through Stripe; cancel any time from Manage billing.",
     "features": {
       "free": {
@@ -124,7 +124,7 @@
     "due_one": "{{count}} regular is due for a restring",
     "due_other": "{{count}} regulars are due for a restring",
     "noneDue": "No one's due right now",
-    "dueBody": "When an app player's strings go dead, they get a one-tap “Rebook with you” in their 10IS app. No texts, no emails, no outreach from you — they come back when it's genuinely time.",
+    "dueBody": "When an app player's strings go dead, they get a one-tap “Rebook with you” in their 10IS app. No texts, no emails, no outreach from you. They come back when it's genuinely time.",
     "upgradeTitle": "Know who's due before they do",
     "upgradeBody": "Shop Pro flags regulars whose strings are past their best and puts a one-tap rebook with you in their app. No spam, just the right nudge.",
     "searchPlaceholder": "Search name, phone or racket",
@@ -162,26 +162,26 @@
     "legendApp": "Booked in the app",
     "whatYouInstall": "What you install",
     "topStrings": "Top strings",
-    "topEmpty": "Pick strings from the catalogue on jobs to see them here.",
+    "topEmpty": "Pick strings from the catalog on jobs to see them here.",
     "colString": "String",
     "colRating": "Rating"
   },
   "programs": {
-    "joinedToast": "You're in — app players can now book this sample with you",
-    "leftToast": "Left the programme",
+    "joinedToast": "You're in. App players can now book this sample with you",
+    "leftToast": "Left the program",
     "upgrade": "Upgrade",
     "eyebrow": "Get paid to install",
-    "title": "Sample programmes",
-    "lead": "String brands pay you to put a free sample set in a player's racket. Players find you through the programme; you're paid per install.",
-    "loadError": "Couldn't load programmes",
-    "emptyTitle": "No programmes running right now",
-    "emptyBody": "When a brand launches a sample programme, it'll show up here.",
+    "title": "Sample programs",
+    "lead": "String brands pay you to put a free sample set in a player's racket. Players find you through the program; you're paid per install.",
+    "loadError": "Couldn't load programs",
+    "emptyTitle": "No programs running right now",
+    "emptyBody": "When a brand launches a sample program, it'll show up here.",
     "upgradeTitle": "Joining is a Shop Pro feature",
-    "upgradeBody": "Brands pay you per install, straight from the programme.",
+    "upgradeBody": "Brands pay you per install, straight from the program.",
     "perInstall": "per install",
     "joined": "Joined",
     "leave": "Leave",
-    "join": "Join programme",
+    "join": "Join program",
     "feeNote": "Payouts shown after the {{pct}}% 10IS platform fee. <a>Plans</a>"
   },
   "job": {
@@ -211,7 +211,7 @@
     "updated": "Job updated",
     "shopNotes": "Shop notes",
     "shopNotesHint": "Kept with this racket for next time. App customers see them once the racket is ready.",
-    "shopNotesPlaceholder": "e.g. Frame crack at 10 o'clock — told the player",
+    "shopNotesPlaceholder": "e.g. Frame crack at 10 o'clock, told the player",
     "price": "Price",
     "save": "Save",
     "timeline": "Timeline",
@@ -225,7 +225,7 @@
     "unknownStringer": "Unknown stringer",
     "rated": "rated {{n}}/5",
     "lockedTitle": "See every restring on this racket",
-    "lockedBody": "The player shared their full history. Shop Pro shows it — strings, tensions and ratings from every stringer.",
+    "lockedBody": "The player shared their full history. Shop Pro shows it: strings, tensions and ratings from every stringer.",
     "private": "The player kept their history private.",
     "historyHint": "Full history appears here when an app player shares it."
   },
@@ -247,7 +247,7 @@
     "both": "lbs · mains & crosses",
     "pattern": "{{pattern}} pattern",
     "shopNote": "Shop: {{note}}",
-    "done": "Done — mark ready"
+    "done": "Done: mark ready"
   },
   "queue": {
     "columns": {
@@ -288,14 +288,14 @@
     "declineBody": "They'll be told in the app so they can book somewhere else.",
     "doneError": "Couldn't load finished jobs",
     "doneEmptyTitle": "Nothing finished yet",
-    "doneEmptyBody": "Collected, declined and cancelled jobs show up here."
+    "doneEmptyBody": "Collected, declined and canceled jobs show up here."
   },
   "settings": {
     "saved": "Shop profile saved",
     "resumed": "You're taking bookings again",
-    "pausedToast": "Bookings paused — your page says so",
+    "pausedToast": "Bookings paused. Your page says so",
     "linkCopied": "Link copied",
-    "copyError": "Couldn't copy — long-press the link instead",
+    "copyError": "Couldn't copy. Long-press the link instead",
     "profile": "Profile",
     "name": "Shop name",
     "tagline": "Tagline",
@@ -340,7 +340,7 @@
     "publicPage": "Your public page",
     "copyLink": "Copy link",
     "view": "View",
-    "shareHint": "Put it on your counter, Instagram bio or club noticeboard — players book straight into your queue."
+    "shareHint": "Put it on your counter, Instagram bio or club bulletin board. Players book straight into your queue."
   },
   "walkIn": {
     "lower": "Lower {{lower}} tension",
@@ -348,10 +348,10 @@
     "tensionAria": "{{label}} tension in lbs",
     "setPrice": "set {{price}}",
     "changeString": "Change string",
-    "searchPlaceholder": "Search strings — e.g. RPM Blast",
+    "searchPlaceholder": "Search strings, e.g. RPM Blast",
     "searchAria": "Search strings",
     "searching": "Searching…",
-    "noMatch": "No match — leave it blank and add it to the notes.",
+    "noMatch": "No match. Leave it blank and add it to the notes.",
     "added": "{{name}}'s racket is in the queue",
     "description": "Racket on the counter? Get it in the queue in seconds.",
     "add": "Add to queue",
@@ -374,13 +374,13 @@
   },
   "toast": {
     "accepted": "Accepted {{name}}'s racket",
-    "acceptedApp": "Accepted — {{name}} will see it in their app",
+    "acceptedApp": "Accepted. {{name}} will see it in their app",
     "inProgress": "{{name}}'s racket is on the machine",
-    "ready": "Ready for pickup — give {{name}} a call",
-    "readyApp": "Ready — {{name}} sees it in the 10IS app",
-    "collected": "{{name}} collected — nice work",
+    "ready": "Ready for pickup. Give {{name}} a call",
+    "readyApp": "Ready. {{name}} sees it in the 10IS app",
+    "collected": "{{name}} picked it up. Nice work",
     "declined": "Declined {{name}}'s request",
-    "cancelled": "Job cancelled",
+    "cancelled": "Job canceled",
     "error": "Something went wrong. Please try again."
   }
 }

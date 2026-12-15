@@ -31,7 +31,7 @@ export interface ProfiledRacket {
 
 export type ProfileSummary = { racketId: number; coverage: Coverage; playSources: number };
 
-/** One colour and letter per slot, never per brand: the colour follows the slot you put a racket in. */
+/** One color and letter per slot, never per brand: the color follows the slot you put a racket in. */
 export const SLOTS = [
   { letter: "A", color: "rgb(var(--series-a))", ink: "#ffffff" },
   { letter: "B", color: "rgb(var(--series-b))", ink: "#16110d" },
@@ -419,7 +419,7 @@ function InThreeD({ items }: { items: ProfiledRacket[] }) {
       <h2 id="in3d" className="display text-3xl">
         See them in 3D
       </h2>
-      <p className="mt-2 text-sm text-muted">Drag any frame to spin it. Shapes and colours are drawn from published specs and photos.</p>
+      <p className="mt-2 text-sm text-muted">Drag any frame to spin it. Shapes and colors are drawn from published specs and photos.</p>
       <div className={cn("mt-4 grid gap-2 sm:gap-4", items.length === 1 ? "grid-cols-1" : items.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
         {items.map((x, i) => (
           <div key={x.racket.id} className="min-w-0 rounded-2xl bg-surface p-2 sm:p-3">
@@ -706,7 +706,7 @@ function Method() {
         <li>We read public reviews and player discussion (Tennis Warehouse playtests, Tennisnerd, Reddit r/10s, Talk Tennis and YouTube reviews) and note what each says about each trait.</li>
         <li>Specs give a second, rough estimate. Measured specs come first; otherwise we use the maker's listed specs.</li>
         <li>The score blends the two, leaning on the reviews the more of them there are. With no reviews it's the spec estimate, shown as a hollow dot.</li>
-        <li>Every frame goes through the same formula. 10IS is made by Hevini Sporting, and Hevini's Solution 1 gets no special treatment: its maker notes are shown labelled and never scored.</li>
+        <li>Every frame goes through the same formula. 10IS is made by Hevini Sporting, and Hevini's Solution 1 gets no special treatment: its maker notes are shown labeled and never scored.</li>
         <li>No brand pays to be here, and nothing on this page is for sale.</li>
       </ul>
     </details>

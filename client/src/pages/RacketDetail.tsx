@@ -95,7 +95,7 @@ export default function RacketDetail() {
   return (
     <Page narrow>
       <div className="mb-4 flex items-center justify-between">
-        <Button asChild variant="ghost" size="sm" className="-ml-3">
+        <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex">
           <Link href="/bag">
             <ArrowLeft /> {t("detail.myBag")}
           </Link>

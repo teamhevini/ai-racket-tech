@@ -50,7 +50,7 @@ export default function StringDetail() {
 
   return (
     <Page narrow className="pb-16">
-      <Button variant="ghost" size="sm" className="-ml-3 mb-4" onClick={() => history.back()}>
+      <Button variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4" onClick={() => history.back()}>
         <ArrowLeft /> {t("common.back")}
       </Button>
 

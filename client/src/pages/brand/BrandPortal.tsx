@@ -20,7 +20,7 @@ type TabId = "overview" | "catalogue" | "sponsored" | "samples" | "offers" | "pl
 const TABS: Record<BrandJson["kind"], ReadonlyArray<{ id: TabId; label: string }>> = {
   string: [
     { id: "overview", label: "Overview" },
-    { id: "catalogue", label: "Catalogue" },
+    { id: "catalogue", label: "Catalog" },
     { id: "sponsored", label: "Sponsored" },
     { id: "samples", label: "Samples" },
     { id: "plan", label: "Plan" },
@@ -84,7 +84,7 @@ export default function BrandPortal() {
           className="mt-6"
           icon={<BarChart3 />}
           title="10IS for Business"
-          body="String companies, racket brands and retailers: manage your catalogue, reach players your products genuinely fit, and see honest, aggregated demand."
+          body="String companies, racket brands and retailers: manage your catalog, reach players your products genuinely fit, and see honest, aggregated demand."
           action={
             <Button asChild size="lg">
               <Link href="/brand/new">Set up your brand</Link>

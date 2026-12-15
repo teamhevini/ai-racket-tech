@@ -22,7 +22,7 @@ export function CatalogueTab({ strings }: { strings: BrandString[] }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="display text-4xl leading-tight">Catalogue</h2>
+          <h2 className="display text-4xl leading-tight">Catalog</h2>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">Names, gauges, prices and descriptions are yours to edit. {SPEC_NOTE}</p>
         </div>
         {strings.length > 0 && (

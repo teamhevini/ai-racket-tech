@@ -171,7 +171,7 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
   in_progress: "On the machine",
   ready: "Ready for pickup",
   collected: "Collected",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
   declined: "Declined",
 };
 

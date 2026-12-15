@@ -21,7 +21,7 @@ export const BUSINESS_FAQ_ITEMS: ReadonlyArray<{ id: string; q: string; a: strin
   {
     id: "sponsored",
     q: "When does a sponsored placement show?",
-    a: "Only when the string passes the same fit and safety checks as the player's own setup and scores 70 or more out of 100 for that player. One per setup at most, always after the recommendation and its alternatives, always labelled “Sponsored”. Paying players never see one.",
+    a: "Only when the string passes the same fit and safety checks as the player's own setup and scores 70 or more out of 100 for that player. One per setup at most, always after the recommendation and its alternatives, always labeled “Sponsored”. Paying players never see one.",
   },
   {
     id: "data",
@@ -30,8 +30,8 @@ export const BUSINESS_FAQ_ITEMS: ReadonlyArray<{ id: string; q: string; a: strin
   },
   {
     id: "samples",
-    q: "How do sample programmes work?",
-    a: `A brand funds a number of free restrings with its string at partner shops. Players claim one from the shop's page; the brand pays the install fee, and the stringer keeps ${stringerShare}% of it. Every sample is labelled as brand-funded, and ratings from sampled players are marked as such.`,
+    q: "How do sample programs work?",
+    a: `A brand funds a number of free restrings with its string at partner shops. Players claim one from the shop's page; the brand pays the install fee, and the stringer keeps ${stringerShare}% of it. Every sample is labeled as brand-funded, and ratings from sampled players are marked as such.`,
   },
   {
     id: "app",

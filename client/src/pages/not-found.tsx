@@ -12,7 +12,7 @@ export default function NotFound() {
       <p className="eyebrow">404 · Out</p>
       <h1 className="display mt-3 text-5xl leading-none">That one's long.</h1>
       <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted">
-        This page doesn't exist. Head back and we'll get you dialled in.
+        This page doesn't exist. Head back home to find what you need.
       </p>
       <div className="mt-8 flex gap-3">
         <Button asChild>

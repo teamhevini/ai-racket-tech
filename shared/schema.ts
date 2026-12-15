@@ -472,7 +472,7 @@ export const shops = pgTable("shops", {
   /** ISO 4217 currency of the shop's prices. Null = USD. */
   currency: text("currency"),
   /**
-   * Where a shop outside the US is (its postcode or town centre, 3 decimals ≈ 100 m), worked out
+   * Where a shop outside the US is (its postcode or town center, 3 decimals ≈ 100 m), worked out
    * when the shop saves its address. US shops leave it empty and are placed from their ZIP as before.
    */
   lat: doublePrecision("lat"),
@@ -518,7 +518,7 @@ export const brands = pgTable("brands", {
   tagline: text("tagline"),
   about: text("about"),
   website: text("website"),
-  accent: text("accent"), // hex colour for the brand chip
+  accent: text("accent"), // hex color for the brand chip
   plan: brandPlanEnum("plan").default("free").notNull(),
   // Brands are listed from public info until someone from the company claims them.
   claimed: boolean("claimed").default(false).notNull(),
@@ -528,7 +528,7 @@ export const brands = pgTable("brands", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// ─── String catalogue ───────────────────────────────────────────────────────
+// ─── String catalog ───────────────────────────────────────────────────────
 export const stringFamilies = ["polyester", "co-polyester", "multifilament", "synthetic gut", "natural gut", "hybrid"] as const;
 export type StringFamily = (typeof stringFamilies)[number];
 
@@ -676,7 +676,7 @@ export const affiliateClicks = pgTable(
   (t) => [index("affiliate_clicks_string_idx").on(t.stringId)],
 );
 
-// ─── Sample programmes run through partner stringers ────────────────────────
+// ─── Sample programs run through partner stringers ────────────────────────
 export const samplePrograms = pgTable("sample_programs", {
   id: serial("id").primaryKey(),
   brandId: integer("brand_id").references(() => brands.id, { onDelete: "cascade" }).notNull(),
@@ -700,7 +700,7 @@ export const sampleProgramShops = pgTable(
   (t) => [uniqueIndex("sample_program_shop_idx").on(t.programId, t.shopId)],
 );
 
-// ─── Pseudonymised demand signals (feeds the insights dashboard) ───────────
+// ─── Pseudonymized demand signals (feeds the insights dashboard) ───────────
 // No user id: players are a keyed hash so retention can be measured without
 // naming anyone. That is pseudonymous, not anonymous, data under GDPR, so it
 // never leaves 10IS raw; brands only see aggregates of at least K_ANONYMITY players.
@@ -960,7 +960,7 @@ export const brandInputSchema = z.object({
   accent: z
     .string()
     .trim()
-    .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #1a1a1a")
+    .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #1a1a1a")
     .optional()
     .nullable(),
 });

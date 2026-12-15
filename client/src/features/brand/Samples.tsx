@@ -19,7 +19,7 @@ export function SamplesTab({ strings }: { strings: BrandString[] }) {
   const [open, setOpen] = React.useState(false);
 
   if (q.isLoading) return <Skeleton className="h-72 rounded-2xl" />;
-  if (q.isError || !q.data) return <EmptyState title="Couldn't load programmes" body={errMsg(q.error)} action={<Button onClick={() => q.refetch()}>Try again</Button>} />;
+  if (q.isError || !q.data) return <EmptyState title="Couldn't load programs" body={errMsg(q.error)} action={<Button onClick={() => q.refetch()}>Try again</Button>} />;
   if (!q.data.unlocked) return <SamplesLocked />;
 
   const { programs, shops } = q.data;
@@ -34,7 +34,7 @@ export function SamplesTab({ strings }: { strings: BrandString[] }) {
         </div>
         {programs.length > 0 && strings.length > 0 && (
           <Button onClick={() => setOpen(true)}>
-            <Plus /> New programme
+            <Plus /> New program
           </Button>
         )}
       </div>
@@ -42,12 +42,12 @@ export function SamplesTab({ strings }: { strings: BrandString[] }) {
       {programs.length === 0 ? (
         <EmptyState
           icon={<Gift />}
-          title="No programmes yet"
-          body={strings.length ? `${int(shops.length)} Shop Pro partner stringers can install your samples.` : "Add a string to your catalogue first."}
+          title="No programs yet"
+          body={strings.length ? `${int(shops.length)} Shop Pro partner stringers can install your samples.` : "Add a string to your catalog first."}
           action={
             strings.length ? (
               <Button size="lg" onClick={() => setOpen(true)}>
-                <Plus /> New programme
+                <Plus /> New program
               </Button>
             ) : undefined
           }
@@ -75,7 +75,7 @@ function SamplesLocked() {
         <span className="grid size-11 place-items-center rounded-full bg-ball text-ball-ink">
           <Lock className="size-5" />
         </span>
-        <h2 className="display mt-5 text-4xl leading-tight">Sample programmes come with Partner</h2>
+        <h2 className="display mt-5 text-4xl leading-tight">Sample programs come with Partner</h2>
         <p className="mt-2 text-sm leading-relaxed text-panel-ink/70">
           Fund installs at partner stringers, then see who rated it and who came back to buy it at full price.
         </p>
@@ -197,7 +197,7 @@ function ProgramSheet({
       return api("POST", "/api/brand/programs", { stringId: f.stringId, title: f.title, pitch: f.pitch || null, unitsTotal: units, installFeeCents: feeCents, shopIds: f.shopIds });
     },
     onSuccess: () => {
-      toast.success("Programme live at partner stringers");
+      toast.success("Program live at partner stringers");
       qc.invalidateQueries({ queryKey: programsKey });
       onOpenChange(false);
     },
@@ -210,7 +210,7 @@ function ProgramSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="New sample programme"
+      title="New sample program"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted">{maxSpend != null && <>Up to {dollars(maxSpend)} if every unit is installed</>}</p>
@@ -219,7 +219,7 @@ function ProgramSheet({
               Cancel
             </Button>
             <Button onClick={() => save.mutate()} loading={save.isPending} disabled={!f.stringId || f.title.trim().length < 4 || !f.shopIds.length}>
-              Launch programme
+              Launch program
             </Button>
           </div>
         </div>

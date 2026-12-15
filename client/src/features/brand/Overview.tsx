@@ -81,7 +81,7 @@ function LockedInsights({ brand }: { brand: BrandJson }) {
           </span>
           <h2 className="display mt-5 text-3xl leading-tight sm:text-4xl">See how players choose {brand.kind === "racket" ? "strings for your frames" : "your strings"}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Demand, retention and ratings from every setup the 10IS technician writes. Pseudonymised, aggregated, and never below 5 players per group.
+            Demand, retention and ratings from every setup the 10IS technician writes. Pseudonymized, aggregated, and never below 5 players per group.
           </p>
           <ul className="mt-5 space-y-2">
             {plan.features.map((f) => (
@@ -196,7 +196,7 @@ function StringDashboard({ data }: { data: StringInsights }) {
         </Panel>
         <Panel className="lg:col-span-2" eyebrow="Ratings" title="Ratings by string" description="Average player rating out of 5.">
           {data.ratings.length === 0 ? (
-            <p className="text-sm text-muted">Add strings to your catalogue to see ratings.</p>
+            <p className="text-sm text-muted">Add strings to your catalog to see ratings.</p>
           ) : (
             <BarList
               max={5}
@@ -256,7 +256,7 @@ function StringDashboard({ data }: { data: StringInsights }) {
       </div>
 
       {data.samples.length > 0 && (
-        <Panel eyebrow="Samples" title="Sample programme results">
+        <Panel eyebrow="Samples" title="Sample program results">
           <SampleTable rows={data.samples} />
         </Panel>
       )}
@@ -280,7 +280,7 @@ function Segment({ rows }: { rows: Array<{ name: string; share?: number | null; 
 export function SampleTable({ rows }: { rows: StringInsights["samples"] }) {
   return (
     <>
-    {/* Phones: one card per programme, so nothing scrolls sideways. */}
+    {/* Phones: one card per program, so nothing scrolls sideways. */}
     <ul className="space-y-3 sm:hidden">
       {rows.map((s) => (
         <li key={s.id} className="rounded-2xl bg-surface-2/60 p-4">
@@ -302,7 +302,7 @@ export function SampleTable({ rows }: { rows: StringInsights["samples"] }) {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-line text-left text-xs text-muted">
-            <th className="pb-2 font-medium">Programme</th>
+            <th className="pb-2 font-medium">Program</th>
             <th className="pb-2 text-right font-medium">Claimed</th>
             <th className="pb-2 text-right font-medium">Installed</th>
             <th className="pb-2 text-right font-medium">Rating</th>
@@ -354,7 +354,7 @@ function AnonFootnote({ k }: { k: number }) {
     <div className="flex items-start gap-3 rounded-2xl bg-surface-2/70 p-4 text-xs leading-relaxed text-muted sm:p-5">
       <ShieldCheck className="mt-0.5 size-4 shrink-0 text-grass" aria-hidden />
       <p>
-        Built from pseudonymised signals only. Players are a keyed hash, never a name, email or account; only aggregates leave 10IS, and free-sample installs and ratings are reported separately under Samples. Any group with
+        Built from pseudonymized signals only. Players are a keyed hash, never a name, email or account; only aggregates leave 10IS, and free-sample installs and ratings are reported separately under Samples. Any group with
         fewer than {k} distinct players is hidden and shown as "—". Last 12 weeks.
       </p>
     </div>

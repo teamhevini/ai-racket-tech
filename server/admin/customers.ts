@@ -512,7 +512,7 @@ export function registerCustomers(r: Router) {
             : p.kind === "upgrade"
               ? `Upgraded to ${p.toLabel}`
               : p.kind === "cancel"
-                ? `Cancelled ${p.fromLabel}`
+                ? `Canceled ${p.fromLabel}`
                 : `Changed plan to ${p.toLabel}`;
         add(p.at, p.kind === "cancel" ? "plan_cancel" : p.kind === "upgrade" || p.kind === "start" ? "plan_upgrade" : "plan_change", title, `${p.fromLabel} → ${p.toLabel}${p.mrrCents ? ` · $${(p.mrrCents / 100).toFixed(0)}/mo` : ""}`);
       }

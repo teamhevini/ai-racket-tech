@@ -372,7 +372,7 @@ accountRouter.delete(
         .where(and(eq(bookings.shopId, shop.id), inArray(bookings.status, ["requested", "accepted", "in_progress", "ready"])));
       if (open.length) {
         return res.status(409).json({
-          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or cancelled before deleting your account.`,
+          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or canceled before deleting your account.`,
         });
       }
     }
