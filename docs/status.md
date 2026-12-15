@@ -11,12 +11,20 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
-- **Racket compare (open PR, not merged):** branch `claude/racket-compare-cd7c52` adds `/rackets/compare` and "How it plays" on racket pages. 34 full play profiles, 4 partial, Solution 1 limited (no independent reviews yet). Also fixes Solution 1 specs, 10 RA values and the duplicate Pure Aero 2023. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
-- **Unpushed local work:** none known.
-- **Home tabs:** player Home (`client/src/pages/Home.tsx`) and admin Home (`client/src/admin/sections/Home.tsx`) are stable, with nothing in progress on either.
+- **New look (open PR, not merged):** branch `claude/ui-redesign`. Adds two tables (`court_waitlist`, `contact_requests`); run the predeploy check before merging. Court booking is a preview only; real booking is not to be built until the founder says so.
+- **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
+- **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
+- **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-15 · UI redesign session (open PR, not merged)
+- On `claude/ui-redesign`: new look for Home, Bag, Setup, Stringers, Account, the front page, business page and contact page, on phone and computer, day and night. Colors and shared pieces: `client/src/index.css`, `components/ui/`, `DotRing`, `RacketDrawing`, `LiveRacket`. The 3D rackets are unchanged and only one runs at a time.
+- New: `/courts` (example club, nothing can be booked, "Tell me when it opens" sign-up) and a contact form (`shared/contact-form.ts`, `server/routes/interest.ts`). Both show in admin under Engagement. The team email is a dry run in development. Migration 0011, two new tables only; schema-guard found nothing that would be dropped.
+- Wording: American spelling in the app, new headline "Know when your racket needs new strings" (site title, share picture, manifest). New text is in en/de/es/fr; de/es/fr need a native-speaker check. Prices and plan limits unchanged.
+- Checked: 399 tests, tsc and build pass; clicked through as a visitor, player, stringer, brand and admin.
+- Next: founder runs the predeploy check, reviews and merges. Account section details, Contact info text and legal pages are still English only.
 
 ### 2026-12-09 · Racket compare session (unslop pass, same PR)
 - Ran an unslop (AI-writing) check over the whole site. Full findings: shared notes folder `unslop-audit-2026-12-09.md` (tier 2 and 3 not done yet).

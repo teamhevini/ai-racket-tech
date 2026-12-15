@@ -100,7 +100,7 @@ export default function RacketDetail() {
             <ArrowLeft /> {t("detail.myBag")}
           </Link>
         </Button>
-        <div className="relative">
+        <div className="relative ml-auto">
           <Button variant="ghost" size="icon-sm" aria-label={t("detail.options")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             <MoreHorizontal />
           </Button>

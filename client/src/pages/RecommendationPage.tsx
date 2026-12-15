@@ -119,7 +119,7 @@ export default function RecommendationPage() {
             <ArrowLeft /> {signedIn ? t("rec.mySetups") : t("rec.back")}
           </Link>
         </Button>
-        <Button variant="secondary" size="sm" onClick={share}>
+        <Button variant="secondary" size="sm" className="ml-auto" onClick={share}>
           <Share2 /> {t("rec.share")}
         </Button>
       </div>

@@ -20,7 +20,7 @@ export function RacketCard({ racket: r, lead, onLog, className }: { racket: BagR
   const soft = lead ? "text-ball-muted" : "text-muted";
   return (
     <article className={cn("relative isolate flex min-h-[11rem] flex-col justify-between overflow-hidden rounded-3xl p-4 transition-transform duration-150 ease-ios has-[a:active]:scale-[0.99] lg:p-5", lead ? "bg-ball text-ball-ink" : "bg-surface", className)}>
-      <RacketDrawing className={cn("pointer-events-none absolute -top-2 right-[6.25rem] -z-10 h-[14rem] rotate-[22deg] sm:right-[7.5rem]", !lead && "text-ink/75")} accent={lead ? undefined : "rgb(var(--sun))"} strings={0} />
+      <RacketDrawing className={cn("pointer-events-none absolute -top-3 right-[7.5rem] -z-10 h-[12.5rem] rotate-[18deg] sm:right-[8.5rem]", !lead && "text-ink/75")} accent={lead ? undefined : "rgb(var(--sun))"} strings={0} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 max-w-[52%]">
           <h2 className="truncate text-xl font-medium leading-tight">
