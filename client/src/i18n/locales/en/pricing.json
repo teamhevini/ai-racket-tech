@@ -148,50 +148,45 @@
         "g4": "Partner sample programmes"
       }
     },
-    "shopCtaConsole": "Open your shop console",
-    "shopCta": "Open your shop",
-    "brandCtaPortal": "Open your brand portal",
-    "brandCta": "Set up your brand",
-    "heroEyebrow": "10IS for Business",
-    "heroTitle": "Where players pick strings and book a <em>stringer.</em>",
-    "heroBody": "Players get a string setup on 10IS and book a stringer to put it in. Join as a stringer, string company, retailer or racket brand.",
-    "whoEyebrow": "Who it's for",
-    "whoTitle": "Four ways to join.",
-    "promiseEyebrow": "The integrity promise",
-    "promiseTitle": "The AI pick is never for sale.",
-    "promiseBody": "No business can buy the AI's pick, and that includes Hevini. Here is what you can pay for, and the rules that keep it apart.",
+    "shopCtaConsole": "Go to my shop",
+    "shopCta": "Open my shop",
+    "brandCtaPortal": "Go to my brand",
+    "brandCta": "Set up my brand",
+    "heroTitle": "Where players pick strings and book a stringer",
+    "heroBody": "Open a shop or set up your brand. It's free to start.",
+    "whoTitle": "Pick your business",
+    "promiseTitle": "Our promise",
+    "promiseBody": "Paying us never changes what players see first.",
     "promises": {
       "p1": {
-        "title": "Recommendations can't be bought",
-        "body": "No plan, budget or partnership touches what the AI recommends."
+        "title": "Nobody can buy the AI's pick",
+        "body": "Not a brand, not a shop, not Hevini."
       },
       "p2": {
-        "title": "Sponsored means labelled",
-        "body": "A clear “Sponsored” label and who paid, shown only when it fits the player."
+        "title": "Ads are always labeled",
+        "body": "It says “Sponsored” and who paid, and only shows when the string fits the player."
       },
       "p3": {
-        "title": "Never replaces or reorders",
-        "body": "At most one placement, always after the pick and its alternatives."
+        "title": "Ads come after the pick, never in it",
+        "body": "One at most, below the pick and the other options."
       },
       "p4": {
-        "title": "Paid players see none",
-        "body": "Pro and Club members never see a sponsored placement."
+        "title": "Paying players see no ads",
+        "body": "That covers everyone on Pro and Club."
       },
       "p5": {
-        "title": "Aggregated insights",
-        "body": "Players are pseudonymised (a keyed hash), only aggregates leave 10IS, and never a group smaller than {{k}} players."
+        "title": "Player data stays private",
+        "body": "Names are replaced with codes. Reports show totals, never for fewer than {{k}} players."
       },
       "p6": {
-        "title": "Real ratings only",
-        "body": "Only verified 10IS bookings can rate a shop or string. We never buy or bury reviews."
+        "title": "Only real ratings",
+        "body": "You need a 10IS booking to rate a shop or string. We never buy or hide reviews."
       }
     },
-    "readRank": "Read how we rank",
-    "pricingEyebrow": "Pricing",
-    "pricingTitle": "Start free. Pay for more bookings or deeper data.",
-    "forStringers": "For stringers",
+    "readRank": "How we rank",
+    "forStringers": "Prices for stringers",
     "talkToUs": "Talk to us",
-    "forBrands": "For string companies and racket brands",
+    "forBrands": "Prices for brands",
     "extraSponsoredTitle": "Sponsored placements",
     "extraSponsoredBody": "Pay per click from {{cpc}}, with a monthly cap you set. Impressions are free.",
     "extraRetailersTitle": "Retailers",
@@ -199,8 +194,19 @@
     "extraSamplesTitle": "Sample programmes",
     "extraSamplesBody": "The brand pays the install fee; the stringer keeps {{share}}%.",
     "faq": "Questions",
-    "finalTitle": "Open a free shop or set up your brand page.",
-    "retailerOther": "Retailer or something else?"
+    "finalTitle": "Not sure where you fit?",
+    "today": "Today at your shop",
+    "example": "Example",
+    "todayReady": "Ready",
+    "todayNow": "On the machine",
+    "todayDrop": "Drop-off at 5",
+    "whoNote": "Tap one to see what you get.",
+    "forStringersNote": "Start free. Pay when you need more bookings.",
+    "forBrandsNote": "For string companies and racket brands.",
+    "extras": "Pay only when it works",
+    "extrasNote": "No monthly plan needed.",
+    "finalBody": "Pick your business and what you need. We'll answer by email.",
+    "tellUs": "Tell us what you need"
   },
   "rank": {
     "eyebrow": "How we rank",

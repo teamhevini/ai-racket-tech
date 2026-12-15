@@ -1,9 +1,8 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Mail as MailIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Page } from "@/components/Layout";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/surface";
+import { ContactForm } from "@/features/contact/ContactForm";
 import { COMPANY_NAME, COMPANY_URL, SUPPORT_EMAIL } from "@shared/contact";
 import { proseClass } from "@/components/ui/prose";
 
@@ -13,29 +12,17 @@ const Mail = () => <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
 
 /** Who runs 10IS, how to reach them, and what happens with money. Only facts that are true today. */
 export default function Contact() {
+  const { t } = useTranslation("contact");
   // The postal address lives in server config (the same one emails use), so it shows here once it is set.
   const company = useQuery<Company>({ queryKey: ["/api/company"], staleTime: Infinity, retry: false });
   const address = company.data?.postalAddress;
 
   return (
-    <Page narrow className="pb-16">
-      <p className="eyebrow mb-3">Contact</p>
-      <h1 className="display text-5xl leading-none sm:text-6xl">Contact us</h1>
-      <p className="mt-4 text-sm text-muted">10IS is built and run by {COMPANY_NAME}</p>
+    <Page narrow className="pb-16 pt-2 sm:pt-6">
+      <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">{t("title")}</h1>
+      <ContactForm />
 
-      <Card className="mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="display text-2xl">Email us</h2>
-          <p className="mt-1 text-sm text-muted">Your account, a booking, billing, refunds, partnerships or anything else.</p>
-        </div>
-        <Button asChild variant="secondary">
-          <a href={`mailto:${SUPPORT_EMAIL}`}>
-            <MailIcon /> {SUPPORT_EMAIL}
-          </a>
-        </Button>
-      </Card>
-
-      <article className={`${proseClass} mt-10`}>
+      <article className={`${proseClass} mt-12`}>
         <h2>Who runs 10IS</h2>
         <p>
           10IS is built and operated by {COMPANY_NAME}, a sporting goods company focused on bringing better tools and education to tennis

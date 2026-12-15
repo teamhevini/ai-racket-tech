@@ -148,50 +148,45 @@
         "g4": "Musterprogramme mit Partnern"
       }
     },
-    "shopCtaConsole": "Deine Shop-Konsole öffnen",
-    "shopCta": "Deinen Shop eröffnen",
-    "brandCtaPortal": "Dein Marken-Portal öffnen",
-    "brandCta": "Deine Marke einrichten",
-    "heroEyebrow": "10IS für Unternehmen",
-    "heroTitle": "Wo Spieler Saiten wählen und einen <em>Bespanner</em> buchen.",
-    "heroBody": "Spieler bekommen auf 10IS ein Saiten-Setup und buchen einen Bespanner, der es aufzieht. Mach mit als Bespanner, Saitenhersteller, Händler oder Schlägermarke.",
-    "whoEyebrow": "Für wen es ist",
-    "whoTitle": "Vier Wege mitzumachen.",
-    "promiseEyebrow": "Das Integritätsversprechen",
-    "promiseTitle": "Die Wahl der KI ist nie käuflich.",
-    "promiseBody": "Kein Unternehmen kann die Wahl der KI kaufen, auch Hevini nicht. Hier steht, wofür du bezahlen kannst und welche Regeln es davon trennen.",
+    "shopCtaConsole": "Zu meinem Shop",
+    "shopCta": "Meinen Shop eröffnen",
+    "brandCtaPortal": "Zu meiner Marke",
+    "brandCta": "Meine Marke einrichten",
+    "heroTitle": "Wo Spieler Saiten wählen und einen Bespanner buchen",
+    "heroBody": "Eröffne einen Shop oder richte deine Marke ein. Der Start ist kostenlos.",
+    "whoTitle": "Wähle deinen Betrieb",
+    "promiseTitle": "Unser Versprechen",
+    "promiseBody": "Wer uns bezahlt, ändert nie, was Spieler zuerst sehen.",
     "promises": {
       "p1": {
-        "title": "Empfehlungen sind nicht käuflich",
-        "body": "Kein Plan, kein Budget und keine Partnerschaft beeinflusst, was die KI empfiehlt."
+        "title": "Niemand kann die Wahl der KI kaufen",
+        "body": "Keine Marke, kein Shop, auch nicht Hevini."
       },
       "p2": {
-        "title": "Gesponsert heißt gekennzeichnet",
-        "body": "Ein klares Label „Gesponsert“ und wer bezahlt hat, nur angezeigt, wenn es zum Spieler passt."
+        "title": "Werbung ist immer gekennzeichnet",
+        "body": "Dort steht „Gesponsert“ und wer bezahlt hat, und nur, wenn die Saite zum Spieler passt."
       },
       "p3": {
-        "title": "Ersetzt oder ordnet nie um",
-        "body": "Höchstens eine Platzierung, immer nach der Empfehlung und ihren Alternativen."
+        "title": "Werbung kommt nach der Wahl, nie darin",
+        "body": "Höchstens eine, unter der Wahl und den Alternativen."
       },
       "p4": {
-        "title": "Zahlende Spieler sehen keine",
-        "body": "Pro- und Club-Mitglieder sehen nie eine gesponserte Platzierung."
+        "title": "Zahlende Spieler sehen keine Werbung",
+        "body": "Das gilt für alle mit Pro und Club."
       },
       "p5": {
-        "title": "Aggregierte Einblicke",
-        "body": "Spieler werden pseudonymisiert (ein Hash mit Schlüssel), nur aggregierte Daten verlassen 10IS, und nie eine Gruppe mit weniger als {{k}} Spielern."
+        "title": "Spielerdaten bleiben privat",
+        "body": "Namen werden durch Codes ersetzt. Berichte zeigen Summen, nie für weniger als {{k}} Spieler."
       },
       "p6": {
         "title": "Nur echte Bewertungen",
-        "body": "Nur verifizierte 10IS-Buchungen können einen Shop oder eine Saite bewerten. Wir kaufen oder verstecken nie Bewertungen."
+        "body": "Nur wer über 10IS gebucht hat, kann einen Shop oder eine Saite bewerten. Wir kaufen oder verstecken keine Bewertungen."
       }
     },
-    "readRank": "Lies, wie wir ranken",
-    "pricingEyebrow": "Preise",
-    "pricingTitle": "Starte kostenlos. Zahle für mehr Buchungen oder tiefere Daten.",
-    "forStringers": "Für Bespanner",
+    "readRank": "So sortieren wir",
+    "forStringers": "Preise für Bespanner",
     "talkToUs": "Sprich mit uns",
-    "forBrands": "Für Saitenhersteller und Schlägermarken",
+    "forBrands": "Preise für Marken",
     "extraSponsoredTitle": "Gesponserte Platzierungen",
     "extraSponsoredBody": "Bezahlung pro Klick ab {{cpc}}, mit einem monatlichen Limit, das du festlegst. Einblendungen sind kostenlos.",
     "extraRetailersTitle": "Händler",
@@ -229,8 +224,19 @@
         "a": "Nein. Bezahlte Pläne laufen monatlich und sind jederzeit in deiner Konsole kündbar. Gesponserte Budgets haben eine monatliche Obergrenze, die du festlegst, und du zahlst nur für Klicks auf Platzierungen, die wir wirklich angezeigt haben."
       }
     },
-    "finalTitle": "Eröffne einen kostenlosen Shop oder richte deine Markenseite ein.",
-    "retailerOther": "Händler oder etwas anderes?"
+    "finalTitle": "Unsicher, was zu dir passt?",
+    "today": "Heute in deinem Shop",
+    "example": "Beispiel",
+    "todayReady": "Fertig",
+    "todayNow": "In der Maschine",
+    "todayDrop": "Abgabe um 17 Uhr",
+    "whoNote": "Tippe auf einen, um zu sehen, was du bekommst.",
+    "forStringersNote": "Starte kostenlos. Zahle, wenn du mehr Buchungen brauchst.",
+    "forBrandsNote": "Für Saitenhersteller und Schlägermarken.",
+    "extras": "Zahle nur, wenn es wirkt",
+    "extrasNote": "Kein Monatsplan nötig.",
+    "finalBody": "Wähle deinen Betrieb und was du brauchst. Wir antworten per E-Mail.",
+    "tellUs": "Sag uns, was du brauchst"
   },
   "rank": {
     "eyebrow": "So ranken wir",

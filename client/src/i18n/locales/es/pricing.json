@@ -148,50 +148,45 @@
         "g4": "Programas de muestras con socios"
       }
     },
-    "shopCtaConsole": "Abre el panel de tu taller",
-    "shopCta": "Abre tu taller",
-    "brandCtaPortal": "Abre tu portal de marca",
-    "brandCta": "Configura tu marca",
-    "heroEyebrow": "10IS para empresas",
-    "heroTitle": "Donde los jugadores eligen cordaje y reservan un <em>encordador.</em>",
-    "heroBody": "Los jugadores obtienen un ajuste de cordaje en 10IS y reservan un encordador para montarlo. Únete como encordador, marca de cordajes, tienda o marca de raquetas.",
-    "whoEyebrow": "Para quién es",
-    "whoTitle": "Cuatro formas de unirte.",
-    "promiseEyebrow": "La promesa de integridad",
-    "promiseTitle": "La elección de la IA nunca está en venta.",
-    "promiseBody": "Ninguna empresa puede comprar la elección de la IA, y eso incluye a Hevini. Esto es lo que puedes pagar y las reglas que lo mantienen aparte.",
+    "shopCtaConsole": "Ir a mi taller",
+    "shopCta": "Abrir mi taller",
+    "brandCtaPortal": "Ir a mi marca",
+    "brandCta": "Configurar mi marca",
+    "heroTitle": "Donde los jugadores eligen cordaje y reservan encordador",
+    "heroBody": "Abre un taller o configura tu marca. Empezar es gratis.",
+    "whoTitle": "Elige tu negocio",
+    "promiseTitle": "Nuestra promesa",
+    "promiseBody": "Pagarnos nunca cambia lo que los jugadores ven primero.",
     "promises": {
       "p1": {
-        "title": "Las recomendaciones no se compran",
-        "body": "Ningún plan, presupuesto ni acuerdo influye en lo que recomienda la IA."
+        "title": "Nadie puede comprar la elección de la IA",
+        "body": "Ni una marca, ni un taller, ni Hevini."
       },
       "p2": {
-        "title": "Patrocinado significa etiquetado",
-        "body": "Una etiqueta clara de «Patrocinado» y quién pagó, solo cuando encaja con el jugador."
+        "title": "Los anuncios siempre van etiquetados",
+        "body": "Pone «Patrocinado» y quién pagó, y solo sale si el cordaje le va bien al jugador."
       },
       "p3": {
-        "title": "Nunca sustituye ni reordena",
-        "body": "Como máximo un anuncio, siempre después de la elección y sus alternativas."
+        "title": "Los anuncios van después de la elección",
+        "body": "Uno como máximo, debajo de la elección y las alternativas."
       },
       "p4": {
-        "title": "Los jugadores de pago no ven ninguno",
-        "body": "Los miembros de Pro y Club nunca ven un anuncio patrocinado."
+        "title": "Los jugadores de pago no ven anuncios",
+        "body": "Eso incluye a todos los de Pro y Club."
       },
       "p5": {
-        "title": "Datos agregados",
-        "body": "Los jugadores se seudonimizan (un hash con clave), solo salen de 10IS datos agregados y nunca de un grupo de menos de {{k}} jugadores."
+        "title": "Los datos de los jugadores son privados",
+        "body": "Los nombres se sustituyen por códigos. Los informes muestran totales, nunca de menos de {{k}} jugadores."
       },
       "p6": {
         "title": "Solo valoraciones reales",
-        "body": "Solo las reservas verificadas de 10IS pueden valorar un taller o un cordaje. Nunca compramos ni enterramos reseñas."
+        "body": "Hace falta una reserva en 10IS para valorar un taller o un cordaje. Nunca compramos ni ocultamos reseñas."
       }
     },
-    "readRank": "Lee cómo clasificamos",
-    "pricingEyebrow": "Precios",
-    "pricingTitle": "Empieza gratis. Paga por más reservas o datos más detallados.",
-    "forStringers": "Para encordadores",
+    "readRank": "Cómo ordenamos",
+    "forStringers": "Precios para encordadores",
     "talkToUs": "Habla con nosotros",
-    "forBrands": "Para marcas de cordajes y de raquetas",
+    "forBrands": "Precios para marcas",
     "extraSponsoredTitle": "Anuncios patrocinados",
     "extraSponsoredBody": "Pagas por clic desde {{cpc}}, con un tope mensual que fijas tú. Las impresiones son gratis.",
     "extraRetailersTitle": "Tiendas",
@@ -229,8 +224,19 @@
         "a": "No. Los planes de pago son mensuales y se cancelan cuando quieras desde tu panel. Los presupuestos patrocinados tienen un límite mensual que pones tú, y solo pagas por clics en anuncios que de verdad mostramos."
       }
     },
-    "finalTitle": "Abre un taller gratis o configura la página de tu marca.",
-    "retailerOther": "¿Eres una tienda u otra cosa?"
+    "finalTitle": "¿No sabes dónde encajas?",
+    "today": "Hoy en tu taller",
+    "example": "Ejemplo",
+    "todayReady": "Lista",
+    "todayNow": "En la máquina",
+    "todayDrop": "Entrega a las 17",
+    "whoNote": "Toca uno para ver qué incluye.",
+    "forStringersNote": "Empieza gratis. Paga cuando necesites más reservas.",
+    "forBrandsNote": "Para marcas de cordajes y de raquetas.",
+    "extras": "Paga solo si funciona",
+    "extrasNote": "Sin plan mensual.",
+    "finalBody": "Elige tu negocio y lo que necesitas. Te respondemos por correo.",
+    "tellUs": "Cuéntanos qué necesitas"
   },
   "rank": {
     "eyebrow": "Cómo clasificamos",

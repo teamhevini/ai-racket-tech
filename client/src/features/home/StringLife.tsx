@@ -51,7 +51,8 @@ export function StringLife({ racketId, className }: { racketId: number | null; c
 export function Bars({ sets }: { sets: StringSet[] }) {
   const { t } = useTranslation("home");
   const max = Math.max(...sets.map((s) => s.days));
-  const patterns = ["waves", "dots", "grid"];
+  // Full class names, so Tailwind keeps them.
+  const patterns = ["bar-waves", "bar-dots", "bar-grid"];
   return (
     <span
       role="img"
@@ -63,7 +64,7 @@ export function Bars({ sets }: { sets: StringSet[] }) {
         return (
           <span key={s.from} aria-hidden className="flex flex-col justify-end">
             <span className="pl-0.5 text-lg leading-snug tabular">{s.days}</span>
-            <span className={cn("origin-bottom animate-in fade-in-0 slide-in-from-bottom-2 rounded-xl duration-500", last ? "bg-ball-ink" : `bar-${patterns[i % 3]}`)} style={{ height: `${Math.max(1.25, (s.days / max) * 4.75)}rem` }} />
+            <span className={cn("origin-bottom animate-in fade-in-0 slide-in-from-bottom-2 rounded-xl duration-500", last ? "bg-ball-ink" : patterns[i % 3])} style={{ height: `${Math.max(1.25, (s.days / max) * 4.75)}rem` }} />
             <span className="pl-0.5 pt-1 text-xs">{month(s.from)}</span>
           </span>
         );

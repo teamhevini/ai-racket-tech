@@ -1,14 +1,12 @@
-import * as React from "react";
 import { Link } from "wouter";
-import { useTranslation, Trans } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { ArrowRight, Check, ChevronDown, Gift, MousePointerClick, ShieldCheck, ShoppingBag, Store, Tags, Wrench } from "lucide-react";
+import { Gift, MousePointerClick, Package, ShoppingBag, Store, Tags } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Badge, Card } from "@/components/ui/surface";
+import { CheckRow, MoreRow, Rows, Ticks } from "@/components/ui/rows";
 import { useMe } from "@/hooks/use-me";
 import { BRAND_PLANS, K_ANONYMITY, SAMPLE_PLATFORM_FEE_PCT, SHOP_CLUB, SHOP_PLANS, SPONSORED_MIN_CPC_CENTS } from "@shared/tiers";
-import { cn } from "@/lib/utils";
 import { BUSINESS_FAQ_ITEMS } from "@shared/business-faq";
 import { planFeatureText } from "@/pages/Pricing";
 import type { PlanFeatureKey } from "@shared/tiers";
@@ -17,10 +15,10 @@ const minCpc = `$${(SPONSORED_MIN_CPC_CENTS / 100).toFixed(2)}`;
 const stringerShare = 100 - SAMPLE_PLATFORM_FEE_PCT;
 
 const AUDIENCES = [
-  { icon: Wrench, key: "stringers" },
+  { icon: Store, key: "stringers" },
   { icon: Tags, key: "companies" },
   { icon: ShoppingBag, key: "retailers" },
-  { icon: Store, key: "brands" },
+  { icon: Package, key: "brands" },
 ] as const;
 
 const cadenceText = (c: string, t: TFunction) => (c === "per month" ? t("common.perMonth") : c === "forever" ? t("common.forever") : c);
@@ -34,234 +32,185 @@ export default function Business() {
   const brandCta = me.brand ? t("biz.brandCtaPortal") : t("biz.brandCta");
 
   return (
-    <div className="pb-16">
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-line bg-ink text-bg">
-        <div aria-hidden className="pointer-events-none absolute -right-32 -top-32 size-[28rem] rounded-full border-[40px] border-bg/[0.05]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 left-1/4 size-96 rounded-full bg-ball/10 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pb-24 sm:pt-20">
-          <p className="text-sm font-medium text-ball">{t("biz.heroEyebrow")}</p>
-          <h1 className="display mt-4 max-w-3xl text-[3rem] leading-[0.95] sm:text-7xl lg:text-8xl">
-            <Trans t={t} i18nKey="biz.heroTitle" components={{ em: <em className="text-ball" /> }} />
-          </h1>
-          <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-bg/75">
-            {t("biz.heroBody")}
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" variant="ball">
-              <Link href={shopHref}>
-                {shopCta} <ArrowRight />
-              </Link>
+    <Page className="pt-2 sm:pt-6">
+      <section className="grid items-center gap-8 rounded-3xl bg-ball p-5 text-ball-ink sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-14">
+        <div>
+          <h1 className="display text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">{t("biz.heroTitle")}</h1>
+          <p className="mt-4 max-w-lg text-[1.0625rem] text-ball-muted sm:text-lg">{t("biz.heroBody")}</p>
+          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg" variant="slab">
+              <Link href={shopHref}>{shopCta}</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="border-bg/25 text-bg hover:border-bg/50 hover:bg-bg/10">
+            <Button asChild size="lg" variant="onlime">
               <Link href={brandHref}>{brandCta}</Link>
             </Button>
           </div>
         </div>
+        <ShopToday />
       </section>
 
-      <Page className="pt-12 sm:pt-16">
-        {/* Who it's for */}
+      <div className="mt-12 grid gap-x-8 gap-y-12 lg:grid-cols-2">
         <section aria-labelledby="who">
-          <p className="eyebrow mb-2">{t("biz.whoEyebrow")}</p>
-          <h2 id="who" className="display max-w-2xl text-4xl leading-tight sm:text-5xl">
-            {t("biz.whoTitle")}
-          </h2>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {AUDIENCES.map((a) => (
-              <Card key={a.key} className="flex flex-col p-5">
-                <span className="grid size-10 place-items-center rounded-full bg-surface-2">
-                  <a.icon className="size-5" />
-                </span>
-                <h3 className="display mt-4 text-2xl">{t(`biz.audiences.${a.key}.who`)}</h3>
-                <p className="mt-1 text-sm text-muted">{t(`biz.audiences.${a.key}.pitch`)}</p>
-                <ul className="mt-4 space-y-2 text-sm">
-                  {["g1", "g2", "g3", "g4"].map((g) => (
-                    <li key={g} className="flex gap-2">
-                      <Check className="mt-0.5 size-4 shrink-0 text-grass" />
-                      {t(`biz.audiences.${a.key}.${g}`)}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
+          <Heading id="who" title={t("biz.whoTitle")} note={t("biz.whoNote")} />
+          <Rows>
+            {AUDIENCES.map((a) => {
+              const shop = a.key === "stringers";
+              return (
+                <MoreRow key={a.key} icon={<a.icon strokeWidth={1.75} />} title={t(`biz.audiences.${a.key}.who`)} note={t(`biz.audiences.${a.key}.pitch`)}>
+                  <Ticks items={["g1", "g2", "g3", "g4"].map((g) => t(`biz.audiences.${a.key}.${g}`))} />
+                  <Button asChild variant="secondary" className="mt-4">
+                    <Link href={shop ? shopHref : brandHref}>{shop ? shopCta : brandCta}</Link>
+                  </Button>
+                </MoreRow>
+              );
+            })}
+          </Rows>
         </section>
 
-        {/* Integrity promise */}
-        <section aria-labelledby="promise" className="mt-16 overflow-hidden rounded-3xl bg-grass-soft p-6 sm:mt-24 sm:p-10">
-          <div className="flex items-center gap-2 text-grass">
-            <ShieldCheck className="size-5" />
-            <p className="text-sm font-medium">{t("biz.promiseEyebrow")}</p>
-          </div>
-          <h2 id="promise" className="display mt-3 max-w-2xl text-4xl leading-tight sm:text-5xl">
-            {t("biz.promiseTitle")}
-          </h2>
-          <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-muted">
-            {t("biz.promiseBody")}
-          </p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+        <section aria-labelledby="promise">
+          <Heading id="promise" title={t("biz.promiseTitle")} note={t("biz.promiseBody")} />
+          <Rows>
             {["p1", "p2", "p3", "p4", "p5", "p6"].map((p) => (
-              <li key={p} className="flex gap-3">
-                <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-grass text-white">
-                  <Check className="size-3.5" strokeWidth={3} />
-                </span>
-                <span>
-                  <span className="block font-semibold">{t(`biz.promises.${p}.title`)}</span>
-                  <span className="text-sm text-muted">{t(`biz.promises.${p}.body`, { k: K_ANONYMITY })}</span>
-                </span>
-              </li>
+              <CheckRow key={p} title={t(`biz.promises.${p}.title`)} body={t(`biz.promises.${p}.body`, { k: K_ANONYMITY })} />
             ))}
-          </ul>
-          <Button asChild variant="secondary" className="mt-8">
-            <Link href="/how-we-rank">
-              {t("biz.readRank")} <ArrowRight />
-            </Link>
-          </Button>
+          </Rows>
+          <Link href="/how-we-rank" className="mt-2 inline-flex min-h-11 items-center px-1 text-[0.9375rem] font-medium underline underline-offset-4">
+            {t("biz.readRank")}
+          </Link>
         </section>
 
-        {/* Pricing */}
-        <section aria-labelledby="pricing" className="mt-16 sm:mt-24">
-          <p className="eyebrow mb-2">{t("biz.pricingEyebrow")}</p>
-          <h2 id="pricing" className="display max-w-2xl text-4xl leading-tight sm:text-5xl">
-            {t("biz.pricingTitle")}
-          </h2>
-
-          <h3 className="mb-4 mt-10 flex items-center gap-2 text-sm font-semibold text-muted">
-            <Wrench className="size-4" /> {t("biz.forStringers")}
-          </h3>
-          <div className="grid gap-3 md:grid-cols-3">
-            {Object.entries(SHOP_PLANS).map(([id, p]) => (
-              <PlanCard key={id} plan={p} featured={id === "pro"} cta={shopCta} href={shopHref} />
-            ))}
-            <PlanCard plan={SHOP_CLUB} cta={t("biz.talkToUs")} href="mailto:partners@10is.app" />
-          </div>
-
-          <h3 className="mb-4 mt-12 flex items-center gap-2 text-sm font-semibold text-muted">
-            <Tags className="size-4" /> {t("biz.forBrands")}
-          </h3>
-          <div className="grid gap-3 md:grid-cols-3">
-            {Object.entries(BRAND_PLANS).map(([id, p]) => (
-              <PlanCard key={id} plan={p} featured={id === "insights"} cta={brandCta} href={brandHref} />
-            ))}
-          </div>
-
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
-            <Extra icon={<MousePointerClick />} title={t("biz.extraSponsoredTitle")} body={t("biz.extraSponsoredBody", { cpc: minCpc })} />
-            <Extra icon={<ShoppingBag />} title={t("biz.extraRetailersTitle")} body={t("biz.extraRetailersBody")} />
-            <Extra icon={<Gift />} title={t("biz.extraSamplesTitle")} body={t("biz.extraSamplesBody", { share: stringerShare })} />
-          </div>
+        <section aria-labelledby="prices">
+          <Heading id="prices" title={t("biz.forStringers")} note={t("biz.forStringersNote")} />
+          <Rows>
+            <PlanRow plan={SHOP_PLANS.free} lead="shopBookings" cta={shopCta} href={shopHref} />
+            <PlanRow plan={SHOP_PLANS.pro} lead="shopProUnlimited" cta={shopCta} href={shopHref} />
+            <PlanRow plan={SHOP_CLUB} lead="clubShopStringers" cta={t("biz.talkToUs")} href="/contact?type=stringer&need=more_bookings" />
+          </Rows>
         </section>
 
-        {/* FAQ */}
-        <section aria-labelledby="faq" className="mx-auto mt-16 max-w-3xl sm:mt-24">
-          <h2 id="faq" className="display text-4xl leading-tight sm:text-5xl">
-            {t("biz.faq")}
-          </h2>
-          <div className="mt-6 divide-y divide-line border-y border-line">
+        <section aria-labelledby="brand-prices">
+          <Heading id="brand-prices" title={t("biz.forBrands")} note={t("biz.forBrandsNote")} />
+          <Rows>
+            <PlanRow plan={BRAND_PLANS.free} lead="brandPage" cta={brandCta} href={brandHref} />
+            <PlanRow plan={BRAND_PLANS.insights} lead="brandDemand" cta={brandCta} href={brandHref} />
+            <PlanRow plan={BRAND_PLANS.partner} lead="partnerSamples" cta={brandCta} href={brandHref} />
+          </Rows>
+        </section>
+
+        <section aria-labelledby="extras">
+          <Heading id="extras" title={t("biz.extras")} note={t("biz.extrasNote")} />
+          <Rows>
+            <Extra icon={<MousePointerClick strokeWidth={1.75} />} title={t("biz.extraSponsoredTitle")} body={t("biz.extraSponsoredBody", { cpc: minCpc })} />
+            <Extra icon={<ShoppingBag strokeWidth={1.75} />} title={t("biz.extraRetailersTitle")} body={t("biz.extraRetailersBody")} />
+            <Extra icon={<Gift strokeWidth={1.75} />} title={t("biz.extraSamplesTitle")} body={t("biz.extraSamplesBody", { share: stringerShare })} />
+          </Rows>
+        </section>
+
+        <section aria-labelledby="faq">
+          <Heading id="faq" title={t("biz.faq")} />
+          <Rows>
             {BUSINESS_FAQ_ITEMS.map((f) => (
               // English comes from shared/business-faq (word-for-word the FAQ in the page's structured data); other languages from pricing.json.
-              <FaqItem key={f.id} q={t(`biz.faqItems.${f.id}.q`, { defaultValue: f.q })} a={t(`biz.faqItems.${f.id}.a`, { defaultValue: f.a, k: K_ANONYMITY, share: stringerShare })} />
+              <MoreRow key={f.id} title={t(`biz.faqItems.${f.id}.q`, { defaultValue: f.q })}>
+                <p className="text-[0.9375rem] leading-relaxed text-muted">{t(`biz.faqItems.${f.id}.a`, { defaultValue: f.a, k: K_ANONYMITY, share: stringerShare })}</p>
+              </MoreRow>
             ))}
-          </div>
+          </Rows>
         </section>
+      </div>
 
-        {/* Final CTA */}
-        <section className="mt-16 rounded-3xl bg-surface p-6 text-center sm:mt-24 sm:p-12">
-          <h2 className="display mx-auto max-w-xl text-4xl leading-tight sm:text-5xl">{t("biz.finalTitle")}</h2>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link href={shopHref}>
-                <Wrench /> {shopCta}
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href={brandHref}>
-                <Tags /> {brandCta}
-              </Link>
-            </Button>
-          </div>
-          <p className="mt-6 text-sm text-muted">
-            {t("biz.retailerOther")}{" "}
-            <a href="mailto:partners@10is.app" className="font-medium text-ink underline underline-offset-4">
-              partners@10is.app
-            </a>
-          </p>
-        </section>
-      </Page>
+      <section className="mt-12 flex flex-col gap-5 rounded-3xl bg-surface p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="display text-3xl leading-tight sm:text-4xl">{t("biz.finalTitle")}</h2>
+          <p className="mt-1 text-[0.9375rem] text-muted">{t("biz.finalBody")}</p>
+        </div>
+        <Button asChild size="lg" className="shrink-0">
+          <Link href="/contact">{t("biz.tellUs")}</Link>
+        </Button>
+      </section>
+    </Page>
+  );
+}
+
+function Heading({ id, title, note }: { id: string; title: string; note?: string }) {
+  return (
+    <div className="mb-3 px-1">
+      <h2 id={id} className="display text-3xl leading-tight sm:text-4xl">
+        {title}
+      </h2>
+      {note && <p className="mt-1 text-[0.9375rem] text-muted">{note}</p>}
     </div>
   );
 }
 
-function PlanCard({
+/** What a stringer sees in the morning. Made-up jobs, labeled as an example. */
+function ShopToday() {
+  const { t } = useTranslation("pricing");
+  return (
+    <figure className="hidden rounded-3xl bg-ball-ink p-5 text-[#F0EFE8] lg:block">
+      <figcaption className="flex items-baseline justify-between gap-3">
+        <span className="display text-2xl">{t("biz.today")}</span>
+        <span className="text-sm text-[#B9BEA8]">{t("biz.example")}</span>
+      </figcaption>
+      <ul className="mt-3 divide-y divide-white/15">
+        {[
+          ["Alex", "Babolat Pure Aero, 52 lb", "biz.todayReady"],
+          ["Jordan", "Wilson Blade 98, 50 lb", "biz.todayNow"],
+          ["Sam", "Head Speed MP, 54 lb", "biz.todayDrop"],
+        ].map(([who, what, k]) => (
+          <li key={who} className="flex items-center justify-between gap-3 py-2.5 text-[0.9375rem]">
+            <span>
+              <span className="block font-medium">{who}</span>
+              <span className="block text-sm text-[#B9BEA8]">{what}</span>
+            </span>
+            <span>{t(k)}</span>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
+function PlanRow({
   plan,
-  featured,
+  lead,
   cta,
   href,
 }: {
   plan: { name: string; price: string; cadence: string; featureKeys: readonly PlanFeatureKey[] };
-  featured?: boolean;
+  /** The one line shown before the row is opened. */
+  lead: PlanFeatureKey;
   cta: string;
   href: string;
 }) {
   const { t } = useTranslation("pricing");
   return (
-    <Card className={cn("flex flex-col p-6", featured && "bg-ink text-bg ring-ink")}>
-      <div className="flex items-center justify-between">
-        <h4 className="text-lg font-semibold">{plan.name}</h4>
-        {featured && <Badge tone="ball">{t("common.ourPick")}</Badge>}
-      </div>
-      <p className="mt-3 flex items-baseline gap-2">
-        <span className="display text-5xl">{plan.price}</span>
-        <span className={cn("text-sm", featured ? "text-bg/60" : "text-muted")}>{cadenceText(plan.cadence, t)}</span>
-      </p>
-      <ul className="mt-5 flex-1 space-y-2.5">
-        {plan.featureKeys.map((k) => (
-          <li key={k} className="flex gap-2.5 text-sm">
-            <Check className={cn("mt-0.5 size-4 shrink-0", featured ? "text-ball" : "text-grass")} />
-            {planFeatureText(k, t)}
-          </li>
-        ))}
-      </ul>
-      <Button asChild variant={featured ? "ball" : "outline"} className="mt-6 w-full">
-        {href.startsWith("mailto:") ? <a href={href}>{cta}</a> : <Link href={href}>{cta}</Link>}
+    <MoreRow
+      title={plan.name}
+      note={planFeatureText(lead, t)}
+      end={
+        <span className="shrink-0 text-right">
+          <span className="display block text-[1.875rem] leading-none">{plan.price}</span>
+          <span className="text-sm text-muted">{cadenceText(plan.cadence, t)}</span>
+        </span>
+      }
+    >
+      <Ticks items={plan.featureKeys.map((k) => planFeatureText(k, t))} />
+      <Button asChild variant="secondary" className="mt-4">
+        <Link href={href}>{cta}</Link>
       </Button>
-    </Card>
+    </MoreRow>
   );
 }
 
 function Extra({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
-    <div className="flex gap-3 rounded-2xl bg-surface-2/60 p-5">
-      <span className="mt-0.5 text-muted [&_svg]:size-5">{icon}</span>
-      <div>
-        <p className="font-semibold">{title}</p>
-        <p className="mt-0.5 text-sm text-muted">{body}</p>
-      </div>
-    </div>
-  );
-}
-
-function FaqItem({ q, a }: { q: string; a: string }) {
-  const [open, setOpen] = React.useState(false);
-  const id = React.useId();
-  return (
-    <div>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-4 py-5 text-left text-[1.0625rem] font-semibold"
-      >
-        {q}
-        <ChevronDown className={cn("size-5 shrink-0 text-muted transition-transform duration-300", open && "rotate-180")} />
-      </button>
-      {open && (
-        <p id={id} className="-mt-1 pb-5 text-[0.9375rem] leading-relaxed text-muted">
-          {a}
-        </p>
-      )}
-    </div>
+    <li className="flex gap-3.5 px-4 py-3.5 sm:px-5">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 [&_svg]:size-5">{icon}</span>
+      <span>
+        <span className="block text-[1.0625rem] font-medium leading-snug">{title}</span>
+        <span className="block text-[0.9375rem] leading-snug text-muted">{body}</span>
+      </span>
+    </li>
   );
 }
