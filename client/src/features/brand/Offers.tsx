@@ -33,7 +33,7 @@ export function OffersTab({ brand }: { brand: BrandJson }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
           <h2 className="display text-4xl leading-tight">Offers</h2>
-          <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">List your price for any string in the 10IS catalogue. Players tap through to your product page.</p>
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">List your price for any string in the 10IS catalog. Players tap through to your product page.</p>
         </div>
         {(q.data?.length ?? 0) > 0 && (
           <Button onClick={() => setSheet("new")}>

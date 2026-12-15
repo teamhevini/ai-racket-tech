@@ -70,7 +70,7 @@ export default function Feedback() {
 
   return (
     <Page narrow>
-      <Button asChild variant="ghost" size="sm" className="-ml-3 mb-4">
+      <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4">
         <Link href={`/recommendation/${runId}`}>
           <ArrowLeft /> Back to setup
         </Link>
@@ -114,7 +114,7 @@ export default function Feedback() {
                       onClick={() => setRatings((r) => ({ ...r, [s.key]: on ? null : n }))}
                       className={cn(
                         "h-12 rounded-xl font-mono text-lg font-semibold tabular ring-1 transition-all duration-200 ease-spring active:scale-95",
-                        on ? "bg-ink text-bg ring-ink" : "bg-surface-2/60 text-muted ring-transparent hover:ring-line",
+                        on ? "bg-ball text-ball-ink ring-ball" : "bg-surface-2/60 text-muted ring-transparent hover:ring-line",
                       )}
                     >
                       {n}

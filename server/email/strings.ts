@@ -333,7 +333,7 @@ const en = {
       in_progress: "On the machine",
       ready: "Ready for pickup",
       collected: "Collected",
-      cancelled: "Cancelled",
+      cancelled: "Canceled",
       declined: "Declined",
     } as Record<string, string>,
     eyebrowReady: "Ready for pickup",

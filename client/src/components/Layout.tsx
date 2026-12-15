@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Link, useLocation } from "wouter";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Briefcase, Home, MapPin, Menu, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3, Wrench } from "lucide-react";
+import { Draw } from "./Draw";
+import { motion } from "framer-motion";
+import { ArrowRight, Bell, Briefcase, ChevronLeft, Home, MapPin, Menu, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3, Wrench } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 import { Sheet } from "./ui/sheet";
@@ -52,26 +53,83 @@ function useNav(signedIn: boolean, me: ReturnType<typeof useMe>["me"], t: TFunct
       ];
 }
 
-function ThemeToggle() {
+function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggle } = useTheme();
   const { t } = useTranslation();
   return (
-    <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label={theme === "dark" ? t("nav.dayMode") : t("nav.nightMode")}>
-      {theme === "dark" ? <Sun /> : <Moon />}
+    <Button variant="secondary" size="icon" className={cn("size-10 bg-surface ring-0", className)} onClick={toggle} aria-label={theme === "dark" ? t("nav.dayMode") : t("nav.nightMode")}>
+      <Draw key={theme}>{theme === "dark" ? <Sun /> : <Moon />}</Draw>
     </Button>
   );
 }
 
-function DueDot() {
-  const { signedIn } = useMe();
-  const bag = useBag(signedIn);
-  const due = bag.data?.rackets.filter((r) => r.reminder.status === "overdue" || r.reminder.status === "due-soon").length ?? 0;
-  if (!due) return null;
+/** Bell in the header: how many rackets are due, and the way to them. */
+function Reminders() {
+  const { t } = useTranslation();
+  const bag = useBag();
+  const due = bag.data?.rackets.filter((r) => r.reminderEnabled && (r.reminder.status === "overdue" || r.reminder.status === "due-soon")).length ?? 0;
   return (
-    <span className="absolute -right-1 -top-1 grid min-w-[1.1rem] place-items-center rounded-full bg-brand px-1 text-[0.625rem] font-bold leading-[1.1rem] text-brand-ink">
-      {due}
-    </span>
+    <Button asChild variant="secondary" size="icon" className="size-10 bg-surface ring-0">
+      <Link href="/bag" aria-label={due ? t("nav.remindersDue", { count: due }) : t("nav.reminders")}>
+        <Draw>
+          <Bell />
+        </Draw>
+        {due > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 grid min-w-[1.1rem] place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-[1.1rem] text-brand-ink">{due}</span>
+        )}
+      </Link>
+    </Button>
   );
+}
+
+const IOS = [0.32, 0.72, 0, 1] as const;
+
+/** Pages reached from the tab bar fade in place; anything deeper slides in from the right, and Back returns from the left. */
+const TOP = new Set(["/", "/bag", "/setup", "/stringers", "/account", "/rackets", "/login", "/signup", "/shop", "/brand", "/business"]);
+const depthOf = (path: string) => (TOP.has(path) || /^\/shop\/(?!new)/.test(path) ? 0 : path.split("/").length);
+const PARENT: Array<[RegExp, string]> = [
+  [/^\/bag\//, "/bag"],
+  [/^\/(recommendation|feedback)/, "/setup"],
+  [/^\/(stringers|shops|bookings)/, "/stringers"],
+  [/^\/rackets\//, "/rackets"],
+  [/^\/strings\//, "/strings"],
+  [/^\/(shop|brand)\/new/, "/business"],
+];
+
+/** The shop console keeps its state between its own tabs, so it counts as one page. */
+const pageKey = (path: string) => (/^\/shop(\/(?!new)|$)/.test(path) ? "/shop" : path);
+
+type Step = "tab" | "push" | "pop";
+const enterFrom = (step: Step) => (step === "tab" ? { opacity: 0, x: 0 } : { opacity: 0, x: step === "push" ? 72 : -72 });
+
+function useStep(location: string): { step: Step; first: boolean } {
+  const prev = React.useRef<string | null>(null);
+  const kept = React.useRef<{ at: string; step: Step; first: boolean }>({ at: location, step: "tab", first: true });
+  if (kept.current.at !== location) {
+    const a = depthOf(prev.current ?? location);
+    const b = depthOf(location);
+    const desktop = window.matchMedia("(min-width: 768px)").matches;
+    kept.current = { at: location, step: desktop || a === b ? (b && !desktop ? "push" : "tab") : b > a ? "push" : "pop", first: false };
+  }
+  prev.current = location;
+  return kept.current;
+}
+
+/** Pages opened since this tab loaded, so our Back button never leaves 10IS. Going back counts down again. */
+let opened = 0;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => (opened -= 2));
+function useBack(location: string) {
+  const [, navigate] = useLocation();
+  const last = React.useRef(location);
+  if (last.current !== location) {
+    last.current = location;
+    opened++;
+  }
+  if (depthOf(location) === 0) return null;
+  return () => {
+    if (opened > 0) window.history.back();
+    else navigate(PARENT.find(([re]) => re.test(location))?.[1] ?? "/");
+  };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -80,18 +138,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const nav = useNav(signedIn, me, t);
 
+  const back = useBack(location);
+  const { step, first } = useStep(location);
+  const [tapped, setTapped] = React.useState(0);
+
   React.useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [location]);
 
   const desktopLinks = signedIn
-    ? [...nav.filter((n) => n.href !== "/account"), { href: "/rackets", label: t("nav.rackets"), icon: Library, match: (p: string) => p.startsWith("/rackets") }]
+    ? nav
     : [
         { href: "/setup", label: t("nav.getSetup"), icon: Sparkles, match: (p: string) => p.startsWith("/setup") },
         { href: "/stringers", label: t("nav.stringers"), icon: MapPin, match: (p: string) => p.startsWith("/stringers") || p.startsWith("/shops") },
         { href: "/rackets", label: t("nav.rackets"), icon: Library, match: (p: string) => p.startsWith("/rackets") },
-        { href: "/business", label: t("nav.forBusiness"), icon: Library, match: (p: string) => p.startsWith("/business") },
         { href: "/pricing", label: t("nav.pricing"), icon: Library, match: (p: string) => p.startsWith("/pricing") },
+        { href: "/business", label: t("nav.forBusiness"), icon: Library, match: (p: string) => p.startsWith("/business") },
       ];
 
   return (
@@ -100,13 +162,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {t("nav.skip")}
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line/60 bg-bg/80 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" aria-label={t("nav.homeLink")} className="rounded-lg">
+      <header className="sticky top-0 z-40 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/75">
+        <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          {back && (
+            <Button variant="secondary" size="icon" className="size-10 bg-surface ring-0 md:hidden" onClick={back} aria-label={t("actions.back")}>
+              <Draw key={location}>
+                <ChevronLeft />
+              </Draw>
+            </Button>
+          )}
+          <Link href="/" aria-label={t("nav.homeLink")} className={cn("rounded-lg", back && "absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0")}>
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.main")}>
+          <nav className="hidden items-center gap-0.5 rounded-full bg-surface p-1 md:flex" aria-label={t("nav.main")}>
             {desktopLinks.map((n) => {
               const active = n.match ? n.match(location) : location === n.href;
               return (
@@ -115,16 +184,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   href={n.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                    active ? "text-ink" : "text-muted hover:text-ink",
+                    "relative flex min-h-10 items-center rounded-full px-3 text-sm font-medium transition-colors active:scale-[0.97] lg:px-4",
+                    active ? "text-ball-ink" : "text-ink hover:bg-surface-2",
                   )}
                 >
-                  {active && (
-                    <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-surface shadow-card ring-1 ring-line" transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />
-                  )}
-                  <span className="relative">
+                  {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-ball" transition={{ duration: 0.3, ease: IOS }} />}
+                  <span className="relative flex items-center gap-1.5">
+                    {signedIn && (
+                      <Draw key={active ? "on" : "off"} className="hidden lg:grid">
+                        <n.icon className="size-4" />
+                      </Draw>
+                    )}
                     {n.label}
-                    {n.href === "/bag" && <DueDot />}
                   </span>
                 </Link>
               );
@@ -132,97 +203,85 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-1.5">
-            <ThemeToggle />
+            <ThemeToggle className={cn("max-[359px]:hidden", back && "max-md:hidden")} />
             {loading ? (
-              <div className="h-9 w-20" />
+              <div className="h-10 w-20" />
             ) : signedIn ? (
               <>
-                <Link
-                  href="/account"
-                  className="grid size-9 place-items-center rounded-full bg-ink text-sm font-semibold text-bg transition-transform active:scale-95"
-                  aria-label={t("nav.account")}
-                >
-                  {(me.firstName?.[0] ?? me.email?.[0] ?? "?").toUpperCase()}
-                </Link>
-                <PhoneMenu signedIn hasShop={!!me.shop} />
+                <Reminders />
+                <MoreMenu signedIn hasShop={!!me.shop} />
               </>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <Button asChild variant="ghost" size="sm" className="hidden h-10 md:inline-flex">
                   <Link href="/login">{t("nav.logIn")}</Link>
                 </Button>
-                <Button asChild variant="ink" size="sm">
+                <Button asChild size="sm" className={cn("h-10", back && "hidden md:inline-flex")}>
                   <Link href="/signup">{t("nav.joinFree")}</Link>
                 </Button>
-                <PhoneMenu signedIn={false} hasShop={false} />
+                <MoreMenu signedIn={false} hasShop={false} />
               </>
             )}
           </div>
         </div>
       </header>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.main
-          id="main"
-          key={location.split("/")[1] || "home"}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0"
-        >
-          {children}
-        </motion.main>
-      </AnimatePresence>
+      <motion.main
+        id="main"
+        key={pageKey(location)}
+        initial={first ? false : enterFrom(step)}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: step === "tab" ? 0.22 : 0.42, ease: IOS }}
+        className="flex-1 pb-[calc(8rem+env(safe-area-inset-bottom))] md:pb-0"
+      >
+        {children}
+      </motion.main>
 
       <Footer />
 
-      {/* Thumb-reachable tab bar on phones */}
+      {/* Thumb-reachable tab bar on phones. The court preview keeps its own panel at the bottom instead. */}
+      {location !== "/courts" && <>
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-bg via-bg/80 to-transparent md:hidden" />
       <nav
         aria-label={t("nav.main")}
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-bg/85 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface p-1.5 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line/60 md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-5 px-2">
+        <ul className="grid grid-cols-5">
           {nav.map((n) => {
             const active = n.match ? n.match(location) : location === n.href;
             const Icon = n.icon;
-            const center = n.href === "/setup";
             return (
               <li key={n.href}>
                 <Link
                   href={n.href}
+                  onClick={() => setTapped((x) => x + 1)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex flex-col items-center gap-1 py-2.5 text-[0.6875rem] font-medium transition-colors",
-                    active ? "text-ink" : "text-muted",
+                    "relative flex h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-medium transition-[color,transform] duration-150 active:scale-95",
+                    active ? "text-ball-ink" : "text-muted",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "relative grid place-items-center rounded-full transition-all duration-300 ease-spring",
-                      center ? "-mt-5 size-12 bg-brand text-brand-ink shadow-[0_10px_24px_-10px_rgb(var(--brand))]" : "size-7",
-                      active && !center && "bg-surface-2",
-                    )}
-                  >
-                    <Icon className={center ? "size-5" : "size-[1.15rem]"} />
-                    {n.href === "/bag" && <DueDot />}
-                  </span>
-                  {n.label}
+                  {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-ball" transition={{ duration: 0.32, ease: IOS }} />}
+                  <Draw key={active ? `on-${tapped}` : "off"} className="relative">
+                    <Icon className="size-5" />
+                  </Draw>
+                  <span className="relative max-w-full truncate px-0.5">{n.label}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
       </nav>
+      </>}
     </div>
   );
 }
 
 /**
- * Phones have no top nav or footer: everything the five tabs leave out lives here (the racket catalog,
- * strings, tools, the way in for stringers), for members as well as visitors.
+ * Everything the five tabs leave out lives here (the racket catalog, strings, tools, the way in for
+ * stringers). Phones have no footer, and members have no extra links in the top bar on a computer.
  */
-function PhoneMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }) {
+function MoreMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [location] = useLocation();
   React.useEffect(() => setOpen(false), [location]);
@@ -240,24 +299,26 @@ function PhoneMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean 
   ];
   return (
     <>
-      <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
-        <Menu />
+      <Button variant="secondary" size="icon" className={cn("size-10 bg-surface ring-0", !signedIn && "md:hidden")} onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
+        <Draw>
+          <Menu />
+        </Draw>
       </Button>
       <Sheet open={open} onOpenChange={setOpen} title={t("nav.menu")}>
         <div className="space-y-4">
           {!hasShop && (
-          <Link href="/shop/new" className="group flex items-center gap-4 rounded-2xl bg-ink px-4 py-4 text-bg">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball text-ball-ink">
+          <Link href="/shop/new" className="group flex items-center gap-4 rounded-3xl bg-ball px-4 py-4 text-ball-ink">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball-ink text-ball">
               <Wrench className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{t("menu.openShop")}</span>
-              <span className="block text-sm text-bg/70">{t("menu.openShopBody")}</span>
+              <span className="block text-sm text-ball-muted">{t("menu.openShopBody")}</span>
             </span>
             <ArrowRight className="size-5 shrink-0" />
           </Link>
           )}
-          <nav aria-label={t("nav.more")} className="divide-y divide-line rounded-2xl bg-surface ring-1 ring-line">
+          <nav aria-label={t("nav.more")} className="divide-y divide-line rounded-3xl bg-surface-2">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="flex items-center justify-between px-4 py-3.5 text-[0.9375rem] font-medium">
                 {l.label} <ArrowRight className="size-4 text-muted" />
@@ -274,7 +335,8 @@ function PhoneMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean 
               </Button>
             </div>
           )}
-          <div className="flex justify-center pt-1">
+          <div className="flex items-center justify-center gap-3 pt-1">
+            <ThemeToggle className="bg-surface-2" />
             <LanguagePicker />
           </div>
         </div>
@@ -285,25 +347,38 @@ function PhoneMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean 
 
 function Footer() {
   const { t } = useTranslation();
-  const links: Array<[string, string]> = [
-    ["/about", "footer.about"], ["/pricing", "footer.pricing"], ["/strings", "footer.strings"], ["/tools/string-tension", "footer.tension"],
-    ["/business", "footer.business"], ["/how-we-rank", "footer.rank"], ["/privacy", "footer.privacy"], ["/terms", "footer.terms"], ["/contact", "footer.contact"],
+  const groups: Array<{ title: string; links: Array<[string, string]> }> = [
+    {
+      title: t("footer.players"),
+      links: [["/setup", "nav.getSetup"], ["/stringers", "menu.findStringer"], ["/rackets", "menu.catalog"], ["/rackets/compare", "menu.compare"], ["/strings", "menu.strings"], ["/tools/string-tension", "menu.tension"]],
+    },
+    { title: t("footer.forBusiness"), links: [["/business", "menu.business"], ["/shop/new", "menu.openShopShort"], ["/brand/new", "menu.openBrand"]] },
+    { title: "10IS", links: [["/pricing", "footer.pricing"], ["/how-we-rank", "footer.rank"], ["/about", "footer.about"], ["/contact", "footer.contact"], ["/privacy", "footer.privacy"], ["/terms", "footer.terms"]] },
   ];
   return (
-    <footer className="mt-16 hidden border-t border-line md:block">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-6 py-10 text-sm text-muted">
-        <div className="flex items-center gap-3">
-          <Logo className="scale-90" />
-          <span>{t("footer.by")}</span>
+    <footer className="mx-auto mt-20 hidden w-full max-w-6xl px-6 md:block">
+      <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr] gap-8 border-t border-line py-10 text-sm">
+        <div>
+          <Logo />
+          <p className="mt-3 text-muted">{t("footer.by")}</p>
+          <div className="mt-5">
+            <LanguagePicker compact />
+          </div>
         </div>
-        <nav className="flex flex-wrap items-center gap-6" aria-label="Footer">
-          {links.map(([href, key]) => (
-            <Link key={href} href={href} className="hover:text-ink">
-              {t(key)}
-            </Link>
-          ))}
-          <LanguagePicker compact />
-        </nav>
+        {groups.map((g) => (
+          <nav key={g.title} aria-label={g.title}>
+            <p className="font-medium">{g.title}</p>
+            <ul className="mt-1.5">
+              {g.links.map(([href, key]) => (
+                <li key={href}>
+                  <Link href={href} className="inline-block py-1.5 text-muted hover:text-ink">
+                    {t(key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
     </footer>
   );

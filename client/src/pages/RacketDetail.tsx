@@ -95,12 +95,12 @@ export default function RacketDetail() {
   return (
     <Page narrow>
       <div className="mb-4 flex items-center justify-between">
-        <Button asChild variant="ghost" size="sm" className="-ml-3">
+        <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex">
           <Link href="/bag">
             <ArrowLeft /> {t("detail.myBag")}
           </Link>
         </Button>
-        <div className="relative">
+        <div className="relative ml-auto">
           <Button variant="ghost" size="icon-sm" aria-label={t("detail.options")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             <MoreHorizontal />
           </Button>
@@ -133,7 +133,7 @@ export default function RacketDetail() {
       </div>
 
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line/70 sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl bg-surface p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full border-[18px] border-line/50" />
         <div className="relative flex items-center gap-5">
           <FreshnessRing reminder={r} size={104} stroke={9} />
@@ -346,7 +346,7 @@ function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit:
   const setup = setupLabel(entry.mains, entry.crosses);
   const tension = tensionLabel(entry.tensionMains, entry.tensionCrosses);
   return (
-    <div className="rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line/70">
+    <div className="rounded-2xl bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold">{formatDate(entry.strungAt)}</p>

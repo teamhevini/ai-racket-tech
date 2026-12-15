@@ -188,7 +188,7 @@ function TensionPanel({ detail }: { detail: JobDetail }) {
     [t("job.due"), formatDateTime(b.dueAt)],
   ];
   return (
-    <section className="overflow-hidden rounded-3xl bg-ink text-bg">
+    <section className="overflow-hidden rounded-3xl bg-panel text-panel-ink">
       <div className="p-5">
         <div className="flex flex-wrap items-center gap-2">
           {b.rush && (
@@ -196,25 +196,25 @@ function TensionPanel({ detail }: { detail: JobDetail }) {
               <Zap className="size-3" /> {t("common.rush")}
             </Badge>
           )}
-          {active && <span className={cn("text-sm font-semibold", due.overdue ? "text-brand" : "text-bg/70")}>{due.text}</span>}
-          {b.playerSuppliesString && <span className="text-sm text-bg/70">· {t("common.ownString")}</span>}
+          {active && <span className={cn("text-sm font-semibold", due.overdue ? "text-[rgb(255_112_130)]" : "text-panel-ink/70")}>{due.text}</span>}
+          {b.playerSuppliesString && <span className="text-sm text-panel-ink/70">· {t("common.ownString")}</span>}
         </div>
         <div className="mt-3 flex items-end gap-2">
           <span className="font-mono text-7xl font-bold leading-none tabular">{tension ?? "—"}</span>
-          {tension && <span className="mb-1.5 text-lg text-bg/60">lbs</span>}
+          {tension && <span className="mb-1.5 text-lg text-panel-ink/60">lbs</span>}
         </div>
         <p className="mt-3 text-lg font-semibold leading-snug">{notSet(stringText({ ...b, string: detail.string }), t)}</p>
         {r && (r.brand || r.model) && (
-          <p className="text-sm text-bg/60">
+          <p className="text-sm text-panel-ink/60">
             {[r.brand, r.model].filter(Boolean).join(" ")}
             {r.headSize ? ` · ${t("job.headSize", { n: r.headSize })}` : ""}
           </p>
         )}
       </div>
-      <dl className="grid grid-cols-2 gap-px bg-bg/10 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-px bg-panel-ink/10 sm:grid-cols-3">
         {rows.map(([k, v]) => (
-          <div key={k} className="bg-ink px-5 py-3">
-            <dt className="text-2xs font-semibold uppercase tracking-[0.14em] text-bg/50">{k}</dt>
+          <div key={k} className="bg-panel px-5 py-3">
+            <dt className="text-sm font-medium text-panel-ink/50">{k}</dt>
             <dd className="mt-0.5 truncate text-sm font-medium">{v}</dd>
           </div>
         ))}

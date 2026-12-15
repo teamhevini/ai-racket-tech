@@ -27,7 +27,7 @@ export default function Terms() {
         <h2>2. Description of service</h2>
         <p>10IS is an AI-powered tennis string recommendation engine operated by Hevini Sporting. The Service provides:</p>
         <ul>
-          <li>Personalised string setup recommendations based on your racket, playstyle and physical profile.</li>
+          <li>Personalized string setup recommendations based on your racket, playstyle and physical profile.</li>
           <li>“My bag” — a record of your rackets and the full history of every restring you log.</li>
           <li>Restring reminders, shown in the app, as calendar files, and optionally by email.</li>
           <li>A list of your saved stringers, plus a stringer locator tool.</li>
@@ -49,7 +49,7 @@ export default function Terms() {
           permission.
         </p>
         <p>
-          We reserve the right to suspend or terminate accounts that violate these terms, engage in abusive behaviour, or attempt to
+          We reserve the right to suspend or terminate accounts that violate these terms, engage in abusive behavior, or attempt to
           circumvent plan limits.
         </p>
 
@@ -96,7 +96,7 @@ export default function Terms() {
         <p>These extra terms apply if you use 10IS for a business.</p>
         <ul>
           <li>
-            <strong>Your listing</strong> — you are responsible for keeping your business details, prices, opening hours and catalogue
+            <strong>Your listing</strong> — you are responsible for keeping your business details, prices, opening hours and catalog
             accurate. You must be entitled to use any name, logo or product image you upload. We may remove listings that are misleading or
             that we cannot verify.
           </li>
@@ -114,7 +114,7 @@ export default function Terms() {
             USD, billed by Stripe, and may change with at least 30 days’ notice before your next renewal.
           </li>
           <li>
-            <strong>Sponsored placements</strong> — sponsored suggestions are always labelled “Sponsored”, shown only to players whose
+            <strong>Sponsored placements</strong> — sponsored suggestions are always labeled “Sponsored”, shown only to players whose
             profile the string fits, and never shown to paying players. Paying for a placement never changes, reorders or removes a
             player’s own recommendation, and never buys a better rating or review. Clicks are billed at the price you set, which may not be
             lower than the minimum shown in your campaign settings. We filter clicks we believe are invalid and do not charge for them.
@@ -123,8 +123,8 @@ export default function Terms() {
             <strong>Insights</strong> — brand insights are aggregated and anonymous. You must not try to identify any player from them.
           </li>
           <li>
-            <strong>Sample programmes</strong> — the brand supplies the strings and pays the agreed amount per completed sample job; 10IS
-            keeps the platform fee shown when the programme is created. Players must be told a string came from a sample programme.
+            <strong>Sample programs</strong> — the brand supplies the strings and pays the agreed amount per completed sample job; 10IS
+            keeps the platform fee shown when the program is created. Players must be told a string came from a sample program.
           </li>
           <li>
             <strong>Affiliate links</strong> — some links to retailers earn 10IS a commission. They are marked and never affect which

@@ -5,7 +5,15 @@ import * as React from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowUpRight, Bell, CalendarPlus, ChevronRight, Download, LogOut, Moon, ShieldCheck, Sparkles, Sun, Trash2 } from "lucide-react";
+import {
+  ArrowUpRight, Bell, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, CreditCard, Database, Download, LockKeyhole, LogOut, Mail, MapPin, Moon,
+  ShieldCheck, Sparkles, Sun, Trash2, UserRound, type LucideIcon,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import { WaitDots } from "@/components/DotRing";
+import { useBag } from "@/hooks/use-bag";
+import { ACTIVE_STATUSES, type PlayerBooking } from "@/features/market/types";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Switch } from "@/components/ui/field";
@@ -17,20 +25,12 @@ import { useClearSession, useMe, useRefreshMe } from "@/hooks/use-me";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate, formatMonth } from "@/lib/format";
 import { PLANS, FREE_RACKET_LIMIT } from "@shared/tiers";
-import { SUPPORT_EMAIL } from "@shared/contact";
 import { PasswordInput } from "./Login";
 import { HeviniCard } from "@/components/HeviniCard";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { id: "profile", label: "Profile" },
-  { id: "plan", label: "Plan & billing" },
-  { id: "notifications", label: "Reminders" },
-  { id: "history", label: "Setup history" },
-  { id: "password", label: "Password" },
-  { id: "data", label: "Your data" },
-] as const;
-type TabId = (typeof TABS)[number]["id"];
+const TABS = ["profile", "plan", "notifications", "history", "password", "data"] as const;
+type TabId = (typeof TABS)[number];
 
 const profileKey = ["/api/account/profile"];
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
@@ -99,7 +99,7 @@ function PasswordTab({ profile }: { profile: Profile }) {
   const save = useMutation({
     mutationFn: () => api("POST", "/api/account/change-password", { currentPassword: cur, newPassword: next }),
     onSuccess: () => {
-      toast.success(profile.hasPassword ? "Password updated" : "Password set — you can now log in anywhere");
+      toast.success(profile.hasPassword ? "Password updated" : "Password set. You can now log in anywhere.");
       setCur("");
       setNext("");
       setConfirm("");
@@ -153,7 +153,7 @@ function PlanTab({ profile }: { profile: Profile }) {
     onSuccess: (r) => {
       setCancelAt(r.cancelAt);
       setConfirmCancel(false);
-      toast.success("Subscription cancelled", { description: "You keep Club until the end of this billing period." });
+      toast.success("Subscription canceled", { description: "You keep Club until the end of this billing period." });
     },
     onError: (e) => toast.error(errMsg(e)),
   });
@@ -169,17 +169,17 @@ function PlanTab({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-4">
-      <Card className={cn("overflow-hidden p-6", paid && "bg-ink text-bg ring-ink")}>
+      <Card className={cn("overflow-hidden p-6", paid && "bg-ball text-ball-ink")}>
         <div className="flex items-center justify-between">
-          <p className={cn("eyebrow", paid && "text-bg/60")}>Current plan</p>
+          <p className={cn("eyebrow", paid && "text-ball-muted")}>Current plan</p>
           {profile.isAdmin && <Badge tone="ball">Admin</Badge>}
         </div>
         <p className="display mt-2 text-5xl">{plan ? plan.name : "Free"}</p>
-        <p className={cn("mt-1 text-sm", paid ? "text-bg/70" : "text-muted")}>
+        <p className={cn("mt-1 text-sm", paid ? "text-ball-muted" : "text-muted")}>
           {plan ? `${plan.price} ${plan.cadence}` : `Up to ${FREE_RACKET_LIMIT} rackets, reminders included.`}
         </p>
         {plan && (
-          <ul className="mt-5 space-y-1.5 text-sm text-bg/80">
+          <ul className="mt-5 space-y-1.5 text-sm">
             {plan.features.map((f) => (
               <li key={f}>· {f}</li>
             ))}
@@ -187,14 +187,14 @@ function PlanTab({ profile }: { profile: Profile }) {
         )}
         <div className="mt-6 flex flex-wrap gap-2">
           {tier !== "club" && (
-            <Button asChild variant={paid ? "ball" : "primary"}>
+            <Button asChild variant={paid ? "slab" : "primary"}>
               <Link href="/pricing">
                 <Sparkles /> {tier === "pro" ? "Add Club" : "Upgrade"}
               </Link>
             </Button>
           )}
           {profile.hasSubscription && (
-            <Button variant={paid ? "outline" : "secondary"} className={cn(paid && "border-bg/30 text-bg hover:bg-bg/10")} loading={portal.isPending} onClick={() => portal.mutate()}>
+            <Button variant={paid ? "onlime" : "secondary"} loading={portal.isPending} onClick={() => portal.mutate()}>
               Manage billing <ArrowUpRight />
             </Button>
           )}
@@ -264,7 +264,7 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           checked={profile.reminderEnabled}
           onCheckedChange={(v) => toggle.mutate(v)}
           label="Email me when strings are due"
-          description={`Sent to ${profile.email}. One email per set of strings — never spam.`}
+          description={`Sent to ${profile.email}. One email per set of strings.`}
         />
       </Section>
       <Section title="Tips and weekly string check" description="From hello@10is.app. Every email has a one-tap unsubscribe at the bottom.">
@@ -277,7 +277,7 @@ function NotificationsTab({ profile }: { profile: Profile }) {
       </Section>
       <Card className="divide-y divide-line">
         {[
-          { icon: <Bell />, title: "In-app reminders", body: "Due rackets show on your home screen and in My bag." },
+          { icon: <Bell />, title: "In-app reminders", body: "Due rackets show on your home screen and in your bag." },
           { icon: <CalendarPlus />, title: "Add to your calendar", body: "Open a racket and tap “Add to calendar” for a reminder on the exact day." },
         ].map((r) => (
           <div key={r.title} className="flex gap-4 p-5">
@@ -289,7 +289,7 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           </div>
         ))}
         <Link href="/bag" className="flex items-center justify-between p-5 text-sm font-medium hover:bg-surface-2/50">
-          Adjust schedules in My bag <ChevronRight className="size-4 text-muted" />
+          Adjust schedules in your bag <ChevronRight className="size-4 text-muted" />
         </Link>
       </Card>
     </div>
@@ -378,7 +378,7 @@ function DataTab() {
 
   return (
     <div className="space-y-4">
-      <Section title="Download your data" description="Rackets, full restring history, stringers and every setup — as JSON.">
+      <Section title="Download your data" description="Rackets, full restring history, stringers and every setup, in one JSON file.">
         <Button asChild variant="secondary">
           <a href="/api/account/export" download="10is-export.json">
             <Download /> Download export
@@ -413,137 +413,173 @@ function DataTab() {
   );
 }
 
-// ─── Page ───────────────────────────────────────────────────────────────────
+// ─── Overview ───────────────────────────────────────────────────────────────
 
-export default function Account() {
-  const { me, signedIn, loading } = useMe();
-  const [, navigate] = useLocation();
-  const search = useSearch();
+const rows = "divide-y divide-line overflow-hidden rounded-3xl bg-surface";
+
+function Row({ href, icon: Icon, label, value }: { href: string; icon: LucideIcon; label: string; value?: React.ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className="flex min-h-14 items-center gap-3.5 px-4 transition-colors hover:bg-surface-2 active:bg-surface-2">
+        <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+        <span className="flex-1 py-2">{label}</span>
+        {value != null && <span className="max-w-[45%] truncate text-[0.9375rem] text-muted">{value}</span>}
+        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+function Overview({ p, me }: { p: Profile; me: Me }) {
+  const { t } = useTranslation("account");
   const clearSession = useClearSession();
+  const [, navigate] = useLocation();
   const { theme, toggle } = useTheme();
-  const tabParam = new URLSearchParams(search).get("tab") as TabId | null;
-  const tab: TabId = TABS.some((t) => t.id === tabParam) ? (tabParam as TabId) : "profile";
-  const profile = useQuery<Profile>({ queryKey: profileKey, enabled: signedIn });
-  const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-
-  React.useEffect(() => {
-    if (!loading && !signedIn) navigate("/login?next=/account", { replace: true });
-  }, [loading, signedIn, navigate]);
-
-  // Keep the active tab visible (deep links like ?tab=history land on it). Scroll only the
-  // tab strip horizontally so the page itself doesn't jump.
-  const profileReady = !!profile.data;
-  React.useEffect(() => {
-    const el = tabRefs.current[tab];
-    const strip = el?.parentElement;
-    if (!el || !strip) return;
-    strip.scrollTo({ left: el.offsetLeft - strip.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
-  }, [tab, profileReady]);
-
-  const setTab = (id: TabId) => navigate(`/account?tab=${id}`, { replace: true });
+  const bag = useBag();
+  const bookings = useQuery<PlayerBooking[]>({ queryKey: ["/api/bookings"] });
+  const area = useQuery<{ homeCity: string | null; homeZip: string | null }>({ queryKey: ["/api/account/location"] });
+  const rackets = bag.data?.rackets;
+  const restrings = rackets?.reduce((n, r) => n + r.jobCount, 0);
+  const active = (bookings.data ?? []).filter((b) => ACTIVE_STATUSES.includes(b.status)).length;
+  const onOff = (v: boolean) => (v ? t("on") : t("off"));
+  const emails = !!(p as Profile & { emailMarketing?: boolean }).emailMarketing;
 
   async function signOut() {
     await api("POST", "/api/auth/logout").catch(() => undefined);
     // Leave the page first so the signed-out redirect to /login never fires.
     navigate("/", { replace: true });
     clearSession();
-    toast.success("Signed out");
+    toast.success(t("signedOut"));
   }
-
-  if (loading || !signedIn || profile.isLoading) {
-    return (
-      <Page narrow>
-        <Skeleton className="mb-6 h-12 w-2/3" />
-        <Skeleton className="h-64" />
-      </Page>
-    );
-  }
-  if (!profile.data) {
-    return (
-      <Page narrow>
-        <p className="text-brand">{errMsg(profile.error)}</p>
-      </Page>
-    );
-  }
-  const p = profile.data;
 
   return (
-    <Page narrow>
-      <header className="mb-6 flex items-center gap-4">
-        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-ink text-xl font-semibold text-bg">
+    <>
+      <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">{t("title")}</h1>
+      <section className="mt-4 flex items-center gap-4 rounded-3xl bg-surface p-4">
+        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-ball text-2xl text-ball-ink">
           {(p.firstName?.[0] ?? p.email?.[0] ?? "?").toUpperCase()}
         </span>
-        <div className="min-w-0">
-          <h1 className="display truncate text-4xl leading-none">{p.firstName ? `${p.firstName} ${p.lastName ?? ""}` : "Your account"}</h1>
-          <p className="mt-1 flex items-center gap-2 truncate text-sm text-muted">
-            {p.email} <Badge tone={p.tier === "free" ? "neutral" : "ball"}>{p.tier === "free" ? "Free" : PLANS[p.tier as "pro" | "club"].name}</Badge>
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-lg font-medium leading-tight">{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.email}</h2>
+          <p className="truncate text-[0.9375rem] text-muted">
+            {p.tier === "free" ? t("free") : t("plan", { plan: PLANS[p.tier as "pro" | "club"].name })}
+            {p.isAdmin && " · Admin"}
           </p>
         </div>
-      </header>
+        <Button asChild variant="secondary" className="shrink-0 px-4">
+          <Link href={p.tier === "free" ? "/pricing" : "/account?tab=plan"}>{p.tier === "free" ? t("seePro") : t("seePlan")}</Link>
+        </Button>
+      </section>
 
-      <InstallApp className="mb-6" />
-
-      {/* Section tabs wrap onto a second line on phones; nothing scrolls sideways. */}
-      <div role="tablist" aria-label="Account sections" className="mb-6 flex flex-wrap gap-2 pb-1">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            ref={(el) => (tabRefs.current[t.id] = el)}
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={cn(
-              "shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ease-spring",
-              tab === t.id ? "bg-ink text-bg" : "bg-surface text-muted ring-1 ring-line hover:text-ink",
-            )}
-          >
-            {t.label}
-          </button>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {[
+          { n: restrings, label: t("restrings", { count: restrings ?? 0 }), look: "bg-sun text-ball-ink", soft: "" },
+          { n: rackets?.length, label: t("rackets", { count: rackets?.length ?? 0 }), look: "bg-surface", soft: "text-muted" },
+        ].map((x, i) => (
+          <Link key={i} href="/bag" className={cn("flex min-h-[7.25rem] flex-col justify-between rounded-3xl p-4 transition-transform duration-150 ease-ios active:scale-[0.98]", x.look)}>
+            <span className="display text-5xl leading-none">{x.n ?? <WaitDots />}</span>
+            <span className={cn("text-[0.9375rem]", x.soft)}>{x.label}</span>
+          </Link>
         ))}
       </div>
 
-      <div role="tabpanel" className="animate-fade-up" key={tab}>
-        {tab === "profile" && (
-          <>
-            <ProfileTab profile={p} />
-            <CountryAndLanguage />
-            <HomeLocation />
-          </>
-        )}
-        {tab === "password" && <PasswordTab profile={p} />}
-        {tab === "plan" && <PlanTab profile={p} />}
-        {tab === "notifications" && <NotificationsTab profile={p} />}
-        {tab === "history" && <HistoryTab />}
-        {tab === "data" && <DataTab />}
+      <ul className={cn("mt-3", rows)}>
+        <Row href="/account?tab=notifications" icon={Bell} label={t("reminders")} value={onOff(p.reminderEnabled)} />
+        <Row href="/account?tab=notifications" icon={Mail} label={t("emails")} value={onOff(emails)} />
+        <Row href="/account?tab=profile" icon={MapPin} label={t("area")} value={area.data ? (area.data.homeCity ?? area.data.homeZip ?? t("notSet")) : null} />
+      </ul>
+      <ul className={cn("mt-3", rows)}>
+        <Row href="/bookings" icon={CalendarDays} label={t("bookings")} value={active || null} />
+        <Row href="/account?tab=history" icon={Sparkles} label={t("history")} />
+        <Row href="/account?tab=plan" icon={CreditCard} label={t("billing")} />
+      </ul>
+      <ul className={cn("mt-3", rows)}>
+        <Row href="/account?tab=profile" icon={UserRound} label={t("details")} />
+        <Row href="/account?tab=password" icon={LockKeyhole} label={t("password")} />
+        <Row href="/account?tab=data" icon={Database} label={t("data")} />
+        {me.isAdmin && <Row href="/admin" icon={ShieldCheck} label="Admin dashboard" />}
+      </ul>
+
+      <InstallApp className="mt-3" />
+      {!me.shop && <OpenYourShopCard className="mt-3" body={t("shopBody")} />}
+
+      <div className={cn("mt-3", rows)}>
+        <button type="button" onClick={toggle} className="flex min-h-14 w-full items-center gap-3.5 px-4 text-left hover:bg-surface-2">
+          {theme === "dark" ? <Sun className="size-5" strokeWidth={1.75} aria-hidden /> : <Moon className="size-5" strokeWidth={1.75} aria-hidden />}
+          {theme === "dark" ? t("day") : t("night")}
+        </button>
+        <button type="button" onClick={signOut} className="flex min-h-14 w-full items-center gap-3.5 px-4 text-left text-brand hover:bg-surface-2">
+          <LogOut className="size-5" strokeWidth={1.75} aria-hidden /> {t("signOut")}
+        </button>
       </div>
 
-      {!me.shop && (
-        <OpenYourShopCard className="mt-8" body="Free on 10IS. Players nearby book you, and your own rackets stay in this account." />
-      )}
-
-      <Card className="mt-8 divide-y divide-line">
-        {me.isAdmin && (
-          <Link href="/admin" className="flex items-center gap-3 p-4 text-sm font-medium hover:bg-surface-2/50">
-            <ShieldCheck className="size-4 text-muted" /> Admin dashboard <ChevronRight className="ml-auto size-4 text-muted" />
+      <nav aria-label={t("about")} className="mt-5 flex flex-wrap justify-center gap-x-5 text-sm text-muted md:hidden">
+        {(["about", "pricing", "privacy", "terms", "contact"] as const).map((k) => (
+          <Link key={k} href={`/${k}`} className="inline-flex min-h-11 items-center hover:text-ink">
+            {t(`footer.${k}`, { ns: "common" })}
           </Link>
-        )}
-        <button onClick={toggle} className="flex w-full items-center gap-3 p-4 text-left text-sm font-medium hover:bg-surface-2/50">
-          {theme === "dark" ? <Sun className="size-4 text-muted" /> : <Moon className="size-4 text-muted" />}
-          {theme === "dark" ? "Day mode" : "Night mode"}
-          <span className="ml-auto text-xs text-muted">Day mode is easiest to read in sunlight</span>
-        </button>
-        <button onClick={signOut} className="flex w-full items-center gap-3 p-4 text-left text-sm font-medium text-brand hover:bg-brand-soft/50">
-          <LogOut className="size-4" /> Sign out
-        </button>
-      </Card>
-
-      <nav aria-label="About 10IS" className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted">
-        <Link href="/about" className="hover:text-ink">About</Link>
-        <Link href="/pricing" className="hover:text-ink">Pricing</Link>
-        <Link href="/privacy" className="hover:text-ink">Privacy</Link>
-        <Link href="/terms" className="hover:text-ink">Terms</Link>
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-ink">Contact</a>
+        ))}
       </nav>
+    </>
+  );
+}
+
+// ─── Page ───────────────────────────────────────────────────────────────────
+
+const SECTION_TITLE: Record<TabId, string> = { profile: "details", plan: "billing", notifications: "reminders", history: "history", password: "password", data: "data" };
+
+/** /account is the overview; /account?tab=… opens one section (emails and Stripe link straight to those). */
+export default function Account() {
+  const { t } = useTranslation("account");
+  const { me, signedIn, loading } = useMe();
+  const [, navigate] = useLocation();
+  const search = useSearch();
+  const tab = TABS.find((x) => x === new URLSearchParams(search).get("tab")) ?? null;
+  const profile = useQuery<Profile>({ queryKey: profileKey, enabled: signedIn });
+
+  React.useEffect(() => {
+    if (!loading && !signedIn) navigate("/login?next=/account", { replace: true });
+  }, [loading, signedIn, navigate]);
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
+
+  const p = profile.data;
+  return (
+    <Page narrow className="pt-2 sm:pt-6">
+      {loading || !signedIn || profile.isLoading ? (
+        <>
+          <Skeleton className="mb-4 h-10 w-40" />
+          <Skeleton className="h-[5.5rem] rounded-3xl" />
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Skeleton className="h-[7.25rem] rounded-3xl" />
+            <Skeleton className="h-[7.25rem] rounded-3xl" />
+          </div>
+        </>
+      ) : !p ? (
+        <p className="text-brand">{errMsg(profile.error)}</p>
+      ) : !tab ? (
+        <Overview p={p} me={me} />
+      ) : (
+        <motion.div key={tab} initial={{ opacity: 0, x: 48 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }}>
+          <Link href="/account" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-[0.9375rem] text-muted hover:text-ink">
+            <ChevronLeft className="size-5" aria-hidden /> {t("title")}
+          </Link>
+          <h1 className="display mb-4 text-[2.125rem] leading-[1.1] sm:text-5xl">{t(SECTION_TITLE[tab])}</h1>
+          {tab === "profile" && (
+            <>
+              <ProfileTab profile={p} />
+              <CountryAndLanguage />
+              <HomeLocation />
+            </>
+          )}
+          {tab === "password" && <PasswordTab profile={p} />}
+          {tab === "plan" && <PlanTab profile={p} />}
+          {tab === "notifications" && <NotificationsTab profile={p} />}
+          {tab === "history" && <HistoryTab />}
+          {tab === "data" && <DataTab />}
+        </motion.div>
+      )}
     </Page>
   );
 }

@@ -79,13 +79,13 @@ export default function CityStringers() {
       </header>
 
       <Link href={finder} className="group mb-6 block">
-        <div className="flex items-center gap-4 rounded-2xl bg-ink px-5 py-4 text-bg transition-transform duration-300 ease-spring group-active:scale-[0.99]">
+        <div className="flex items-center gap-4 rounded-2xl bg-panel px-5 py-4 text-panel-ink transition-transform duration-300 ease-spring group-active:scale-[0.99]">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball text-ball-ink">
             <Search className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{t("every", { city: c.city })}</p>
-            <p className="text-sm text-bg/65">{t("everySub")}</p>
+            <p className="text-sm text-panel-ink/65">{t("everySub")}</p>
           </div>
           <ArrowRight className="size-5 shrink-0" />
         </div>
@@ -139,7 +139,7 @@ export default function CityStringers() {
           <h2 className="eyebrow mb-3">{t("nearby")}</h2>
           <div className="flex flex-wrap gap-2">
             {c.nearby.map((n) => (
-              <Link key={n.path} href={n.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-card ring-1 ring-line hover:ring-ink/20">
+              <Link key={n.path} href={n.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium hover:ring-ink/20">
                 {n.city}
                 {n.state ? `, ${n.state}` : ""}
               </Link>

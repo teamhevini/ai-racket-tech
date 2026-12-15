@@ -3,8 +3,8 @@
     "eyebrow": "Votre réglage",
     "prev": "Question précédente",
     "build": "Créer mon réglage",
-    "skip": "Passer",
-    "next": "Continuer"
+    "of": "{{n}} sur {{total}}",
+    "nextIs": "Suite : {{step}}"
   },
   "errors": {
     "rate": "Vous avez demandé beaucoup de réglages en peu de temps. Faites une pause et réessayez dans quelques minutes.",
@@ -13,7 +13,7 @@
   "steps": {
     "racket": {
       "title": "Quelle raquette allons-nous corder ?",
-      "sub": "Les caractéristiques du cadre changent tout : rigidité, plan de cordage, taille de tamis."
+      "sub": "La taille du tamis, le plan de cordage et la rigidité changent la réponse."
     },
     "level": {
       "title": "Comment décririez-vous votre niveau ?"
@@ -40,8 +40,8 @@
       "title": "Quelle est la vitesse de votre geste ?"
     },
     "injury": {
-      "title": "Un souci au bras ?",
-      "sub": "Nous protégerons votre bras avant tout."
+      "title": "Avez-vous mal au bras en jouant ?",
+      "sub": "Pas de cordage raide pour un bras sensible."
     },
     "frequency": {
       "title": "Combien jouez-vous par semaine ?"
@@ -163,10 +163,10 @@
     }
   },
   "injury": {
-    "none": "Aucun souci",
-    "elbow": "Coude",
-    "shoulder": "Épaule",
-    "wrist": "Poignet"
+    "none": "Pas de douleur",
+    "elbow": "Au coude",
+    "shoulder": "À l'épaule",
+    "wrist": "Au poignet"
   },
   "freq": {
     "h1to2": "1–2 heures",
@@ -201,7 +201,7 @@
       "Choix de cordages précis…"
     ],
     "eyebrow": "Votre technicien travaille",
-    "dialling": "Réglage de {{label}}",
+    "dialling": "Recherche d'un cordage pour {{label}}",
     "building": "Création de votre réglage"
   },
   "rec": {
@@ -260,5 +260,18 @@
     "proBody": "Envoyez vos réglages à votre cordeur ou à vos partenaires avec un seul lien.",
     "lbsTension": "lbs de tension",
     "gauge": "jauge"
+  },
+  "short": {
+    "racket": "votre raquette",
+    "level": "votre niveau",
+    "experience": "années de jeu",
+    "playstyle": "votre style",
+    "spin": "votre effet",
+    "goals": "vos envies",
+    "feel": "les sensations",
+    "swing": "votre geste",
+    "injury": "votre bras",
+    "frequency": "votre rythme",
+    "history": "votre cordage"
   }
 }

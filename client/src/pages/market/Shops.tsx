@@ -39,9 +39,9 @@ export default function Shops() {
 
       {mine.length > 0 && (
         <Link href="/bookings" className="group mb-6 block">
-          <div className="flex items-center justify-between gap-4 rounded-2xl bg-ink px-5 py-4 text-bg transition-transform duration-300 ease-spring group-active:scale-[0.99]">
+          <div className="flex items-center justify-between gap-4 rounded-2xl bg-panel px-5 py-4 text-panel-ink transition-transform duration-300 ease-spring group-active:scale-[0.99]">
             <div className="min-w-0">
-              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ball">{t("shops.yourRestrings")}</p>
+              <p className="text-sm font-medium text-ball">{t("shops.yourRestrings")}</p>
               <p className="mt-0.5 truncate font-medium">
                 {active.length ? t("shops.inProgress", { count: active.length, shop: active[0].shop.name }) : t("shops.pastBookings", { count: mine.length })}
               </p>

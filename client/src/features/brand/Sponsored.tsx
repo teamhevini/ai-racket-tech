@@ -48,7 +48,7 @@ export function SponsoredTab({ brand, strings }: { brand: BrandJson; strings: Br
         <EmptyState
           icon={<Target />}
           title="No campaigns yet"
-          body={canCreate ? "Start with one string and a small budget. You'll see its fit reach before you spend anything." : "Add a string to your catalogue first."}
+          body={canCreate ? "Start with one string and a small budget. You'll see its fit reach before you spend anything." : "Add a string to your catalog first."}
           action={
             canCreate ? (
               <Button size="lg" onClick={() => setSheet("new")}>
@@ -72,7 +72,7 @@ export function SponsoredTab({ brand, strings }: { brand: BrandJson; strings: Br
 
 function RulesCard() {
   const rules = [
-    { icon: Sparkles, text: "Shown only after the AI's pick, clearly labelled Sponsored." },
+    { icon: Sparkles, text: "Shown only after the AI's pick, clearly labeled Sponsored." },
     { icon: ShieldCheck, text: `Only to players your string genuinely fits: same safety rules as the technician, fit score of ${FIT_THRESHOLD} or more.` },
     { icon: Ban, text: "Never replaces or reorders the pick. Money only breaks ties between strings that already fit." },
     { icon: UserX, text: "Paid players never see sponsored placements." },
@@ -169,12 +169,12 @@ function CampaignCard({ c, onEdit }: { c: CampaignRow; onEdit: () => void }) {
   );
 }
 
-/** As players see it: under the technician's pick, labelled Sponsored. */
+/** As players see it: under the technician's pick, labeled Sponsored. */
 export function SponsoredPreview({ brandName, s, headline }: { brandName: string; s: BrandString | undefined; headline: string }) {
   return (
     <div className="rounded-2xl border border-line bg-bg p-3">
       <p className="mb-2 px-1 text-[10px] uppercase tracking-wider text-faint">Preview · below the player's setup</p>
-      <div className="rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line/70">
+      <div className="rounded-2xl bg-surface p-4">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Sponsored</span>
           <span className="text-[11px] text-faint">by {brandName}</span>

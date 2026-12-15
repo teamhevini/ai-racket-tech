@@ -3,8 +3,8 @@
     "eyebrow": "Dein Setup",
     "prev": "Vorherige Frage",
     "build": "Mein Setup erstellen",
-    "skip": "Überspringen",
-    "next": "Weiter"
+    "of": "{{n}} von {{total}}",
+    "nextIs": "Weiter: {{step}}"
   },
   "errors": {
     "rate": "Du hast in kurzer Zeit viele Setups angefragt. Mach kurz Pause und versuch es in ein paar Minuten noch einmal.",
@@ -13,7 +13,7 @@
   "steps": {
     "racket": {
       "title": "Welchen Schläger bespannen wir?",
-      "sub": "Die Rahmendaten ändern alles: Steifigkeit, Saitenbild, Kopfgröße."
+      "sub": "Kopfgröße, Saitenbild und Steifigkeit verändern die Antwort."
     },
     "level": {
       "title": "Wie würdest du dein Niveau beschreiben?"
@@ -40,8 +40,8 @@
       "title": "Wie schnell schwingst du?"
     },
     "injury": {
-      "title": "Probleme mit dem Arm?",
-      "sub": "Wir schützen deinen Arm vor allem anderen."
+      "title": "Tut dein Arm beim Spielen weh?",
+      "sub": "Bei empfindlichem Arm lassen wir steife Saiten weg."
     },
     "frequency": {
       "title": "Wie viel spielst du pro Woche?"
@@ -163,10 +163,10 @@
     }
   },
   "injury": {
-    "none": "Keine Probleme",
-    "elbow": "Ellbogen",
-    "shoulder": "Schulter",
-    "wrist": "Handgelenk"
+    "none": "Keine Schmerzen",
+    "elbow": "Am Ellbogen",
+    "shoulder": "An der Schulter",
+    "wrist": "Am Handgelenk"
   },
   "freq": {
     "h1to2": "1–2 Stunden",
@@ -201,7 +201,7 @@
       "Passende Saiten werden ausgewählt…"
     ],
     "eyebrow": "Dein Techniker arbeitet",
-    "dialling": "{{label}} wird abgestimmt",
+    "dialling": "Saiten für {{label}} werden gesucht",
     "building": "Dein Setup wird erstellt"
   },
   "rec": {
@@ -260,5 +260,18 @@
     "proBody": "Schick Setups mit einem Link an deinen Bespanner oder deine Trainingspartner.",
     "lbsTension": "lbs Spannung",
     "gauge": "Stärke"
+  },
+  "short": {
+    "racket": "dein Schläger",
+    "level": "dein Niveau",
+    "experience": "Spieljahre",
+    "playstyle": "deine Spielweise",
+    "spin": "dein Spin",
+    "goals": "deine Wünsche",
+    "feel": "Saitengefühl",
+    "swing": "dein Schwung",
+    "injury": "dein Arm",
+    "frequency": "wie oft du spielst",
+    "history": "deine Saiten jetzt"
   }
 }

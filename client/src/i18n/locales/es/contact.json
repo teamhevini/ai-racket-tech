@@ -1,0 +1,64 @@
+{
+  "title": "Cuéntanos qué necesitas",
+  "type": "Tu negocio",
+  "types": {
+    "stringer": "Encordador",
+    "retailer": "Tienda",
+    "string_brand": "Marca"
+  },
+  "need": "Quiero",
+  "needs": {
+    "open_shop": "Abrir mi taller en 10IS",
+    "claim_listing": "Reclamar o corregir mi ficha",
+    "more_bookings": "Aceptar más de 20 reservas al mes",
+    "sample_installs": "Cobrar por montar cordajes de muestra",
+    "list_prices": "Publicar mis precios gratis",
+    "fix_listing": "Corregir mi ficha",
+    "commission": "Preguntar por la comisión",
+    "reports": "Ver mis clics y ventas",
+    "brand_page": "Crear o reclamar mi página de marca",
+    "sponsored": "Poner un anuncio etiquetado",
+    "samples": "Ofrecer muestras gratis con encordadores",
+    "insights": "Ver qué cordajes eligen los jugadores",
+    "fix_problem": "Resolver un problema"
+  },
+  "size": {
+    "stringer": "Raquetas que encuerdas por semana",
+    "retailer": "Cordajes de tenis que vendes",
+    "string_brand": "Cordajes que fabricas"
+  },
+  "pick": "Elige una opción",
+  "sizes": {
+    "not_yet": "Aún no encuerdo",
+    "under_5": "Menos de 5",
+    "5_20": "De 5 a 20",
+    "21_50": "De 21 a 50",
+    "over_50": "Más de 50",
+    "1_10": "De 1 a 10",
+    "11_50": "De 11 a 50",
+    "51_200": "De 51 a 200",
+    "over_200": "Más de 200",
+    "1_5": "De 1 a 5",
+    "6_15": "De 6 a 15",
+    "16_30": "De 16 a 30",
+    "over_30": "Más de 30",
+    "unsure": "No lo sé"
+  },
+  "email": "Tu correo",
+  "note": "¿Algo más?",
+  "promise": "Te respondemos por correo. Sin pago ni compromiso.",
+  "send": "Enviar mi solicitud",
+  "failed": "No se ha enviado. Inténtalo de nuevo.",
+  "selfHint": "Puedes hacerlo tú ahora mismo:",
+  "self": {
+    "open_shop": "Abrir mi taller",
+    "list_prices": "Configurar mi tienda",
+    "brand_page": "Configurar mi marca"
+  },
+  "other": "¿Eres jugador, una marca de raquetas o es otra cosa? Escribe a <mail>{{email}}</mail>.",
+  "sent": {
+    "title": "Recibido",
+    "body": "Te responderemos a {{email}}.",
+    "again": "Enviar otra"
+  }
+}

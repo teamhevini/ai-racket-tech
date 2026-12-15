@@ -131,7 +131,7 @@ function page(p: Partial<SeoPage> & Pick<SeoPage, "title" | "description" | "can
 }
 
 function noindex(title: string, status = 200): SeoPage {
-  return { status, title, description: "10IS: your racket, dialled in.", canonical: null, index: false, jsonLd: [], body: "" };
+  return { status, title, description: "10IS: know when your racket needs new strings.", canonical: null, index: false, jsonLd: [], body: "" };
 }
 
 export const NOT_FOUND = (): SeoPage => ({
@@ -163,8 +163,8 @@ const STATIC: Record<string, () => SeoPage> = {
         },
       ],
       body: shell(
-        `<h1>Your racket, dialled in.</h1>
-<p>10IS picks the right strings and tension for your frame, your game and your arm, keeps a history of every restring, and nudges you before your strings go dead. Then it finds you a tennis stringer nearby and books the restring.</p>
+        `<h1>Know when your racket needs new strings</h1>
+<p>10IS picks the right strings, finds the nearest stringer, and reminds you before your strings go dead. It keeps a history of every restring too.</p>
 <h2>What you can do</h2>${ul([
           `${a("/setup", "Get a free string and tension setup")} for any of 140+ rackets in 60 seconds.`,
           `${a("/stringers", "Find a racket stringer near you")}: every stringer nearby, nearest first. Book the ones on 10IS online.`,
@@ -234,6 +234,8 @@ const STATIC: Record<string, () => SeoPage> = {
       jsonLd: [organization(), crumbs([["10IS", "/"], ["About", "/about"]])],
       body: shell(`<h1>About 10IS</h1><p>10IS is built by Hevini Sporting for players who want their strings right and their stringer close.</p>${footerLinks()}`),
     }),
+  // Example data only, so search engines stay out of it.
+  "/courts": () => ({ ...noindex("Book a court: preview · 10IS"), body: shell(`<h1>Book a court: coming soon</h1><p>This is a preview with an example club. Court booking isn't open yet.</p>${footerLinks()}`) }),
   "/contact": () => {
     const company = companyInfo();
     return page({
@@ -248,7 +250,7 @@ const STATIC: Record<string, () => SeoPage> = {
       body: shell(
         `<h1>Contact 10IS</h1><p>10IS is built and run by ${esc(company.name)} (${a(company.website, company.website.replace(/^https:\/\//, ""))}). Email ${a(`mailto:${company.email}`, company.email)} about your account, billing, refunds or a booking.</p>${
           company.postalAddress ? `<p>Postal address: ${esc(company.postalAddress)}</p>` : ""
-        }<p>Paid plans are billed by Stripe and can be cancelled any time from your account; see the ${a("/terms#refunds", "refund policy")}.</p>${footerLinks()}`,
+        }<p>Paid plans are billed by Stripe and can be canceled any time from your account; see the ${a("/terms#refunds", "refund policy")}.</p>${footerLinks()}`,
       ),
     });
   },

@@ -17,7 +17,7 @@ import {
 } from "../auth";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
-import { bookings } from "@shared/schema";
+import { bookings, contactRequests, courtWaitlist } from "@shared/schema";
 import { storage } from "../storage";
 import { brandForOwner, shopForOwner } from "../b2b";
 import { parseBody, parseId } from "./util";
@@ -324,12 +324,14 @@ accountRouter.delete(
 // ─── Export & delete ────────────────────────────────────────────────────────
 
 async function exportFor(user: User) {
-  const [recommendations, savedRackets, savedStringers, stringJobs, myBookings] = await Promise.all([
+  const [recommendations, savedRackets, savedStringers, stringJobs, myBookings, courts, requests] = await Promise.all([
     storage.getRecommendationsByUserId(user.id, 10_000),
     storage.getSavedRackets(user.id),
     storage.getSavedStringers(user.id),
     storage.getStringJobsForUser(user.id),
     db.select().from(bookings).where(eq(bookings.playerUserId, user.id)).orderBy(desc(bookings.createdAt)),
+    db.select().from(courtWaitlist).where(eq(courtWaitlist.userId, user.id)),
+    db.select().from(contactRequests).where(eq(contactRequests.userId, user.id)),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -340,6 +342,8 @@ async function exportFor(user: User) {
     savedStringers,
     bookings: myBookings,
     recommendations,
+    courtBookingSignup: courts[0]?.createdAt ?? null,
+    contactRequests: requests.map(({ businessType, need, size, email, note, createdAt }) => ({ businessType, need, size, email, note, createdAt })),
   };
 }
 
@@ -368,7 +372,7 @@ accountRouter.delete(
         .where(and(eq(bookings.shopId, shop.id), inArray(bookings.status, ["requested", "accepted", "in_progress", "ready"])));
       if (open.length) {
         return res.status(409).json({
-          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or cancelled before deleting your account.`,
+          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or canceled before deleting your account.`,
         });
       }
     }

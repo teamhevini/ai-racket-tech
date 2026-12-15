@@ -20,7 +20,7 @@ const KINDS: Array<{ id: Kind; title: string; body: string; icon: React.Componen
     title: "String company",
     body: "You make tennis strings.",
     icon: Waves,
-    points: ["Manage your catalogue", "Sponsored placements, only where you fit", "Demand and retention insights"],
+    points: ["Manage your catalog", "Sponsored placements, only where you fit", "Demand and retention insights"],
   },
   {
     id: "racket",
@@ -79,7 +79,7 @@ export default function BrandNew() {
       <Page narrow>
         <PageHeader eyebrow="10IS for Business" title="Bring your brand to 10IS" description="Create a free player account first. Your brand portal sits alongside it." />
         <Card className="p-6 sm:p-8">
-          <p className="text-[0.9375rem] leading-relaxed text-muted">String companies, racket brands and retailers get a verified page, their catalogue in front of the AI technician, and honest insights.</p>
+          <p className="text-[0.9375rem] leading-relaxed text-muted">String companies, racket brands and retailers get a verified page, their catalog in front of the AI technician, and honest insights.</p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Button asChild size="lg">
               <Link href="/signup?next=/brand/new">Create an account</Link>
@@ -171,7 +171,7 @@ export default function BrandNew() {
               <Input value={f.tagline} onChange={(e) => setF({ ...f, tagline: e.target.value })} maxLength={140} />
             </Field>
             <div>
-              <p className="text-sm font-medium">Accent colour</p>
+              <p className="text-sm font-medium">Accent color</p>
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 {SWATCHES.map((c) => (
                   <button
@@ -187,9 +187,9 @@ export default function BrandNew() {
                     style={{ background: c }}
                   />
                 ))}
-                <label className="relative grid size-9 cursor-pointer place-items-center overflow-hidden rounded-full ring-1 ring-line" title="Custom colour">
+                <label className="relative grid size-9 cursor-pointer place-items-center overflow-hidden rounded-full ring-1 ring-line" title="Custom color">
                   <span className="text-xs text-muted">+</span>
-                  <input type="color" value={f.accent} onChange={(e) => setF({ ...f, accent: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Custom colour" />
+                  <input type="color" value={f.accent} onChange={(e) => setF({ ...f, accent: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Custom color" />
                 </label>
               </div>
               <div className="mt-4 flex items-center gap-3 rounded-2xl bg-surface-2/70 px-4 py-3">

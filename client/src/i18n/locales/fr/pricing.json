@@ -148,50 +148,45 @@
         "g4": "Programmes d'échantillons partenaires"
       }
     },
-    "shopCtaConsole": "Ouvrir la console de votre atelier",
-    "shopCta": "Ouvrir votre atelier",
-    "brandCtaPortal": "Ouvrir votre portail de marque",
-    "brandCta": "Configurer votre marque",
-    "heroEyebrow": "10IS pour les professionnels",
-    "heroTitle": "Là où les joueurs choisissent leur cordage et réservent un <em>cordeur.</em>",
-    "heroBody": "Les joueurs obtiennent un réglage de cordage sur 10IS et réservent un cordeur pour le monter. Rejoignez-nous comme cordeur, marque de cordages, détaillant ou marque de raquettes.",
-    "whoEyebrow": "À qui ça s'adresse",
-    "whoTitle": "Quatre façons de nous rejoindre.",
-    "promiseEyebrow": "La promesse d'intégrité",
-    "promiseTitle": "Le choix de l'IA n'est jamais à vendre.",
-    "promiseBody": "Aucune entreprise ne peut acheter le choix de l'IA, Hevini comprise. Voici ce que vous pouvez payer, et les règles qui le tiennent à part.",
+    "shopCtaConsole": "Aller à mon atelier",
+    "shopCta": "Ouvrir mon atelier",
+    "brandCtaPortal": "Aller à ma marque",
+    "brandCta": "Configurer ma marque",
+    "heroTitle": "Là où les joueurs choisissent leur cordage et réservent un cordeur",
+    "heroBody": "Ouvrez un atelier ou configurez votre marque. C'est gratuit pour commencer.",
+    "whoTitle": "Choisissez votre activité",
+    "promiseTitle": "Notre promesse",
+    "promiseBody": "Nous payer ne change jamais ce que les joueurs voient en premier.",
     "promises": {
       "p1": {
-        "title": "Les recommandations ne s'achètent pas",
-        "body": "Aucune formule, aucun budget, aucun partenariat n'influence ce que recommande l'IA."
+        "title": "Personne ne peut acheter le choix de l'IA",
+        "body": "Ni une marque, ni un atelier, ni Hevini."
       },
       "p2": {
-        "title": "Sponsorisé veut dire signalé",
-        "body": "Une mention claire « Sponsorisé » et qui a payé, affichée seulement quand cela convient au joueur."
+        "title": "Les publicités sont toujours signalées",
+        "body": "La mention « Sponsorisé » et le payeur sont affichés, et seulement si le cordage convient au joueur."
       },
       "p3": {
-        "title": "Ne remplace ni ne réordonne jamais",
-        "body": "Un emplacement au maximum, toujours après le choix et ses alternatives."
+        "title": "Les publicités viennent après le choix",
+        "body": "Une au maximum, sous le choix et les autres options."
       },
       "p4": {
-        "title": "Les joueurs payants n'en voient aucun",
-        "body": "Les membres Pro et Club ne voient jamais d'emplacement sponsorisé."
+        "title": "Les joueurs payants ne voient aucune publicité",
+        "body": "Cela vaut pour tous les membres Pro et Club."
       },
       "p5": {
-        "title": "Statistiques agrégées",
-        "body": "Les joueurs sont pseudonymisés (un hachage à clé), seules des données agrégées quittent 10IS, et jamais pour un groupe de moins de {{k}} joueurs."
+        "title": "Les données des joueurs restent privées",
+        "body": "Les noms sont remplacés par des codes. Les rapports donnent des totaux, jamais pour moins de {{k}} joueurs."
       },
       "p6": {
         "title": "Uniquement de vraies notes",
-        "body": "Seules les réservations 10IS vérifiées peuvent noter un atelier ou un cordage. Nous n'achetons ni n'enterrons jamais d'avis."
+        "body": "Il faut une réservation 10IS pour noter un atelier ou un cordage. Nous n'achetons ni ne cachons aucun avis."
       }
     },
-    "readRank": "Lire comment nous classons",
-    "pricingEyebrow": "Tarifs",
-    "pricingTitle": "Commencez gratuitement. Payez pour plus de réservations ou des données plus fines.",
-    "forStringers": "Pour les cordeurs",
+    "readRank": "Comment nous classons",
+    "forStringers": "Tarifs pour les cordeurs",
     "talkToUs": "Parlez-nous",
-    "forBrands": "Pour les marques de cordages et de raquettes",
+    "forBrands": "Tarifs pour les marques",
     "extraSponsoredTitle": "Emplacements sponsorisés",
     "extraSponsoredBody": "Paiement au clic à partir de {{cpc}}, avec un plafond mensuel que vous fixez. Les affichages sont gratuits.",
     "extraRetailersTitle": "Détaillants",
@@ -229,8 +224,19 @@
         "a": "Non. Les formules payantes sont mensuelles et se résilient à tout moment depuis votre console. Les budgets sponsorisés ont un plafond mensuel que vous fixez, et vous ne payez que les clics sur des emplacements que nous avons réellement affichés."
       }
     },
-    "finalTitle": "Ouvrez un atelier gratuit ou configurez votre page de marque.",
-    "retailerOther": "Détaillant ou autre chose ?"
+    "finalTitle": "Vous hésitez ?",
+    "today": "Aujourd'hui à l'atelier",
+    "example": "Exemple",
+    "todayReady": "Prête",
+    "todayNow": "Sur la machine",
+    "todayDrop": "Dépôt à 17 h",
+    "whoNote": "Touchez-en une pour voir ce qui est inclus.",
+    "forStringersNote": "Commencez gratuitement. Payez quand il vous faut plus de réservations.",
+    "forBrandsNote": "Pour les marques de cordages et de raquettes.",
+    "extras": "Payez seulement si ça marche",
+    "extrasNote": "Sans abonnement.",
+    "finalBody": "Choisissez votre activité et votre besoin. Nous répondons par e-mail.",
+    "tellUs": "Dites-nous ce qu'il vous faut"
   },
   "rank": {
     "eyebrow": "Comment nous classons",

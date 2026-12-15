@@ -42,7 +42,14 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Business accounts</strong> — if you run a stringing shop, retailer or string brand on 10IS: your business name,
-            address, contact details, prices, services, catalogue and campaign settings.
+            address, contact details, prices, services, catalog and campaign settings.
+          </li>
+          <li>
+            <strong>Requests you send us</strong>: what you pick on the contact form, your email and your note, kept so we can answer you.
+            To have one deleted, email <Mail />.
+          </li>
+          <li>
+            <strong>Court booking sign-up</strong>: if you tap “Tell me when it opens”, we note that your account asked. Tap again to undo it.
           </li>
           <li>
             <strong>Invites</strong> — if you invite one of your saved stringers to 10IS, we create an invite link tied to that saved
@@ -92,7 +99,7 @@ export default function Privacy() {
             ever see totals, and any group smaller than 5 players is hidden so nobody can be singled out.
           </li>
           <li>
-            <strong>Sponsored suggestions</strong> are always labelled, appear separately below your own recommendation, and only show a
+            <strong>Sponsored suggestions</strong> are always labeled, appear separately below your own recommendation, and only show a
             string that genuinely fits your profile. A sponsor can never change, reorder or remove your recommendation.
           </li>
           <li>

@@ -1,9 +1,9 @@
 {
   "nav": {
     "home": "Accueil",
-    "bag": "Mon sac",
+    "bag": "Sac",
     "setup": "Réglage",
-    "getSetup": "Obtenir un réglage",
+    "getSetup": "Trouver mon cordage",
     "stringers": "Cordeurs",
     "account": "Compte",
     "rackets": "Raquettes",
@@ -19,7 +19,10 @@
     "more": "Plus",
     "homeLink": "Accueil 10IS",
     "dayMode": "Passer en mode jour",
-    "nightMode": "Passer en mode nuit"
+    "nightMode": "Passer en mode nuit",
+    "reminders": "Rappels",
+    "remindersDue_one": "Rappels : {{count}} raquette à recorder",
+    "remindersDue_other": "Rappels : {{count}} raquettes à recorder"
   },
   "menu": {
     "openShop": "Vous cordez des raquettes ? Ouvrez votre atelier",
@@ -32,19 +35,22 @@
     "business": "10IS pour les pros",
     "rank": "Comment nous classons les cordeurs",
     "about": "À propos",
-    "contact": "Contact"
+    "contact": "Contact",
+    "findStringer": "Trouver un cordeur",
+    "openShopShort": "Ouvrir un atelier",
+    "openBrand": "Créer une marque"
   },
   "footer": {
-    "by": "par Hevini Sporting",
+    "by": "Créé par Hevini Sporting",
     "about": "À propos",
     "pricing": "Tarifs",
-    "strings": "Cordages",
-    "tension": "Calculateur de tension",
     "business": "Pour les pros",
     "rank": "Notre classement",
     "privacy": "Confidentialité",
     "terms": "Conditions",
-    "contact": "Contact"
+    "contact": "Contact",
+    "players": "Joueurs",
+    "forBusiness": "Pros"
   },
   "lang": {
     "label": "Langue",
@@ -71,7 +77,8 @@
     "notNow": "Plus tard",
     "tryAgain": "Réessayer",
     "change": "Modifier",
-    "close": "Fermer"
+    "close": "Fermer",
+    "back": "Retour"
   },
   "loading": "Chargement",
   "optional": "Facultatif",

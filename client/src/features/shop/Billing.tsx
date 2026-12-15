@@ -112,7 +112,7 @@ export function Billing({ data }: { data: ShopMe }) {
           const p = SHOP_PLANS[k];
           const current = (k === "pro") === pro;
           return (
-            <Card key={k} className={cn("relative flex flex-col p-6", k === "pro" && "bg-ink text-bg ring-ink")}>
+            <Card key={k} className={cn("relative flex flex-col p-6", k === "pro" && "bg-panel text-panel-ink")}>
               {k === "pro" && <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-ball/20 blur-3xl" />}
               <div className="relative flex items-center justify-between gap-2">
                 <p className="display text-3xl">{p.name}</p>
@@ -120,7 +120,7 @@ export function Billing({ data }: { data: ShopMe }) {
               </div>
               <p className="relative mt-3">
                 <span className="font-mono text-4xl font-semibold tabular">{p.price}</span>
-                <span className={cn("ml-1.5 text-sm", k === "pro" ? "text-bg/60" : "text-muted")}>{t(`billing.cadence.${k}`)}</span>
+                <span className={cn("ml-1.5 text-sm", k === "pro" ? "text-panel-ink/60" : "text-muted")}>{t(`billing.cadence.${k}`)}</span>
               </p>
               <ul className="relative mt-5 space-y-2.5 text-sm">
                 {p.features.map((f, i) => (

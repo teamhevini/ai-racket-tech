@@ -50,11 +50,11 @@ export default function StringDetail() {
 
   return (
     <Page narrow className="pb-16">
-      <Button variant="ghost" size="sm" className="-ml-3 mb-4" onClick={() => history.back()}>
+      <Button variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4" onClick={() => history.back()}>
         <ArrowLeft /> {t("common.back")}
       </Button>
 
-      <section className="relative overflow-hidden rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line/70 sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl bg-surface p-6 sm:p-8">
         <div aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent ?? "rgb(var(--brand))" }} />
         <div className="flex flex-wrap items-center gap-2">
           {s.brand ? (
@@ -126,7 +126,7 @@ export default function StringDetail() {
           <ul className="space-y-2">
             {s.sampleShops.map((p) => (
               <li key={`${p.programId}-${p.shopSlug}`}>
-                <Link href={`/shops/${p.shopSlug}`} className="group flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5 shadow-card ring-1 ring-line/70">
+                <Link href={`/shops/${p.shopSlug}`} className="group flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5">
                   <Gift className="size-4 shrink-0 text-muted" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{p.shopName}</span>

@@ -1,8 +1,7 @@
 {
-  "eyebrow": "Stringers",
-  "title": "Book a stringer <em>near you</em>",
+  "title": "Near you",
   "subCarry": "Pick a shop and your racket, strings and tension come with you.",
-  "sub": "Every stringer nearby, nearest first. Book the ones on 10IS in two taps, and invite the rest.",
+  "sub": "Nearest first. Shops can't pay to move up.",
   "yourRestrings": "Your restrings",
   "inProgress": "{{count}} in progress · {{shop}}",
   "pastBookings_one": "{{count}} past booking",
@@ -84,7 +83,6 @@
   "summary_one": "<b>{{count}}</b> stringer within {{radius}}",
   "summary_other": "<b>{{count}}</b> stringers within {{radius}}",
   "onTenis": "{{count}} on 10IS",
-  "fair": "Nearest first; shops can't pay to rank higher.",
   "howWeRank": "How we rank",
   "seeAll": "See all {{count}} stringers",
   "seeAllBody": "Free shows every 10IS shop and the nearest {{count}} others. Pro shows every stringer near you.",

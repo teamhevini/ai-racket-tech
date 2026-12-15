@@ -1,21 +1,23 @@
 {
   "bag": {
-    "eyebrow": "Mon sac",
-    "title": "Vos raquettes",
-    "description": "Toutes les raquettes avec lesquelles vous jouez, la fraîcheur de leur cordage et la date du prochain recordage.",
     "add": "Ajouter une raquette",
     "loadError": "Impossible de charger votre sac",
-    "emptyTitle": "Votre sac est vide",
-    "emptyBody": "Ajoutez les raquettes avec lesquelles vous jouez. Notez chaque recordage et nous vous préviendrons quand le cordage est usé.",
-    "addFirst": "Ajouter votre première raquette",
-    "dueLabel": "À recorder",
     "fullTitle": "L'offre gratuite accepte {{limit}} raquettes",
     "fullBody": "Passez à l'offre supérieure pour des raquettes illimitées et l'historique complet des recordages de chacune.",
-    "count": "{{n}} raquettes sur {{limit}} dans l'offre gratuite · <link>passez en illimité</link>"
+    "count": "{{n}} raquettes sur {{limit}} dans l'offre gratuite · <link>passez en illimité</link>",
+    "count2_one": "{{count}} raquette.",
+    "count2_other": "{{count}} raquettes.",
+    "first": "{{name}} passe en premier."
   },
   "card": {
     "remindersOff": "Rappels désactivés",
-    "strung": "Cordée {{when}} · {{n}} dans l'historique"
+    "noDate": "sans date",
+    "left_one": "jour restant",
+    "left_other": "jours restants",
+    "late_one": "jour de retard",
+    "late_other": "jours de retard",
+    "book": "Réserver",
+    "log": "Noter"
   },
   "racketForm": {
     "editTitle": "Modifier la raquette",

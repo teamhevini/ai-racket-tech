@@ -89,7 +89,7 @@ export default function RacketPage() {
 
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {specs.map(([label, value]) => (
-          <div key={label} className="rounded-xl bg-surface px-3.5 py-3 shadow-card ring-1 ring-line">
+          <div key={label} className="rounded-xl bg-surface px-3.5 py-3">
             <dt className="text-xs text-muted">{label}</dt>
             <dd className="mt-0.5 font-mono text-sm font-semibold tabular">{value}</dd>
           </div>

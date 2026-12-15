@@ -272,11 +272,11 @@ shopsRouter.post(
 
     let [string] = data.stringId ? await db.select().from(strings).where(eq(strings.id, data.stringId)) : [];
     if (data.stringId && !string) return res.status(400).json({ message: "Unknown string", field: "stringId" });
-    // "Book this setup" sends the AI's wording ("Luxilon ALU Power 125"); link it to the catalogue when it names one.
+    // "Book this setup" sends the AI's wording ("Luxilon ALU Power 125"); link it to the catalog when it names one.
     if (!string && data.mains) [string] = await matchCatalog([data.mains]);
     const mains = data.mains ?? (string ? `${string.brandName} ${string.model}` : null);
 
-    // Sample installs must be at a participating shop and within the programme's units.
+    // Sample installs must be at a participating shop and within the program's units.
     let sampleProgramId: number | null = null;
     if (data.sampleProgramId) {
       const [p] = await db
@@ -289,7 +289,7 @@ shopsRouter.post(
         .select({ used: sql<number>`count(*)::int` })
         .from(bookings)
         .where(and(eq(bookings.sampleProgramId, p.program.id), notInArray(bookings.status, ["cancelled", "declined"])));
-      if (used >= p.program.unitsTotal) return res.status(409).json({ message: "This sample programme has run out." });
+      if (used >= p.program.unitsTotal) return res.status(409).json({ message: "This sample program has run out." });
       const [already] = await db
         .select({ id: bookings.id })
         .from(bookings)
@@ -893,7 +893,7 @@ shopsRouter.get(
   }),
 );
 
-// ─── Sample programmes a shop can join ──────────────────────────────────────
+// ─── Sample programs a shop can join ──────────────────────────────────────
 
 shopsRouter.get(
   "/api/shop/programs",
@@ -931,7 +931,7 @@ shopsRouter.post(
     if (shop.plan !== "pro") return res.status(403).json({ message: "Paid sample installs come with Shop Pro.", upgrade: true });
     const id = parseId(req.params.id);
     const [p] = id ? await db.select().from(samplePrograms).where(and(eq(samplePrograms.id, id), eq(samplePrograms.status, "active"))) : [];
-    if (!p) return res.status(404).json({ message: "Programme not found" });
+    if (!p) return res.status(404).json({ message: "Program not found" });
     await db.insert(sampleProgramShops).values({ programId: p.id, shopId: shop.id }).onConflictDoNothing();
     res.json({ joined: true });
   }),

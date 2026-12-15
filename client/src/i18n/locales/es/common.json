@@ -1,9 +1,9 @@
 {
   "nav": {
     "home": "Inicio",
-    "bag": "Mi bolsa",
+    "bag": "Bolsa",
     "setup": "Ajuste",
-    "getSetup": "Pide tu ajuste",
+    "getSetup": "Encontrar mi cordaje",
     "stringers": "Encordadores",
     "account": "Cuenta",
     "rackets": "Raquetas",
@@ -19,7 +19,10 @@
     "more": "Más",
     "homeLink": "Inicio de 10IS",
     "dayMode": "Cambiar a modo día",
-    "nightMode": "Cambiar a modo noche"
+    "nightMode": "Cambiar a modo noche",
+    "reminders": "Avisos",
+    "remindersDue_one": "Avisos: {{count}} raqueta pendiente",
+    "remindersDue_other": "Avisos: {{count}} raquetas pendientes"
   },
   "menu": {
     "openShop": "¿Encuerdas raquetas? Abre tu taller",
@@ -32,19 +35,22 @@
     "business": "10IS para negocios",
     "rank": "Cómo ordenamos a los encordadores",
     "about": "Quiénes somos",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "findStringer": "Encontrar un encordador",
+    "openShopShort": "Abrir un taller",
+    "openBrand": "Crear una marca"
   },
   "footer": {
-    "by": "por Hevini Sporting",
+    "by": "Creado por Hevini Sporting",
     "about": "Quiénes somos",
     "pricing": "Precios",
-    "strings": "Cordajes",
-    "tension": "Calculadora de tensión",
     "business": "Para negocios",
     "rank": "Cómo ordenamos",
     "privacy": "Privacidad",
     "terms": "Condiciones",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "players": "Jugadores",
+    "forBusiness": "Negocios"
   },
   "lang": {
     "label": "Idioma",
@@ -71,7 +77,8 @@
     "notNow": "Ahora no",
     "tryAgain": "Reintentar",
     "change": "Cambiar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "back": "Atrás"
   },
   "loading": "Cargando",
   "optional": "Opcional",

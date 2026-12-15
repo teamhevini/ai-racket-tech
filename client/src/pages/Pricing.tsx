@@ -139,7 +139,7 @@ export default function Pricing() {
               key={p.id}
               className={cn(
                 "relative flex flex-col p-6",
-                featured && "bg-ink text-bg ring-ink md:-my-3 md:py-9",
+                featured && "bg-panel text-panel-ink md:-my-3 md:py-9",
               )}
             >
               <div className="flex items-center justify-between">
@@ -152,9 +152,9 @@ export default function Pricing() {
               </div>
               <p className="mt-4 flex items-baseline gap-2">
                 <span className="display text-6xl">{p.price}</span>
-                <span className={cn("text-sm", featured ? "text-bg/60" : "text-muted")}>{p.cadence}</span>
+                <span className={cn("text-sm", featured ? "text-panel-ink/60" : "text-muted")}>{p.cadence}</span>
               </p>
-              <p className={cn("mt-2 text-sm", featured ? "text-bg/70" : "text-muted")}>{p.pitch}</p>
+              <p className={cn("mt-2 text-sm", featured ? "text-panel-ink/70" : "text-muted")}>{p.pitch}</p>
               <ul className="mt-6 flex-1 space-y-3">
                 {p.features.map((f) =>
                   isPerk(f) ? (
@@ -179,7 +179,7 @@ export default function Pricing() {
               <div className="mt-8">
                 {p.id === "free" ? (
                   signedIn ? (
-                    <Button asChild variant="outline" className={cn("w-full", featured && "border-bg/30 text-bg")}>
+                    <Button asChild variant="outline" className={cn("w-full", featured && "border-panel-ink/30 text-panel-ink")}>
                       <Link href="/bag">{isCurrent("free") ? t("page.goToBag") : t("page.included")}</Link>
                     </Button>
                   ) : (

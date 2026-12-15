@@ -10,6 +10,7 @@ import { registerRevenue } from "../admin/revenue";
 import { registerEngagement } from "../admin/engagement";
 import { registerEmail } from "../admin/email";
 import { registerInvestors } from "../admin/investors";
+import { registerRequests } from "../admin/requests";
 import { registerReconcile } from "../admin/reconcile";
 
 /**
@@ -47,3 +48,4 @@ registerEngagement(adminCcRouter);
 registerEmail(adminCcRouter);
 registerInvestors(adminCcRouter);
 registerReconcile(adminCcRouter);
+registerRequests(adminCcRouter);

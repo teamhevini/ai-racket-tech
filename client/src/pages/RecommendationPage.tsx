@@ -114,12 +114,12 @@ export default function RecommendationPage() {
   return (
     <Page narrow>
       <div className="mb-6 flex items-center justify-between gap-3">
-        <Button asChild variant="ghost" size="sm" className="-ml-3">
+        <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex">
           <Link href={signedIn ? "/account?tab=history" : "/setup"}>
             <ArrowLeft /> {signedIn ? t("rec.mySetups") : t("rec.back")}
           </Link>
         </Button>
-        <Button variant="secondary" size="sm" onClick={share}>
+        <Button variant="secondary" size="sm" className="ml-auto" onClick={share}>
           <Share2 /> {t("rec.share")}
         </Button>
       </div>

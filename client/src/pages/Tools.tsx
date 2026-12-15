@@ -205,7 +205,7 @@ function ToolLink({ href, active, children }: { href: string; active: boolean; c
       aria-current={active ? "page" : undefined}
       className={
         active
-          ? "rounded-full border border-ink bg-ink px-4 py-2.5 text-sm font-medium text-bg"
+          ? "rounded-full border border-ball bg-ball px-4 py-2.5 text-sm font-medium text-ball-ink"
           : "rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:border-ink/30"
       }
     >

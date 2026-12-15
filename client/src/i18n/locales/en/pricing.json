@@ -37,16 +37,16 @@
     "clubShopReports": "Multi-location reporting",
     "clubShopOnboarding": "Priority onboarding",
     "brandPage": "Verified brand page",
-    "brandCatalogue": "Manage your string catalogue and specs",
+    "brandCatalogue": "Manage your string catalog and specs",
     "brandSponsored": "Sponsored placements, pay per click",
     "brandReporting": "Campaign reporting",
     "brandInsightsAll": "Everything in Listing",
     "brandDemand": "Demand: how often the AI recommends you vs. the category",
     "brandRetention": "Retention: who re-strings with you and where switchers go",
     "brandRatings": "Ratings by string, level and playstyle",
-    "brandPseudo": "Pseudonymised and aggregated, never below {{k}} players per group",
+    "brandPseudo": "Pseudonymized and aggregated, never below {{k}} players per group",
     "partnerAll": "Everything in Insights",
-    "partnerSamples": "Sample programmes through partner stringers",
+    "partnerSamples": "Sample programs through partner stringers",
     "partnerTracking": "Sample-to-rebuy tracking",
     "partnerReport": "Quarterly category report"
   },
@@ -106,7 +106,7 @@
     "whenTitle": "When it starts",
     "whileTitle": "While you're a member",
     "whileBody": "If your plan ends, the code stops working. Come back and you get a fresh one. Free accounts get {{welcome}}, once.",
-    "promise": "The perk never touches your recommendations: Hevini gets no better spot in your string pick or where-to-buy list, and if it appears there it's labelled as our own shop.",
+    "promise": "The perk never touches your recommendations: Hevini gets no better spot in your string pick or where-to-buy list, and if it appears there it's labeled as our own shop.",
     "rankLink": "How we rank"
   },
   "upgrade": {
@@ -121,15 +121,15 @@
         "g1": "Online booking with live status for players",
         "g2": "Every customer racket's string history, with their consent",
         "g3": "Rebook prompts when strings are due",
-        "g4": "Paid installs from brand sample programmes"
+        "g4": "Paid installs from brand sample programs"
       },
       "companies": {
         "who": "String companies",
-        "pitch": "Show your string to players it suits, labelled Sponsored, after the AI's pick.",
-        "g1": "A verified brand page and catalogue",
+        "pitch": "Show your string to players it suits, labeled Sponsored, after the AI's pick.",
+        "g1": "A verified brand page and catalog",
         "g2": "Sponsored placements that only show when they fit",
         "g3": "Demand, retention and switching insights",
-        "g4": "Sample programmes through partner stringers"
+        "g4": "Sample programs through partner stringers"
       },
       "retailers": {
         "who": "Retailers",
@@ -145,62 +145,68 @@
         "g1": "A verified brand page",
         "g2": "Which strings and tensions players pair with your frames",
         "g3": "Aggregated insight by level and playstyle",
-        "g4": "Partner sample programmes"
+        "g4": "Partner sample programs"
       }
     },
-    "shopCtaConsole": "Open your shop console",
-    "shopCta": "Open your shop",
-    "brandCtaPortal": "Open your brand portal",
-    "brandCta": "Set up your brand",
-    "heroEyebrow": "10IS for Business",
-    "heroTitle": "Where players pick strings and book a <em>stringer.</em>",
-    "heroBody": "Players get a string setup on 10IS and book a stringer to put it in. Join as a stringer, string company, retailer or racket brand.",
-    "whoEyebrow": "Who it's for",
-    "whoTitle": "Four ways to join.",
-    "promiseEyebrow": "The integrity promise",
-    "promiseTitle": "The AI pick is never for sale.",
-    "promiseBody": "No business can buy the AI's pick, and that includes Hevini. Here is what you can pay for, and the rules that keep it apart.",
+    "shopCtaConsole": "Go to my shop",
+    "shopCta": "Open my shop",
+    "brandCtaPortal": "Go to my brand",
+    "brandCta": "Set up my brand",
+    "heroTitle": "Where players pick strings and book a stringer",
+    "heroBody": "Open a shop or set up your brand. It's free to start.",
+    "whoTitle": "Pick your business",
+    "promiseTitle": "Our promise",
+    "promiseBody": "Paying us never changes what players see first.",
     "promises": {
       "p1": {
-        "title": "Recommendations can't be bought",
-        "body": "No plan, budget or partnership touches what the AI recommends."
+        "title": "Nobody can buy the AI's pick",
+        "body": "Not a brand, not a shop, not Hevini."
       },
       "p2": {
-        "title": "Sponsored means labelled",
-        "body": "A clear “Sponsored” label and who paid, shown only when it fits the player."
+        "title": "Ads are always labeled",
+        "body": "It says “Sponsored” and who paid, and only shows when the string fits the player."
       },
       "p3": {
-        "title": "Never replaces or reorders",
-        "body": "At most one placement, always after the pick and its alternatives."
+        "title": "Ads come after the pick, never in it",
+        "body": "One at most, below the pick and the other options."
       },
       "p4": {
-        "title": "Paid players see none",
-        "body": "Pro and Club members never see a sponsored placement."
+        "title": "Paying players see no ads",
+        "body": "That covers everyone on Pro and Club."
       },
       "p5": {
-        "title": "Aggregated insights",
-        "body": "Players are pseudonymised (a keyed hash), only aggregates leave 10IS, and never a group smaller than {{k}} players."
+        "title": "Player data stays private",
+        "body": "Names are replaced with codes. Reports show totals, never for fewer than {{k}} players."
       },
       "p6": {
-        "title": "Real ratings only",
-        "body": "Only verified 10IS bookings can rate a shop or string. We never buy or bury reviews."
+        "title": "Only real ratings",
+        "body": "You need a 10IS booking to rate a shop or string. We never buy or hide reviews."
       }
     },
-    "readRank": "Read how we rank",
-    "pricingEyebrow": "Pricing",
-    "pricingTitle": "Start free. Pay for more bookings or deeper data.",
-    "forStringers": "For stringers",
+    "readRank": "How we rank",
+    "forStringers": "Prices for stringers",
     "talkToUs": "Talk to us",
-    "forBrands": "For string companies and racket brands",
+    "forBrands": "Prices for brands",
     "extraSponsoredTitle": "Sponsored placements",
     "extraSponsoredBody": "Pay per click from {{cpc}}, with a monthly cap you set. Impressions are free.",
     "extraRetailersTitle": "Retailers",
     "extraRetailersBody": "Free listing. You pay an affiliate commission only on the sales 10IS sends you.",
-    "extraSamplesTitle": "Sample programmes",
+    "extraSamplesTitle": "Sample programs",
     "extraSamplesBody": "The brand pays the install fee; the stringer keeps {{share}}%.",
     "faq": "Questions",
-    "finalTitle": "Open a free shop or set up your brand page.",
-    "retailerOther": "Retailer or something else?"
+    "finalTitle": "Not sure where you fit?",
+    "today": "Today at your shop",
+    "example": "Example",
+    "todayReady": "Ready",
+    "todayNow": "On the machine",
+    "todayDrop": "Drop-off at 5",
+    "whoNote": "Tap one to see what you get.",
+    "forStringersNote": "Start free. Pay when you need more bookings.",
+    "forBrandsNote": "For string companies and racket brands.",
+    "extras": "Pay only when it works",
+    "extrasNote": "No monthly plan needed.",
+    "finalBody": "Pick your business and what you need. We'll answer by email.",
+    "tellUs": "Tell us what you need"
   },
   "rank": {
     "eyebrow": "How we rank",
@@ -216,24 +222,24 @@
     "s3": "It scores at least 70 out of 100 for fit with your game and your recommendation.",
     "s4": "The campaign has budget left this month. Brands can only narrow who sees it, never widen the fit check.",
     "s5": "We've verified the brand is who it says it is, so nobody can advertise under a lookalike name.",
-    "p4": "When one qualifies, you see <strong>at most one per setup</strong>, shown <strong>after</strong> your recommendation and its alternatives, never above or inside them. It is labelled <strong>“Sponsored”</strong> with the name of the company that paid, and “Why am I seeing this?” shows the reasons it qualified. Brands pay per click, not per view.",
+    "p4": "When one qualifies, you see <strong>at most one per setup</strong>, shown <strong>after</strong> your recommendation and its alternatives, never above or inside them. It is labeled <strong>“Sponsored”</strong> with the name of the company that paid, and “Why am I seeing this?” shows the reasons it qualified. Brands pay per click, not per view.",
     "p5": "<strong>Pro and Club members never see sponsored placements.</strong>",
     "h3": "Where-to-buy links",
     "p6": "When we show where to buy a string, some links are affiliate links: if you buy, the retailer may pay 10IS a commission. It costs you nothing extra. Offers are sorted by stock and then price, cheapest first — never by commission — and every outbound link is marked <code>rel=\"sponsored\"</code> so search engines know too. The disclosure appears next to the links every time. Only retailers we've verified can list offers, and every link must go to their own website.",
-    "h4": "Sample programmes",
-    "p7": "A brand can fund free restrings with its string at partner shops. These are always labelled as brand-funded samples on the shop page and in the booking. The brand pays the install fee; the stringer keeps {{stringer}}% and 10IS keeps {{fee}}%. Installs and ratings from free samples are tagged and kept out of a string's organic ratings and funnel; brands see them separately in their sample results, so a free set can't quietly inflate a score.",
+    "h4": "Sample programs",
+    "p7": "A brand can fund free restrings with its string at partner shops. These are always labeled as brand-funded samples on the shop page and in the booking. The brand pays the install fee; the stringer keeps {{stringer}}% and 10IS keeps {{fee}}%. Installs and ratings from free samples are tagged and kept out of a string's organic ratings and funnel; brands see them separately in their sample results, so a free set can't quietly inflate a score.",
     "h5": "Shops in the directory",
     "p8": "The 10IS shop directory is not ordered by payment. Shop Pro is a toolset — unlimited bookings, history, insights — not a ranking boost. The “Verified shop” badge marks shops on Shop Pro; it's a badge, not a boost, and never changes the order.",
     "h6": "Hevini, the company that makes 10IS",
     "p9": "10IS is built by Hevini Sporting, which also sells tennis clothing and rackets at hevini.com. Pro and Club members get a Hevini member discount, and new members a one-time welcome code. Those are perks of joining 10IS. They never reach your recommendations:",
     "v1": "Your string pick never favours Hevini. The technician doesn't know who sells what.",
-    "v2": "If Hevini lists a string in “Where to buy”, it's labelled <strong>“Our own shop”</strong> and sorted by stock and price like every other retailer. No boost, no hiding.",
+    "v2": "If Hevini lists a string in “Where to buy”, it's labeled <strong>“Our own shop”</strong> and sorted by stock and price like every other retailer. No boost, no hiding.",
     "v3": "Hevini can't buy the sponsored slot, and being a member never changes what you're recommended.",
-    "v4": "In the racket catalogue, Hevini frames carry an <strong>“Our own brand”</strong> label. The catalogue is for browsing; the technician's string advice is the same whichever frame you play.",
+    "v4": "In the racket catalog, Hevini frames carry an <strong>“Our own brand”</strong> label. The catalog is for browsing; the technician's string advice is the same whichever frame you play.",
     "h7": "Reviews and ratings",
     "p10": "Only players with a verified 10IS booking can rate a shop, and only once the racket is ready. String ratings come from those same verified bookings and are shown only once at least {{k}} different players have rated. We never buy reviews, never offer anything in exchange for a rating, and never suppress or edit negative ones.",
     "h8": "Your data",
-    "p11": "Brands and shops on paid plans can see insights — how often a string is recommended, who re-strings with it, how it's rated. These are built from pseudonymised data: each player is a keyed hash rather than a name or account, which is still personal data under GDPR, so it never leaves 10IS. Brands only see aggregates, and any figure, including a single week on a chart, is hidden unless it comes from at least {{k}} different players. We do not sell personal data. A stringer only sees your racket's string history if you let them, per booking. See our <link>privacy policy</link> for the full picture.",
+    "p11": "Brands and shops on paid plans can see insights — how often a string is recommended, who re-strings with it, how it's rated. These are built from pseudonymized data: each player is a keyed hash rather than a name or account, which is still personal data under GDPR, so it never leaves 10IS. Brands only see aggregates, and any figure, including a single week on a chart, is hidden unless it comes from at least {{k}} different players. We do not sell personal data. A stringer only sees your racket's string history if you let them, per booking. See our <link>privacy policy</link> for the full picture.",
     "h9": "The rules we follow",
     "p12": "We design these disclosures to meet the US FTC Endorsement Guides and the FTC's guidance on native advertising — paid placements must be clear and conspicuous, and material connections disclosed — as well as the EU and UK rules that require platforms to disclose paid ranking and the main parameters that determine ranking (including the EU Omnibus Directive and the UK's consumer protection rules). If you think we've fallen short, tell us.",
     "questions": "Questions or concerns?",

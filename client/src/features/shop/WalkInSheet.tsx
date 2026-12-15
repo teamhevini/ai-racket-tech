@@ -25,7 +25,7 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
           type="button"
           aria-label={t("walkIn.lower", { label, lower: label.toLowerCase() })}
           onClick={() => onChange(clamp(value - 1))}
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-card ring-1 ring-line transition active:scale-95"
+          className="grid size-14 shrink-0 place-items-center rounded-full bg-surface text-ink transition active:scale-95"
         >
           <Minus className="size-5" />
         </button>
@@ -44,7 +44,7 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
           type="button"
           aria-label={t("walkIn.raise", { label, lower: label.toLowerCase() })}
           onClick={() => onChange(clamp(value + 1))}
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-card ring-1 ring-line transition active:scale-95"
+          className="grid size-14 shrink-0 place-items-center rounded-full bg-surface text-ink transition active:scale-95"
         >
           <Plus className="size-5" />
         </button>

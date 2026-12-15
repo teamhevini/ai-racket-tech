@@ -106,7 +106,7 @@ brandsRouter.patch(
   }),
 );
 
-// ─── Catalogue ──────────────────────────────────────────────────────────────
+// ─── Catalog ──────────────────────────────────────────────────────────────
 // Brands manage names, gauges, prices and descriptions. Lab-style scores and
 // stiffness feed the fit check, so only 10IS sets them (see admin route below).
 
@@ -249,7 +249,7 @@ brandsRouter.get(
   }),
 );
 
-// ─── Sample programmes ──────────────────────────────────────────────────────
+// ─── Sample programs ──────────────────────────────────────────────────────
 
 brandsRouter.get(
   "/api/brand/programs",
@@ -278,7 +278,7 @@ brandsRouter.post(
   "/api/brand/programs",
   asyncHandler(async (req, res) => {
     const brand = await requireBrand(req, "string");
-    if (brand.plan !== "partner") return res.status(403).json({ message: "Sample programmes come with the Partner plan.", upgrade: true });
+    if (brand.plan !== "partner") return res.status(403).json({ message: "Sample programs come with the Partner plan.", upgrade: true });
     const data = parseBody(sampleProgramInputSchema, req.body, res);
     if (!data) return;
     const [s] = await db.select().from(strings).where(and(eq(strings.id, data.stringId), eq(strings.brandId, brand.id)));
@@ -303,7 +303,7 @@ brandsRouter.patch(
     const data = parseBody(z.object({ status: z.enum(["active", "paused", "ended"]).optional(), pitch: z.string().max(400).nullable().optional() }), req.body, res);
     if (!data) return;
     const [p] = id ? await db.update(samplePrograms).set(data).where(and(eq(samplePrograms.id, id), eq(samplePrograms.brandId, brand.id))).returning() : [];
-    if (!p) return res.status(404).json({ message: "Programme not found" });
+    if (!p) return res.status(404).json({ message: "Program not found" });
     res.json(p);
   }),
 );

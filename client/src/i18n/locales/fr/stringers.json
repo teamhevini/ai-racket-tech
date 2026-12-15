@@ -1,8 +1,7 @@
 {
-  "eyebrow": "Cordeurs",
-  "title": "Réservez un cordeur <em>près de chez vous</em>",
+  "title": "Près de chez vous",
   "subCarry": "Choisissez un atelier : votre raquette, votre cordage et votre tension vous suivent.",
-  "sub": "Tous les cordeurs à proximité, du plus proche au plus loin. Réservez ceux qui sont sur 10IS en deux clics, et invitez les autres.",
+  "sub": "Du plus proche au plus loin. Aucun atelier ne peut payer pour monter.",
   "yourRestrings": "Vos recordages",
   "inProgress": "{{count}} en cours · {{shop}}",
   "pastBookings_one": "{{count}} réservation passée",
@@ -84,7 +83,6 @@
   "summary_one": "<b>{{count}}</b> cordeur dans un rayon de {{radius}}",
   "summary_other": "<b>{{count}}</b> cordeurs dans un rayon de {{radius}}",
   "onTenis": "{{count}} sur 10IS",
-  "fair": "Du plus proche au plus loin ; les ateliers ne peuvent pas payer pour remonter.",
   "howWeRank": "Notre classement",
   "seeAll": "Voir les {{count}} cordeurs",
   "seeAllBody": "La version gratuite montre tous les ateliers 10IS et les {{count}} autres les plus proches. Pro montre tous les cordeurs près de chez vous.",

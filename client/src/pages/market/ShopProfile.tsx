@@ -90,15 +90,15 @@ export default function ShopProfile() {
 
   return (
     <Page narrow className="pb-28 md:pb-16">
-      <Button asChild variant="ghost" size="sm" className="-ml-3 mb-4">
+      <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4">
         <Link href="/stringers">
           <ArrowLeft /> {t("shop.back")}
         </Link>
       </Button>
 
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-ink p-6 text-bg shadow-lift sm:p-9">
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full border-[22px] border-bg/[0.06]" />
+      <section className="relative overflow-hidden rounded-3xl bg-panel p-6 text-panel-ink shadow-lift sm:p-9">
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full border-[22px] border-panel-ink/[0.06]" />
         <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 size-56 rounded-full bg-ball/10 blur-3xl" />
         <div className="relative">
           <div className="mb-4 flex flex-wrap gap-1.5">
@@ -109,8 +109,8 @@ export default function ShopProfile() {
             {s.listed === false && <Badge>{t("shop.hidden")}</Badge>}
           </div>
           <h1 className="display break-words text-[2.75rem] leading-[0.98] sm:text-6xl">{s.name}</h1>
-          {s.tagline && <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-bg/75">{s.tagline}</p>}
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-bg/80">
+          {s.tagline && <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-panel-ink/75">{s.tagline}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-panel-ink/80">
             {s.city && (
               s.state ? (
                 <Link href={cityPath({ city: s.city, state: s.state })} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
@@ -122,23 +122,23 @@ export default function ShopProfile() {
                 </span>
               )
             )}
-            <RatingInline rating={s.rating} className="[&_.text-muted]:text-bg/60" />
+            <RatingInline rating={s.rating} className="[&_.text-muted]:text-panel-ink/60" />
             {!!s.rating?.jobs && <span>{t("shop.jobs", { count: s.rating.jobs })}</span>}
           </div>
 
-          <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-bg/15 pt-5">
+          <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-panel-ink/15 pt-5">
             <div>
-              <dt className="text-xs text-bg/60">{t("shop.labourFrom")}</dt>
+              <dt className="text-xs text-panel-ink/60">{t("shop.labourFrom")}</dt>
               <dd className="mt-1 font-mono text-2xl font-semibold tabular">{cents(s.labourCents, s.currency)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-bg/60">{t("common.turnaround")}</dt>
+              <dt className="text-xs text-panel-ink/60">{t("common.turnaround")}</dt>
               <dd className="mt-1 text-lg font-semibold leading-tight">{turnaroundLabel(s.turnaroundHours)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-bg/60">{t("common.rush")}</dt>
+              <dt className="text-xs text-panel-ink/60">{t("common.rush")}</dt>
               <dd className="mt-1 font-mono text-lg font-semibold tabular">+{cents(s.rushCents, s.currency)}</dd>
-              <dd className="text-2xs text-bg/50">{t("shop.rushHoursShort", { count: rushHours })}</dd>
+              <dd className="text-2xs text-panel-ink/50">{t("shop.rushHoursShort", { count: rushHours })}</dd>
             </div>
           </dl>
         </div>
@@ -201,7 +201,7 @@ export default function ShopProfile() {
           <ul className="flex flex-wrap gap-2">
             {s.popularStrings.map((p) => (
               <li key={p.id}>
-                <Link href={`/strings/${p.id}`} className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-medium shadow-card ring-1 ring-line transition-colors hover:ring-ink/20">
+                <Link href={`/strings/${p.id}`} className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:ring-ink/20">
                   {stringName(p)}
                   <span className="text-xs capitalize text-muted">{p.family}</span>
                 </Link>
