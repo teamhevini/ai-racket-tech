@@ -188,10 +188,13 @@
     "searchLabel": "Rechercher dans le catalogue de raquettes",
     "searching": "Recherche…",
     "noMatch": "Aucun résultat. Choisissez « Je ne connais pas ma raquette » ci-dessous et nous estimerons.",
+    "searchFailed": "La recherche n'a pas pu se charger. Vérifiez votre connexion et réessayez.",
     "stringing": "Cordage de <b>{{name}}</b>",
     "unknown": "Je ne connais pas ma raquette",
     "unknownHint": "Nous vous donnerons un réglage estimé.",
-    "create": "<link>Créez un compte gratuit</link> pour enregistrer vos réglages et recevoir des rappels de recordage."
+    "create": "<lnk>Créez un compte gratuit</lnk> pour enregistrer vos réglages et recevoir des rappels de recordage.",
+    "byBrand": "Chercher par marque",
+    "more": "Continuez à taper pour voir plus de raquettes."
   },
   "thinking": {
     "lines": [
@@ -232,7 +235,7 @@
     "share": "Partager",
     "title": "Votre réglage",
     "titleFor": " pour {{racket}}",
-    "fallback": "Notre technicien IA était occupé, voici donc une base sûre. <link>Relancez-le</link> dans une minute pour un réglage entièrement personnalisé.",
+    "fallback": "Notre technicien IA était occupé, voici donc une base sûre. <lnk>Relancez-le</lnk> dans une minute pour un réglage entièrement personnalisé.",
     "mains": "Montants",
     "fullBed": "Cordage complet",
     "crosses": "Travers",
@@ -259,7 +262,11 @@
     "proTitle": "Le partage est une fonction Pro",
     "proBody": "Envoyez vos réglages à votre cordeur ou à vos partenaires avec un seul lien.",
     "lbsTension": "lbs de tension",
-    "gauge": "jauge"
+    "gauge": "jauge",
+    "notYours": "Ce réglage n'est pas dans votre compte",
+    "notYoursBody": "Il a été créé par quelqu'un d'autre ou sur un autre appareil. Vous pouvez quand même ajouter votre raquette à votre sac.",
+    "saved": "Réglage enregistré",
+    "savedBody": "Retrouvez-le à tout moment dans votre compte."
   },
   "short": {
     "racket": "votre raquette",

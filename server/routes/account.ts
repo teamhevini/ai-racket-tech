@@ -32,10 +32,11 @@ export const accountRouter = Router();
 const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address").max(160);
 const passwordSchema = z.string().min(8, "Use at least 8 characters").max(200);
 
-async function claimAnonymousRuns(req: Request, user: User) {
+/** Signs in and moves the setups this browser made as a guest into the account. Signing in starts a new session, so they are carried over. */
+export async function signInKeepingRuns(req: Request, user: User) {
   const ids = req.session.anonRuns ?? [];
+  await signIn(req, user);
   for (const id of ids) await storage.claimRecommendationRun(id, user.id);
-  req.session.anonRuns = [];
 }
 
 const authLimit = rateLimit({ windowMs: 15 * 60_000, max: 20 });
@@ -104,10 +105,7 @@ accountRouter.post(
       // Send the welcome email within a minute rather than at the next five-minute run.
       kickEmailProgram();
     }
-    const anonRuns = req.session.anonRuns;
-    await signIn(req, user);
-    req.session.anonRuns = anonRuns;
-    await claimAnonymousRuns(req, user);
+    await signInKeepingRuns(req, user);
     await recordActivity(user.id, "signup");
     res.status(201).json(publicUser(user));
   }),
@@ -137,10 +135,7 @@ accountRouter.post(
         needsPassword,
       });
     }
-    const anonRuns = req.session.anonRuns;
-    await signIn(req, user);
-    req.session.anonRuns = anonRuns;
-    await claimAnonymousRuns(req, user);
+    await signInKeepingRuns(req, user);
     await recordActivity(user.id, "login");
     res.json(publicUser(user));
   }),

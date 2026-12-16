@@ -6,7 +6,8 @@ import type { StringFamily } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Switch, Textarea } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
-import { Badge, Card, EmptyState } from "@/components/ui/surface";
+import { Rows } from "@/components/ui/rows";
+import { EmptyState } from "@/components/ui/surface";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { brandMeKey, cap, dollars, errMsg, Note, toCents, type BrandString } from "./shared";
@@ -22,7 +23,7 @@ export function CatalogueTab({ strings }: { strings: BrandString[] }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="display text-4xl leading-tight">Catalog</h2>
+          <h2 className="display text-[1.375rem] leading-tight">Catalog</h2>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">Names, gauges, prices and descriptions are yours to edit. {SPEC_NOTE}</p>
         </div>
         {strings.length > 0 && (
@@ -44,11 +45,11 @@ export function CatalogueTab({ strings }: { strings: BrandString[] }) {
           }
         />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <Rows>
           {strings.map((s) => (
-            <StringCard key={s.id} s={s} onEdit={() => setEditing(s)} />
+            <StringRow key={s.id} s={s} onEdit={() => setEditing(s)} />
           ))}
-        </div>
+        </Rows>
       )}
 
       <StringSheet value={editing} onClose={() => setEditing(null)} />
@@ -56,43 +57,46 @@ export function CatalogueTab({ strings }: { strings: BrandString[] }) {
   );
 }
 
-function StringCard({ s, onEdit }: { s: BrandString; onEdit: () => void }) {
+function StringRow({ s, onEdit }: { s: BrandString; onEdit: () => void }) {
   const pending = s.stiffness == null;
   return (
-    <Card className={cn("flex flex-col p-5", !s.active && "opacity-70")}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="eyebrow">{s.family}</p>
-          <h3 className="display mt-1 text-2xl leading-tight">{s.model}</h3>
-          <p className="mt-1 text-sm text-muted">
-            {[s.gauges && `Gauges ${s.gauges}`, s.setPriceCents != null && `${dollars(s.setPriceCents)} a set`].filter(Boolean).join(" · ") || "No gauges or price yet"}
+    <li className="flex flex-wrap items-start gap-x-4 gap-y-5 py-5 pl-4 pr-2 sm:pl-5 sm:pr-3 lg:flex-nowrap lg:items-center">
+      <div className={cn("min-w-0 flex-1", !s.active && "text-muted")}>
+        <h3 className="text-[1.0625rem] font-semibold leading-snug">{s.model}</h3>
+        <p className="flex flex-wrap gap-x-3 text-[0.9375rem] leading-snug text-muted">
+          <span className="capitalize">{s.family}</span>
+          {!pending && <span className="tabular">{s.stiffness} lb/in</span>}
+        </p>
+        <p className="text-[0.9375rem] leading-snug text-muted">
+          {[s.gauges && `Gauges ${s.gauges}`, s.setPriceCents != null && `${dollars(s.setPriceCents)} a set`].filter(Boolean).join(" · ") || "No gauges or price yet"}
+        </p>
+        {(pending || !s.active) && (
+          <p className="mt-1 flex flex-wrap gap-x-4 text-sm font-medium text-clay">
+            {!s.active && <span>Hidden</span>}
+            {pending && <span>Specs pending review</span>}
           </p>
-        </div>
-        <Button variant="ghost" size="icon-sm" aria-label={`Edit ${s.model}`} onClick={onEdit}>
-          <Pencil />
-        </Button>
+        )}
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {!s.active && <Badge>Hidden</Badge>}
-        {pending ? <Badge tone="clay">Specs pending review</Badge> : <Badge tone="grass">{s.stiffness} lb/in</Badge>}
-      </div>
-      <SpecGrid s={s} />
-    </Card>
+      <Button variant="ghost" size="icon" className="-mt-2 lg:order-last lg:mt-0" aria-label={`Edit ${s.model}`} onClick={onEdit}>
+        <Pencil strokeWidth={1.75} />
+      </Button>
+      <SpecGrid s={s} className="w-full pr-2 sm:pr-2 lg:w-[26rem] lg:pr-0" />
+    </li>
   );
 }
 
-function SpecGrid({ s }: { s: BrandString }) {
+function SpecGrid({ s, className }: { s: BrandString; className?: string }) {
   return (
-    <dl className="mt-4 grid grid-cols-5 gap-2 border-t border-line pt-4">
+    <dl className={cn("grid grid-cols-5 gap-2", className)}>
       {SCORES.map((k) => {
         const v = s[k];
         return (
-          <div key={k} className="min-w-0 text-center">
-            <dt className="truncate text-[10px] uppercase tracking-wider text-faint">{k}</dt>
-            <dd className="mt-1 font-mono text-sm tabular">{v ?? "—"}</dd>
-            <div className="mx-auto mt-1.5 h-1 w-full max-w-[3rem] overflow-hidden rounded-full bg-surface-2">
-              {v != null && <div className="h-full rounded-full bg-ink/70" style={{ width: `${v * 10}%` }} />}
-            </div>
+          <div key={k} className="min-w-0">
+            <dt className="truncate text-xs capitalize text-muted">{k}</dt>
+            <dd className="mt-0.5 text-[1.0625rem] font-semibold leading-tight tabular">{v ?? "—"}</dd>
+            <dd aria-hidden className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink/10">
+              {v != null && <div className="h-full rounded-full bg-ink" style={{ width: `${v * 10}%` }} />}
+            </dd>
           </div>
         );
       })}
@@ -182,17 +186,17 @@ function StringSheet({ value, onClose }: { value: BrandString | "new" | null; on
         <Switch checked={f.active} onCheckedChange={(v) => setF({ ...f, active: v })} label="Listed" description="Hidden strings aren't recommended or shown on your page." />
 
         {s && (
-          <div className="rounded-2xl bg-surface-2/70 p-4">
+          <div className="rounded-3xl bg-surface-2 p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium">Lab specs</p>
-              {s.stiffness == null ? <Badge tone="clay">Specs pending review</Badge> : <span className="font-mono text-sm tabular">{s.stiffness} lb/in</span>}
+              {s.stiffness == null ? <span className="text-sm text-clay">Specs pending review</span> : <span className="text-sm font-semibold tabular">{s.stiffness} lb/in</span>}
             </div>
-            <SpecGrid s={s} />
-            <Note className="mt-3">{SPEC_NOTE} Think a number is off? Email partners@10is.app with the test data.</Note>
+            <SpecGrid s={s} className="mt-4" />
+            <Note className="mt-4">{SPEC_NOTE} Think a number is off? Email partners@10is.app with the test data.</Note>
           </div>
         )}
         {err && !["model", "price", "setPriceCents"].includes(err.field ?? "") && (
-          <p className="text-sm text-brand" role="alert">
+          <p className="text-[0.9375rem] text-danger" role="alert">
             {err.message}
           </p>
         )}

@@ -4,7 +4,7 @@
     "loadError": "Couldn't load your bag",
     "fullTitle": "Free plan holds {{limit}} rackets",
     "fullBody": "Upgrade for unlimited rackets and the full restring history of every one.",
-    "count": "{{n}} of {{limit}} rackets on the free plan · <link>go unlimited</link>",
+    "count": "{{n}} of {{limit}} rackets on the free plan · <lnk>go unlimited</lnk>",
     "count2_one": "{{count}} racket.",
     "count2_other": "{{count}} rackets.",
     "first": "{{name}} is due first."

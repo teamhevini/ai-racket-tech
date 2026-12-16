@@ -11,6 +11,7 @@ import { useMyStringers, useSaveJob } from "@/hooks/use-bag";
 import { fromDateInput, toDateInput } from "@/lib/format";
 import type { BagRacket, StringJobJson } from "@/lib/types";
 import { StringerForm } from "./StringerForm";
+import { Burst, Shake } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
 type Values = {
@@ -56,6 +57,8 @@ export function JobForm({
   const [hybrid, setHybrid] = React.useState<"full" | "hybrid">("full");
   const [error, setError] = React.useState<ApiError | Error | null>(null);
   const [addingStringer, setAddingStringer] = React.useState(false);
+  // The star that was just tapped, so a saved rating doesn't celebrate itself when the form opens.
+  const [starred, setStarred] = React.useState<number | null>(null);
   const stringers = useMyStringers(open);
   const save = useSaveJob();
 
@@ -77,6 +80,7 @@ export function JobForm({
   React.useEffect(() => {
     if (!open) return;
     setError(null);
+    setStarred(null);
     const source = job ?? null;
     const last = racket.latestJob;
     if (source) {
@@ -166,106 +170,113 @@ export function JobForm({
           </Button>
         }
       >
-        <form id="job-form" onSubmit={submit} className="space-y-5">
-          <Field label={t("jobForm.dateStrung")} error={fieldError("strungAt")}>
-            <Input type="date" value={values.strungAt} max={toDateInput()} onChange={set("strungAt")} required />
-          </Field>
-
-          <Segmented
-            label={t("jobForm.setup")}
-            value={hybrid}
-            onChange={setHybrid}
-            className="w-full"
-            options={[
-              { value: "full", label: t("jobForm.full") },
-              { value: "hybrid", label: t("jobForm.hybrid") },
-            ]}
-          />
-
-          <div className={cn("grid gap-3", hybrid === "hybrid" && "sm:grid-cols-2")}>
-            <Field label={hybrid === "hybrid" ? t("jobForm.mains") : t("jobForm.string")} error={fieldError("mains")}>
-              <Input value={values.mains} onChange={set("mains")} placeholder="Luxilon ALU Power" autoCapitalize="words" />
+        <Shake when={error}>
+          <form id="job-form" onSubmit={submit} className="space-y-5">
+            <Field label={t("jobForm.dateStrung")} error={fieldError("strungAt")}>
+              <Input type="date" value={values.strungAt} max={toDateInput()} onChange={set("strungAt")} required />
             </Field>
-            {hybrid === "hybrid" && (
-              <Field label={t("jobForm.crosses")} error={fieldError("crosses")}>
-                <Input value={values.crosses} onChange={set("crosses")} placeholder="Babolat VS Touch" autoCapitalize="words" />
-              </Field>
-            )}
-          </div>
 
-          <div className={cn("grid gap-3", hybrid === "hybrid" ? "grid-cols-2" : "grid-cols-1")}>
-            <Field label={hybrid === "hybrid" ? t("jobForm.mainsTension") : t("jobForm.tension")} error={fieldError("tensionMains")}>
-              <UnitInput unit="lbs" value={values.tensionMains} onChange={set("tensionMains")} placeholder="52" />
-            </Field>
-            {hybrid === "hybrid" && (
-              <Field label={t("jobForm.crossesTension")} error={fieldError("tensionCrosses")}>
-                <UnitInput unit="lbs" value={values.tensionCrosses} onChange={set("tensionCrosses")} placeholder="50" />
-              </Field>
-            )}
-          </div>
+            <Segmented
+              label={t("jobForm.setup")}
+              value={hybrid}
+              onChange={setHybrid}
+              className="flex w-full [&>button]:min-h-11"
+              options={[
+                { value: "full", label: t("jobForm.full") },
+                { value: "hybrid", label: t("jobForm.hybrid") },
+              ]}
+            />
 
-          <div>
-            <p className="mb-2 text-sm font-medium">{t("jobForm.gauge")}</p>
-            <div className="flex flex-wrap gap-2">
-              {GAUGES.map((g) => (
-                <Chip key={g} selected={values.gauge === g} onClick={() => setValues((v) => ({ ...v, gauge: v.gauge === g ? "" : g }))}>
-                  {g}
-                </Chip>
-              ))}
+            <div className={cn("grid gap-3", hybrid === "hybrid" && "sm:grid-cols-2")}>
+              <Field label={hybrid === "hybrid" ? t("jobForm.mains") : t("jobForm.string")} error={fieldError("mains")}>
+                <Input value={values.mains} onChange={set("mains")} placeholder="Luxilon ALU Power" autoCapitalize="words" />
+              </Field>
+              {hybrid === "hybrid" && (
+                <Field label={t("jobForm.crosses")} error={fieldError("crosses")}>
+                  <Input value={values.crosses} onChange={set("crosses")} placeholder="Babolat VS Touch" autoCapitalize="words" />
+                </Field>
+              )}
             </div>
-          </div>
 
-          <div className="grid grid-cols-[1fr_auto] items-end gap-2">
-            <Field label={t("jobForm.stringer")} optional>
-              <Select value={values.stringerId} onChange={set("stringerId")}>
-                <option value="">{stringers.data?.length ? t("jobForm.choose") : t("jobForm.none")}</option>
-                {stringers.data?.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.stringerName}
-                  </option>
+            <div className={cn("grid gap-3", hybrid === "hybrid" ? "grid-cols-2" : "grid-cols-1")}>
+              <Field label={hybrid === "hybrid" ? t("jobForm.mainsTension") : t("jobForm.tension")} error={fieldError("tensionMains")}>
+                <UnitInput unit="lbs" value={values.tensionMains} onChange={set("tensionMains")} placeholder="52" />
+              </Field>
+              {hybrid === "hybrid" && (
+                <Field label={t("jobForm.crossesTension")} error={fieldError("tensionCrosses")}>
+                  <UnitInput unit="lbs" value={values.tensionCrosses} onChange={set("tensionCrosses")} placeholder="50" />
+                </Field>
+              )}
+            </div>
+
+            <div>
+              <p className="mb-2 text-sm font-medium">{t("jobForm.gauge")}</p>
+              <div className="flex flex-wrap gap-2">
+                {GAUGES.map((g) => (
+                  <Chip key={g} selected={values.gauge === g} onClick={() => setValues((v) => ({ ...v, gauge: v.gauge === g ? "" : g }))}>
+                    {g}
+                  </Chip>
                 ))}
-              </Select>
-            </Field>
-            <Button type="button" variant="secondary" size="icon" onClick={() => setAddingStringer(true)} aria-label={t("jobForm.addStringer")}>
-              <Plus />
-            </Button>
-          </div>
-
-          <Field label={t("jobForm.price")} optional error={fieldError("price")}>
-            <UnitInput unit="USD" value={values.price} onChange={set("price")} placeholder="28" />
-          </Field>
-
-          <div>
-            <p className="mb-2 text-sm font-medium">
-              {t("jobForm.how")} <span className="font-normal text-faint">{t("optional", { ns: "common" })}</span>
-            </p>
-            <div className="flex gap-1" role="radiogroup" aria-label={t("jobForm.rating")}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  role="radio"
-                  aria-checked={values.rating === n}
-                  aria-label={t("jobForm.star", { count: n })}
-                  onClick={() => setValues((v) => ({ ...v, rating: v.rating === n ? null : n }))}
-                  className="grid size-11 place-items-center rounded-full transition-transform active:scale-90"
-                >
-                  <Star className={cn("size-6 transition-colors", values.rating && n <= values.rating ? "fill-ball stroke-ball-ink/60" : "text-line")} />
-                </button>
-              ))}
+              </div>
             </div>
-          </div>
 
-          <Field label={t("jobForm.notes")} optional>
-            <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder={t("jobForm.notesPh")} />
-          </Field>
+            <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+              <Field label={t("jobForm.stringer")} optional>
+                <Select value={values.stringerId} onChange={set("stringerId")}>
+                  <option value="">{stringers.data?.length ? t("jobForm.choose") : t("jobForm.none")}</option>
+                  {stringers.data?.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.stringerName}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Button type="button" variant="secondary" size="icon" className="mb-[0.1875rem]" onClick={() => setAddingStringer(true)} aria-label={t("jobForm.addStringer")}>
+                <Plus />
+              </Button>
+            </div>
 
-          {error && !(error instanceof ApiError && error.field) && (
-            <p className="text-sm text-brand" role="alert">
-              {error.message}
-            </p>
-          )}
-        </form>
+            <Field label={t("jobForm.price")} optional error={fieldError("price")}>
+              <UnitInput unit="USD" value={values.price} onChange={set("price")} placeholder="28" />
+            </Field>
+
+            <div>
+              <p className="mb-2 text-sm font-medium">
+                {t("jobForm.how")} <span className="font-normal text-faint">{t("optional", { ns: "common" })}</span>
+              </p>
+              <div className="-ml-2 flex gap-1" role="radiogroup" aria-label={t("jobForm.rating")}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={values.rating === n}
+                    aria-label={t("jobForm.star", { count: n })}
+                    onClick={() => {
+                      setStarred(values.rating === n ? null : n);
+                      setValues((v) => ({ ...v, rating: v.rating === n ? null : n }));
+                    }}
+                    className="grid size-11 place-items-center rounded-full transition-transform duration-150 active:scale-90"
+                  >
+                    <Burst on={starred === n}>
+                      <Star strokeWidth={1.5} className={cn("size-7 transition-colors duration-200", values.rating && n <= values.rating ? "fill-ink text-ink" : "text-faint")} />
+                    </Burst>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Field label={t("jobForm.notes")} optional>
+              <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder={t("jobForm.notesPh")} />
+            </Field>
+
+            {error && !(error instanceof ApiError && error.field) && (
+              <p className="text-[0.9375rem] leading-snug text-danger" role="alert">
+                {error.message}
+              </p>
+            )}
+          </form>
+        </Shake>
       </Sheet>
       <StringerForm
         open={addingStringer}

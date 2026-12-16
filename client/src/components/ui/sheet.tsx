@@ -47,15 +47,15 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
           >
             <div className="flex items-start justify-between gap-4 px-6 pb-2 pt-6">
               <div>
-                <Dialog.Title className="display text-3xl leading-tight">{title}</Dialog.Title>
+                <Dialog.Title className="display text-2xl leading-tight">{title}</Dialog.Title>
                 {description ? (
-                  <Dialog.Description className="mt-1 text-sm text-muted">{description}</Dialog.Description>
+                  <Dialog.Description className="mt-1 text-[0.9375rem] text-muted">{description}</Dialog.Description>
                 ) : (
                   <Dialog.Description className="sr-only">{title}</Dialog.Description>
                 )}
               </div>
               <Dialog.Close asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Close" className="-mr-2 -mt-1">
+                <Button variant="ghost" size="icon" aria-label="Close" className="-mr-3 -mt-2 size-11">
                   <X />
                 </Button>
               </Dialog.Close>
@@ -78,11 +78,11 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
             className,
           )}
         >
-          <div className="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-line" aria-hidden />
+          <div className="mx-auto mt-2 h-[5px] w-9 shrink-0 rounded-full bg-ink/20" aria-hidden />
           <div className="px-5 pb-1 pt-4">
-            <Drawer.Title className="display text-3xl leading-tight">{title}</Drawer.Title>
+            <Drawer.Title className="display text-2xl leading-tight">{title}</Drawer.Title>
             {description ? (
-              <Drawer.Description className="mt-1 text-sm text-muted">{description}</Drawer.Description>
+              <Drawer.Description className="mt-1 text-[0.9375rem] text-muted">{description}</Drawer.Description>
             ) : (
               <Drawer.Description className="sr-only">{title}</Drawer.Description>
             )}

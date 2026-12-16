@@ -88,7 +88,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 2
         },
-        "summary": "Easy pace and top-tier spin, quick and whippy, better control than its reputation suggests. Firm, not very forgiving and only average feel; off-centre or heavy balls can make it flutter."
+        "summary": "Easy pace and top-tier spin, quick and whippy, better control than its reputation suggests. Firm, not very forgiving and only average feel; off-center or heavy balls can make it flutter."
       },
       {
         "id": "s4",
@@ -132,7 +132,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The sweet spot is large, and off-centre hits are handled reasonably well.",
+        "text": "The sweet spot is large, and off-center hits are handled reasonably well.",
         "sources": [
           "s1"
         ]
@@ -252,7 +252,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": null
         },
-        "summary": "One commenter calls the 2026 100 a modernised Aero: denser pattern, softer layup, much steadier than the 2019, great for serving, a bit less powerful and less raw in feel."
+        "summary": "One commenter calls the 2026 100 a modernized Aero: denser pattern, softer layup, much steadier than the 2019, great for serving, a bit less powerful and less raw in feel."
       },
       {
         "id": "s4",
@@ -291,7 +291,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "Swings very freely through the air; Tennis Warehouse testers scored its manoeuvrability at the top.",
+        "text": "Swings very freely through the air; Tennis Warehouse testers scored its maneuverability at the top.",
         "sources": [
           "s1"
         ]
@@ -418,7 +418,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": null,
           "forgiveness": 2
         },
-        "summary": "Owners say the 2023 has bigger top-end power and heavier balls when struck cleanly, crisp feedback, but off-centre hits are unforgiving and some had wrist discomfort."
+        "summary": "Owners say the 2023 has bigger top-end power and heavier balls when struck cleanly, crisp feedback, but off-center hits are unforgiving and some had wrist discomfort."
       },
       {
         "id": "s4",
@@ -484,7 +484,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The sweet spot is small and off-centre hits are punished, so it needs clean contact and fast racket-head speed.",
+        "text": "The sweet spot is small and off-center hits are punished, so it needs clean contact and fast racket-head speed.",
         "sources": [
           "s1",
           "s2",
@@ -519,7 +519,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You often mishit or want easy manoeuvrability",
+        "text": "You often mishit or want easy maneuverability",
         "sources": [
           "s1",
           "s3"
@@ -675,7 +675,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The sweet spot is large and depth comes easily. Testers noticed off-centre hits more than before, and one found the sweet spot low.",
+        "text": "The sweet spot is large and depth comes easily. Testers noticed off-center hits more than before, and one found the sweet spot low.",
         "sources": [
           "s1",
           "s2"
@@ -761,7 +761,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 2
         },
-        "summary": "Strong, explosive power slightly dialled back from the 100, more control from the 16x20 pattern, good spin. Comfort was the lowest score with some elbow soreness; feel firm; less forgiving than the 100."
+        "summary": "Strong, explosive power slightly dialed back from the 100, more control from the 16x20 pattern, good spin. Comfort was the lowest score with some elbow soreness; feel firm; less forgiving than the 100."
       },
       {
         "id": "s2",
@@ -818,12 +818,12 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 2
         },
-        "summary": "Heavy ball but you must work for it; denser pattern improves precision. Spin is reduced by the lower launch. Firm, raw feel, only moderate comfort, stable off-centre, with a smaller sweetspot than the old model."
+        "summary": "Heavy ball but you must work for it; denser pattern improves precision. Spin is reduced by the lower launch. Firm, raw feel, only moderate comfort, stable off-center, with a smaller sweetspot than the old model."
       }
     ],
     "plays": {
       "contact": {
-        "text": "Softer than the 2021 at impact, but it still feels stiff, and off-centre hits get little help.",
+        "text": "Softer than the 2021 at impact, but it still feels stiff, and off-center hits get little help.",
         "sources": [
           "s1",
           "s2"
@@ -844,7 +844,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Small sweet spot. It twists slightly off-centre and gives little help on mishits.",
+        "text": "Small sweet spot. It twists slightly off-center and gives little help on mishits.",
         "sources": [
           "s1",
           "s2",
@@ -1362,7 +1362,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You like a platform racket you can customise with lead",
+        "text": "You like a platform racket you can customize with lead",
         "sources": [
           "s2"
         ]
@@ -1446,7 +1446,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 2
         },
-        "summary": "Blade-like feel: solid yet plush, stable, great slice and pinpoint control with enough power for its class. Sweetspot is smaller than rivals so off-centre hits are noticed; best for very advanced players."
+        "summary": "Blade-like feel: solid yet plush, stable, great slice and pinpoint control with enough power for its class. Sweetspot is smaller than rivals so off-center hits are noticed; best for very advanced players."
       },
       {
         "id": "s4",
@@ -1547,7 +1547,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You want a big sweet spot or stable defence without adding weight",
+        "text": "You want a big sweet spot or stable defense without adding weight",
         "sources": [
           "s3",
           "s4",
@@ -1601,7 +1601,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 2,
           "forgiveness": 2
         },
-        "summary": "Control-first frame with a box-beam feel and lots of whip. Spin access is good, free power is low and it gets pushed around by big hitters. Testers wanted more head weight. Off-centre hits shake."
+        "summary": "Control-first frame with a box-beam feel and lots of whip. Spin access is good, free power is low and it gets pushed around by big hitters. Testers wanted more head weight. Off-center hits shake."
       },
       {
         "id": "s2",
@@ -1658,7 +1658,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": null
         },
-        "summary": "Scored as a control frame: swings very quickly, middling power, easy spin from the open pattern, stable on volleys and groundstrokes when centred, and a slightly stiffer hoop gives better feedback than the last version."
+        "summary": "Scored as a control frame: swings very quickly, middling power, easy spin from the open pattern, stable on volleys and groundstrokes when centerd, and a slightly stiffer hoop gives better feedback than the last version."
       }
     ],
     "plays": {
@@ -1684,7 +1684,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Stock, it shakes on off-centre hits and twists against pace. With weight in the hoop the sweet spot becomes fairly generous.",
+        "text": "Stock, it shakes on off-center hits and twists against pace. With weight in the hoop the sweet spot becomes fairly generous.",
         "sources": [
           "s1",
           "s2"
@@ -1707,7 +1707,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You value manoeuvrability at net and on serve",
+        "text": "You value maneuverability at net and on serve",
         "sources": [
           "s1"
         ]
@@ -1812,7 +1812,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 5
         },
-        "summary": "Tester calls it a comfortable, easy racket for nearly any player: strong spin and power, stiffer hoop face for stability on off-centre hits, flexier shaft for comfort. Forgiving enough to swing freely without being careful."
+        "summary": "Tester calls it a comfortable, easy racket for nearly any player: strong spin and power, stiffer hoop face for stability on off-center hits, flexier shaft for comfort. Forgiving enough to swing freely without being careful."
       },
       {
         "id": "s4",
@@ -1850,7 +1850,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "Gets up to speed quickly and is fast at net, but lacks plough-through.",
+        "text": "Gets up to speed quickly and is fast at net, but lacks plow-through.",
         "sources": [
           "s1",
           "s2"
@@ -1894,7 +1894,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You want a heavy racket that ploughs through the ball",
+        "text": "You want a heavy racket that plows through the ball",
         "sources": [
           "s1",
           "s2"
@@ -1965,7 +1965,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": null,
           "forgiveness": 4
         },
-        "summary": "A guilty-pleasure frame: easy depth, spin and power from a relaxed swing, large plush sweetspot, solid drive volleys. Needs dialling back when swinging hard, and touch shots and angles at net were less convincing."
+        "summary": "A guilty-pleasure frame: easy depth, spin and power from a relaxed swing, large plush sweetspot, solid drive volleys. Needs dialing back when swinging hard, and touch shots and angles at net were less convincing."
       },
       {
         "id": "s3",
@@ -1984,7 +1984,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 4
         },
-        "summary": "Very quick-swinging spin machine; the newer mould is stiffer, more forgiving and much more stable at net than the 2022 one, with plough-through despite low swingweight. Stiffer feel could bother sore arms."
+        "summary": "Very quick-swinging spin machine; the newer mould is stiffer, more forgiving and much more stable at net than the 2022 one, with plow-through despite low swingweight. Stiffer feel could bother sore arms."
       },
       {
         "id": "s4",
@@ -2026,7 +2026,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Stays reasonably steady on off-centre volleys. Without topspin, though, the launch angle is hard to predict.",
+        "text": "Stays reasonably steady on off-center volleys. Without topspin, though, the launch angle is hard to predict.",
         "sources": [
           "s1"
         ]
@@ -2163,7 +2163,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 2,
           "forgiveness": 3
         },
-        "summary": "Plenty of pop with good spin, thin-beam control and quick handling; plush sweetspot and connected feel. At net, off-centre hits twisted the light frame in the hand."
+        "summary": "Plenty of pop with good spin, thin-beam control and quick handling; plush sweetspot and connected feel. At net, off-center hits twisted the light frame in the hand."
       },
       {
         "id": "s5",
@@ -2182,7 +2182,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 2,
           "forgiveness": 4
         },
-        "summary": "Easy, forgiving power and effortless swing with a big sweetspot, comfortable on the arm. But light, so it gets pushed on big serves, lacks plough-through for deep slices, feels muted and gives little extra spin."
+        "summary": "Easy, forgiving power and effortless swing with a big sweetspot, comfortable on the arm. But light, so it gets pushed on big serves, lacks plow-through for deep slices, feels muted and gives little extra spin."
       },
       {
         "id": "s6",
@@ -2228,7 +2228,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The sweet spot is forgiving, but the light frame twists on heavy off-centre balls and flat serves.",
+        "text": "The sweet spot is forgiving, but the light frame twists on heavy off-center balls and flat serves.",
         "sources": [
           "s1",
           "s2"
@@ -2257,7 +2257,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
     ],
     "skipIf": [
       {
-        "text": "You face heavy hitters and need stability or plough-through",
+        "text": "You face heavy hitters and need stability or plow-through",
         "sources": [
           "s1",
           "s2",
@@ -2355,7 +2355,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": null
         },
-        "summary": "Powerful, spin-friendly, high-launch frame that is comfortable and fast through the air. Denser centre pattern improves control, flat hitting and slice versus the old version, with slightly less kick-serve spin."
+        "summary": "Powerful, spin-friendly, high-launch frame that is comfortable and fast through the air. Denser center pattern improves control, flat hitting and slice versus the old version, with slightly less kick-serve spin."
       },
       {
         "id": "s4",
@@ -2417,7 +2417,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The high launch makes it easy to clear the net, but off-centre hits twist because the frame is light.",
+        "text": "The high launch makes it easy to clear the net, but off-center hits twist because the frame is light.",
         "sources": [
           "s1"
         ]
@@ -2563,7 +2563,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 2,
           "forgiveness": null
         },
-        "summary": "MP segment: clean volleys, feels more connected than the previous Gravity MP, quick and manoeuvrable, but light, lacks plough-through, flutters and gives little spin. Reviewer would add weight."
+        "summary": "MP segment: clean volleys, feels more connected than the previous Gravity MP, quick and maneuverable, but light, lacks plow-through, flutters and gives little spin. Reviewer would add weight."
       },
       {
         "id": "s5",
@@ -2624,7 +2624,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The sweet spot is large and off-centre hits stay comfortable, though the frame can twist on them.",
+        "text": "The sweet spot is large and off-center hits stay comfortable, though the frame can twist on them.",
         "sources": [
           "s1",
           "s2"
@@ -2822,7 +2822,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The round 100 head and stable string bed forgive some off-centre hits; testers still missed the sweet spot now and then.",
+        "text": "The round 100 head and stable string bed forgive some off-center hits; testers still missed the sweet spot now and then.",
         "sources": [
           "s1"
         ]
@@ -2839,7 +2839,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You hit flat or slice and like plough-through",
+        "text": "You hit flat or slice and like plow-through",
         "sources": [
           "s1"
         ]
@@ -2924,7 +2924,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 4
         },
-        "summary": "Family overview. The MP is forgiving for a Prestige, suits grinders who want consistent placement, has more comfort and feel than a rival control frame, and is heavier than the Radical MP with natural plough-through."
+        "summary": "Family overview. The MP is forgiving for a Prestige, suits grinders who want consistent placement, has more comfort and feel than a rival control frame, and is heavier than the Radical MP with natural plow-through."
       },
       {
         "id": "s4",
@@ -2962,7 +2962,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "A high twist-weight and low launch give it plough-through, and it rewards a full, committed swing.",
+        "text": "A high twist-weight and low launch give it plow-through, and it rewards a full, committed swing.",
         "sources": [
           "s1",
           "s2"
@@ -2978,7 +2978,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
     },
     "greatIf": [
       {
-        "text": "You want control and plough-through from a traditional Prestige",
+        "text": "You want control and plow-through from a traditional Prestige",
         "sources": [
           "s1",
           "s2"
@@ -3133,7 +3133,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 2
         },
-        "summary": "Very versatile: good feel, stability and spin, excellent slice, easy to volley with. Sweetspot can feel small when you reach or arrive late and the frame does not forgive. Good for customising."
+        "summary": "Very versatile: good feel, stability and spin, excellent slice, easy to volley with. Sweetspot can feel small when you reach or arrive late and the frame does not forgive. Good for customizing."
       },
       {
         "id": "s6",
@@ -3216,7 +3216,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You want a dependable racket that takes customising well",
+        "text": "You want a dependable racket that takes customizing well",
         "sources": [
           "s5",
           "s6"
@@ -3361,7 +3361,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "The 330 swingweight ploughs through the ball but makes it slower to whip around, especially at net.",
+        "text": "The 330 swingweight plows through the ball but makes it slower to whip around, especially at net.",
         "sources": [
           "s1",
           "s3",
@@ -3369,7 +3369,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Off-centre hits were fine for playtesters, while some owners report a narrow sweet spot and the odd shank.",
+        "text": "Off-center hits were fine for playtesters, while some owners report a narrow sweet spot and the odd shank.",
         "sources": [
           "s1",
           "s3"
@@ -3378,7 +3378,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
     },
     "greatIf": [
       {
-        "text": "You want a stable, comfortable racket that ploughs through pace",
+        "text": "You want a stable, comfortable racket that plows through pace",
         "sources": [
           "s1",
           "s3"
@@ -3520,7 +3520,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 2
         },
-        "summary": "Gummy, rubbery string-bed feel liked more than the 2022. Heavier swingweight feels like a tank: lots of penetration and stability but harder to manoeuvre, not spin-friendly, risk of hitting long when looping."
+        "summary": "Gummy, rubbery string-bed feel liked more than the 2022. Heavier swingweight feels like a tank: lots of penetration and stability but harder to maneuver, not spin-friendly, risk of hitting long when looping."
       }
     ],
     "plays": {
@@ -3539,7 +3539,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "At a 333 swingweight it ploughs through the ball but is slow to adjust or to lift.",
+        "text": "At a 333 swingweight it plows through the ball but is slow to adjust or to lift.",
         "sources": [
           "s1",
           "s3"
@@ -3671,7 +3671,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": 4
         },
-        "summary": "Precise and free-swinging; power is the lowest score and below earlier versions. Softer, more comfortable than 2019. Very manoeuvrable, forgiving off-centre, mostly stable though one tester got pushed around and noticed some vibration."
+        "summary": "Precise and free-swinging; power is the lowest score and below earlier versions. Softer, more comfortable than 2019. Very maneuverable, forgiving off-center, mostly stable though one tester got pushed around and noticed some vibration."
       },
       {
         "id": "s2",
@@ -3735,7 +3735,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Forgives off-centre hits and stays mostly stable, though one tester got pushed around.",
+        "text": "Forgives off-center hits and stays mostly stable, though one tester got pushed around.",
         "sources": [
           "s1",
           "s3"
@@ -3874,7 +3874,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 4
         },
-        "summary": "Despite a firm rating it played smooth, forgiving and stable, with cleaner off-centre hits and limitless power. Better than expected at net, with good pace on volleys and ability to carve with the open pattern."
+        "summary": "Despite a firm rating it played smooth, forgiving and stable, with cleaner off-center hits and limitless power. Better than expected at net, with good pace on volleys and ability to carve with the open pattern."
       },
       {
         "id": "s5",
@@ -3893,7 +3893,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 5,
           "forgiveness": 4
         },
-        "summary": "A rocket launcher: huge power, extremely stable on off-centre shots, decent but not standout spin. Foam helps, yet some vibration still came through and the stiff frame is a caution for sore arms."
+        "summary": "A rocket launcher: huge power, extremely stable on off-center shots, decent but not standout spin. Foam helps, yet some vibration still came through and the stiff frame is a caution for sore arms."
       }
     ],
     "plays": {
@@ -4009,7 +4009,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 4
         },
-        "summary": "Firm but not stiff, with power that doesn't cost control. Open pattern gives easy topspin. Solid, low vibration and forgiving; a few testers found feel muted. Fairly manoeuvrable yet stable against heavy hitters."
+        "summary": "Firm but not stiff, with power that doesn't cost control. Open pattern gives easy topspin. Solid, low vibration and forgiving; a few testers found feel muted. Fairly maneuverable yet stable against heavy hitters."
       },
       {
         "id": "s2",
@@ -4047,7 +4047,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": null
         },
-        "summary": "One owner of the 16x19 praises stability, comfort, control and serve power once customised; another found the 16x19 too powerful and launchy compared with the 18x20."
+        "summary": "One owner of the 16x19 praises stability, comfort, control and serve power once customized; another found the 16x19 too powerful and launchy compared with the 18x20."
       },
       {
         "id": "s4",
@@ -4066,7 +4066,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 4
         },
-        "summary": "Thin-beam 98 with plough-through of a heavier frame, precise, crisp feedback, larger-feeling sweetspot and gentle on the elbow. Open pattern gives heavy spin and kick, though the ball can occasionally launch."
+        "summary": "Thin-beam 98 with plow-through of a heavier frame, precise, crisp feedback, larger-feeling sweetspot and gentle on the elbow. Open pattern gives heavy spin and kick, though the ball can occasionally launch."
       }
     ],
     "plays": {
@@ -4084,14 +4084,14 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "Fairly easy to manoeuvre yet stable. One owner found it head-heavy.",
+        "text": "Fairly easy to maneuver yet stable. One owner found it head-heavy.",
         "sources": [
           "s1",
           "s2"
         ]
       },
       "forgiveness": {
-        "text": "A large sweet spot that helps on returns, though one tester found off-centre hits a touch firm.",
+        "text": "A large sweet spot that helps on returns, though one tester found off-center hits a touch firm.",
         "sources": [
           "s1"
         ]
@@ -4186,7 +4186,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": 2
         },
-        "summary": "Excellent control and feel but low powered and not easy to use. The faster beam and lower swingweight improve handling, though the reviewer wanted a bit more weight for stability and plough-through. Best for attacking all-court players."
+        "summary": "Excellent control and feel but low powered and not easy to use. The faster beam and lower swingweight improve handling, though the reviewer wanted a bit more weight for stability and plow-through. Best for attacking all-court players."
       },
       {
         "id": "s3",
@@ -4282,7 +4282,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "The modest swingweight makes it quick to whip around. One reviewer wanted a little more weight for plough-through.",
+        "text": "The modest swingweight makes it quick to whip around. One reviewer wanted a little more weight for plow-through.",
         "sources": [
           "s1",
           "s2",
@@ -4290,7 +4290,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Power holds up on off-centre hits for a 98, but it is not an easy racket and rewards clean contact.",
+        "text": "Power holds up on off-center hits for a 98, but it is not an easy racket and rewards clean contact.",
         "sources": [
           "s1",
           "s2"
@@ -4385,7 +4385,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": 4
         },
-        "summary": "Easy to swing with good spin and a blend of power and control. Forgiving off-centre and late. Feel somewhat muted and can launch high; stability on volleys wants a little weight."
+        "summary": "Easy to swing with good spin and a blend of power and control. Forgiving off-center and late. Feel somewhat muted and can launch high; stability on volleys wants a little weight."
       },
       {
         "id": "s2",
@@ -4442,7 +4442,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": null,
           "forgiveness": 4
         },
-        "summary": "A beginner found it punishing on off-centre hits, but most replies call it a pretty forgiving, balanced frame, blaming strings or technique, though Ezone 100 and Vcore 100 were called slightly more tolerant."
+        "summary": "A beginner found it punishing on off-center hits, but most replies call it a pretty forgiving, balanced frame, blaming strings or technique, though Ezone 100 and Vcore 100 were called slightly more tolerant."
       }
     ],
     "plays": {
@@ -4468,7 +4468,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Forgives off-centre and late hits better than the Blade 98, though balls can launch high.",
+        "text": "Forgives off-center and late hits better than the Blade 98, though balls can launch high.",
         "sources": [
           "s1",
           "s2",
@@ -4494,7 +4494,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
     ],
     "skipIf": [
       {
-        "text": "You hit heavy and want more mass and plough-through",
+        "text": "You hit heavy and want more mass and plow-through",
         "sources": [
           "s2",
           "s3"
@@ -4553,7 +4553,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 3
         },
-        "summary": "Well-rounded control frame with spin access and stability; more forgiving off-centre than v8 but less whippy. Some found feel slightly muted, and power demands good fitness and footwork."
+        "summary": "Well-rounded control frame with spin access and stability; more forgiving off-center than v8 but less whippy. Some found feel slightly muted, and power demands good fitness and footwork."
       },
       {
         "id": "s2",
@@ -4635,7 +4635,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Added stability gives more margin off-centre than the v8, though the sweet spot is still modest.",
+        "text": "Added stability gives more margin off-center than the v8, though the sweet spot is still modest.",
         "sources": [
           "s1"
         ]
@@ -4757,7 +4757,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": null,
           "forgiveness": 2
         },
-        "summary": "Mainly about the 16x19; the 18x20 appears as a comparison. It is the more control-focused of the pair with a flat, laser-like flight, less spin and less forgiveness on off-centre hits."
+        "summary": "Mainly about the 16x19; the 18x20 appears as a comparison. It is the more control-focused of the pair with a flat, laser-like flight, less spin and less forgiveness on off-center hits."
       }
     ],
     "plays": {
@@ -4774,7 +4774,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "The high swingweight gives plough-through and holds steady against pace; it does not feel head-light.",
+        "text": "The high swingweight gives plow-through and holds steady against pace; it does not feel head-light.",
         "sources": [
           "s1"
         ]
@@ -4961,7 +4961,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "The sweet spot is large and handles off-centre hits well.",
+        "text": "The sweet spot is large and handles off-center hits well.",
         "sources": [
           "s1",
           "s3"
@@ -5046,7 +5046,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 2
         },
-        "summary": "Soft, plush feel with denser 16x20 pattern giving better control, plow-through and standout slice. Sweetspot judged smaller than v1 with power lost off-centre, and response seemed inconsistent to one tester."
+        "summary": "Soft, plush feel with denser 16x20 pattern giving better control, plow-through and standout slice. Sweetspot judged smaller than v1 with power lost off-center, and response seemed inconsistent to one tester."
       },
       {
         "id": "s2",
@@ -5121,13 +5121,13 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "Head-light but heavier, with enough mass to plough through volleys and passing shots.",
+        "text": "Head-light but heavier, with enough mass to plow through volleys and passing shots.",
         "sources": [
           "s1"
         ]
       },
       "forgiveness": {
-        "text": "Playtesters found the sweet spot smaller than the v1's, with power lost off-centre; owners are happier with it.",
+        "text": "Playtesters found the sweet spot smaller than the v1's, with power lost off-center; owners are happier with it.",
         "sources": [
           "s1",
           "s3"
@@ -5203,7 +5203,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 5,
           "forgiveness": null
         },
-        "summary": "Solid, crisp, connected contact. Stability and plow-through are the headline traits, with precise targeting. Heavier to swing than rivals; one tester found it less plush than favourites. Aimed at advanced, aggressive players."
+        "summary": "Solid, crisp, connected contact. Stability and plow-through are the headline traits, with precise targeting. Heavier to swing than rivals; one tester found it less plush than favorites. Aimed at advanced, aggressive players."
       },
       {
         "id": "s2",
@@ -5241,7 +5241,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": null,
           "forgiveness": 2
         },
-        "summary": "Owners call it demanding: rewards early preparation and full swings, punishes late or off-centre hits. Another finds it user-friendly and easier than recent generations. A bit more flexible than older Pro Staffs; poly lowers tension tolerance."
+        "summary": "Owners call it demanding: rewards early preparation and full swings, punishes late or off-center hits. Another finds it user-friendly and easier than recent generations. A bit more flexible than older Pro Staffs; poly lowers tension tolerance."
       },
       {
         "id": "s4",
@@ -5279,7 +5279,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "Its weight ploughs through pace but makes it slower to swing, and it can tire you over long sessions.",
+        "text": "Its weight plows through pace but makes it slower to swing, and it can tire you over long sessions.",
         "sources": [
           "s1",
           "s2",
@@ -5287,7 +5287,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Late or off-centre contact gets punished, though it is slightly kinder than past versions.",
+        "text": "Late or off-center contact gets punished, though it is slightly kinder than past versions.",
         "sources": [
           "s2",
           "s3"
@@ -5479,7 +5479,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You like a quick racket you can customise with weight",
+        "text": "You like a quick racket you can customize with weight",
         "sources": [
           "s2"
         ]
@@ -5809,7 +5809,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You need pinpoint control on offence",
+        "text": "You need pinpoint control on offense",
         "sources": [
           "s3"
         ]
@@ -5938,14 +5938,14 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "Very head-light and quick through the air. Heavy hitters may add lead for plough-through.",
+        "text": "Very head-light and quick through the air. Heavy hitters may add lead for plow-through.",
         "sources": [
           "s1",
           "s4"
         ]
       },
       "forgiveness": {
-        "text": "The sweet spot is large, depth comes easily, and off-centre hits stay calm.",
+        "text": "The sweet spot is large, depth comes easily, and off-center hits stay calm.",
         "sources": [
           "s1",
           "s2"
@@ -5977,7 +5977,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You want heavy plough-through without customising",
+        "text": "You want heavy plow-through without customizing",
         "sources": [
           "s1"
         ]
@@ -6047,7 +6047,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": 4
         },
-        "summary": "Owners say it has no free power but places the ball precisely, is comfortable and a bit more forgiving off-centre than a Blade; one found it flimsy and underpowered next to the Blade."
+        "summary": "Owners say it has no free power but places the ball precisely, is comfortable and a bit more forgiving off-center than a Blade; one found it flimsy and underpowered next to the Blade."
       },
       {
         "id": "s3",
@@ -6123,7 +6123,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": 4
         },
-        "summary": "Comfortable, forgiving and fast through the air despite a fairly stiff rating; helpful launch angle suits spin strings. Lacks some plough-through and serve punch in stock form, so advanced players will want added weight."
+        "summary": "Comfortable, forgiving and fast through the air despite a fairly stiff rating; helpful launch angle suits spin strings. Lacks some plow-through and serve punch in stock form, so advanced players will want added weight."
       }
     ],
     "plays": {
@@ -6149,7 +6149,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Slightly more forgiving than a Blade off-centre, though stability is only moderate.",
+        "text": "Slightly more forgiving than a Blade off-center, though stability is only moderate.",
         "sources": [
           "s1",
           "s2"
@@ -6182,7 +6182,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       {
-        "text": "You need stability and plough-through against heavy balls without adding lead",
+        "text": "You need stability and plow-through against heavy balls without adding lead",
         "sources": [
           "s1",
           "s2",
@@ -6312,7 +6312,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 2,
           "forgiveness": null
         },
-        "summary": "Critical take: stock specs are too light, giving weak plough-through and stability, little extra power or spin, and feel less refined than rival control frames. Better suited to one-handers; customising dulled control."
+        "summary": "Critical take: stock specs are too light, giving weak plow-through and stability, little extra power or spin, and feel less refined than rival control frames. Better suited to one-handers; customizing dulled control."
       },
       {
         "id": "s6",
@@ -6354,7 +6354,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "forgiveness": {
-        "text": "Mostly forgiving, but heavy or off-centre balls can unsettle it.",
+        "text": "Mostly forgiving, but heavy or off-center balls can unsettle it.",
         "sources": [
           "s1",
           "s2"
@@ -6378,7 +6378,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
     ],
     "skipIf": [
       {
-        "text": "You need solid volleys and returns, or plough-through and power in stock form",
+        "text": "You need solid volleys and returns, or plow-through and power in stock form",
         "sources": [
           "s1",
           "s2",
@@ -6468,7 +6468,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": 3
         },
-        "summary": "For the 98: very plush pocketing, much-improved feel, remarkably quick and whippy, huge spin when swung fast. Solid for its weight but less plough-through than rivals, power not free, and needs full swing speed."
+        "summary": "For the 98: very plush pocketing, much-improved feel, remarkably quick and whippy, huge spin when swung fast. Solid for its weight but less plow-through than rivals, power not free, and needs full swing speed."
       },
       {
         "id": "s5",
@@ -6506,7 +6506,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": null
         },
-        "summary": "Two coaches find it easy spin with no loss of power or stability, cutting through the air fast with good plough-through. Better weight distribution than the previous version; control still good."
+        "summary": "Two coaches find it easy spin with no loss of power or stability, cutting through the air fast with good plow-through. Better weight distribution than the previous version; control still good."
       }
     ],
     "plays": {
@@ -6655,7 +6655,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 4,
           "forgiveness": 4
         },
-        "summary": "Playtester got big spin and pace with little effort, found it easy to manoeuvre, connected to the ball and comfortable thanks to vibration damping; held up fine at net. Suits 4.0+ modern, whippy swings."
+        "summary": "Playtester got big spin and pace with little effort, found it easy to maneuver, connected to the ball and comfortable thanks to vibration damping; held up fine at net. Suits 4.0+ modern, whippy swings."
       },
       {
         "id": "s6",
@@ -6693,7 +6693,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
           "stability": 3,
           "forgiveness": 3
         },
-        "summary": "Calls the 98 superbly plush and solid for its weight, with improved feel and great manoeuvrability, huge spin at full swing speed. Less stable and plough-through than rivals; power not as free."
+        "summary": "Calls the 98 superbly plush and solid for its weight, with improved feel and great maneuverability, huge spin at full swing speed. Less stable and plow-through than rivals; power not as free."
       }
     ],
     "plays": {
@@ -6710,7 +6710,7 @@ export const RACKET_EVIDENCE: RacketEvidence[] = [
         ]
       },
       "swing": {
-        "text": "Very fast through the air, but not one for ploughing through the ball.",
+        "text": "Very fast through the air, but not one for plowing through the ball.",
         "sources": [
           "s1",
           "s3"

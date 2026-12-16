@@ -2,10 +2,13 @@ import * as React from "react";
 import { RacketForm } from "@/features/RacketForm";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Briefcase, Columns3, ExternalLink, Lock, Search, X } from "lucide-react";
+import { ArrowRight, Briefcase, Columns3, Lock, Search } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/field";
+import { OpenArrow, Tilt } from "@/components/motion";
+import { ClearInput, Select } from "@/components/ui/field";
+import { Rows } from "@/components/ui/rows";
+import { LinkRow } from "@/pages/Tools";
 import { Badge, Card, Chip, EmptyState, PageHeader, Skeleton } from "@/components/ui/surface";
 import { Sheet } from "@/components/ui/sheet";
 import { useMe } from "@/hooks/use-me";
@@ -16,13 +19,6 @@ import { COMPANY_URL } from "@shared/contact";
 import { cn } from "@/lib/utils";
 
 type Sort = "featured" | "name" | "stiffness" | "weight" | "head";
-
-const LEVEL_TONE: Record<string, "grass" | "hard" | "clay" | "brand"> = {
-  beginner: "grass",
-  intermediate: "hard",
-  advanced: "clay",
-  pro: "brand",
-};
 
 const isFeatured = (r: CatalogRacket) => r.brand === "Hevini" || r.model.includes("Defyer");
 
@@ -86,7 +82,7 @@ export default function Rackets() {
         eyebrow="Racket catalog"
         title={
           <>
-            {data.length > 0 ? data.length : "140+"} frames, <em className="text-brand">decoded</em>
+            {data.length > 0 ? data.length : "140+"} frames, <em>decoded</em>
           </>
         }
         description="Head size, pattern, stiffness and tension range for every current frame — and what to string it with."
@@ -99,55 +95,56 @@ export default function Rackets() {
         }
       />
 
-      <div className="sticky top-16 z-20 -mx-4 mb-6 space-y-3 bg-bg/85 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <Input
+      <div className="edge-under z-20 -mx-4 mb-2 space-y-3 py-3 sm:-mx-6">
+        <div className="flex gap-2 px-4 sm:px-6">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-4 z-10 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <ClearInput
               value={query}
+              onClear={() => setQuery("")}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search brand, model or pattern"
-              className="pl-11 pr-10"
+              className="bg-surface pl-11"
               aria-label="Search rackets"
               enterKeyHint="search"
             />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
-                aria-label="Clear search"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-          <div className="w-36 shrink-0 sm:w-44">
-            <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort rackets">
-              <option value="featured">Featured</option>
-              <option value="name">A–Z</option>
-              <option value="stiffness">Softest first</option>
-              <option value="weight">Lightest first</option>
-              <option value="head">Smallest head</option>
-            </Select>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by brand">
-          <Chip selected={!brand} onClick={() => setBrand(null)} className="shrink-0 py-2">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 sm:px-6 lg:flex-wrap" role="group" aria-label="Filter by brand">
+          <Chip selected={!brand} onClick={() => setBrand(null)} className="shrink-0">
             All
           </Chip>
           {brands.map((b) => (
-            <Chip key={b} selected={brand === b} onClick={() => setBrand(brand === b ? null : b)} className="shrink-0 py-2">
+            <Chip key={b} selected={brand === b} onClick={() => setBrand(brand === b ? null : b)} className="shrink-0">
               {b}
             </Chip>
           ))}
         </div>
       </div>
 
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+        <p className="text-[0.9375rem] text-muted">
+          {visible.length > 0 && (
+            <>
+              {filtered.length} racket{filtered.length === 1 ? "" : "s"}
+            </>
+          )}
+        </p>
+        <div className="w-[8.75rem] shrink-0 sm:w-44">
+          <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort rackets" className="h-11 bg-transparent pl-3 text-right text-[0.9375rem] font-medium">
+            <option value="featured">Featured</option>
+            <option value="name">A–Z</option>
+            <option value="stiffness">Softest first</option>
+            <option value="weight">Lightest first</option>
+            <option value="head">Smallest head</option>
+          </Select>
+        </div>
+      </div>
+
       {isLoading && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading rackets">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-52 rounded-2xl" />
+            <Skeleton key={i} className="h-64 rounded-3xl" />
           ))}
         </div>
       )}
@@ -171,9 +168,6 @@ export default function Rackets() {
 
       {visible.length > 0 && (
         <>
-          <p className="mb-3 text-sm text-muted">
-            {filtered.length} racket{filtered.length === 1 ? "" : "s"}
-          </p>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((r, i) => (
               <li key={r.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
@@ -198,21 +192,21 @@ export default function Rackets() {
   );
 }
 
+/** Soft to stiff on one line. The number is always beside it, so the bar stays one color. */
 export function StiffnessBar({ ra }: { ra: number | null }) {
   if (ra == null) return null;
   // RA 50 (very soft) → 75 (very stiff)
   const pct = Math.max(4, Math.min(100, ((ra - 50) / 25) * 100));
-  const tone = ra >= 68 ? "bg-brand" : ra >= 63 ? "bg-clay" : "bg-grass";
   return (
     <div>
-      <div className="flex items-baseline justify-between text-xs">
+      <div className="flex items-baseline justify-between text-[0.9375rem]">
         <span className="text-muted">Stiffness</span>
-        <span className="font-mono font-semibold tabular">RA {ra}</span>
+        <span className="font-semibold tabular">RA {ra}</span>
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-        <div className={cn("h-full rounded-full", tone)} style={{ width: `${pct}%` }} />
+      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+        <div className="h-full rounded-full bg-ink" style={{ width: `${pct}%` }} />
       </div>
-      <div className="mt-1 flex justify-between text-[0.625rem] text-faint" aria-hidden>
+      <div className="mt-1.5 flex justify-between text-xs text-muted" aria-hidden>
         <span>Soft</span>
         <span>Stiff</span>
       </div>
@@ -223,63 +217,54 @@ export function StiffnessBar({ ra }: { ra: number | null }) {
 function Spec({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[0.6875rem] text-muted">{label}</dt>
-      <dd className="truncate font-mono text-sm font-semibold tabular">{value ?? "—"}</dd>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 truncate text-[0.9375rem] font-semibold tabular">{value ?? "—"}</dd>
     </div>
   );
 }
 
+/** Name, the published specs, and three quiet ways on. A tap anywhere else opens the details. */
 function RacketCard({ racket: r, onOpen }: { racket: CatalogRacket; onOpen?: () => void }) {
-  const featured = isFeatured(r);
+  const own = r.brand === "Hevini";
   return (
-    <Card
-      className={cn(
-        "group flex h-full flex-col p-5 text-left transition-[box-shadow,transform] duration-300 ease-spring",
-        onOpen && "cursor-pointer hover:-translate-y-0.5 hover:shadow-lift",
-        featured && "ring-brand/30",
-      )}
-    >
-      <button type="button" onClick={onOpen} disabled={!onOpen} className="flex flex-1 flex-col text-left focus-visible:outline-none" aria-label={`${r.brand} ${r.model} details`}>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className={cn("eyebrow", r.brand === "Hevini" && "text-brand")}>{r.brand}</p>
-            <h3 className="mt-1 text-lg font-semibold leading-snug">{r.model}</h3>
+    <Tilt max={4} className="h-full will-change-auto">
+      <Card className={cn("flex h-full flex-col p-5 pb-2 text-left", onOpen && "lift")}>
+        <button type="button" onClick={onOpen} disabled={!onOpen} className="flex flex-1 flex-col rounded-xl text-left" aria-label={`${r.brand} ${r.model} details`}>
+          <div className="flex w-full items-baseline justify-between gap-3 text-[0.9375rem] text-muted">
+            <p>{r.brand}</p>
+            <p className="capitalize">{r.level}</p>
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            {r.brand === "Hevini" ? <Badge tone="brand">Our own brand</Badge> : featured && <Badge tone="brand">Featured</Badge>}
-            {r.level && <Badge tone={LEVEL_TONE[r.level] ?? "neutral"} className="capitalize">{r.level}</Badge>}
+          <h3 className="display mt-0.5 text-[1.375rem] leading-tight">{r.model}</h3>
+          {own ? <Badge className="mt-2 self-start">Our own brand</Badge> : isFeatured(r) && <Badge className="mt-2 self-start">Featured</Badge>}
+          <dl className="mt-auto grid w-full grid-cols-3 gap-x-3 gap-y-3 pt-4">
+            <Spec label="Head" value={r.headSize ? `${r.headSize} in²` : null} />
+            <Spec label="Pattern" value={r.stringPattern} />
+            <Spec label="Weight" value={r.weightUnstrung ? `${r.weightUnstrung} g` : null} />
+            <Spec label="Balance" value={r.balance} />
+            <Spec label="Tension" value={r.recTensionMin && r.recTensionMax ? `${r.recTensionMin}–${r.recTensionMax}` : null} />
+            <Spec label="Beam" value={r.beamWidth} />
+          </dl>
+          <div className="mt-4 w-full">
+            <StiffnessBar ra={r.stiffnessRa} />
           </div>
-        </div>
-        <dl className="mt-4 grid grid-cols-3 gap-3">
-          <Spec label="Head" value={r.headSize ? `${r.headSize} in²` : null} />
-          <Spec label="Pattern" value={r.stringPattern} />
-          <Spec label="Weight" value={r.weightUnstrung ? `${r.weightUnstrung} g` : null} />
-          <Spec label="Balance" value={r.balance} />
-          <Spec label="Tension" value={r.recTensionMin && r.recTensionMax ? `${r.recTensionMin}–${r.recTensionMax}` : null} />
-          <Spec label="Beam" value={r.beamWidth} />
-        </dl>
-        <div className="mt-4">
-          <StiffnessBar ra={r.stiffnessRa} />
-        </div>
-      </button>
-      {onOpen && (
-        <div className="mt-4 flex gap-2 border-t border-line pt-4">
-          <Button asChild size="sm" variant="ink" className="flex-1">
-            <Link href={`/setup?racketId=${r.id}`}>
-              Get a setup <ArrowRight />
+        </button>
+        {onOpen && (
+          <div className="mt-2 flex items-center justify-between text-[0.9375rem] font-medium">
+            <Link href={`/setup?racketId=${r.id}`} className="inline-flex min-h-11 items-center gap-1">
+              Get a setup <OpenArrow />
             </Link>
-          </Button>
-          <Button asChild size="sm" variant="ghost">
-            <Link href={racketPath(r)}>Specs</Link>
-          </Button>
-          <Button asChild size="sm" variant="ghost">
-            <Link href={`/rackets/compare?ids=${r.id}`} aria-label={`Compare the ${r.brand} ${r.model}`}>
-              Compare
-            </Link>
-          </Button>
-        </div>
-      )}
-    </Card>
+            <span className="flex gap-1 text-muted">
+              <Link href={racketPath(r)} className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 hover:text-ink">
+                Specs
+              </Link>
+              <Link href={`/rackets/compare?ids=${r.id}`} aria-label={`Compare the ${r.brand} ${r.model}`} className="-mr-2 inline-flex min-h-11 items-center px-2 hover:text-ink">
+                Compare
+              </Link>
+            </span>
+          </div>
+        )}
+      </Card>
+    </Tilt>
   );
 }
 
@@ -300,7 +285,6 @@ function RacketSheet({
         { label: "Head size", value: r.headSize ? `${r.headSize} in²` : null },
         { label: "Weight (unstrung)", value: r.weightUnstrung ? `${r.weightUnstrung} g` : null },
         { label: "String pattern", value: r.stringPattern },
-        { label: "Stiffness", value: r.stiffnessRa != null ? `RA ${r.stiffnessRa}` : null },
         { label: "Beam width", value: r.beamWidth },
         { label: "Balance", value: r.balance },
         { label: "Tension range", value: r.recTensionMin && r.recTensionMax ? `${r.recTensionMin}–${r.recTensionMax} lbs` : null },
@@ -322,26 +306,9 @@ function RacketSheet({
                 Get a string setup for this racket <ArrowRight />
               </Link>
             </Button>
-            <Button asChild variant="ghost" className="w-full">
-              <Link href={racketPath(r)} onClick={onClose}>
-                Full specs and tension guide
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" className="w-full">
-              <Link href={`/rackets/compare?ids=${r.id}`} onClick={onClose}>
-                <Columns3 /> Compare it with another racket
-              </Link>
-            </Button>
             {signedIn && (
-              <Button variant="secondary" className="w-full" onClick={() => onAddToBag(r)}>
+              <Button variant="secondary" size="lg" className="w-full" onClick={() => onAddToBag(r)}>
                 <Briefcase /> Add one to my bag
-              </Button>
-            )}
-            {r.brand === "Hevini" && r.model === "Solution 1" && (
-              <Button asChild variant="danger" className="w-full">
-                <a href={COMPANY_URL} target="_blank" rel="noopener noreferrer">
-                  Get the Hevini Solution 1 <ExternalLink />
-                </a>
               </Button>
             )}
           </div>
@@ -349,37 +316,47 @@ function RacketSheet({
       }
     >
       {r && (
-        <div className="space-y-6">
-          <dl className="grid grid-cols-2 gap-2">
-            {specs.map((s) => (
-              <div key={s.label} className="rounded-xl bg-surface-2/70 px-3.5 py-3">
-                <dt className="text-xs text-muted">{s.label}</dt>
-                <dd className="mt-0.5 font-mono text-sm font-semibold tabular">{s.value}</dd>
+        <div className="space-y-8">
+          <div className="divide-y divide-line">
+            <dl className="divide-y divide-line">
+              {specs.map((s) => (
+                <div key={s.label} className="flex min-h-11 items-center justify-between gap-4 py-2.5 text-[0.9375rem]">
+                  <dt className="text-muted">{s.label}</dt>
+                  <dd className="text-right font-semibold tabular">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {r.stiffnessRa != null && (
+              <div className="pt-3">
+                <StiffnessBar ra={r.stiffnessRa} />
               </div>
-            ))}
-          </dl>
-          <StiffnessBar ra={r.stiffnessRa} />
+            )}
+          </div>
           {guidance.length > 0 && (
             <section>
-              <h3 className="eyebrow mb-3">What to string it with</h3>
-              <ul className="space-y-2">
+              <h3 className="text-[1.0625rem] font-semibold">What to string it with</h3>
+              <ul className="mt-1 divide-y divide-line">
                 {guidance.map((g) => (
-                  <li key={g.type} className="rounded-xl border border-line p-3.5">
-                    <p className="text-sm font-semibold">{g.type}</p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-muted">{g.reason}</p>
+                  <li key={g.type} className="py-3 text-[0.9375rem]">
+                    <p className="font-medium">{g.type}</p>
+                    <p className="mt-0.5 leading-relaxed text-muted">{g.reason}</p>
                   </li>
                 ))}
               </ul>
             </section>
           )}
-          {r.sourceUrl && (
-            <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-              <ExternalLink className="size-3.5" /> Manufacturer details
-            </a>
-          )}
+          <Rows className="bg-surface-2">
+            <LinkRow href={racketPath(r)} onClick={onClose} title="Full specs and tension guide" />
+            <LinkRow href={`/rackets/compare?ids=${r.id}`} onClick={onClose} title="Compare it with another racket" />
+            {r.brand === "Hevini" && r.model === "Solution 1" && <LinkRow external href={COMPANY_URL} title="Get the Hevini Solution 1" />}
+            {r.sourceUrl && <LinkRow external href={r.sourceUrl} title="Manufacturer details" />}
+          </Rows>
           {!signedIn && (
-            <p className="flex items-center gap-2 text-xs text-muted">
-              <Lock className="size-3" /> <Link href="/signup" className="underline underline-offset-2">Join free</Link> to keep this racket in your bag and track restrings.
+            <p className="flex gap-2 text-sm leading-relaxed text-muted">
+              <Lock className="mt-1 size-3.5 shrink-0" aria-hidden />
+              <span>
+                <Link href="/signup" className="font-medium text-ink underline underline-offset-2">Join free</Link> to keep this racket in your bag and track restrings.
+              </span>
             </p>
           )}
         </div>

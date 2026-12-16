@@ -13,7 +13,8 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { api, ApiError } from "@/lib/api";
 import { fromDateInput, racketName, toDateInput } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { RunBy10isBadge } from "./bits";
+import { Shake, SwapText } from "@/components/motion";
+import { RunBy10is } from "./bits";
 import { cents, stringName, type BookingPrefill, type CatalogString, type MarketShop, type StringDetailResponse } from "./types";
 import { currentLocale } from "@/i18n";
 import i18n from "i18next";
@@ -186,8 +187,12 @@ export function BookingSheet({
     return (
       <Sheet open={open} onOpenChange={onOpenChange} title={title} description={t("sheet.signedOutSub")}>
         <div className="space-y-3 pb-2">
-          {shop.affiliatedWith10is && <RunBy10isBadge />}
-          <p className="text-[0.9375rem] leading-relaxed text-muted">
+          {shop.affiliatedWith10is && (
+            <p className="text-[0.9375rem]">
+              <RunBy10is />
+            </p>
+          )}
+          <p className="pb-3 text-[1.0625rem] leading-normal">
             {t("sheet.signedOutBody")}
           </p>
           <Button asChild size="lg" className="w-full">
@@ -220,36 +225,36 @@ export function BookingSheet({
             currency={cur}
           />
           {error && !error.field && (
-            <p className="text-sm text-brand" role="alert">
+            <p className="reveal text-sm text-danger" role="alert">
               {error.message}
             </p>
           )}
           <Button size="lg" className="w-full" onClick={submit} loading={saving} disabled={shop.acceptingBookings === false}>
             {sample ? t("sheet.claimFree") : t("sheet.request", { price: cents(total, cur) })}
           </Button>
-          <p className="text-center text-2xs text-faint">{t("sheet.payAtPickup")}</p>
+          <p className="text-balance text-center text-xs leading-snug text-muted">{t("sheet.payAtPickup")}</p>
         </div>
       }
     >
       <div className="space-y-7">
         {shop.affiliatedWith10is && (
-          <div>
-            <RunBy10isBadge />
-          </div>
+          <p className="text-[0.9375rem]">
+            <RunBy10is />
+          </p>
         )}
         {sample && prefill?.sampleTitle && (
-          <div className="flex gap-3 rounded-2xl bg-ball/25 px-4 py-3 text-sm">
-            <Gift className="mt-0.5 size-4 shrink-0" />
+          <div className="flex gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-[0.9375rem]">
+            <Gift className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden />
             <p>
               <span className="font-semibold">{prefill.sampleTitle}</span>
-              <span className="block text-xs text-muted">{t("sheet.sampleNote")}</span>
+              <span className="block text-sm leading-snug text-muted">{t("sheet.sampleNote")}</span>
             </p>
           </div>
         )}
 
         {/* Racket */}
         <section aria-labelledby="bk-racket">
-          <h3 id="bk-racket" className="mb-2.5 text-sm font-semibold">
+          <h3 id="bk-racket" className="mb-2.5 text-[1.0625rem] font-semibold leading-snug">
             {t("sheet.racket")}
           </h3>
           {bag.isLoading ? (
@@ -257,28 +262,29 @@ export function BookingSheet({
           ) : (
             <div className="flex flex-wrap gap-2">
               {rackets.map((r) => (
-                <Chip key={r.id} selected={racketId === r.id} onClick={() => setRacketId(r.id)} className="max-w-full truncate">
+                <Chip key={r.id} selected={racketId === r.id} onClick={() => setRacketId(r.id)} className="max-w-full truncate px-3.5 text-sm">
                   {r.nickname}
-                  {racketName(r) && <span className={cn("ml-1.5 text-xs", racketId === r.id ? "text-bg/60" : "text-muted")}>{racketName(r)}</span>}
+                  {racketName(r) && <span className={cn("ml-1.5 text-xs font-normal", racketId === r.id ? "text-bg/80" : "text-muted")}>{racketName(r)}</span>}
                 </Chip>
               ))}
-              <Chip selected={racketId === "other" || (racketId === null && !!racketLabel)} onClick={() => setRacketId("other")}>
+              <Chip selected={racketId === "other" || (racketId === null && !!racketLabel)} onClick={() => setRacketId("other")} className="px-3.5 text-sm">
                 {rackets.length ? t("sheet.anotherRacket") : t("sheet.nameRacket")}
               </Chip>
             </div>
           )}
           {(racketId === "other" || (racketId === null && (rackets.length === 0 || !!racketLabel))) && (
-            <Input
-              className="mt-3"
-              placeholder={t("sheet.racketPlaceholder")}
-              value={racketLabel}
-              onChange={(e) => setRacketLabel(e.target.value)}
-              aria-invalid={error?.field === "racketLabel" || error?.field === "savedRacketId" || undefined}
-              aria-label={t("sheet.racket")}
-            />
+            <Shake when={error?.field === "racketLabel" ? error : null} className="mt-3">
+              <Input
+                placeholder={t("sheet.racketPlaceholder")}
+                value={racketLabel}
+                onChange={(e) => setRacketLabel(e.target.value)}
+                aria-invalid={error?.field === "racketLabel" || error?.field === "savedRacketId" || undefined}
+                aria-label={t("sheet.racket")}
+              />
+            </Shake>
           )}
           {(error?.field === "racketLabel" || error?.field === "savedRacketId") && (
-            <p className="mt-2 text-sm text-brand" role="alert">
+            <p className="reveal mt-2 text-sm text-danger" role="alert">
               {error.message}
             </p>
           )}
@@ -286,7 +292,7 @@ export function BookingSheet({
 
         {/* String */}
         <section aria-labelledby="bk-string">
-          <h3 id="bk-string" className="mb-2.5 text-sm font-semibold">
+          <h3 id="bk-string" className="mb-2.5 text-[1.0625rem] font-semibold leading-snug">
             {t("sheet.string")}
           </h3>
           {sample ? (
@@ -335,16 +341,16 @@ export function BookingSheet({
                   <Button variant="secondary" onClick={() => setPicking(true)}>
                     <Search /> {t("sheet.chooseString")}
                   </Button>
-                  <Button variant="outline" onClick={() => setChoice({ kind: "own", label: "" })}>
+                  <Button variant="secondary" onClick={() => setChoice({ kind: "own", label: "" })}>
                     <Package /> {t("sheet.bringMyOwn")}
                   </Button>
-                  <p className="col-span-2 text-xs text-muted">{t("sheet.leaveIt")}</p>
+                  <p className="col-span-2 text-sm leading-snug text-muted">{t("sheet.leaveIt")}</p>
                 </div>
               )}
             </>
           )}
           {error?.field === "stringId" && (
-            <p className="mt-2 text-sm text-brand" role="alert">
+            <p className="reveal mt-2 text-sm text-danger" role="alert">
               {error.message}
             </p>
           )}
@@ -352,7 +358,7 @@ export function BookingSheet({
 
         {/* Tension */}
         <section aria-labelledby="bk-tension">
-          <h3 id="bk-tension" className="mb-2.5 text-sm font-semibold">
+          <h3 id="bk-tension" className="mb-2.5 text-[1.0625rem] font-semibold leading-snug">
             {t("sheet.tension")}
           </h3>
           <div className="grid grid-cols-2 gap-3">
@@ -360,7 +366,7 @@ export function BookingSheet({
             <Stepper label={t("sheet.crosses")} lower={t("sheet.lowerCrosses")} raise={t("sheet.raiseCrosses")} value={crosses} onChange={setCrosses} />
           </div>
           {(error?.field === "tensionMains" || error?.field === "tensionCrosses") && (
-            <p className="mt-2 text-sm text-brand" role="alert">
+            <p className="reveal mt-2 text-sm text-danger" role="alert">
               {error.message}
             </p>
           )}
@@ -369,10 +375,10 @@ export function BookingSheet({
         {/* Drop-off */}
         <section aria-labelledby="bk-day">
           <div className="mb-2.5 flex items-baseline justify-between gap-3">
-            <h3 id="bk-day" className="text-sm font-semibold">
+            <h3 id="bk-day" className="shrink-0 text-[1.0625rem] font-semibold leading-snug">
               {t("sheet.dropOffDay")}
             </h3>
-            <span className="text-xs text-muted">{t("sheet.readyApprox", { when: readyBy(day, shop, rush) })}</span>
+            <span className="text-right text-sm text-muted">{t("sheet.readyApprox", { when: readyBy(day, shop, rush) })}</span>
           </div>
           <div role="radiogroup" aria-label={t("sheet.dropOffDay")} className="flex flex-wrap gap-2 pb-1">
             {dayChips().map((d) => {
@@ -385,25 +391,25 @@ export function BookingSheet({
                   aria-checked={on}
                   onClick={() => setDay(d.value)}
                   className={cn(
-                    "flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border transition-all duration-200 ease-spring active:scale-95",
-                    on ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-ink/30",
+                    "flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl transition-[transform,background-color,color] duration-150 ease-ios active:scale-95",
+                    on ? "bg-ink text-bg" : "bg-surface-2 text-ink hover:bg-line",
                   )}
                 >
-                  <span className={cn("text-2xs font-semibold uppercase", on ? "text-bg/70" : "text-muted")}>{d.top}</span>
-                  <span className="font-mono text-lg font-semibold tabular">{d.bottom}</span>
+                  <span className={cn("text-xs", on ? "text-bg/80" : "text-muted")}>{d.top}</span>
+                  <span className="text-[1.1875rem] font-semibold leading-tight tabular">{d.bottom}</span>
                 </button>
               );
             })}
           </div>
           {error?.field === "dropOffAt" && (
-            <p className="mt-2 text-sm text-brand" role="alert">
+            <p className="reveal mt-2 text-sm text-danger" role="alert">
               {error.message}
             </p>
           )}
         </section>
 
         {/* Extras */}
-        <section className="space-y-5 rounded-2xl bg-surface-2/60 p-4">
+        <section className="space-y-5 rounded-2xl bg-surface-2 p-4">
           {!sample && (
             <Switch
               checked={rush}
@@ -451,22 +457,22 @@ function PriceSummary({
   const { t } = useTranslation("market");
   if (sample) {
     return (
-      <div className="flex items-center justify-between text-sm">
+      <div className="flex items-center justify-between text-[0.9375rem]">
         <span className="text-muted">{t("common.brandFundedSample")}</span>
-        <span className="font-mono font-semibold tabular text-grass">{t("common.free")}</span>
+        <span className="text-[1.0625rem] font-bold tabular">{t("common.free")}</span>
       </div>
     );
   }
   return (
-    <dl className="space-y-1 text-sm">
+    <dl className="space-y-1.5 text-[0.9375rem]">
       <div className="flex justify-between gap-3">
         <dt className="text-muted">{t("sheet.labour")}</dt>
-        <dd className="font-mono tabular">{cents(labour, currency)}</dd>
+        <dd className="tabular">{cents(labour, currency)}</dd>
       </div>
       {stringCents > 0 && (
         <div className="flex justify-between gap-3">
           <dt className="truncate text-muted">{stringLabel}</dt>
-          <dd className="font-mono tabular">{cents(stringCents, currency)}</dd>
+          <dd className="tabular">{cents(stringCents, currency)}</dd>
         </div>
       )}
       {stringUnpriced && (
@@ -478,12 +484,14 @@ function PriceSummary({
       {rushCents > 0 && (
         <div className="flex justify-between gap-3">
           <dt className="text-muted">{t("common.rush")}</dt>
-          <dd className="font-mono tabular">{cents(rushCents, currency)}</dd>
+          <dd className="tabular">{cents(rushCents, currency)}</dd>
         </div>
       )}
-      <div className="flex justify-between gap-3 border-t border-line pt-1.5 font-semibold">
+      <div className="flex justify-between gap-3 border-t border-line pt-2 text-[1.0625rem] font-bold">
         <dt>{stringUnpriced ? t("sheet.totalPlusString") : t("sheet.total")}</dt>
-        <dd className="font-mono tabular">{cents(total, currency)}</dd>
+        <dd className="tabular">
+          <SwapText>{cents(total, currency)}</SwapText>
+        </dd>
       </div>
     </dl>
   );
@@ -492,14 +500,18 @@ function PriceSummary({
 function StringRow({ title, sub, icon, onChange }: { title: string; sub: string; icon?: React.ReactNode; onChange?: () => void }) {
   const { t } = useTranslation("market");
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-surface-2/60 px-4 py-3">
-      {icon && <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-muted [&_svg]:size-4">{icon}</span>}
+    <div className="flex items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3">
+      {icon && (
+        <span className="shrink-0 [&_svg]:size-5 [&_svg]:stroke-[1.75]" aria-hidden>
+          {icon}
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{title}</p>
-        <p className="truncate text-xs text-muted">{sub}</p>
+        <p className="truncate text-sm text-muted first-letter:uppercase">{sub}</p>
       </div>
       {onChange && (
-        <Button variant="ghost" size="sm" onClick={onChange}>
+        <Button variant="ghost" className="-mr-2 shrink-0 px-3" onClick={onChange}>
           {t("sheet.change")}
         </Button>
       )}
@@ -513,12 +525,12 @@ function StringPicker({ onPick, onCancel }: { onPick: (s: CatalogString | null) 
   const dq = useDebounce(q.trim(), 250);
   const list = useQuery<CatalogString[]>({ queryKey: [`/api/strings?q=${encodeURIComponent(dq)}&limit=40`] });
   return (
-    <div className="rounded-2xl ring-1 ring-line">
+    <div className="grow-down rounded-2xl bg-surface-2">
       <div className="relative p-2">
         <Search className="pointer-events-none absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-        <Input autoFocus className="pl-10 pr-12" placeholder={t("sheet.searchStrings")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("sheet.searchStringsLabel")} />
-        <button type="button" onClick={onCancel} aria-label={t("sheet.closeSearch")} className="absolute right-4 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-surface-2">
-          <X className="size-4" />
+        <Input autoFocus className="bg-surface pl-10 pr-12" placeholder={t("sheet.searchStrings")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("sheet.searchStringsLabel")} />
+        <button type="button" onClick={onCancel} aria-label={t("sheet.closeSearch")} className="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:text-ink">
+          <X className="size-5" aria-hidden />
         </button>
       </div>
       <ul className="max-h-64 overflow-y-auto border-t border-line p-1">
@@ -541,9 +553,9 @@ function StringPicker({ onPick, onCancel }: { onPick: (s: CatalogString | null) 
               <button type="button" onClick={() => onPick(s)} className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left hover:bg-surface-2">
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{stringName(s)}</span>
-                  <span className="text-xs capitalize text-muted">{s.family}</span>
+                  <span className="text-sm capitalize text-muted">{s.family}</span>
                 </span>
-                {s.setPriceCents != null && <span className="shrink-0 font-mono text-sm tabular text-muted">{cents(s.setPriceCents)}</span>}
+                {s.setPriceCents != null && <span className="shrink-0 text-[0.9375rem] tabular text-muted">{cents(s.setPriceCents)}</span>}
               </button>
             </li>
           ))
@@ -557,26 +569,26 @@ function Stepper({ label, lower, raise, value, onChange }: { label: string; lowe
   const { t } = useTranslation("market");
   const clamp = (v: number) => Math.min(80, Math.max(30, Math.round(v * 2) / 2));
   return (
-    <div className="rounded-2xl bg-surface-2/60 p-3 text-center">
-      <p className="text-xs font-medium text-muted">{label}</p>
+    <div className="rounded-2xl bg-surface-2 px-2.5 pb-3.5 pt-3 text-center">
+      <p className="text-[0.9375rem] text-muted">{label}</p>
       <div className="mt-1 flex items-center justify-between gap-1">
         <button
           type="button"
           onClick={() => onChange(clamp(value - 1))}
           aria-label={lower}
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-surface transition-transform active:scale-90"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-surface transition-transform duration-150 ease-ios active:scale-90 dark:bg-ink/15"
         >
           <Minus className="size-5" />
         </button>
         <p className="min-w-0 leading-none" aria-live="polite">
-          <span className="block font-mono text-3xl font-semibold tabular">{value}</span>
-          <span className="mt-1 block text-2xs uppercase tracking-wide text-muted">{t("sheet.lbs")}</span>
+          <span className={cn("block font-bold tracking-[-0.04em] tabular", Number.isInteger(value) ? "text-[2.5rem]" : "text-2xl")}>{value}</span>
+          <span className="mt-1 block text-sm text-muted">{t("sheet.lbs")}</span>
         </p>
         <button
           type="button"
           onClick={() => onChange(clamp(value + 1))}
           aria-label={raise}
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-surface transition-transform active:scale-90"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-surface transition-transform duration-150 ease-ios active:scale-90 dark:bg-ink/15"
         >
           <Plus className="size-5" />
         </button>

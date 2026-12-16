@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { CompareChart, Donut } from "../charts";
 import { CC, ago, fmt, useCc, useCcHref, type Metric, type RangeInfo, type Token } from "../lib";
-import { BarList, ErrorNote, LoadingGrid, Panel, Pill, ScoreCard, ScoreGrid, Scoreboard, SectionHeader } from "../ui";
+import { BarList, ErrorNote, LoadingGrid, Panel, ScoreCard, ScoreGrid, Scoreboard, SectionHeader } from "../ui";
 
 interface Overview {
   range: RangeInfo;
@@ -26,7 +26,7 @@ const DRILL: Record<string, string> = {
   searches: `${CC}/markets`,
 };
 
-const TYPE_COLOR: Record<string, Token> = { player: "grass", stringer: "hard", string_brand: "clay", racket_brand: "brand", retailer: "ball" };
+const TYPE_COLOR: Record<string, Token> = { player: "c1", stringer: "c2", string_brand: "c3", racket_brand: "c4", retailer: "c5" };
 export const TYPE_SHORT: Record<string, string> = { player: "Player", stringer: "Stringer", string_brand: "String brand", racket_brand: "Racket brand", retailer: "Retailer" };
 
 function greeting() {
@@ -81,8 +81,8 @@ export default function Home() {
           title="Where new accounts are"
           subtitle="Home city of signups in range"
           action={
-            <Link href={href(`${CC}/markets`)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">
-              Markets <ArrowRight className="size-3" />
+            <Link href={href(`${CC}/markets`)} className="-my-2.5 inline-flex min-h-11 items-center gap-1 text-sm font-medium">
+              Markets <ArrowRight className="size-4" />
             </Link>
           }
         >
@@ -94,26 +94,23 @@ export default function Home() {
         <Panel
           title="Latest signups"
           action={
-            <Link href={href(`${CC}/customers`)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">
-              All customers <ArrowRight className="size-3" />
+            <Link href={href(`${CC}/customers`)} className="-my-2.5 inline-flex min-h-11 items-center gap-1 text-sm font-medium">
+              All customers <ArrowRight className="size-4" />
             </Link>
           }
-          bodyClassName="p-0"
+          bodyClassName="p-0 sm:p-0"
         >
-          <ul className="divide-y divide-line/60">
+          <ul className="divide-y divide-line">
             {d.recent.map((u) => (
               <li key={u.id}>
-                <Link href={href(`${CC}/customers/${u.id}`)} className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-board text-xs font-semibold text-board-ink">
-                    {u.name.slice(0, 1).toUpperCase()}
-                  </span>
+                <Link href={href(`${CC}/customers/${u.id}`)} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2 sm:px-5">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{u.name}</span>
+                    <span className="block truncate text-[0.9375rem] font-medium">{u.name}</span>
                     <span className="block truncate text-xs text-muted">{[u.city, u.state].filter(Boolean).join(", ") || "No location yet"}</span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1">
-                    <Pill tone={u.accountType === "player" ? "grass" : "hard"}>{TYPE_SHORT[u.accountType] ?? u.accountType}</Pill>
-                    <span className="score text-[0.6875rem] text-faint">{ago(u.createdAt)}</span>
+                  <span className="flex shrink-0 flex-col items-end">
+                    <span className="text-sm">{TYPE_SHORT[u.accountType] ?? u.accountType}</span>
+                    <span className="tabular text-xs text-muted">{ago(u.createdAt)}</span>
                   </span>
                 </Link>
               </li>

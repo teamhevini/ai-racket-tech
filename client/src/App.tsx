@@ -2,8 +2,10 @@ import { lazy, Suspense, useEffect } from "react";
 import { Switch, Route, Redirect, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
+import { MotionConfig } from "framer-motion";
 import { queryClient } from "@/lib/api";
 import { Layout } from "@/components/Layout";
+import { WaitDots } from "@/components/DotRing";
 import { useTheme } from "@/hooks/use-theme";
 import Home from "@/pages/Home";
 import { AnalyticsConsent } from "@/components/intl/AnalyticsConsent";
@@ -203,7 +205,7 @@ function PlayerRoutes() {
 
 function ThemedToaster() {
   const { theme } = useTheme();
-  return <Toaster theme={theme} position="top-center" richColors closeButton toastOptions={{ className: "font-sans" }} />;
+  return <Toaster theme={theme} position="top-center" closeButton toastOptions={{ className: "font-sans" }} />;
 }
 
 function Chat() {
@@ -219,11 +221,13 @@ function Chat() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <MotionConfig reducedMotion="user">
       <IntlSync />
       <Router />
       <Chat />
       <AnalyticsConsent />
       <ThemedToaster />
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

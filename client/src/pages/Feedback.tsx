@@ -82,7 +82,7 @@ export default function Feedback() {
         description={
           mains ? (
             <>
-              {mains.exampleStrings[0] ?? mains.stringFamily} at <span className="font-mono tabular">{mains.tension}</span> lbs
+              {mains.exampleStrings[0] ?? mains.stringFamily} at <span className="tabular">{mains.tension}</span> lbs
               {run.data?.racketLabel ? ` in your ${run.data.racketLabel}` : ""}.
             </>
           ) : (
@@ -96,12 +96,12 @@ export default function Feedback() {
           e.preventDefault();
           submit.mutate();
         }}
-        className="space-y-4"
+        className="space-y-3"
       >
         {SCALES.map((s) => (
           <Card key={s.key} className="p-5">
             <fieldset>
-              <legend className="mb-3 font-semibold">{s.label}</legend>
+              <legend className="mb-3 text-[1.0625rem] font-semibold">{s.label}</legend>
               <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={s.label}>
                 {[1, 2, 3, 4, 5].map((n) => {
                   const on = ratings[s.key] === n;
@@ -113,8 +113,8 @@ export default function Feedback() {
                       aria-checked={on}
                       onClick={() => setRatings((r) => ({ ...r, [s.key]: on ? null : n }))}
                       className={cn(
-                        "h-12 rounded-xl font-mono text-lg font-semibold tabular ring-1 transition-all duration-200 ease-spring active:scale-95",
-                        on ? "bg-ball text-ball-ink ring-ball" : "bg-surface-2/60 text-muted ring-transparent hover:ring-line",
+                        "h-12 rounded-full text-[1.0625rem] font-semibold tabular transition-[transform,background-color,color] duration-200 ease-ios active:scale-95",
+                        on ? "bg-ink text-bg" : "bg-surface-2 text-ink hover:bg-line",
                       )}
                     >
                       {n}
@@ -122,7 +122,7 @@ export default function Feedback() {
                   );
                 })}
               </div>
-              <div className="mt-2 flex justify-between text-xs text-faint">
+              <div className="mt-2 flex justify-between text-sm text-muted">
                 <span>{s.low}</span>
                 <span>{s.high}</span>
               </div>
@@ -130,7 +130,7 @@ export default function Feedback() {
           </Card>
         ))}
 
-        <Card className="space-y-4 p-5">
+        <Card className="space-y-5 p-5">
           <Field label="How long did the strings last?" optional hint="Hours of play before they felt dead or broke.">
             <UnitInput unit="hours" value={hours} onChange={(e) => setHours(e.target.value.replace(/[^\d.]/g, ""))} placeholder="15" />
           </Field>
@@ -144,7 +144,7 @@ export default function Feedback() {
           </Field>
         </Card>
 
-        <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] pt-2 md:bottom-6">
+        <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[35] pt-2 md:bottom-6">
           <Button type="submit" size="lg" className="w-full" disabled={!hasAny} loading={submit.isPending}>
             Send feedback
           </Button>

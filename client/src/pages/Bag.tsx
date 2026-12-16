@@ -40,13 +40,13 @@ export default function Bag() {
         <div>
           <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">{tc("nav.bag")}</h1>
           {rackets.length > 0 && (
-            <p className="mt-1 text-[0.9375rem] text-muted">
+            <p className="mt-1 text-balance text-[0.9375rem] text-muted">
               {t("bag.count2", { count: rackets.length })} {next && t("bag.first", { name: next.nickname })}
             </p>
           )}
         </div>
         {rackets.length > 0 && !full && (
-          <Button variant="ball" onClick={() => setAdding(true)}>
+          <Button variant="ink" onClick={() => setAdding(true)}>
             <Plus /> {t("bag.add")}
           </Button>
         )}
@@ -55,8 +55,8 @@ export default function Bag() {
       {bag.isLoading || loading ? (
         <div className="grid gap-3 md:grid-cols-2">
           {[0, 1].map((i) => (
-            <div key={i} className={`flex min-h-[11rem] justify-end rounded-3xl p-4 ${i ? "bg-surface" : "bg-ball"}`}>
-              <DotRing days={null} loading dot={3.5} tone={i ? "card" : "lime"} className="w-[4.75rem]" />
+            <div key={i} className="flex min-h-[11rem] justify-end rounded-3xl bg-surface p-4">
+              <DotRing days={null} loading dot={3.5} className="w-[4.75rem]" />
             </div>
           ))}
         </div>
@@ -65,7 +65,7 @@ export default function Bag() {
       ) : rackets.length === 0 ? (
         <StartPanel onAdd={() => setAdding(true)} className="min-h-[20rem]" />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="reveal grid gap-3 md:grid-cols-2">
           {rackets.map((r) => (
             <RacketCard key={r.id} racket={r} lead={r.id === (next ?? rackets[0]).id} onLog={setLogFor} />
           ))}
@@ -76,7 +76,7 @@ export default function Bag() {
 
       {limit !== null && rackets.length > 0 && !full && (
         <p className="mt-4 text-center text-sm text-muted">
-          <Trans t={t} i18nKey="bag.count" values={{ n: rackets.length, limit }} components={{ link: <Link href="/pricing" className="underline underline-offset-2" /> }} />
+          <Trans t={t} i18nKey="bag.count" values={{ n: rackets.length, limit }} components={{ lnk: <Link href="/pricing" className="underline underline-offset-2" /> }} />
         </p>
       )}
 

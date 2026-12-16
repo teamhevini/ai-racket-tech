@@ -5,7 +5,7 @@ import { ArrowUpRight, Pencil, Plus, Scale, Search, ShoppingBag, Trash2 } from "
 import { Button } from "@/components/ui/button";
 import { Field, Input, Switch } from "@/components/ui/field";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
-import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
+import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { useDebounce } from "@/hooks/use-debounce";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ export function OffersTab({ brand }: { brand: BrandJson }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="display text-4xl leading-tight">Offers</h2>
+          <h2 className="display text-[1.375rem] leading-tight">Offers</h2>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">List your price for any string in the 10IS catalog. Players tap through to your product page.</p>
         </div>
         {(q.data?.length ?? 0) > 0 && (
@@ -43,25 +43,23 @@ export function OffersTab({ brand }: { brand: BrandJson }) {
       </div>
 
       <VerifyNotice brand={brand} what="Offers" />
-      <p className="text-sm text-muted">
+      <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-muted">
         Product links must be on your own website{brand.website ? ` (${brand.website})` : ""}. 10IS sends players there, so we don't link anywhere else.
       </p>
 
-      <Card className="flex gap-4 p-5 sm:p-6">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-hard-soft text-hard">
-          <Scale className="size-5" />
-        </span>
-        <div className="text-sm leading-relaxed">
+      <div className="flex max-w-2xl gap-3">
+        <Scale className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+        <div className="text-[0.9375rem] leading-relaxed">
           <p className="font-semibold">Cheapest first, always</p>
           <p className="mt-0.5 text-muted">
             Offers for a string are listed by price, lowest first, with in-stock offers ahead of out-of-stock ones. Your commission rate is only used for
             billing and never affects the order.
           </p>
         </div>
-      </Card>
+      </div>
 
       {q.isLoading ? (
-        <Skeleton className="h-48 rounded-2xl" />
+        <Skeleton className="h-48 rounded-3xl" />
       ) : q.isError ? (
         <EmptyState title="Couldn't load offers" body={errMsg(q.error)} action={<Button onClick={() => q.refetch()}>Try again</Button>} />
       ) : !q.data?.length ? (
@@ -78,26 +76,26 @@ export function OffersTab({ brand }: { brand: BrandJson }) {
       ) : (
         <Card className="divide-y divide-line">
           {q.data.map((o) => (
-            <div key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:p-5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">
-                  <span className="text-muted">{o.brandName}</span> {o.model}
+            <div key={o.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-4 pl-4 pr-2 sm:grid-cols-[1fr_auto_auto] sm:pl-5 sm:pr-3">
+              <div className="min-w-0 max-sm:row-span-2">
+                <p className="text-[1.0625rem] font-semibold leading-snug">
+                  <span className="font-normal text-muted">{o.brandName}</span> {o.model}
                 </p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-                  <Badge tone={o.inStock ? "grass" : "neutral"}>{o.inStock ? "In stock" : "Out of stock"}</Badge>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+                  <span className={o.inStock ? "text-ink" : "text-clay"}>{o.inStock ? "In stock" : "Out of stock"}</span>
                   <span className="tabular">{o.commissionPct.toFixed(1)}% commission</span>
-                  <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 hover:text-ink">
-                    Product page <ArrowUpRight className="size-3" />
+                  <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-0.5 font-medium text-ink sm:min-h-0">
+                    Product page <ArrowUpRight className="size-3.5" />
                   </a>
                 </p>
               </div>
-              <p className="display text-2xl tabular">{dollars(o.priceCents)}</p>
-              <div className="flex gap-1">
-                <Button variant="ghost" size="icon-sm" aria-label="Edit offer" onClick={() => setSheet(o)}>
-                  <Pencil />
+              <p className="display self-start pr-2 text-right text-[1.375rem] leading-tight tabular sm:self-center">{dollars(o.priceCents)}</p>
+              <div className="flex">
+                <Button variant="ghost" size="icon" aria-label="Edit offer" onClick={() => setSheet(o)}>
+                  <Pencil strokeWidth={1.75} />
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label="Remove offer" onClick={() => setRemoving(o)}>
-                  <Trash2 />
+                <Button variant="ghost" size="icon" aria-label="Remove offer" onClick={() => setRemoving(o)}>
+                  <Trash2 strokeWidth={1.75} />
                 </Button>
               </div>
             </div>
@@ -184,13 +182,13 @@ function OfferSheet({ value, onClose }: { value: OfferRow | "new" | null; onClos
         }}
       >
         {picked ? (
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2/70 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 py-2 pl-4 pr-2">
             <div className="min-w-0">
-              <p className="text-xs text-muted">String</p>
+              <p className="text-sm text-muted">String</p>
               <p className="truncate font-medium">{picked.label}</p>
             </div>
             {!o && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => setPicked(null)}>
+              <Button type="button" variant="ghost" onClick={() => setPicked(null)}>
                 Change
               </Button>
             )}
@@ -204,7 +202,7 @@ function OfferSheet({ value, onClose }: { value: OfferRow | "new" | null; onClos
               </div>
             </Field>
             {dq.length >= 2 && (
-              <ul className="mt-2 max-h-60 divide-y divide-line overflow-y-auto rounded-2xl ring-1 ring-line">
+              <ul className="mt-2 max-h-60 divide-y divide-line overflow-y-auto rounded-xl bg-surface-2">
                 {results.isLoading ? (
                   <li className="p-4">
                     <Skeleton className="h-5" />
@@ -217,12 +215,12 @@ function OfferSheet({ value, onClose }: { value: OfferRow | "new" | null; onClos
                       <button
                         type="button"
                         onClick={() => setPicked({ id: s.id, label: `${s.brandName} ${s.model}` })}
-                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-surface-2/60"
+                        className="flex w-full items-center justify-between min-h-12 gap-3 px-4 py-3 text-left text-[0.9375rem] hover:bg-line"
                       >
                         <span className="min-w-0 truncate">
                           <span className="text-muted">{s.brandName}</span> <span className="font-medium">{s.model}</span>
                         </span>
-                        <span className="shrink-0 text-xs text-faint">{s.family}</span>
+                        <span className="shrink-0 text-sm text-muted">{s.family}</span>
                       </button>
                     </li>
                   ))
@@ -245,10 +243,10 @@ function OfferSheet({ value, onClose }: { value: OfferRow | "new" | null; onClos
             <Input type="url" inputMode="url" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} />
           </Field>
           <Switch checked={f.inStock} onCheckedChange={(v) => setF({ ...f, inStock: v })} label="In stock" description="Out-of-stock offers are listed after in-stock ones." />
-          <p className="text-xs leading-relaxed text-muted">Commission never affects where your offer appears. Players always see the cheapest in-stock price first.</p>
+          <p className="text-sm leading-relaxed text-muted">Commission never affects where your offer appears. Players always see the cheapest in-stock price first.</p>
         </div>
         {err && !["stringId", "priceCents", "commissionPct", "url"].includes(err.field ?? "") && (
-          <p className="text-sm text-brand" role="alert">
+          <p className="text-[0.9375rem] text-danger" role="alert">
             {err.message}
           </p>
         )}

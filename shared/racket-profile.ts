@@ -26,7 +26,7 @@ export const ATTRIBUTE_LABEL: Record<Attribute, string> = {
   spin: "Spin",
   comfort: "Comfort",
   feel: "Feel and feedback",
-  manoeuvrability: "Manoeuvrability",
+  manoeuvrability: "Maneuverability",
   stability: "Stability",
   forgiveness: "Forgiveness",
 };
@@ -40,7 +40,7 @@ export const ATTRIBUTE_ENDS: Record<Attribute, [string, string]> = {
   feel: ["Muted, little feedback", "You feel every ball"],
   manoeuvrability: ["Heavy to swing", "Quick and whippy"],
   stability: ["Gets pushed around", "Rock solid"],
-  forgiveness: ["Small sweetspot", "Forgiving off-centre"],
+  forgiveness: ["Small sweetspot", "Forgiving off-center"],
 };
 
 // ─── Evidence (what the data file holds) ────────────────────────────────────
@@ -343,10 +343,10 @@ export function estimatedPlays(b: SpecBasis): RacketProfile["plays"] {
     ),
     swing: line(
       b.swingweight >= 330
-        ? `A swingweight around ${sw} is on the heavy side: plenty of plough-through, slower to whip.`
+        ? `A swingweight around ${sw} is on the heavy side: plenty of plow-through, slower to whip.`
         : b.swingweight <= 315
           ? `A swingweight around ${sw} is light: quick to swing, less mass behind the ball.`
-          : `A swingweight around ${sw} is middle of the road: easy to swing, reasonable plough-through.`,
+          : `A swingweight around ${sw} is middle of the road: easy to swing, reasonable plow-through.`,
     ),
     forgiveness: line(
       b.head >= 100
@@ -363,8 +363,8 @@ export function estimatedFit(b: SpecBasis): { greatIf: PlayLine[]; skipIf: PlayL
   const greatIf: PlayLine[] = [];
   const skipIf: PlayLine[] = [];
   if (b.head <= 98) greatIf.push(e("You swing fast and hit the middle of the strings often."));
-  if (b.head >= 100) greatIf.push(e("You want a bigger target on off-centre hits."));
-  if (b.swingweight <= 318) greatIf.push(e("You want a racket that's quick to swing and manoeuvre."));
+  if (b.head >= 100) greatIf.push(e("You want a bigger target on off-center hits."));
+  if (b.swingweight <= 318) greatIf.push(e("You want a racket that's quick to swing and maneuver."));
   if (b.swingweight >= 328) greatIf.push(e("You like mass behind the ball against hard hitters."));
   if (b.ra >= 67) skipIf.push(e("You have, or have had, elbow or shoulder trouble."));
   if (b.head <= 97) skipIf.push(e("You're still developing consistent contact."));

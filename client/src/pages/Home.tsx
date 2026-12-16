@@ -96,7 +96,7 @@ function Dashboard() {
 
   return (
     <Page className="pt-2 sm:pt-6">
-      <h1 className="display mb-4 truncate pb-1 text-[2.125rem] leading-[1.1] sm:mb-6 sm:text-5xl">
+      <h1 className="display mb-4 truncate pb-1 text-[1.875rem] leading-[1.15] sm:mb-6 sm:text-5xl">
         {empty
           ? me.firstName
             ? t("start.welcomeNamed", { name: me.firstName })
@@ -160,15 +160,15 @@ function Dashboard() {
 
 function Shortcut({ href, label, title, note, className }: { href: string; label: string; title: string; note?: string; className?: string }) {
   return (
-    <Link href={href} className={`flex h-full min-h-[5.75rem] flex-col justify-between gap-3 rounded-3xl bg-surface p-4 transition-transform duration-150 ease-ios active:scale-[0.98] lg:p-5 ${className ?? ""}`}>
+    <Link href={href} className={`lift flex h-full min-h-[6.25rem] flex-col justify-between gap-3 rounded-3xl bg-surface p-4 lg:p-5 ${className ?? ""}`}>
       <span className="flex items-start justify-between gap-2 text-[0.9375rem] text-muted">
         {label}
-        <Draw className="text-ink">
+        <Draw>
           <ArrowUpRight className="size-[1.125rem]" />
         </Draw>
       </span>
       <span className="min-w-0">
-        <span className="line-clamp-2 text-[1.0625rem] font-medium leading-tight lg:text-lg">{title}</span>
+        <span className="line-clamp-2 text-[1.0625rem] font-semibold leading-tight lg:text-lg">{title}</span>
         {note && <span className="mt-0.5 hidden truncate text-sm text-muted lg:block">{note}</span>}
       </span>
     </Link>
@@ -202,21 +202,21 @@ function NewAccount({ onAdd }: { onAdd: () => void }) {
     <div className={GRID}>
       <StartPanel onAdd={onAdd} className="min-h-[20rem] lg:min-h-[30rem]" />
       <div className="flex flex-col gap-3">
-        <h2 className="mt-2 px-1 font-medium lg:mt-0">{t("start.nextTitle")}</h2>
+        <h2 className="mt-4 px-1 text-[1.0625rem] font-semibold lg:mt-0">{t("start.nextTitle")}</h2>
         <ol start={2} className="divide-y divide-line rounded-3xl bg-surface">
           {[2, 3].map((n) => (
             <li key={n} className="flex items-center gap-4 px-4 py-3.5">
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-[0.9375rem]">
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink text-[0.9375rem] font-bold text-bg">
                 {n}
               </span>
               <span>
-                <span className="block font-medium">{t(`start.step${n}`)}</span>
+                <span className="block font-semibold">{t(`start.step${n}`)}</span>
                 <span className="block text-[0.9375rem] text-muted">{t(`start.step${n}Body`)}</span>
               </span>
             </li>
           ))}
         </ol>
-        <Link href="/setup" className="flex min-h-14 items-center gap-3 rounded-full bg-surface px-5 font-medium transition-transform active:scale-[0.985]">
+        <Link href="/setup" className="lift flex min-h-14 items-center gap-3 rounded-3xl bg-surface px-4 font-semibold">
           <Draw>
             <Sparkles className="size-5" />
           </Draw>

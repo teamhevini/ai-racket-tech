@@ -109,7 +109,7 @@ export function StringerForm({
           <Textarea value={values.notes} onChange={set("notes")} placeholder={t("form.notesPlaceholder")} />
         </Field>
         {error && !error.field && (
-          <p className="text-sm text-brand" role="alert">
+          <p className="reveal text-sm text-danger" role="alert">
             {error.message}
           </p>
         )}

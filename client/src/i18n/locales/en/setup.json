@@ -188,10 +188,13 @@
     "searchLabel": "Search racket catalog",
     "searching": "Searching…",
     "noMatch": "No match. Choose “I don't know” below and we'll estimate.",
+    "searchFailed": "The search didn't load. Check your connection and try again.",
     "stringing": "Stringing <b>{{name}}</b>",
     "unknown": "I don't know my racket",
     "unknownHint": "We'll give you an estimated setup.",
-    "create": "<link>Create a free account</link> to save your setups and get restring reminders."
+    "create": "<lnk>Create a free account</lnk> to save your setups and get restring reminders.",
+    "byBrand": "Search by brand",
+    "more": "Keep typing to see more rackets."
   },
   "thinking": {
     "lines": [
@@ -232,7 +235,7 @@
     "share": "Share",
     "title": "Your setup",
     "titleFor": " for {{racket}}",
-    "fallback": "Our AI technician was busy, so this is a safe baseline. <link>Run it again</link> in a minute for a fully personalized setup.",
+    "fallback": "Our AI technician was busy, so this is a safe baseline. <lnk>Run it again</lnk> in a minute for a fully personalized setup.",
     "mains": "Mains",
     "fullBed": "Full bed",
     "crosses": "Crosses",
@@ -259,7 +262,11 @@
     "proTitle": "Sharing is a Pro feature",
     "proBody": "Send setups to your stringer or hitting partners with one link.",
     "lbsTension": "lbs tension",
-    "gauge": "gauge"
+    "gauge": "gauge",
+    "notYours": "This setup isn't in your account",
+    "notYoursBody": "It was made by someone else or on another device. Your racket can still go in your bag.",
+    "saved": "Setup saved",
+    "savedBody": "Find it any time in your account."
   },
   "short": {
     "racket": "your racket",

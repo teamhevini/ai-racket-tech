@@ -135,7 +135,7 @@ export const FREQUENCY_FAQ: Array<{ q: string; a: string }> = [
   { q: "How often should I restring my tennis racket?", a: "Polyester goes dead after about 20 hours of play and softer strings after about 40. If you play 3 hours a week with poly, that's roughly every 7 weeks. The minimum rule of thumb: restring as many times a year as you play each week." },
   { q: "How do I know my strings are dead?", a: "The ball flies longer or lower than usual, you get less spin, the strings move and don't snap back, and the bed feels harsh or dull. Dead strings play worse long before they break." },
   { q: "Do strings lose tension if I don't play?", a: "Yes. Strings lose tension over time even in the bag, polyester most of all. A racket strung months ago and not used will play looser than when it left the machine." },
-  { q: "How much does it cost to restring a racket?", a: "Labour is usually $15–$30 per racket in the US, plus the string ($8–$45 for a set depending on the type). Natural gut costs the most." },
+  { q: "How much does it cost to restring a racket?", a: "Labor is usually $15–$30 per racket in the US, plus the string ($8–$45 for a set depending on the type). Natural gut costs the most." },
 ];
 
 const round = (n: number) => Math.round(n * 2) / 2;

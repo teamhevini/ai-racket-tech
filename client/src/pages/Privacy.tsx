@@ -13,9 +13,9 @@ const Ext = ({ href, children }: { href: string; children: React.ReactNode }) =>
 export default function Privacy() {
   return (
     <Page narrow className="pb-16">
-      <p className="eyebrow mb-3">Legal</p>
-      <h1 className="display text-5xl leading-none sm:text-6xl">Privacy policy</h1>
-      <p className="mt-4 text-sm text-muted">Updated November 2026 · Hevini Sporting</p>
+      <p className="eyebrow mb-2">Legal</p>
+      <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">Privacy policy</h1>
+      <p className="mt-2 text-[0.9375rem] text-muted">Updated November 2026 · Hevini Sporting</p>
 
       <article className={`${proseClass} mt-10`}>
         <h2>1. Information we collect</h2>
@@ -56,7 +56,7 @@ export default function Privacy() {
             stringer. We never message them for you; you choose how to share the link.
           </li>
           <li>
-            <strong>Country and language</strong> — the country and language you choose, so prices, distances, postcodes and emails
+            <strong>Country and language</strong> — the country and language you choose, so prices, distances, ZIP codes and emails
             match where you are.
           </li>
           <li>
@@ -69,7 +69,7 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Location data</strong> — if you use the stringer search, your browser may share your approximate location. This is
-            used only to find nearby stringers and is not stored. If you save a home area, we store only its town and postcode.
+            used only to find nearby stringers and is not stored. If you save a home area, we store only its city and ZIP code.
           </li>
         </ul>
 
@@ -180,7 +180,7 @@ export default function Privacy() {
             <strong>Contract</strong>: your account, rackets, reminders you turn on, bookings with shops and paid plans.
           </li>
           <li>
-            <strong>Consent</strong>: marketing emails (the box is unticked until you tick it) and Google Analytics cookies (off until you
+            <strong>Consent</strong>: marketing emails (the box is unchecked until you check it) and Google Analytics cookies (off until you
             allow them). You can withdraw either at any time, in Account or from the cookie notice, without affecting anything else.
           </li>
           <li>

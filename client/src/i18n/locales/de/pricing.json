@@ -269,10 +269,16 @@
     "h7": "Bewertungen und Rezensionen",
     "p10": "Nur Spieler mit einer verifizierten 10IS-Buchung können einen Shop bewerten, und erst wenn der Schläger fertig ist. Saitenbewertungen stammen aus denselben verifizierten Buchungen und werden erst angezeigt, wenn mindestens {{k}} verschiedene Spieler bewertet haben. Wir kaufen nie Bewertungen, bieten nie etwas im Austausch für eine Bewertung an und unterdrücken oder bearbeiten nie negative.",
     "h8": "Deine Daten",
-    "p11": "Marken und Shops mit bezahlten Plänen sehen Einblicke — wie oft eine Saite empfohlen wird, wer damit neu bespannen lässt, wie sie bewertet wird. Sie entstehen aus pseudonymisierten Daten: Jeder Spieler ist ein Hash mit Schlüssel statt eines Namens oder Kontos, was nach der DSGVO weiterhin personenbezogene Daten sind, deshalb verlässt es 10IS nie. Marken sehen nur aggregierte Daten, und jede Zahl, auch eine einzelne Woche in einem Diagramm, wird ausgeblendet, wenn sie nicht von mindestens {{k}} verschiedenen Spielern stammt. Wir verkaufen keine personenbezogenen Daten. Ein Bespanner sieht die Saitenhistorie deines Schlägers nur, wenn du es ihm pro Buchung erlaubst. Das ganze Bild findest du in unserer <link>Datenschutzerklärung</link>.",
+    "p11": "Marken und Shops mit bezahlten Plänen sehen Einblicke — wie oft eine Saite empfohlen wird, wer damit neu bespannen lässt, wie sie bewertet wird. Sie entstehen aus pseudonymisierten Daten: Jeder Spieler ist ein Hash mit Schlüssel statt eines Namens oder Kontos, was nach der DSGVO weiterhin personenbezogene Daten sind, deshalb verlässt es 10IS nie. Marken sehen nur aggregierte Daten, und jede Zahl, auch eine einzelne Woche in einem Diagramm, wird ausgeblendet, wenn sie nicht von mindestens {{k}} verschiedenen Spielern stammt. Wir verkaufen keine personenbezogenen Daten. Ein Bespanner sieht die Saitenhistorie deines Schlägers nur, wenn du es ihm pro Buchung erlaubst. Das ganze Bild findest du in unserer <lnk>Datenschutzerklärung</lnk>.",
     "h9": "Die Regeln, an die wir uns halten",
     "p12": "Wir gestalten diese Hinweise so, dass sie die US-amerikanischen FTC Endorsement Guides und die FTC-Richtlinien zu nativer Werbung erfüllen — bezahlte Platzierungen müssen klar und deutlich sein, und wesentliche geschäftliche Verbindungen müssen offengelegt werden — sowie die EU- und UK-Regeln, nach denen Plattformen bezahltes Ranking und die wichtigsten Rankingparameter offenlegen müssen (darunter die EU-Omnibus-Richtlinie und die britischen Verbraucherschutzregeln). Wenn du findest, dass wir dahinter zurückbleiben, sag es uns.",
     "questions": "Fragen oder Bedenken?",
     "questionsBody": "Spieler, Marken und Shops erreichen das Partnerschaftsteam direkt."
+  },
+  "offer": {
+    "title": "Hol dir {{name}}",
+    "compare": "Pläne vergleichen",
+    "cancel": "Jederzeit kündbar.",
+    "opening": "Sichere Zahlung wird geöffnet…"
   }
 }

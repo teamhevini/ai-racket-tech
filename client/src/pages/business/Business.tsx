@@ -8,7 +8,7 @@ import { CheckRow, MoreRow, Rows, Ticks } from "@/components/ui/rows";
 import { useMe } from "@/hooks/use-me";
 import { BRAND_PLANS, K_ANONYMITY, SAMPLE_PLATFORM_FEE_PCT, SHOP_CLUB, SHOP_PLANS, SPONSORED_MIN_CPC_CENTS } from "@shared/tiers";
 import { BUSINESS_FAQ_ITEMS } from "@shared/business-faq";
-import { planFeatureText } from "@/pages/Pricing";
+import { planFeatureText } from "@/features/plans";
 import type { PlanFeatureKey } from "@shared/tiers";
 
 const minCpc = `$${(SPONSORED_MIN_CPC_CENTS / 100).toFixed(2)}`;
@@ -33,15 +33,15 @@ export default function Business() {
 
   return (
     <Page className="pt-2 sm:pt-6">
-      <section className="grid items-center gap-8 rounded-3xl bg-ball p-5 text-ball-ink sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-14">
+      <section className="grid items-center gap-8 rounded-3xl bg-surface p-5 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-14">
         <div>
           <h1 className="display text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">{t("biz.heroTitle")}</h1>
-          <p className="mt-4 max-w-lg text-[1.0625rem] text-ball-muted sm:text-lg">{t("biz.heroBody")}</p>
+          <p className="mt-4 max-w-lg text-[1.0625rem] text-muted sm:text-lg">{t("biz.heroBody")}</p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <Button asChild size="lg" variant="slab">
+            <Button asChild size="lg">
               <Link href={shopHref}>{shopCta}</Link>
             </Button>
-            <Button asChild size="lg" variant="onlime">
+            <Button asChild size="lg" variant="secondary">
               <Link href={brandHref}>{brandCta}</Link>
             </Button>
           </div>
@@ -147,12 +147,12 @@ function Heading({ id, title, note }: { id: string; title: string; note?: string
 function ShopToday() {
   const { t } = useTranslation("pricing");
   return (
-    <figure className="hidden rounded-3xl bg-ball-ink p-5 text-[#F0EFE8] lg:block">
+    <figure className="hidden rounded-3xl bg-bg p-5 lg:block">
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="display text-2xl">{t("biz.today")}</span>
-        <span className="text-sm text-[#B9BEA8]">{t("biz.example")}</span>
+        <span className="text-sm text-muted">{t("biz.example")}</span>
       </figcaption>
-      <ul className="mt-3 divide-y divide-white/15">
+      <ul className="mt-3 divide-y divide-line">
         {[
           ["Alex", "Babolat Pure Aero, 52 lb", "biz.todayReady"],
           ["Jordan", "Wilson Blade 98, 50 lb", "biz.todayNow"],
@@ -161,7 +161,7 @@ function ShopToday() {
           <li key={who} className="flex items-center justify-between gap-3 py-2.5 text-[0.9375rem]">
             <span>
               <span className="block font-medium">{who}</span>
-              <span className="block text-sm text-[#B9BEA8]">{what}</span>
+              <span className="block text-sm text-muted">{what}</span>
             </span>
             <span>{t(k)}</span>
           </li>
@@ -206,7 +206,7 @@ function PlanRow({
 function Extra({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
     <li className="flex gap-3.5 px-4 py-3.5 sm:px-5">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 [&_svg]:size-5">{icon}</span>
+      <span className="grid size-10 shrink-0 place-items-center [&_svg]:size-[1.375rem]">{icon}</span>
       <span>
         <span className="block text-[1.0625rem] font-medium leading-snug">{title}</span>
         <span className="block text-[0.9375rem] leading-snug text-muted">{body}</span>

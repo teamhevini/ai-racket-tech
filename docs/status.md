@@ -8,16 +8,49 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Now
 
-- **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
+- **Live on 10is.app:** everything on `main` up to PR #38 (Dec 16). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
-- **New look (open PR, not merged):** branch `claude/ui-redesign`. Adds two tables (`court_waitlist`, `contact_requests`); run the predeploy check before merging. Court booking is a preview only; real booking is not to be built until the founder says so.
+- **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
+- **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-16 · Rounded edges, code review, go-live (#38)
+- The top bar is now a rounded bar like the one at the bottom, and pages fade out behind both. The strips the phone paints around the page follow the site's day/night choice instead of the phone's (`client/src/hooks/use-theme.ts`, guarded by `tests/theme-edges.test.ts`). Anything that sticks below the top bar uses `--header` / `.edge-under` in `index.css`.
+- Reviewed with the Elephant and Goldfish add-on (`egm`). Fixed: Back from Stripe could leave "Opening secure payment…" on screen forever; "Save it to my bag" did nothing on a setup someone else shared; a password reset lost the guest's setup and where they were going; the top bar was too crowded on tablets and in German and French; keyboard focus and section links hid behind the bar; a failed racket search said "No match".
+- No schema, price, Stripe or email change. Server changes: `signInKeepingRuns` in `server/routes/account.ts`, also used by the password reset.
+- Second round: the offline page never showed (`client/public/sw.js`), the Back button miscounted after in-page links and jumps, the page could scroll or jump behind an open menu, redirects after login are stricter (`client/src/lib/safe-next.ts`).
+- Checked in Safari on the iPhone simulator, front page by day, by night, and day page on a night phone. It showed a gray strip around Safari's own bar; fixed in `.edge-bottom` (solid color with a mask, never a see-through gradient). With a menu open, Safari keeps the strip by the clock undimmed; `theme-color` does not change that.
+- Not checked: a physical iPhone, a real Stripe payment, native speakers for de/es/fr.
+- Known, not fixed: the "AI was busy, run it again" notice never shows (see the blank-links entry); site title and share picture still use the old headline.
+
+### 2026-12-16 · Founder approved the redesign (draft PR #38, still not merged)
+- Every marked screen came back "New look" or "Keep" (both mean: use the redesign). The one written note, on the front page, asks for a simple headline that starts the string finder or buttons for each tool; the page already has both, so no code changed.
+- Screen 62 (Plans, signed out) was not marked; its signed-in twin (63) was kept.
+- Next, only on the founder's yes: bring #39 into this branch (keep `lnk` in `Setup.tsx`), re-run checks, merge. Merging deploys. Still untested: a real Stripe test payment and a real iPhone.
+
+### 2026-12-16 · Front page that converts, American English (same draft PR #38)
+- Front page (`Landing.tsx`): "Find the right strings for your racket", with the racket question right there (`features/RacketSearch.tsx`, shared with Setup), then a button per tool, join, Pro. `/setup` takes `?racketId=…&start=2`, `?unknown=1&start=2` and `?q=`.
+- Result → "Save it to my bag" → sign up → back to the same setup with the racket filled in (`?save=1`). Pro card (`features/ProOffer.tsx`) → sign up → payment opens once (`/pricing?buy=pro`, `features/plans.ts`). Prices, Stripe and `shared/schema.ts` unchanged.
+- British spelling is out of the site, guarded by `tests/american-english.test.ts` (fix with `npx tsx script/us-english.ts --fix`). Emails in `server/email/` were left alone and still have some ("labour", "straight away").
+- Not done: real Stripe test payment (it was faked in the click-through), native check of new de/es/fr text, site title and share picture still use the old headline.
+
+### 2026-12-16 · Minimal redesign session (draft PR, not merged)
+- On `claude/app-redesign-minimal`: every screen restyled on top of #36 with two quiet colors and one accent, iPhone-style type and small movement. Nothing changed in `shared/`, `server/`, prices or words. Colors live in `client/src/index.css`, movement in `client/src/components/motion/`.
+- Review page: `docs/design/redesign/index.html`, 108 screens day and night, live look next to the new one where #36 had redone it, three color choices (the founder picked A, Hevini red; yellow and clay are out of the code). Rebuild with `script/design/` (`shoot.mjs`, `clips.mjs`, `gallery.mjs`).
+- Found, not fixed (already live): links inside some translated sentences show no text, for example "Create a free account" on Setup and "privacy policy" on How we rank.
+- Next: founder marks screens, then apply the notes and drop `docs/design/redesign/live/`.
+
+### 2026-12-16 · Blank links session (draft PR, not merged)
+- On `claude/fix-translated-links`: four links inside translated sentences had no visible text in any language (Setup "Create a free account", Bag "go unlimited", recommendation "Run it again", How we rank "privacy policy"). The strings used a `<link>` tag, which HTML treats as always empty. Renamed to `<lnk>` in the 4 components and 16 strings; no wording changed.
+- `tests/i18n-tags.test.ts` fails if a locale string uses a void HTML tag again. Checked: 401 tests and tsc pass; all 4 links seen at phone width in en/de/es/fr (the "AI was busy" notice was forced on for the check).
+- Watch out: #38 (minimal redesign) edits the same pages. When the two meet, keep `lnk:` in the components and `<lnk>` in the strings together.
+- Found, not fixed: the "AI was busy, run it again" notice never shows to real players. `POST /api/recommend` returns `fallback`, but the recommendation page reloads the run from `GET /api/recommendation-runs/:id`, which doesn't include it.
 
 ### 2026-12-15 · UI redesign session (open PR, not merged)
 - On `claude/ui-redesign`: new look for Home, Bag, Setup, Stringers, Account, the front page, business page and contact page, on phone and computer, day and night. Colors and shared pieces: `client/src/index.css`, `components/ui/`, `DotRing`, `RacketDrawing`, `LiveRacket`. The 3D rackets are unchanged and only one runs at a time.

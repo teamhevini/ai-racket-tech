@@ -141,12 +141,21 @@ export function ago(iso: string | null | undefined): string {
 
 // ─── Theme tokens for charts (SVG attributes can't read CSS variables) ─────
 
-const TOKENS = ["ink", "muted", "faint", "line", "surface", "surface-2", "brand", "grass", "ball", "clay", "hard", "board", "board-ink"] as const;
-export type Token = (typeof TOKENS)[number];
+const TOKENS = ["ink", "muted", "faint", "line", "surface", "surface-2", "brand", "grass", "ball", "clay", "hard", "mark"] as const;
+
+/**
+ * Chart series: ink first, then quiet tints in clear lightness steps so they stay apart in gray too.
+ * c1 ink, c2 slate, c3 sage, c4 sand, c5 light gray. The accent ("mark") is for the one thing to watch.
+ */
+const CHART = {
+  light: { c1: "rgb(17,19,18)", c2: "rgb(84,110,130)", c3: "rgb(138,165,141)", c4: "rgb(206,174,124)", c5: "rgb(195,198,194)" },
+  dark: { c1: "rgb(245,245,242)", c2: "rgb(140,170,192)", c3: "rgb(104,138,109)", c4: "rgb(168,132,84)", c5: "rgb(96,101,98)" },
+} as const;
+export type Token = (typeof TOKENS)[number] | keyof typeof CHART.light;
 
 function readTokens(): Record<Token, string> {
   const cs = getComputedStyle(document.documentElement);
-  const out = {} as Record<Token, string>;
+  const out = { ...CHART[document.documentElement.dataset.theme === "dark" ? "dark" : "light"] } as Record<Token, string>;
   for (const t of TOKENS) out[t] = `rgb(${cs.getPropertyValue(`--${t}`).trim().split(/\s+/).join(",")})`;
   return out;
 }
@@ -162,8 +171,8 @@ export function useTokens(): Record<Token, string> {
   return tokens;
 }
 
-/** Categorical series colours, in order. Chosen from the 10IS court palette. */
-export const SERIES: Token[] = ["grass", "hard", "clay", "brand", "ball", "muted"];
+/** Categorical series colours, in order. */
+export const SERIES: Token[] = ["c1", "c2", "c3", "c4", "c5"];
 
 /** Trigger a CSV download from an admin endpoint (session cookie goes along). */
 export function downloadHref(path: string, qs: string) {

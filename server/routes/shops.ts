@@ -455,7 +455,7 @@ shopsRouter.post(
     }
     const [b] = await db
       .update(bookings)
-      .set({ status: "cancelled", statusLog: [...row.booking.statusLog, { status: "cancelled", at: new Date().toISOString(), note: "Cancelled by player" }], updatedAt: new Date() })
+      .set({ status: "cancelled", statusLog: [...row.booking.statusLog, { status: "cancelled", at: new Date().toISOString(), note: "Canceled by player" }], updatedAt: new Date() })
       .where(eq(bookings.id, row.booking.id))
       .returning();
     res.json(playerView(b, row.shop));
@@ -994,7 +994,7 @@ shopsRouter.post(
       return res.status(403).json({ message: "This payment belongs to a different shop." });
     }
     const applied = await applyBusinessCheckout(session);
-    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you cancelled Shop Pro, start a new checkout." });
+    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you canceled Shop Pro, start a new checkout." });
     const updated = applied.row;
     res.json({ shop: updated });
   }),

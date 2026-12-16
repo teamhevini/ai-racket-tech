@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Switch, Textarea, UnitInput } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/surface";
 import { api, ApiError } from "@/lib/api";
 import { useRefreshMe } from "@/hooks/use-me";
@@ -63,6 +64,25 @@ const fromShop = (s: ShopRecord): Form => ({
   rush: dollars(s.rushCents),
   turnaround: String(s.turnaroundHours),
 });
+
+/** A group of settings: the title, then one card with a hairline between rows. The value sits right under its label. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="display mb-3 text-[1.375rem] leading-tight">{title}</h2>
+      <div
+        className={cn(
+          "divide-y divide-line rounded-3xl bg-surface [&>div]:space-y-0 [&>div]:px-4 [&>div]:py-3 sm:[&>div]:px-5",
+          "[&_label]:text-sm [&_label]:font-normal [&_label]:text-muted [&_p]:pb-1 [&_p]:text-sm",
+          "[&_:is(input,select,textarea)]:-mx-3 [&_:is(input,select,textarea)]:w-[calc(100%+1.5rem)] [&_:is(input,select,textarea)]:bg-transparent [&_:is(input,select,textarea)]:px-3 [&_:is(input,select,textarea)]:text-[1.0625rem]",
+          "[&_:is(input,select)]:h-11",
+        )}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
 
 export function Settings({ shop }: { shop: ShopRecord }) {
   const qc = useQueryClient();
@@ -127,16 +147,15 @@ export function Settings({ shop }: { shop: ShopRecord }) {
   const acceptingNow = accepting.isPending ? !!accepting.variables : shop.acceptingBookings;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+    <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:items-start">
       <form
-        className="space-y-6"
+        className="space-y-10"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate();
         }}
       >
-        <Card className="space-y-5 p-5 sm:p-6">
-          <h2 className="display text-3xl">{t("settings.profile")}</h2>
+        <Group title={t("settings.profile")}>
           <Field label={t("settings.name")} error={fieldError("name")}>
             <Input value={f.name} onChange={set("name")} required />
           </Field>
@@ -146,18 +165,15 @@ export function Settings({ shop }: { shop: ShopRecord }) {
           <Field label={t("settings.about")} optional>
             <Textarea value={f.bio} onChange={set("bio")} rows={4} maxLength={1200} placeholder={t("settings.aboutPlaceholder")} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("settings.certs")} optional>
-              <Input value={f.certifications} onChange={set("certifications")} placeholder={t("settings.certsPlaceholder")} />
-            </Field>
-            <Field label={t("settings.machine")} optional>
-              <Input value={f.machine} onChange={set("machine")} placeholder="Babolat Sensor Expert" />
-            </Field>
-          </div>
-        </Card>
+          <Field label={t("settings.certs")} optional>
+            <Input value={f.certifications} onChange={set("certifications")} placeholder={t("settings.certsPlaceholder")} />
+          </Field>
+          <Field label={t("settings.machine")} optional>
+            <Input value={f.machine} onChange={set("machine")} placeholder="Babolat Sensor Expert" />
+          </Field>
+        </Group>
 
-        <Card className="space-y-5 p-5 sm:p-6">
-          <h2 className="display text-3xl">{t("settings.whereWhen")}</h2>
+        <Group title={t("settings.whereWhen")}>
           <Field label={t("settings.address")} optional>
             <Input value={f.address} onChange={set("address")} autoComplete="street-address" />
           </Field>
@@ -169,52 +185,47 @@ export function Settings({ shop }: { shop: ShopRecord }) {
               }
             />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={us ? t("settings.city") : t("settings.town")} optional={us} error={fieldError("city")}>
-              <Input value={f.city} onChange={set("city")} autoComplete="address-level2" required={!us} />
-            </Field>
-            <Field
-              label={us ? t("settings.zip") : t("settings.postcode")}
-              optional
-              error={fieldError("zip")}
-              hint={us ? (shop.state ? t("settings.state", { state: shop.state }) : t("settings.zipHint")) : postal.example ? t("settings.example", { example: postal.example }) : t("settings.zipHint")}
-            >
-              {us ? (
-                <Input value={f.zip} onChange={set("zip")} inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="\d{5}" />
-              ) : (
-                <Input value={f.zip} onChange={set("zip")} autoComplete="postal-code" maxLength={12} autoCapitalize="characters" />
-              )}
-            </Field>
-            <Field label={t("settings.hours")} optional>
-              <Input value={f.openingHours} onChange={set("openingHours")} placeholder={t("settings.hoursPlaceholder")} />
-            </Field>
-            <Field label={t("settings.phone")} optional>
-              <Input value={f.phone} onChange={set("phone")} type="tel" />
-            </Field>
-            <Field label={t("settings.email")} optional>
-              <Input value={f.email} onChange={set("email")} type="email" />
-            </Field>
-          </div>
+          <Field label={us ? t("settings.city") : t("settings.town")} optional={us} error={fieldError("city")}>
+            <Input value={f.city} onChange={set("city")} autoComplete="address-level2" required={!us} />
+          </Field>
+          <Field
+            label={us ? t("settings.zip") : t("settings.postcode")}
+            optional
+            error={fieldError("zip")}
+            hint={us ? (shop.state ? t("settings.state", { state: shop.state }) : t("settings.zipHint")) : postal.example ? t("settings.example", { example: postal.example }) : t("settings.zipHint")}
+          >
+            {us ? (
+              <Input value={f.zip} onChange={set("zip")} inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="\d{5}" />
+            ) : (
+              <Input value={f.zip} onChange={set("zip")} autoComplete="postal-code" maxLength={12} autoCapitalize="characters" />
+            )}
+          </Field>
+          <Field label={t("settings.hours")} optional>
+            <Input value={f.openingHours} onChange={set("openingHours")} placeholder={t("settings.hoursPlaceholder")} />
+          </Field>
+          <Field label={t("settings.phone")} optional>
+            <Input value={f.phone} onChange={set("phone")} type="tel" />
+          </Field>
+          <Field label={t("settings.email")} optional>
+            <Input value={f.email} onChange={set("email")} type="email" />
+          </Field>
           <Field label={t("settings.website")} optional>
             <Input value={f.website} onChange={set("website")} type="url" placeholder="https://" />
           </Field>
-        </Card>
+        </Group>
 
-        <Card className="space-y-5 p-5 sm:p-6">
-          <h2 className="display text-3xl">{t("settings.prices")}</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label={t("settings.labour")} hint={t("settings.labourHint")}>
-              <UnitInput unit={f.currency} value={f.labour} onChange={set("labour")} />
-            </Field>
-            <Field label={t("settings.rush")} hint={t("settings.rushHint")}>
-              <UnitInput unit={f.currency} value={f.rush} onChange={set("rush")} />
-            </Field>
-            <Field label={t("settings.turnaround")} hint={t("settings.turnaroundHint")}>
-              <UnitInput unit={t("settings.hrs")} inputMode="numeric" value={f.turnaround} onChange={set("turnaround")} />
-            </Field>
-          </div>
+        <Group title={t("settings.prices")}>
+          <Field label={t("settings.labour")} hint={t("settings.labourHint")}>
+            <UnitInput unit={f.currency} value={f.labour} onChange={set("labour")} />
+          </Field>
+          <Field label={t("settings.rush")} hint={t("settings.rushHint")}>
+            <UnitInput unit={f.currency} value={f.rush} onChange={set("rush")} />
+          </Field>
+          <Field label={t("settings.turnaround")} hint={t("settings.turnaroundHint")}>
+            <UnitInput unit={t("settings.hrs")} inputMode="numeric" value={f.turnaround} onChange={set("turnaround")} />
+          </Field>
           <Field label={t("settings.currency")} hint={t("settings.currencyHint")}>
-            <Select value={f.currency} onChange={(e) => setF((p) => ({ ...p, currency: e.target.value }))} className="max-w-[12rem]">
+            <Select value={f.currency} onChange={(e) => setF((p) => ({ ...p, currency: e.target.value }))}>
               {[...new Set([f.currency, ...SHOP_CURRENCIES])].map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -222,31 +233,30 @@ export function Settings({ shop }: { shop: ShopRecord }) {
               ))}
             </Select>
           </Field>
-        </Card>
+        </Group>
 
-        <Card className="space-y-3 p-5 sm:p-6">
-          <h2 className="display text-3xl">{t("settings.pageAddress")}</h2>
+        <Group title={t("settings.pageAddress")}>
           <Field label={t("settings.publicLink")} error={fieldError("slug")} hint={t("settings.publicLinkHint")}>
-            <div className="flex items-center overflow-hidden rounded-xl border border-line bg-surface focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10">
-              <span className="shrink-0 pl-4 text-sm text-muted">/shops/</span>
-              <input value={f.slug} onChange={set("slug")} aria-label={t("settings.publicLink")} className="h-12 min-w-0 flex-1 bg-transparent pr-4 text-ink focus:outline-none" />
+            <div className="-mx-3 flex items-center overflow-hidden rounded-xl focus-within:ring-2 focus-within:ring-ink">
+              <span className="shrink-0 pl-3 text-[1.0625rem] text-muted">/shops/</span>
+              <input value={f.slug} onChange={set("slug")} aria-label={t("settings.publicLink")} className="!mx-0 !px-0 min-w-0 flex-1 bg-transparent pr-3 text-ink !ring-0" />
             </div>
           </Field>
-        </Card>
+        </Group>
 
         {error && !(error instanceof ApiError && error.field) && (
-          <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
+          <p className="text-[0.9375rem] text-danger" role="alert">
             {errMsg(error)}
           </p>
         )}
-        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 md:bottom-4">
+        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[35] md:bottom-4">
           <Button type="submit" size="lg" className="w-full sm:w-auto" loading={save.isPending}>
             {t("settings.save")}
           </Button>
         </div>
       </form>
 
-      <aside className="space-y-4 lg:sticky lg:top-24">
+      <aside className="order-first space-y-3 lg:order-none lg:sticky lg:top-24">
         <Card className="p-5">
           <Switch
             checked={acceptingNow}
@@ -257,19 +267,19 @@ export function Settings({ shop }: { shop: ShopRecord }) {
           />
         </Card>
         <Card className="p-5">
-          <p className="eyebrow">{t("settings.publicPage")}</p>
-          <p className="mt-2 break-all font-mono text-sm">{publicUrl.replace(/^https?:\/\//, "")}</p>
+          <p className="text-sm font-medium">{t("settings.publicPage")}</p>
+          <p className="mt-0.5 break-all text-[0.9375rem] text-muted">{publicUrl.replace(/^https?:\/\//, "")}</p>
           <div className="mt-4 flex gap-2">
-            <Button variant="ink" size="sm" onClick={copy}>
+            <Button variant="secondary" onClick={copy}>
               <Copy /> {t("settings.copyLink")}
             </Button>
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="secondary">
               <Link href={`/shops/${shop.slug}`}>
                 <ExternalLink /> {t("settings.view")}
               </Link>
             </Button>
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-muted">{t("settings.shareHint")}</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{t("settings.shareHint")}</p>
         </Card>
       </aside>
     </div>

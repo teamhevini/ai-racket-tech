@@ -52,23 +52,20 @@ export function InstallApp({ dismissible, className }: { dismissible?: boolean; 
 
   return (
     <>
-      <Card className={cn("relative flex items-center gap-4 p-4 pr-3 sm:p-5", className)}>
-        <img src="/icons/icon-192.png" alt="" className="size-12 shrink-0 rounded-[0.9rem] shadow-card" />
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold leading-snug">{t("install.title")}</p>
-          <p className="mt-0.5 text-sm leading-snug text-muted">{t("install.body")}</p>
+      <Card className={cn("flex items-start gap-4 p-4 sm:items-center sm:p-5", className)}>
+        <img src="/icons/icon-192.png" alt="" className="size-12 shrink-0 rounded-[0.8rem]" />
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+          <div className="min-w-0">
+            <p className="text-[1.0625rem] font-semibold leading-snug">{t("install.title")}</p>
+            <p className="text-[0.9375rem] leading-snug text-muted">{t("install.body")}</p>
+          </div>
+          <Button variant="secondary" className="shrink-0" onClick={install}>
+            {platform === "prompt" ? <Download /> : <Smartphone />} {platform === "prompt" ? t("install.install") : t("install.how")}
+          </Button>
         </div>
-        <Button size="sm" className="shrink-0" onClick={install}>
-          {platform === "prompt" ? <Download /> : <Smartphone />} {platform === "prompt" ? t("install.install") : t("install.how")}
-        </Button>
         {dismissible && (
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label={t("install.notNow")}
-            className="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full bg-surface text-muted hover:text-ink"
-          >
-            <X className="size-3.5" />
+          <button type="button" onClick={dismiss} aria-label={t("install.notNow")} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:text-ink sm:mt-0">
+            <X className="size-5" strokeWidth={1.75} />
           </button>
         )}
       </Card>
@@ -80,7 +77,7 @@ export function InstallApp({ dismissible, className }: { dismissible?: boolean; 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-bg">{n}</span>
+      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink text-sm font-bold text-bg">{n}</span>
       <p className="pt-0.5 text-[0.9375rem] leading-relaxed">{children}</p>
     </li>
   );

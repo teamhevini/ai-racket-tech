@@ -9,6 +9,7 @@
     "rackets": "Raquettes",
     "logIn": "Connexion",
     "joinFree": "Inscription gratuite",
+    "joinShort": "S'inscrire",
     "queue": "File",
     "brand": "Marque",
     "forBusiness": "Pour les pros",
@@ -78,7 +79,8 @@
     "tryAgain": "Réessayer",
     "change": "Modifier",
     "close": "Fermer",
-    "back": "Retour"
+    "back": "Retour",
+    "clear": "Effacer"
   },
   "loading": "Chargement",
   "optional": "Facultatif",

@@ -24,7 +24,7 @@ export function SponsoredTab({ brand, strings }: { brand: BrandJson; strings: Br
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="display text-4xl leading-tight">Sponsored</h2>
+          <h2 className="display text-[1.375rem] leading-tight">Sponsored</h2>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">Reach players your string already fits, right after they get their setup. You pay only when they tap.</p>
         </div>
         {canCreate && (q.data?.length ?? 0) > 0 && (
@@ -39,8 +39,8 @@ export function SponsoredTab({ brand, strings }: { brand: BrandJson; strings: Br
 
       {q.isLoading ? (
         <div className="space-y-3">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-40 rounded-2xl" />
+          <Skeleton className="h-40 rounded-3xl" />
+          <Skeleton className="h-40 rounded-3xl" />
         </div>
       ) : q.isError ? (
         <EmptyState title="Couldn't load campaigns" body={errMsg(q.error)} action={<Button onClick={() => q.refetch()}>Try again</Button>} />
@@ -80,14 +80,12 @@ function RulesCard() {
   ];
   return (
     <Card className="p-5 sm:p-6">
-      <p className="eyebrow mb-4">How sponsored placements work</p>
-      <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+      <h3 className="mb-4 text-[1.0625rem] font-semibold">How sponsored placements work</h3>
+      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {rules.map((r) => (
-          <li key={r.text} className="flex gap-3 text-sm leading-snug">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-grass-soft text-grass">
-              <r.icon className="size-3.5" />
-            </span>
-            <span className="pt-1">{r.text}</span>
+          <li key={r.text} className="flex gap-3 text-[0.9375rem] leading-snug">
+            <r.icon className="mt-px size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+            <span>{r.text}</span>
           </li>
         ))}
       </ul>
@@ -116,23 +114,21 @@ function CampaignCard({ c, onEdit }: { c: CampaignRow; onEdit: () => void }) {
   ];
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="display text-2xl leading-tight">{c.name}</h3>
-            <StatusPill status={c.status} />
-          </div>
-          <p className="mt-1 text-sm text-muted">
+          <StatusPill status={c.status} />
+          <h3 className="mt-1 text-[1.0625rem] font-semibold leading-snug">{c.name}</h3>
+          <p className="text-[0.9375rem] leading-snug text-muted">
             {c.stringModel} · {dollars(c.cpcCents)} per click · {c.levels.length ? c.levels.map(cap).join(", ") : "All levels that fit"}
           </p>
-          <p className="mt-2 text-sm italic text-ink/80">"{c.headline}"</p>
+          <p className="mt-2 text-[0.9375rem]">"{c.headline}"</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="ghost" size="icon-sm" aria-label="Edit campaign" onClick={onEdit}>
+          <Button variant="secondary" size="icon" aria-label="Edit campaign" onClick={onEdit}>
             <Pencil />
           </Button>
           {c.status !== "ended" && (
-            <Button variant={c.status === "active" ? "outline" : "ink"} size="sm" loading={toggle.isPending} onClick={() => toggle.mutate()}>
+            <Button variant={c.status === "active" ? "secondary" : "ink"} loading={toggle.isPending} onClick={() => toggle.mutate()}>
               {c.status === "active" ? (
                 <>
                   <Pause /> Pause
@@ -146,23 +142,23 @@ function CampaignCard({ c, onEdit }: { c: CampaignRow; onEdit: () => void }) {
           )}
         </div>
       </div>
-      <dl className="mt-5 grid grid-cols-3 gap-4 sm:grid-cols-6">
+      <dl className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-6">
         {stats.map((s) => (
           <div key={s.label}>
-            <dt className="text-xs text-muted">{s.label}</dt>
-            <dd className="mt-1 font-mono text-base font-semibold tabular">{s.value}</dd>
+            <dt className="text-[0.8125rem] text-muted">{s.label}</dt>
+            <dd className="text-[1.0625rem] font-semibold tabular">{s.value}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-5">
-        <div className="mb-1.5 flex justify-between text-xs text-muted">
+      <div className="mt-6">
+        <div className="mb-1.5 flex justify-between text-sm text-muted">
           <span>This month</span>
-          <span className="font-mono tabular">
+          <span className="tabular text-ink">
             {dollars(c.monthSpendCents)} of {dollars(c.monthlyBudgetCents)}
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-          <div className={cn("h-full rounded-full", used >= 100 ? "bg-clay" : "bg-ink")} style={{ width: `${used}%` }} />
+          <div className={cn("h-full rounded-full", used >= 100 ? "bg-mark" : "bg-ink")} style={{ width: `${used}%` }} />
         </div>
       </div>
     </Card>
@@ -172,12 +168,12 @@ function CampaignCard({ c, onEdit }: { c: CampaignRow; onEdit: () => void }) {
 /** As players see it: under the technician's pick, labeled Sponsored. */
 export function SponsoredPreview({ brandName, s, headline }: { brandName: string; s: BrandString | undefined; headline: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-bg p-3">
-      <p className="mb-2 px-1 text-[10px] uppercase tracking-wider text-faint">Preview · below the player's setup</p>
-      <div className="rounded-2xl bg-surface p-4">
-        <div className="flex items-center justify-between gap-3">
-          <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Sponsored</span>
-          <span className="text-[11px] text-faint">by {brandName}</span>
+    <div>
+      <p className="mb-2 text-sm text-muted">Preview · below the player's setup</p>
+      <div className="rounded-3xl bg-surface-2 p-4">
+        <div className="flex items-center justify-between gap-3 text-sm text-muted">
+          <span className="font-medium text-ink">Sponsored</span>
+          <span>by {brandName}</span>
         </div>
         <p className="mt-3 font-semibold leading-snug">{headline.trim() || "Your headline appears here"}</p>
         <p className="mt-1 text-sm text-muted">
@@ -190,7 +186,7 @@ export function SponsoredPreview({ brandName, s, headline }: { brandName: string
             "Pick a string"
           )}
         </p>
-        <p className="mt-3 text-[11px] leading-relaxed text-faint">
+        <p className="mt-3 text-xs leading-relaxed text-muted">
           Paid placement. It passed the same fit and safety checks as your setup, but it did not influence your recommendation.
         </p>
       </div>
@@ -202,15 +198,15 @@ export function FitReach({ stringId }: { stringId: number | null }) {
   const q = useQuery<ReachResponse>({ queryKey: [`/api/brand/strings/${stringId}/reach`], enabled: !!stringId, staleTime: 5 * 60_000 });
   if (!stringId) return null;
   return (
-    <div className="rounded-2xl bg-surface-2/70 p-4">
+    <div className="rounded-3xl bg-surface-2 p-4">
       <div className="flex items-center gap-2">
         <Eye className="size-4 text-muted" aria-hidden />
-        <p className="text-sm font-semibold">Fit reach</p>
+        <p className="text-[0.9375rem] font-semibold">Fit reach</p>
       </div>
       {q.isLoading ? (
         <Skeleton className="mt-3 h-20" />
       ) : q.isError || !q.data ? (
-        <p className="mt-2 text-sm text-brand">{errMsg(q.error)}</p>
+        <p className="mt-2 text-sm text-danger">{errMsg(q.error)}</p>
       ) : q.data.specsPending ? (
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Specs pending review. Until 10IS sets this string's lab specs it can't pass the fit check, so it won't be shown to anyone.
@@ -224,17 +220,17 @@ export function FitReach({ stringId }: { stringId: number | null }) {
               {q.data.avgFit != null && <> · avg fit {q.data.avgFit}</>}
             </p>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface">
-            <div className="h-full rounded-full bg-grass" style={{ width: `${Math.max(1, q.data.eligiblePct)}%` }} />
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-ink/10">
+            <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(1, q.data.eligiblePct)}%` }} />
           </div>
           {q.data.heldBack.length > 0 && (
-            <div className="mt-4">
-              <p className="eyebrow mb-2">Held back for the rest</p>
+            <div className="mt-5">
+              <p className="mb-2 text-[0.9375rem] font-semibold">Held back for the rest</p>
               <ul className="space-y-1.5">
                 {q.data.heldBack.slice(0, 5).map((h) => (
                   <li key={h.reason} className="flex justify-between gap-3 text-sm">
                     <span className="min-w-0 text-ink/90">{h.reason}</span>
-                    <span className="shrink-0 font-mono text-xs tabular text-muted">{int(h.n)}</span>
+                    <span className="shrink-0 tabular text-muted">{int(h.n)}</span>
                   </li>
                 ))}
               </ul>
@@ -341,7 +337,7 @@ function CampaignSheet({ value, onClose, strings, brand }: { value: CampaignRow 
 
         <div>
           <p className="text-sm font-medium">Levels</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted">Optional. You can narrow who sees it, never widen it beyond players the string fits.</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-muted">Optional. You can narrow who sees it, never widen it beyond players the string fits.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {LEVELS.map((l) => {
               const on = f.levels.includes(l);
@@ -352,11 +348,11 @@ function CampaignSheet({ value, onClose, strings, brand }: { value: CampaignRow 
               );
             })}
           </div>
-          <p className="mt-2 text-xs text-faint">{f.levels.length ? `Only ${f.levels.map(cap).join(", ")} players who fit.` : "All levels the string fits."}</p>
+          <p className="mt-3 text-sm text-muted">{f.levels.length ? `Only ${f.levels.map(cap).join(", ")} players who fit.` : "All levels the string fits."}</p>
         </div>
 
         {err && !["stringId", "headline", "cpcCents", "monthlyBudgetCents"].includes(err.field ?? "") && (
-          <p className="text-sm text-brand" role="alert">
+          <p className="text-[0.9375rem] text-danger" role="alert">
             {err.message}
           </p>
         )}

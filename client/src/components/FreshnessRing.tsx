@@ -4,7 +4,7 @@ import type { ReminderJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const toneFor = (status: ReminderJson["status"]) =>
-  status === "overdue" ? "rgb(var(--brand-text))" : status === "due-soon" ? "rgb(var(--clay))" : status === "fresh" ? "rgb(var(--grass))" : "rgb(var(--faint))";
+  status === "overdue" ? "rgb(var(--mark))" : status === "due-soon" || status === "fresh" ? "rgb(var(--ink))" : "rgb(var(--faint))";
 
 /**
  * How much life is left in a set of strings, drawn as a ring that drains
@@ -59,10 +59,10 @@ export function FreshnessRing({
       {label && (
         <div className="absolute inset-0 grid place-items-center text-center leading-none">
           <div>
-            <div className="font-mono text-lg font-semibold tabular" style={{ color: reminder.status === "never" ? undefined : color, fontSize: size * 0.24 }}>
+            <div className="font-bold tracking-tight tabular" style={{ fontSize: size * 0.24 }}>
               {big}
             </div>
-            <div className="mt-0.5 text-[0.625rem] font-medium uppercase tracking-wider text-muted">{small}</div>
+            <div className="mt-0.5 text-[0.6875rem] text-muted">{small}</div>
           </div>
         </div>
       )}
@@ -71,7 +71,7 @@ export function FreshnessRing({
 }
 
 export function statusTone(status: ReminderJson["status"]) {
-  return status === "overdue" ? "brand" : status === "due-soon" ? "clay" : status === "fresh" ? "grass" : "neutral";
+  return status === "overdue" ? "brand" : "neutral";
 }
 
 export function statusText(r: ReminderJson) {

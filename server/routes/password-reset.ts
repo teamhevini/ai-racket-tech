@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { and, eq, isNull } from "drizzle-orm";
 import { passwordResets } from "@shared/schema";
-import { asyncHandler, publicUser, rateLimit, signIn } from "../auth";
+import { asyncHandler, publicUser, rateLimit } from "../auth";
 import { db, pool } from "../db";
 import { storage } from "../storage";
 import { recordActivity } from "../activity";
@@ -14,6 +14,7 @@ import { localeOf } from "../i18n";
 import { isLocale } from "@shared/locales";
 import { log } from "../log";
 import { parseBody } from "./util";
+import { signInKeepingRuns } from "./account";
 
 /**
  * Forgot / reset password. Also how v1 buyers (accounts created at checkout, with no
@@ -109,7 +110,7 @@ passwordResetRouter.post(
         console.error("[auth] failed to clear sessions after reset:", err);
       }
     }
-    await signIn(req, updated);
+    await signInKeepingRuns(req, updated);
     await recordActivity(user.id, "password_reset");
     res.json(publicUser(updated));
   }),

@@ -4,7 +4,7 @@
     "loadError": "Deine Tasche konnte nicht geladen werden",
     "fullTitle": "Kostenloser Tarif: {{limit}} Schläger",
     "fullBody": "Wechsle den Tarif für unbegrenzt viele Schläger und den kompletten Bespannungsverlauf jedes Schlägers.",
-    "count": "{{n}} von {{limit}} Schlägern im kostenlosen Tarif · <link>unbegrenzt nutzen</link>",
+    "count": "{{n}} von {{limit}} Schlägern im kostenlosen Tarif · <lnk>unbegrenzt nutzen</lnk>",
     "count2_one": "{{count}} Schläger.",
     "count2_other": "{{count}} Schläger.",
     "first": "{{name}} ist zuerst dran."

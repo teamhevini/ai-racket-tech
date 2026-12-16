@@ -163,14 +163,14 @@ export function InviteStringerSheet({
       footer={
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
           {smsHref && (
-            <Button asChild variant="outline" size="lg" className={!data ? "pointer-events-none opacity-50" : undefined}>
+            <Button asChild variant="secondary" size="lg" className={!data ? "pointer-events-none opacity-50" : undefined}>
               <a href={smsHref} onClick={() => toast.success(t("invite.openingMessages"), { description: sentNote })}>
                 <MessageSquare /> {t("invite.text")}
               </a>
             </Button>
           )}
           {waHref && (
-            <Button asChild variant="outline" size="lg">
+            <Button asChild variant="secondary" size="lg">
               <a href={waHref} target="_blank" rel="noopener noreferrer">
                 <MessageCircle /> WhatsApp
               </a>
@@ -188,20 +188,23 @@ export function InviteStringerSheet({
         </div>
       }
     >
-      <div className="space-y-4">
-        <ol className="space-y-2 text-sm leading-relaxed text-muted">
-          <li>
-            <span className="font-semibold text-ink">1.</span> {t("invite.step1", { name: short })}
+      <div className="space-y-5 pt-1">
+        <ol className="space-y-3 text-[0.9375rem] leading-snug">
+          <li className="flex gap-2">
+            <span className="font-semibold tabular">1.</span>
+            {t("invite.step1", { name: short })}
           </li>
-          <li>
-            <span className="font-semibold text-ink">2.</span> {isPlace ? t("invite.step2Place") : t("invite.step2")}
+          <li className="flex gap-2">
+            <span className="font-semibold tabular">2.</span>
+            {isPlace ? t("invite.step2Place") : t("invite.step2")}
           </li>
-          <li>
-            <span className="font-semibold text-ink">3.</span> {data?.tracked === false ? t("invite.step3Untracked") : t("invite.step3")}
+          <li className="flex gap-2">
+            <span className="font-semibold tabular">3.</span>
+            {data?.tracked === false ? t("invite.step3Untracked") : t("invite.step3")}
           </li>
         </ol>
-        <div className="rounded-2xl bg-surface-2/70 p-4">
-          <p className="eyebrow mb-2">{t("invite.yourMessage")}</p>
+        <div className="rounded-2xl bg-surface-2 p-4">
+          <p className="mb-1.5 text-sm text-muted">{t("invite.yourMessage")}</p>
           {data ? (
             <p className="select-all whitespace-pre-line break-words text-[0.9375rem] leading-relaxed">{data.message}</p>
           ) : (
@@ -213,12 +216,12 @@ export function InviteStringerSheet({
           )}
         </div>
         {canShare && data && (
-          <button type="button" onClick={copy} className="text-sm font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
+          <button type="button" onClick={copy} className="min-h-11 text-[0.9375rem] font-medium underline underline-offset-4">
             {copied ? t("invite.copied") : t("invite.orCopy")}
           </button>
         )}
         {data?.tracked === false && (
-          <p className="rounded-2xl bg-surface-2/70 px-4 py-3 text-sm text-muted">
+          <p className="text-[0.9375rem] leading-snug text-muted">
             <Trans t={t} i18nKey="invite.wantToKnow" components={{ a: <Link href="/signup" className="font-semibold text-ink underline underline-offset-4" /> }} />
           </p>
         )}

@@ -1,9 +1,10 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ClipboardList, Inbox, Plus, Sparkles, Zap } from "lucide-react";
+import { ClipboardList, Inbox, Plus, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmSheet } from "@/components/ui/sheet";
-import { Badge, EmptyState, Segmented, Skeleton } from "@/components/ui/surface";
+import { PopNumber } from "@/components/motion";
+import { EmptyState, Segmented, Skeleton } from "@/components/ui/surface";
 import { SAMPLE_PLATFORM_FEE_PCT } from "@shared/tiers";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -48,6 +49,8 @@ export function Queue() {
 
   const jobs = active.data ?? [];
   const groups = COLUMNS.map((c) => ({ ...c, items: jobs.filter((j) => c.statuses.includes(j.status)).sort(byDue) }));
+  /** The job at the top of the list gets the one accent button. */
+  const first = groups.find((g) => g.items.length)?.items[0];
   const dueToday = jobs.filter((j) => (j.status === "accepted" || j.status === "in_progress") && new Date(j.dueAt).getTime() < now + 86_400_000).length;
 
   const closeMachine = React.useCallback(() => setMachineId(null), []);
@@ -57,15 +60,15 @@ export function Queue() {
   };
 
   return (
-    <div className="pb-28 md:pb-0">
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        <SummaryTile label={t("queue.tiles.new")} value={groups[0].items.length} tone={groups[0].items.length ? "brand" : undefined} />
-        <SummaryTile label={t("queue.tiles.stringing")} value={groups[2].items.length} />
-        <SummaryTile label={t("queue.tiles.ready")} value={groups[3].items.length} tone={groups[3].items.length ? "grass" : undefined} />
-        <SummaryTile label={t("queue.tiles.dueToday")} value={dueToday} tone={dueToday ? "clay" : undefined} />
-      </div>
+    <div>
+      <dl className="grid max-w-xl grid-cols-4 gap-3">
+        <Count label={t("queue.tiles.new")} value={groups[0].items.length} />
+        <Count label={t("queue.tiles.stringing")} value={groups[2].items.length} />
+        <Count label={t("queue.tiles.ready")} value={groups[3].items.length} />
+        <Count label={t("queue.tiles.dueToday")} value={dueToday} />
+      </dl>
 
-      <div className="mt-6 flex items-center justify-between gap-3">
+      <div className="mt-7 flex items-center justify-between gap-3">
         <Segmented
           label={t("queue.view")}
           value={view}
@@ -83,9 +86,9 @@ export function Queue() {
       <div className="mt-6">
         {view === "active" ? (
           active.isLoading ? (
-            <div className="grid gap-4 lg:grid-cols-4">
+            <div className="grid gap-3 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-56 rounded-2xl" />
+                <Skeleton key={i} className={cn("rounded-3xl lg:h-64", i ? "h-32" : "h-64")} />
               ))}
             </div>
           ) : active.isError ? (
@@ -102,22 +105,22 @@ export function Queue() {
               }
             />
           ) : (
-            <div className="grid gap-8 lg:grid-cols-4 lg:gap-4">
+            <div className="grid gap-10 lg:grid-cols-4 lg:gap-4">
               {groups.map((g) => (
                 <section key={g.key} className={cn("min-w-0", g.items.length === 0 && "hidden lg:block")} aria-labelledby={`col-${g.key}`}>
-                  <header className="mb-3 flex items-baseline justify-between gap-2 lg:sticky lg:top-20">
-                    <h2 id={`col-${g.key}`} className="display text-2xl">
+                  <header className="mb-3 flex items-baseline gap-2">
+                    <h2 id={`col-${g.key}`} className="display text-[1.375rem] leading-tight">
                       {t(`queue.columns.${g.key}.title`)}
                     </h2>
-                    <span className="font-mono text-sm tabular text-muted">{g.items.length}</span>
+                    <span className="text-[1.0625rem] tabular text-muted">{g.items.length}</span>
                   </header>
                   {g.items.length === 0 ? (
-                    <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-faint">{t(`queue.columns.${g.key}.empty`)}</p>
+                    <p className="text-[0.9375rem] text-muted">{t(`queue.columns.${g.key}.empty`)}</p>
                   ) : (
-                    <ul className="space-y-3">
-                      {g.items.map((j, i) => (
-                        <li key={j.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 6) * 40}ms` }}>
-                          <JobCard job={j} now={now} onOpen={() => setOpenId(j.id)} />
+                    <ul className="reveal divide-y divide-line overflow-hidden rounded-3xl bg-surface">
+                      {g.items.map((j) => (
+                        <li key={j.id}>
+                          <Job job={j} now={now} first={j.id === first?.id} onOpen={() => setOpenId(j.id)} />
                         </li>
                       ))}
                     </ul>
@@ -137,9 +140,9 @@ export function Queue() {
       <button
         type="button"
         onClick={() => setWalkIn(true)}
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-16 items-center gap-2 rounded-full bg-brand pl-5 pr-6 text-base font-semibold text-brand-ink shadow-[0_14px_30px_-12px_rgb(var(--brand))] transition active:scale-95 md:hidden"
+        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-[35] inline-flex h-14 items-center gap-2 rounded-full bg-ink pl-4 pr-5 text-[1.0625rem] font-semibold text-bg shadow-lift transition-transform active:scale-95 md:hidden"
       >
-        <Plus className="size-6" /> {t("common.walkIn")}
+        <Plus className="size-5" /> {t("common.walkIn")}
       </button>
       )}
 
@@ -150,21 +153,17 @@ export function Queue() {
   );
 }
 
-function SummaryTile({ label, value, tone }: { label: string; value: number; tone?: "brand" | "grass" | "clay" }) {
+function Count({ label, value }: { label: string; value: number }) {
   return (
-    <div
-      className={cn(
-        "rounded-2xl px-3 py-3 ring-1 sm:px-4 sm:py-4",
-        tone === "brand" ? "bg-brand text-brand-ink ring-brand" : tone === "grass" ? "bg-grass-soft ring-grass/20" : tone === "clay" ? "bg-clay-soft ring-clay/20" : "bg-surface ring-line",
-      )}
-    >
-      <p className={cn("font-mono text-3xl font-bold leading-none tabular sm:text-4xl", tone === "grass" && "text-grass", tone === "clay" && "text-clay")}>{value}</p>
-      <p className={cn("mt-1.5 truncate text-xs font-medium", tone === "brand" ? "text-brand-ink/85" : "text-muted")}>{label}</p>
+    <div className="flex min-w-0 flex-col-reverse justify-end">
+      <dt className="mt-1 text-[0.8125rem] leading-tight text-muted">{label}</dt>
+      <dd className={cn("display text-[2.125rem] leading-none tabular", !value && "text-muted")}>{value}</dd>
     </div>
   );
 }
 
-function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: () => void }) {
+/** One job: who, what, how tight, when, and the button that moves it on. The first job is drawn large. */
+function Job({ job, now, first, onOpen }: { job: QueueItem; now: number; first: boolean; onOpen: () => void }) {
   const setStatus = useSetStatus();
   const [declining, setDeclining] = React.useState(false);
   const next = PRIMARY_NEXT[job.status];
@@ -173,67 +172,63 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
   const tension = tensionText(job.tensionMains, job.tensionCrosses);
   const pending = setStatus.isPending;
   const go = (status: BookingStatus) => setStatus.mutate({ id: job.id, status, name: job.customerName, app: !!job.playerUserId });
-  const showDue = job.status !== "ready";
+  const details = [
+    job.gauge && t("common.gauge", { gauge: job.gauge }),
+    job.playerSuppliesString && t("common.ownString"),
+    job.source === "walk-in" && t("common.walkIn"),
+    job.notes && t("queue.hasNotes"),
+  ].filter(Boolean);
+
+  const timing = (job.status !== "ready" || job.rush) && (
+    <span className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] tabular", due.overdue ? "font-semibold text-danger" : due.soon ? "font-semibold text-ink" : "text-muted")}>
+      {job.rush && (
+        <span className="inline-flex items-center gap-1 rounded-lg bg-ink px-1.5 py-1 text-xs font-semibold leading-none text-bg">
+          <Zap className="size-3" aria-hidden /> {t("common.rush")}
+        </span>
+      )}
+      {job.status !== "ready" && due.text}
+    </span>
+  );
 
   return (
-    <article
-      className={cn(
-        "overflow-hidden rounded-2xl bg-surface shadow-card ring-1 transition-shadow",
-        due.overdue && showDue ? "ring-brand/50" : job.rush ? "ring-ball" : "ring-line/70",
-      )}
-    >
-      <button type="button" onClick={onOpen} className="block w-full p-4 text-left transition-colors active:bg-surface-2" aria-label={t("queue.openJob", { name: job.customerName })}>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-base font-semibold">{job.customerName}</p>
-            <p className="truncate text-sm text-muted">{job.racketLabel}</p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            {job.rush && (
-              <Badge tone="ball">
-                <Zap className="size-3" /> {t("common.rush")}
-              </Badge>
-            )}
-            {showDue && <span className={cn("text-sm font-semibold tabular", due.overdue ? "text-brand" : due.soon ? "text-clay" : "text-muted")}>{due.text}</span>}
-          </div>
-        </div>
-
-        <div className="mt-3 flex items-end gap-1.5">
-          <span className="font-mono text-5xl font-bold leading-none tracking-tight tabular text-ink">{tension ?? "—"}</span>
-          {tension && <span className="mb-1 text-base font-medium text-muted">lbs</span>}
-        </div>
-        <p className="mt-2 truncate text-[0.9375rem] font-medium">{notSet(stringText(job), t)}</p>
-        {(job.gauge || job.playerSuppliesString) && (
-          <p className="truncate text-xs text-muted">{[job.gauge && t("common.gauge", { gauge: job.gauge }), job.playerSuppliesString && t("common.ownString")].filter(Boolean).join(" · ")}</p>
-        )}
-
-        {(job.sample || job.source === "walk-in" || job.notes) && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {job.sample && (
-              <Badge className="bg-ball/25 text-ink">
-                <Sparkles className="size-3" /> {t("queue.sample", { title: job.sample.title, amount: cents(Math.round((job.sample.fee * (100 - SAMPLE_PLATFORM_FEE_PCT)) / 100)) })}
-              </Badge>
-            )}
-            {job.source === "walk-in" && <Badge>{t("common.walkIn")}</Badge>}
-            {job.notes && <Badge tone="hard">{t("queue.hasNotes")}</Badge>}
-          </div>
+    <article>
+      <button type="button" onClick={onOpen} className="block w-full px-4 pb-3 pt-4 text-left transition-colors active:bg-surface-2 sm:px-5 lg:px-4" aria-label={t("queue.openJob", { name: job.customerName })}>
+        {first && timing && <span className="mb-3 block">{timing}</span>}
+        <span className={cn("flex gap-x-4 gap-y-2", first ? "flex-col" : "items-start justify-between lg:flex-col")}>
+          <span className={cn("flex shrink-0 items-baseline gap-1.5", !first && "order-2 lg:order-none")}>
+            <span className={cn("display tabular", first ? "-ml-[0.05em] text-[4.5rem] leading-[0.9] lg:text-[3.5rem] lg:leading-[0.9]" : "text-[2.125rem] leading-[0.9]")}>{first && tension ? <PopNumber value={tension} /> : tension ?? "—"}</span>
+            {tension && <span className={cn("text-muted", first ? "text-[1.0625rem]" : "text-sm")}>lbs</span>}
+          </span>
+          <span className={cn("block min-w-0", first && "mt-1")}>
+            <span className="block truncate text-[1.0625rem] font-semibold leading-snug">{job.customerName}</span>
+            <span className="block truncate text-[0.9375rem] leading-snug text-muted">{job.racketLabel}</span>
+            <span className="block truncate text-[0.9375rem] leading-snug">{notSet(stringText(job), t)}</span>
+          </span>
+        </span>
+        {details.length > 0 && <span className="mt-1 block truncate text-sm text-muted">{details.join(" · ")}</span>}
+        {job.sample && (
+          <span className="mt-2 flex gap-2 text-sm font-medium">
+            <Sparkles className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+            {t("queue.sample", { title: job.sample.title, amount: cents(Math.round((job.sample.fee * (100 - SAMPLE_PLATFORM_FEE_PCT)) / 100)) })}
+          </span>
         )}
       </button>
 
       {next && (
-        <div className="flex gap-2 border-t border-line/70 p-3">
+        <div className="flex items-center gap-2 px-4 pb-4 sm:px-5 lg:flex-wrap lg:px-4">
+          {!first && timing && <span className="mr-auto">{timing}</span>}
           {job.status === "requested" && (
-            <Button variant="outline" className="h-14 px-5 text-base" disabled={pending} onClick={() => setDeclining(true)}>
+            <Button variant={first ? "secondary" : "ghost"} size={first ? "lg" : "md"} className={cn(first ? "lg:px-4" : "ml-auto px-4")} disabled={pending} onClick={() => setDeclining(true)}>
               {t("job.decline")}
             </Button>
           )}
           <Button
-            variant={job.status === "in_progress" ? "ball" : job.status === "ready" ? "ink" : "primary"}
-            className="h-14 flex-1 text-base"
+            variant={first ? "primary" : "secondary"}
+            size={first ? "lg" : "md"}
+            className={cn(first ? "flex-1 lg:px-4" : job.status !== "requested" && "ml-auto")}
             loading={pending}
             onClick={() => go(next.to)}
           >
-            {job.status === "in_progress" && <Check />}
             {t(`next.${job.status}`, { defaultValue: next.label })}
           </Button>
         </div>
@@ -255,17 +250,17 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
 function DoneList({ query, onOpen }: { query: { data?: QueueItem[]; isLoading: boolean; isError: boolean; error: unknown; refetch: () => void }; onOpen: (id: number) => void }) {
   const { t } = useTranslation("console");
   const currency = useShopCurrency();
-  if (query.isLoading) return <Skeleton className="h-64 rounded-2xl" />;
+  if (query.isLoading) return <Skeleton className="h-64 rounded-3xl" />;
   if (query.isError) return <EmptyState title={t("queue.doneError")} body={(query.error as Error).message} action={<Button onClick={() => query.refetch()}>{t("common.tryAgain")}</Button>} />;
   const rows = query.data ?? [];
   if (!rows.length) return <EmptyState icon={<ClipboardList />} title={t("queue.doneEmptyTitle")} body={t("queue.doneEmptyBody")} />;
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface">
+    <ul className="divide-y divide-line overflow-hidden rounded-3xl bg-surface">
       {rows.map((j) => (
         <li key={j.id}>
           <button type="button" onClick={() => onOpen(j.id)} className="flex min-h-16 w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-surface-2 sm:px-5">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">
+              <p className="truncate text-[1.0625rem] font-semibold">
                 {j.customerName} <span className="font-normal text-muted">· {j.racketLabel}</span>
               </p>
               <p className="truncate text-sm text-muted">
@@ -273,8 +268,8 @@ function DoneList({ query, onOpen }: { query: { data?: QueueItem[]; isLoading: b
               </p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="font-mono text-lg font-semibold tabular">{tensionText(j.tensionMains, j.tensionCrosses) ?? "—"}</p>
-              <p className={cn("text-xs font-medium", j.status === "collected" ? "text-grass" : "text-faint")}>
+              <p className="text-[1.375rem] font-bold leading-tight tabular">{tensionText(j.tensionMains, j.tensionCrosses) ?? "—"}</p>
+              <p className={cn("text-sm tabular", j.status === "collected" ? "text-ink" : "text-muted")}>
                 {t(`status.${j.status}`)}
                 {j.priceCents != null && j.status === "collected" ? ` · ${cents(j.priceCents, currency)}` : ""}
               </p>

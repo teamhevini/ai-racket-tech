@@ -6,10 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Award, CalendarCheck, Clock, Gift, Globe, Mail, MapPin, Phone, Settings2, Zap } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
+import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { useMe } from "@/hooks/use-me";
 import { BookingSheet } from "@/features/market/BookingSheet";
-import { DemoBadge, RatingInline, RunBy10isBadge, VerifiedShopBadge } from "@/features/market/bits";
+import { DemoNote, Facts, RatingInline, RunBy10is, VerifiedShop } from "@/features/market/bits";
 import {
   cents,
   mergePrefill,
@@ -65,7 +65,7 @@ export default function ShopProfile() {
       <Page narrow>
         <Skeleton className="mb-6 h-6 w-24" />
         <Skeleton className="h-64 rounded-3xl" />
-        <Skeleton className="mt-4 h-40 rounded-2xl" />
+        <Skeleton className="mt-3 h-40 rounded-3xl" />
       </Page>
     );
   }
@@ -90,30 +90,28 @@ export default function ShopProfile() {
 
   return (
     <Page narrow className="pb-28 md:pb-16">
-      <Button asChild variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4">
+      <Button asChild variant="ghost" className="-ml-5 hidden md:inline-flex mb-4">
         <Link href="/stringers">
           <ArrowLeft /> {t("shop.back")}
         </Link>
       </Button>
 
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-panel p-6 text-panel-ink shadow-lift sm:p-9">
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full border-[22px] border-panel-ink/[0.06]" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 size-56 rounded-full bg-ball/10 blur-3xl" />
-        <div className="relative">
-          <div className="mb-4 flex flex-wrap gap-1.5">
-            {s.pro && <VerifiedShopBadge />}
-            {s.acceptingBookings ? <Badge tone="ball">{t("common.taking")}</Badge> : <Badge>{t("common.notTakingOnline")}</Badge>}
-            {s.isDemo && <DemoBadge />}
-            {s.affiliatedWith10is && <RunBy10isBadge />}
-            {s.listed === false && <Badge>{t("shop.hidden")}</Badge>}
-          </div>
-          <h1 className="display break-words text-[2.75rem] leading-[0.98] sm:text-6xl">{s.name}</h1>
-          {s.tagline && <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-panel-ink/75">{s.tagline}</p>}
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-panel-ink/80">
+      <section className="rounded-3xl bg-surface p-5 sm:p-8">
+        <div>
+          <Facts>
+            {s.pro && <VerifiedShop />}
+            {s.acceptingBookings ? <span>{t("common.taking")}</span> : <span className="font-medium text-ink">{t("common.notTakingOnline")}</span>}
+            {s.isDemo && <DemoNote />}
+            {s.affiliatedWith10is && <RunBy10is />}
+            {s.listed === false && <span className="font-medium text-ink">{t("shop.hidden")}</span>}
+          </Facts>
+          <h1 className="display break-words mt-2 text-[2.5rem] leading-[1.04] sm:text-6xl">{s.name}</h1>
+          {s.tagline && <p className="mt-2.5 max-w-md text-balance text-[1.0625rem] leading-snug text-muted">{s.tagline}</p>}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 text-[0.9375rem] [&>*]:min-h-8 [&>span]:inline-flex [&>span]:items-center">
             {s.city && (
               s.state ? (
-                <Link href={cityPath({ city: s.city, state: s.state })} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+                <Link href={cityPath({ city: s.city, state: s.state })} className="inline-flex items-center gap-1.5 font-medium underline-offset-4 hover:underline">
                   <MapPin className="size-4" /> {s.city}, {s.state}
                 </Link>
               ) : (
@@ -122,23 +120,23 @@ export default function ShopProfile() {
                 </span>
               )
             )}
-            <RatingInline rating={s.rating} className="[&_.text-muted]:text-panel-ink/60" />
+            <RatingInline rating={s.rating} className="text-[0.9375rem]" />
             {!!s.rating?.jobs && <span>{t("shop.jobs", { count: s.rating.jobs })}</span>}
           </div>
 
-          <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-panel-ink/15 pt-5">
+          <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-line pt-5">
             <div>
-              <dt className="text-xs text-panel-ink/60">{t("shop.labourFrom")}</dt>
-              <dd className="mt-1 font-mono text-2xl font-semibold tabular">{cents(s.labourCents, s.currency)}</dd>
+              <dt className="text-sm text-muted">{t("shop.labourFrom")}</dt>
+              <dd className="mt-1 text-[1.375rem] font-bold leading-7 tracking-[-0.02em] tabular">{cents(s.labourCents, s.currency)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-panel-ink/60">{t("common.turnaround")}</dt>
-              <dd className="mt-1 text-lg font-semibold leading-tight">{turnaroundLabel(s.turnaroundHours)}</dd>
+              <dt className="text-sm text-muted">{t("common.turnaround")}</dt>
+              <dd className="mt-1 text-[1.0625rem] font-semibold leading-tight">{turnaroundLabel(s.turnaroundHours)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-panel-ink/60">{t("common.rush")}</dt>
-              <dd className="mt-1 font-mono text-lg font-semibold tabular">+{cents(s.rushCents, s.currency)}</dd>
-              <dd className="text-2xs text-panel-ink/50">{t("shop.rushHoursShort", { count: rushHours })}</dd>
+              <dt className="text-sm text-muted">{t("common.rush")}</dt>
+              <dd className="mt-1 text-[1.0625rem] font-semibold leading-7 tabular">+{cents(s.rushCents, s.currency)}</dd>
+              <dd className="text-sm leading-tight text-muted">{t("shop.rushHoursShort", { count: rushHours })}</dd>
             </div>
           </dl>
         </div>
@@ -146,8 +144,8 @@ export default function ShopProfile() {
 
       {/* Sample programmes — brand-funded, labelled */}
       {s.samplePrograms.length > 0 && (
-        <section className="mt-6 space-y-3" aria-labelledby="samples">
-          <h2 id="samples" className="eyebrow">
+        <section className="mt-10 space-y-3" aria-labelledby="samples">
+          <h2 id="samples" className="display mb-4 text-[1.375rem] leading-tight">
             {t("shop.freeSamples")}
           </h2>
           {s.samplePrograms.map((p) => (
@@ -157,7 +155,7 @@ export default function ShopProfile() {
       )}
 
       {/* Details */}
-      <Card className="mt-6 divide-y divide-line">
+      <Card className="mt-3 divide-y divide-line">
         {s.bio && <p className="p-5 text-[0.9375rem] leading-relaxed">{s.bio}</p>}
         <dl className="grid gap-x-6 gap-y-5 p-5 sm:grid-cols-2">
           {s.machine && <Detail icon={<Settings2 />} label={t("shop.machine")} value={s.machine} />}
@@ -169,21 +167,21 @@ export default function ShopProfile() {
         {(s.phone || s.email || s.website) && (
           <div className="flex flex-wrap gap-2 p-5">
             {s.phone && (
-              <Button asChild variant="secondary" size="sm">
+              <Button asChild variant="secondary">
                 <a href={`tel:${s.phone.replace(/\s+/g, "")}`}>
                   <Phone /> {s.phone}
                 </a>
               </Button>
             )}
             {s.email && (
-              <Button asChild variant="secondary" size="sm">
+              <Button asChild variant="secondary">
                 <a href={`mailto:${s.email}`}>
                   <Mail /> {t("common.email")}
                 </a>
               </Button>
             )}
             {s.website && (
-              <Button asChild variant="secondary" size="sm">
+              <Button asChild variant="secondary">
                 <a href={normaliseWebsite(s.website) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <Globe /> {t("common.website")}
                 </a>
@@ -194,16 +192,16 @@ export default function ShopProfile() {
       </Card>
 
       {s.popularStrings.length > 0 && (
-        <section className="mt-8" aria-labelledby="popular">
-          <h2 id="popular" className="eyebrow mb-3">
+        <section className="mt-10" aria-labelledby="popular">
+          <h2 id="popular" className="display mb-4 text-[1.375rem] leading-tight">
             {t("shop.popular")}
           </h2>
           <ul className="flex flex-wrap gap-2">
             {s.popularStrings.map((p) => (
               <li key={p.id}>
-                <Link href={`/strings/${p.id}`} className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:ring-ink/20">
+                <Link href={`/strings/${p.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 py-2 text-[0.9375rem] font-medium transition-colors hover:bg-surface-2">
                   {stringName(p)}
-                  <span className="text-xs capitalize text-muted">{p.family}</span>
+                  <span className="text-sm capitalize text-muted">{p.family}</span>
                 </Link>
               </li>
             ))}
@@ -211,17 +209,17 @@ export default function ShopProfile() {
         </section>
       )}
 
-      <p className="mt-8 text-center text-xs text-muted">
+      <p className="mt-8 text-center text-sm text-muted">
         {t("shop.ratingsNote")}{" "}
-        <Link href="/how-we-rank" className="underline underline-offset-2">
+        <Link href="/how-we-rank" className="inline-block py-1 underline underline-offset-2">
           {t("common.howWeRank")}
         </Link>
       </p>
 
       {/* Sticky primary action, above the phone tab bar */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[35] px-4 md:bottom-6">
         <div className="pointer-events-auto mx-auto max-w-2xl">
-          <Button size="lg" className="w-full shadow-lift" onClick={() => book()} disabled={!s.acceptingBookings}>
+          <Button size="lg" className="w-full" onClick={() => book()} disabled={!s.acceptingBookings}>
             <CalendarCheck /> {s.acceptingBookings ? t("shop.bookFrom", { price: cents(s.labourCents, s.currency) }) : t("common.notTakingOnline")}
           </Button>
         </div>
@@ -235,10 +233,10 @@ export default function ShopProfile() {
 function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 text-muted [&_svg]:size-4">{icon}</span>
+      <span className="mt-0.5 [&_svg]:size-5 [&_svg]:stroke-[1.75]">{icon}</span>
       <div className="min-w-0">
-        <dt className="text-xs text-muted">{label}</dt>
-        <dd className="mt-0.5 text-[0.9375rem] font-medium">{value}</dd>
+        <dt className="text-sm text-muted">{label}</dt>
+        <dd className="text-[0.9375rem] font-medium leading-snug">{value}</dd>
       </div>
     </div>
   );
@@ -248,21 +246,21 @@ function SampleCard({ program, onClaim, disabled }: { program: SampleProgram; on
   const { t } = useTranslation("market");
   return (
     <Card className="overflow-hidden p-0">
-      <div className="flex items-center gap-2 border-b border-line bg-ball/25 px-5 py-2 text-xs font-semibold">
-        <Gift className="size-3.5" /> {t("shop.sampleBanner", { brand: program.brandName })}
+      <div className="flex items-start gap-2 border-b border-line px-5 py-3 text-sm font-medium leading-snug">
+        <Gift className="mt-px size-4 shrink-0" strokeWidth={1.75} aria-hidden /> {t("shop.sampleBanner", { brand: program.brandName })}
       </div>
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="display text-2xl leading-tight">{program.title}</p>
-          {program.pitch && <p className="mt-1 text-sm text-muted">{program.pitch}</p>}
-          <p className="mt-2 text-xs text-muted">
+          <p className="display text-[1.375rem] leading-tight">{program.title}</p>
+          {program.pitch && <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{program.pitch}</p>}
+          <p className="mt-2 text-sm leading-snug text-muted">
             <Link href={`/strings/${program.stringId}`} className="font-medium text-ink underline underline-offset-2">
               {program.brandName} {program.model}
             </Link>{" "}
             {t("shop.sampleMeta", { count: program.unitsLeft, brand: program.brandName })}
           </p>
         </div>
-        <Button variant="ink" onClick={onClaim} disabled={disabled} className="shrink-0">
+        <Button variant="secondary" onClick={onClaim} disabled={disabled} className="shrink-0">
           {t("shop.claim")}
         </Button>
       </div>

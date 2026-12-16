@@ -269,10 +269,16 @@
     "h7": "Avis et notes",
     "p10": "Seuls les joueurs ayant une réservation 10IS vérifiée peuvent noter un atelier, et seulement une fois la raquette prête. Les notes de cordages proviennent de ces mêmes réservations vérifiées et ne s'affichent qu'à partir du moment où au moins {{k}} joueurs différents ont noté. Nous n'achetons jamais d'avis, n'offrons jamais rien en échange d'une note, et ne supprimons ni ne modifions jamais les avis négatifs.",
     "h8": "Vos données",
-    "p11": "Les marques et les ateliers sur des formules payantes peuvent voir des statistiques — à quelle fréquence un cordage est recommandé, qui recorde avec lui, comment il est noté. Elles reposent sur des données pseudonymisées : chaque joueur est un hachage à clé plutôt qu'un nom ou un compte, ce qui reste une donnée personnelle au sens du RGPD ; elles ne quittent donc jamais 10IS. Les marques ne voient que des données agrégées, et tout chiffre, y compris une seule semaine sur un graphique, est masqué s'il ne provient pas d'au moins {{k}} joueurs différents. Nous ne vendons pas de données personnelles. Un cordeur ne voit l'historique de cordage de votre raquette que si vous l'y autorisez, réservation par réservation. Consultez notre <link>politique de confidentialité</link> pour le tableau complet.",
+    "p11": "Les marques et les ateliers sur des formules payantes peuvent voir des statistiques — à quelle fréquence un cordage est recommandé, qui recorde avec lui, comment il est noté. Elles reposent sur des données pseudonymisées : chaque joueur est un hachage à clé plutôt qu'un nom ou un compte, ce qui reste une donnée personnelle au sens du RGPD ; elles ne quittent donc jamais 10IS. Les marques ne voient que des données agrégées, et tout chiffre, y compris une seule semaine sur un graphique, est masqué s'il ne provient pas d'au moins {{k}} joueurs différents. Nous ne vendons pas de données personnelles. Un cordeur ne voit l'historique de cordage de votre raquette que si vous l'y autorisez, réservation par réservation. Consultez notre <lnk>politique de confidentialité</lnk> pour le tableau complet.",
     "h9": "Les règles que nous suivons",
     "p12": "Nous concevons ces mentions pour respecter les Endorsement Guides de la FTC américaine et ses recommandations sur la publicité native — les emplacements payants doivent être clairs et visibles, et les liens commerciaux significatifs divulgués — ainsi que les règles de l'UE et du Royaume-Uni qui obligent les plateformes à indiquer le classement payant et les principaux paramètres qui déterminent le classement (dont la directive Omnibus de l'UE et les règles britanniques de protection des consommateurs). Si vous pensez que nous avons manqué à ces règles, dites-le-nous.",
     "questions": "Des questions ou des inquiétudes ?",
     "questionsBody": "Les joueurs, les marques et les ateliers peuvent joindre directement l'équipe partenariats."
+  },
+  "offer": {
+    "title": "Passez à {{name}}",
+    "compare": "Comparer les offres",
+    "cancel": "Annulable à tout moment.",
+    "opening": "Ouverture du paiement sécurisé…"
   }
 }

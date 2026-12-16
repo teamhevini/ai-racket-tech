@@ -6,7 +6,7 @@ import { Check, ClipboardList, MapPin, MessageSquareText, Phone, RotateCcw, X } 
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { ConfirmSheet } from "@/components/ui/sheet";
-import { Badge, Card, EmptyState, PageHeader, Skeleton } from "@/components/ui/surface";
+import { Card, EmptyState, PageHeader, Skeleton } from "@/components/ui/surface";
 import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api";
 import { formatShortDate, tensionLabel } from "@/lib/format";
@@ -18,17 +18,6 @@ import { Trans, useTranslation } from "react-i18next";
 
 /** Labels live in market.json under steps.<status>. */
 const STEPS: BookingStatus[] = ["requested", "accepted", "in_progress", "ready", "collected"];
-
-/** Labels live in market.json under badge.<status>. */
-const STATUS_TONE: Record<BookingStatus, "neutral" | "brand" | "grass" | "clay" | "hard" | "ball"> = {
-  requested: "hard",
-  accepted: "hard",
-  in_progress: "clay",
-  ready: "ball",
-  collected: "grass",
-  cancelled: "neutral",
-  declined: "brand",
-};
 
 // English keeps the browser's own date order (US or UK); other languages use their own.
 const fmt = (d: string | null | undefined) =>
@@ -58,7 +47,7 @@ export default function Bookings() {
     <Page narrow>
       <PageHeader
         eyebrow={t("bookings.eyebrow")}
-        title={<Trans t={t} i18nKey="bookings.title" components={{ em: <em className="text-brand" /> }} />}
+        title={<Trans t={t} i18nKey="bookings.title" components={{ em: <em /> }} />}
         description={t("bookings.sub")}
         action={
           list.length > 0 ? (
@@ -72,7 +61,7 @@ export default function Bookings() {
       {q.isLoading || loading ? (
         <div className="space-y-3">
           <Skeleton className="h-72 rounded-3xl" />
-          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-40 rounded-3xl" />
         </div>
       ) : q.isError ? (
         <EmptyState title={t("bookings.loadError")} body={(q.error as Error).message} action={<Button onClick={() => q.refetch()}>{t("common.tryAgain")}</Button>} />
@@ -90,15 +79,15 @@ export default function Bookings() {
       ) : (
         <>
           {active.length > 0 && (
-            <section aria-label={t("bookings.inProgress")} className="space-y-4">
+            <section aria-label={t("bookings.inProgress")} className="space-y-3">
               {active.map((b) => (
                 <BookingCard key={b.id} booking={b} />
               ))}
             </section>
           )}
           {past.length > 0 && (
-            <section aria-labelledby="past" className={cn(active.length > 0 && "mt-10")}>
-              <h2 id="past" className="eyebrow mb-3">
+            <section aria-labelledby="past" className={cn(active.length > 0 && "mt-12")}>
+              <h2 id="past" className="display mb-4 text-[1.375rem] leading-tight">
                 {t("bookings.past")}
               </h2>
               <div className="space-y-3">
@@ -150,13 +139,13 @@ function BookingCard({ booking: b }: { booking: PlayerBooking }) {
   }
 
   return (
-    <Card className={cn("overflow-hidden", live ? "rounded-3xl" : "")}>
+    <Card className="overflow-hidden">
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Badge tone={STATUS_TONE[b.status]}>{t(`badge.${b.status}`)}</Badge>
-            <h3 className="display mt-3 truncate text-2xl leading-tight">{b.racketLabel}</h3>
-            <p className="mt-0.5 text-sm text-muted">
+            <p className={cn("text-[0.9375rem]", live ? "font-semibold" : "text-muted")}>{t(`badge.${b.status}`)}</p>
+            <h3 className="display mt-1 text-balance text-[1.375rem] leading-tight">{b.racketLabel}</h3>
+            <p className="mt-1 text-[0.9375rem] text-muted">
               <Link href={`/shops/${b.shop.slug}`} className="font-medium text-ink hover:underline">
                 {b.shop.name}
               </Link>
@@ -164,21 +153,21 @@ function BookingCard({ booking: b }: { booking: PlayerBooking }) {
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-mono text-xl font-semibold tabular">{b.sampleProgramId ? t("common.free") : cents(b.priceCents, b.shop.currency)}</p>
-            {b.rush && <p className="text-2xs font-semibold uppercase text-clay">{t("common.rush")}</p>}
-            {b.sampleProgramId && <p className="text-2xs text-muted">{t("bookings.brandSample")}</p>}
+            <p className="text-[1.0625rem] font-semibold leading-snug tabular">{b.sampleProgramId ? t("common.free") : cents(b.priceCents, b.shop.currency)}</p>
+            {b.rush && <p className="text-sm text-muted">{t("common.rush")}</p>}
+            {b.sampleProgramId && <p className="text-sm text-muted">{t("bookings.brandSample")}</p>}
           </div>
         </div>
 
         {(setup || b.tensionMains != null) && (
-          <p className="mt-3 text-sm">
+          <p className="mt-3 text-[0.9375rem]">
             {setup || t("bookings.stringAtDropOff")}
-            {b.tensionMains != null && <span className="ml-2 font-mono font-semibold tabular">{tensionLabel(b.tensionMains, b.tensionCrosses)}</span>}
+            {b.tensionMains != null && <span className="ml-2 font-semibold tabular">{tensionLabel(b.tensionMains, b.tensionCrosses)}</span>}
           </p>
         )}
 
         {live && (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-1 text-[0.9375rem]">
             {b.status === "ready" ? t("bookings.readySince", { when: fmt(lastAt(b, "ready") ?? b.dueAt) }) : t("bookings.due", { when: fmt(b.dueAt) })}
             {b.status === "requested" && t("bookings.dropOff", { date: formatShortDate(b.dropOffAt) })}
           </p>
@@ -188,18 +177,18 @@ function BookingCard({ booking: b }: { booking: PlayerBooking }) {
         {stopped && b.statusLog.at(-1)?.note && <p className="mt-3 text-sm text-muted">{b.statusLog.at(-1)!.note}</p>}
 
         {b.shopNotes && (
-          <div className="mt-5 flex gap-3 rounded-2xl bg-surface-2/70 p-4">
+          <div className="mt-5 flex gap-3 border-t border-line pt-4">
             <MessageSquareText className="mt-0.5 size-4 shrink-0 text-muted" />
             <div>
-              <p className="text-xs font-semibold text-muted">{t("bookings.noteFromStringer")}</p>
-              <p className="mt-1 whitespace-pre-line text-[0.9375rem] leading-relaxed">{b.shopNotes}</p>
+              <p className="text-sm text-muted">{t("bookings.noteFromStringer")}</p>
+              <p className="mt-0.5 whitespace-pre-line text-[0.9375rem] leading-normal">{b.shopNotes}</p>
             </div>
           </div>
         )}
 
         {canRate && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface-2/40 px-4 py-2">
-            <span className="text-sm font-medium">{b.rating ? t("bookings.yourRating") : t("bookings.howPlaying")}</span>
+          <div className="-mb-2 mt-5 flex flex-wrap items-center justify-between gap-x-2 border-t border-line pt-2">
+            <span className="text-[0.9375rem] font-medium">{b.rating ? t("bookings.yourRating") : t("bookings.howPlaying")}</span>
             <Stars value={b.rating} onChange={rate} disabled={action.isPending} />
           </div>
         )}
@@ -207,28 +196,28 @@ function BookingCard({ booking: b }: { booking: PlayerBooking }) {
 
       <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3 sm:px-6">
         {b.shop.phone && live && (
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild variant="secondary">
             <a href={`tel:${b.shop.phone.replace(/\s+/g, "")}`}>
               <Phone /> {t("bookings.callShop")}
             </a>
           </Button>
         )}
         {b.shop.address && live && (
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost">
             <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.shop.name} ${b.shop.address}`)}`} target="_blank" rel="noopener noreferrer">
               <MapPin /> {t("common.directions")}
             </a>
           </Button>
         )}
         {!live && (
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild variant="secondary">
             <Link href={again}>
               <RotateCcw /> {t("bookings.bookAgain")}
             </Link>
           </Button>
         )}
         {canCancel && (
-          <Button variant="ghost" size="sm" className="ml-auto text-brand" onClick={() => setConfirm(true)}>
+          <Button variant="ghost" className="text-danger sm:ml-auto" onClick={() => setConfirm(true)}>
             <X /> {t("bookings.cancel")}
           </Button>
         )}
@@ -250,28 +239,30 @@ function BookingCard({ booking: b }: { booking: PlayerBooking }) {
   );
 }
 
+/** Stops on a line, like a route on a station sign: done stops are filled, the current one is larger. */
 function Timeline({ booking: b }: { booking: PlayerBooking }) {
   const { t } = useTranslation("market");
   const current = STEPS.indexOf(b.status);
   return (
-    <ol className="mt-5 grid grid-cols-5 gap-1" aria-label={t("bookings.progress")}>
+    <ol className="-mx-2 mt-5 grid grid-cols-5" aria-label={t("bookings.progress")}>
       {STEPS.map((status, i) => {
         const done = i <= current;
-        const now = i === current;
+        const now = i === current && status !== "collected";
         const at = lastAt(b, status);
         return (
-          <li key={status} className="relative flex flex-col items-center text-center" aria-current={now ? "step" : undefined}>
-            {i > 0 && <span aria-hidden className={cn("absolute right-1/2 top-3.5 h-0.5 w-full -translate-y-1/2", i <= current ? "bg-grass" : "bg-line")} />}
-            <span
-              className={cn(
-                "relative grid size-7 place-items-center rounded-full text-xs font-bold transition-colors",
-                done ? "bg-grass text-white" : "bg-surface-2 text-faint ring-1 ring-line",
-                now && b.status !== "collected" && "ring-4 ring-grass/20",
-              )}
-            >
-              {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+          <li key={status} className="relative flex min-w-0 flex-col items-center text-center" aria-current={now ? "step" : undefined}>
+            {i > 0 && <span aria-hidden className={cn("absolute right-1/2 top-4 h-[3px] w-full -translate-y-1/2", done ? "bg-ink" : "bg-line")} />}
+            <span className="relative z-10 grid size-8 place-items-center">
+              <span
+                className={cn(
+                  "grid place-items-center rounded-lg text-[0.8125rem] font-bold tabular",
+                  now ? "size-8 bg-ink text-[0.9375rem] text-bg" : done ? "size-6 rounded-md bg-ink text-bg" : "size-6 rounded-md bg-line text-muted",
+                )}
+              >
+                {done && !now ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : i + 1}
+              </span>
             </span>
-            <span className={cn("mt-1.5 text-[0.6875rem] font-medium leading-tight", done ? "text-ink" : "text-faint")}>{t(`steps.${status}`)}</span>
+            <span className={cn("mt-1.5 px-0.5 text-[0.6875rem] leading-tight", now ? "font-semibold text-ink" : done ? "text-ink" : "text-muted")}>{t(`steps.${status}`)}</span>
             {at && done && <span className="mt-0.5 hidden text-2xs text-muted sm:block">{fmt(at)}</span>}
           </li>
         );

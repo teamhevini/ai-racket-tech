@@ -269,10 +269,16 @@
     "h7": "Reseñas y valoraciones",
     "p10": "Solo los jugadores con una reserva verificada de 10IS pueden valorar un taller, y solo cuando la raqueta está lista. Las valoraciones de cordajes salen de esas mismas reservas verificadas y solo se muestran cuando al menos {{k}} jugadores distintos las han valorado. Nunca compramos reseñas, nunca ofrecemos nada a cambio de una valoración y nunca ocultamos ni editamos las negativas.",
     "h8": "Tus datos",
-    "p11": "Las marcas y talleres con planes de pago pueden ver datos: con qué frecuencia se recomienda un cordaje, quién vuelve a encordar con él, cómo se valora. Se elaboran con datos seudonimizados: cada jugador es un hash con clave en lugar de un nombre o una cuenta, que sigue siendo dato personal según el RGPD, por lo que nunca sale de 10IS. Las marcas solo ven datos agregados, y cualquier cifra, incluida una sola semana en un gráfico, se oculta si no procede de al menos {{k}} jugadores distintos. No vendemos datos personales. Un encordador solo ve el historial de cordaje de tu raqueta si se lo permites, reserva a reserva. Consulta nuestra <link>política de privacidad</link> para ver el panorama completo.",
+    "p11": "Las marcas y talleres con planes de pago pueden ver datos: con qué frecuencia se recomienda un cordaje, quién vuelve a encordar con él, cómo se valora. Se elaboran con datos seudonimizados: cada jugador es un hash con clave en lugar de un nombre o una cuenta, que sigue siendo dato personal según el RGPD, por lo que nunca sale de 10IS. Las marcas solo ven datos agregados, y cualquier cifra, incluida una sola semana en un gráfico, se oculta si no procede de al menos {{k}} jugadores distintos. No vendemos datos personales. Un encordador solo ve el historial de cordaje de tu raqueta si se lo permites, reserva a reserva. Consulta nuestra <lnk>política de privacidad</lnk> para ver el panorama completo.",
     "h9": "Las normas que seguimos",
     "p12": "Diseñamos estos avisos para cumplir las FTC Endorsement Guides de EE. UU. y la guía de la FTC sobre publicidad nativa (los anuncios de pago deben ser claros y visibles, y las relaciones comerciales relevantes, reveladas), así como las normas de la UE y del Reino Unido que obligan a las plataformas a revelar el posicionamiento de pago y los parámetros principales que determinan la clasificación (incluida la Directiva Ómnibus de la UE y las normas de protección del consumidor del Reino Unido). Si crees que nos hemos quedado cortos, dínoslo.",
     "questions": "¿Preguntas o dudas?",
     "questionsBody": "Jugadores, marcas y talleres pueden contactar directamente con el equipo de alianzas."
+  },
+  "offer": {
+    "title": "Pásate a {{name}}",
+    "compare": "Comparar planes",
+    "cancel": "Cancela cuando quieras.",
+    "opening": "Abriendo el pago seguro…"
   }
 }

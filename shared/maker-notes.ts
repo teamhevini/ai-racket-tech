@@ -13,7 +13,7 @@ export const MAKER_NOTES: MakerNote[] = [
       "Very stiff, and swings very much like a Pro Staff 97.",
       "The contact is compact.",
       "Polyurethane in the frame damps the vibration, so there's little feedback. Players who love feel probably won't like it.",
-      "Manoeuvrable, and you can still feel some of the ball.",
+      "Maneuverable, and you can still feel some of the ball.",
       "The founder still uses a dampener, but many players don't.",
     ],
   },

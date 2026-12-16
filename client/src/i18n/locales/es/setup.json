@@ -188,10 +188,13 @@
     "searchLabel": "Buscar en el catálogo de raquetas",
     "searching": "Buscando…",
     "noMatch": "Sin resultados. Elige «No sé cuál es mi raqueta» abajo y lo estimaremos.",
+    "searchFailed": "No se pudo cargar la búsqueda. Comprueba tu conexión e inténtalo de nuevo.",
     "stringing": "Encordando <b>{{name}}</b>",
     "unknown": "No sé cuál es mi raqueta",
     "unknownHint": "Te daremos un ajuste estimado.",
-    "create": "<link>Crea una cuenta gratis</link> para guardar tus ajustes y recibir recordatorios de encordado."
+    "create": "<lnk>Crea una cuenta gratis</lnk> para guardar tus ajustes y recibir recordatorios de encordado.",
+    "byBrand": "Buscar por marca",
+    "more": "Sigue escribiendo para ver más raquetas."
   },
   "thinking": {
     "lines": [
@@ -232,7 +235,7 @@
     "share": "Compartir",
     "title": "Tu ajuste",
     "titleFor": " para {{racket}}",
-    "fallback": "Nuestro técnico con IA estaba ocupado, así que esta es una base segura. <link>Vuelve a pedirlo</link> en un minuto para un ajuste totalmente personalizado.",
+    "fallback": "Nuestro técnico con IA estaba ocupado, así que esta es una base segura. <lnk>Vuelve a pedirlo</lnk> en un minuto para un ajuste totalmente personalizado.",
     "mains": "Verticales",
     "fullBed": "Cordaje completo",
     "crosses": "Horizontales",
@@ -259,7 +262,11 @@
     "proTitle": "Compartir es una función Pro",
     "proBody": "Envía ajustes a tu encordador o a tus compañeros de juego con un solo enlace.",
     "lbsTension": "lbs de tensión",
-    "gauge": "calibre"
+    "gauge": "calibre",
+    "notYours": "Este ajuste no está en tu cuenta",
+    "notYoursBody": "Lo creó otra persona o se hizo en otro dispositivo. Aun así, puedes guardar tu raqueta en tu bolsa.",
+    "saved": "Ajuste guardado",
+    "savedBody": "Lo tienes siempre en tu cuenta."
   },
   "short": {
     "racket": "tu raqueta",

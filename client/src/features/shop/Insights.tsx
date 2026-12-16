@@ -3,7 +3,8 @@ import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { Check, Gift, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
+import { Rows } from "@/components/ui/rows";
+import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { ShopUpgrade } from "./ShopUpgrade";
@@ -23,12 +24,11 @@ export function Insights() {
   const { t } = useTranslation("console");
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-14">
       {q.isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl" />
-          ))}
+        <div className="space-y-12">
+          <Skeleton className="h-40 rounded-3xl lg:h-24" />
+          <Skeleton className="h-80 rounded-3xl" />
         </div>
       ) : q.isError ? (
         isUpgrade(q.error) ? (
@@ -37,7 +37,7 @@ export function Insights() {
               title={t("insights.upgradeTitle")}
               body={t("insights.upgradeBody")}
             />
-            <div aria-hidden className="pointer-events-none grid select-none grid-cols-6 items-end gap-2 rounded-2xl bg-surface p-5 opacity-50 blur-[2px] ring-1 ring-line">
+            <div aria-hidden className="pointer-events-none grid select-none grid-cols-6 items-end gap-2 rounded-3xl bg-surface p-5 opacity-50 blur-[2px]">
               {[40, 55, 48, 70, 62, 85].map((h, i) => (
                 <div key={i} className="rounded-t-lg bg-surface-2" style={{ height: h * 1.4 }} />
               ))}
@@ -72,64 +72,64 @@ function ProInsights({ data }: { data: InsightsData }) {
   ];
 
   return (
-    <div className="space-y-8">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="space-y-12">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-cols-4">
         {stats.map(([label, value, hint]) => (
-          <Card key={label} className="p-4 sm:p-5">
-            <p className="text-xs text-muted">{label}</p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular sm:text-3xl">{value}</p>
-            {hint && <p className="mt-0.5 text-2xs text-faint">{hint}</p>}
-          </Card>
+          <div key={label} className="min-w-0">
+            <dt className="text-[0.9375rem] text-muted">{label}</dt>
+            <dd className="display mt-1 text-[2.125rem] leading-none tabular">{value}</dd>
+            {hint && <dd className="mt-1.5 text-[0.8125rem] leading-tight text-muted">{hint}</dd>}
+          </div>
         ))}
-      </div>
+      </dl>
 
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="eyebrow">{t("insights.sixMonths")}</p>
-            <h3 className="display mt-1 text-3xl">{t("insights.jobsRevenue")}</h3>
+            <p className="text-[0.9375rem] text-muted">{t("insights.sixMonths")}</p>
+            <h3 className="display text-[1.375rem] leading-tight">{t("insights.jobsRevenue")}</h3>
           </div>
-          <p className="text-sm text-muted">
-            <Trans t={t} i18nKey="insights.total" values={{ total: money(total) }} components={{ b: <span className="font-mono font-semibold tabular text-ink" /> }} />
+          <p className="text-[0.9375rem] text-muted">
+            <Trans t={t} i18nKey="insights.total" values={{ total: money(total) }} components={{ b: <span className="font-semibold tabular text-ink" /> }} />
           </p>
         </div>
         {data.monthly.length === 0 ? (
           <p className="mt-6 text-sm text-muted">{t("insights.chartEmpty")}</p>
         ) : (
-          <div className="mt-6 flex h-56 items-end gap-2 sm:gap-4" role="list">
+          <div className="mt-8 flex h-56 items-end gap-3 sm:gap-6" role="list">
             {data.monthly.map((m) => (
               <div key={m.month} role="listitem" className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2" aria-label={t("insights.barAria", { month: labelFor(m.month), count: m.jobs, revenue: money(m.revenueCents) })}>
-                <span className="font-mono text-xs font-semibold tabular">{m.jobs}</span>
-                <div className="relative w-full max-w-14 overflow-hidden rounded-t-xl bg-ink/90 transition-[height] duration-700 ease-spring" style={{ height: `${(m.jobs / maxJobs) * 100}%`, minHeight: 6 }}>
-                  <div className="absolute inset-x-0 bottom-0 bg-grass" style={{ height: `${m.jobs ? (m.app / m.jobs) * 100 : 0}%` }} />
+                <span className="text-sm font-semibold tabular">{m.jobs}</span>
+                <div className="relative w-full max-w-14 overflow-hidden rounded-lg bg-ink/15 transition-[height] duration-700 ease-spring" style={{ height: `${(m.jobs / maxJobs) * 100}%`, minHeight: 6 }}>
+                  <div className="absolute inset-x-0 bottom-0 bg-ink" style={{ height: `${m.jobs ? (m.app / m.jobs) * 100 : 0}%` }} />
                 </div>
                 <span className="text-xs text-muted">{labelFor(m.month)}</span>
-                <span className="hidden font-mono text-2xs tabular text-faint sm:block">{money(m.revenueCents)}</span>
+                <span className="hidden text-xs tabular text-muted sm:block">{money(m.revenueCents)}</span>
               </div>
             ))}
           </div>
         )}
-        <div className="mt-4 flex gap-4 text-xs text-muted">
+        <div className="mt-5 flex gap-5 text-sm text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm bg-grass" /> {t("insights.legendApp")}
+            <span className="size-2.5 rounded-sm bg-ink" /> {t("insights.legendApp")}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm bg-ink/90" /> {t("common.walkIn")}
+            <span className="size-2.5 rounded-sm bg-ink/15" /> {t("common.walkIn")}
           </span>
         </div>
       </Card>
 
       <Card className="overflow-hidden">
         <div className="p-5 pb-3 sm:p-6 sm:pb-3">
-          <p className="eyebrow">{t("insights.whatYouInstall")}</p>
-          <h3 className="display mt-1 text-3xl">{t("insights.topStrings")}</h3>
+          <p className="text-[0.9375rem] text-muted">{t("insights.whatYouInstall")}</p>
+          <h3 className="display text-[1.375rem] leading-tight">{t("insights.topStrings")}</h3>
         </div>
         {data.topStrings.length === 0 ? (
           <p className="px-6 pb-6 text-sm text-muted">{t("insights.topEmpty")}</p>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-[0.9375rem]">
             <thead>
-              <tr className="border-y border-line text-left text-xs text-muted">
+              <tr className="border-b border-line text-left text-sm text-muted">
                 <th className="px-5 py-2.5 font-medium sm:px-6">{t("insights.colString")}</th>
                 <th className="px-3 py-2.5 text-right font-medium">{t("customers.jobs")}</th>
                 <th className="px-5 py-2.5 text-right font-medium sm:px-6">{t("insights.colRating")}</th>
@@ -138,19 +138,19 @@ function ProInsights({ data }: { data: InsightsData }) {
             <tbody className="divide-y divide-line">
               {data.topStrings.map((s, i) => (
                 <tr key={`${s.brandName}-${s.model}`}>
-                  <td className="px-5 py-3 sm:px-6">
-                    <span className="mr-2 font-mono text-xs text-faint">{i + 1}</span>
-                    <span className="font-medium">
+                  <td className="flex items-center gap-3 px-5 py-3 sm:px-6">
+                    <span className={cn("grid size-6 shrink-0 place-items-center rounded-md text-[0.8125rem] font-bold tabular", i === 0 ? "bg-ink text-bg" : "bg-surface-2 text-ink")}>{i + 1}</span>
+                    <span className="min-w-0 font-medium leading-snug">
                       {s.brandName} {s.model}
                     </span>
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular">{s.jobs}</td>
+                  <td className="px-3 py-3 text-right font-semibold tabular">{s.jobs}</td>
                   <td className="px-5 py-3 text-right sm:px-6">
                     {s.avgRating == null ? (
                       <span className="text-faint">—</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 font-mono tabular">
-                        <Star className="size-3.5 fill-ball text-ball-ink" /> {one.format(s.avgRating)}
+                      <span className="inline-flex items-center gap-1 tabular">
+                        <Star className="size-3.5 fill-ink text-ink" /> {one.format(s.avgRating)}
                       </span>
                     )}
                   </td>
@@ -185,15 +185,15 @@ function SamplePrograms() {
     <section>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="eyebrow">{t("programs.eyebrow")}</p>
-          <h2 className="display mt-1 text-3xl sm:text-4xl">{t("programs.title")}</h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+          <p className="text-[0.9375rem] text-muted">{t("programs.eyebrow")}</p>
+          <h2 className="display text-[1.375rem] leading-tight">{t("programs.title")}</h2>
+          <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed text-muted">
             {t("programs.lead")}
           </p>
         </div>
       </div>
       {q.isLoading ? (
-        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-3xl" />
       ) : q.isError ? (
         <EmptyState title={t("programs.loadError")} body={(q.error as Error).message} />
       ) : !q.data!.programs.length ? (
@@ -201,48 +201,38 @@ function SamplePrograms() {
       ) : (
         <>
           {!q.data!.pro && (
-            <ShopUpgrade compact className="mb-4" title={t("programs.upgradeTitle")} body={t("programs.upgradeBody")} />
+            <ShopUpgrade className="mb-3" title={t("programs.upgradeTitle")} body={t("programs.upgradeBody")} />
           )}
-          <ul className="grid gap-3 md:grid-cols-2">
+          <Rows>
             {q.data!.programs.map((p) => (
-              <li key={p.id}>
-                <Card className={cn("flex h-full flex-col p-5", p.joined && "ring-grass/40")}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="eyebrow">{p.brandName}</p>
-                      <p className="mt-1 text-lg font-semibold leading-snug">{p.title}</p>
-                      <p className="text-sm text-muted">
-                        {p.string.brandName} {p.string.model} · <span className="capitalize">{t(`family.${p.string.family}`, { defaultValue: p.string.family })}</span>
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="font-mono text-2xl font-semibold tabular">{cents(p.payoutCents)}</p>
-                      <p className="text-2xs text-muted">{t("programs.perInstall")}</p>
-                    </div>
-                  </div>
-                  {p.pitch && <p className="mt-3 text-sm leading-relaxed text-muted">{p.pitch}</p>}
-                  <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                    {p.joined ? (
-                      <Badge tone="grass">
-                        <Check className="size-3" /> {t("programs.joined")}
-                      </Badge>
-                    ) : (
-                      <span />
+              <li key={p.id} className="px-4 py-5 sm:px-5 md:grid md:grid-cols-[1fr_auto] md:items-center md:gap-x-8">
+                <div className="min-w-0">
+                  <p className="text-sm text-muted">{p.brandName}</p>
+                  <p className="text-[1.0625rem] font-semibold leading-snug">{p.title}</p>
+                  <p className="text-[0.9375rem] leading-snug text-muted">
+                    {p.string.brandName} {p.string.model} · <span className="capitalize">{t(`family.${p.string.family}`, { defaultValue: p.string.family })}</span>
+                  </p>
+                  {p.pitch && <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed">{p.pitch}</p>}
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-4 md:mt-0 md:gap-8">
+                  <p>
+                    <span className="display text-[1.375rem] tabular">{cents(p.payoutCents)}</span> <span className="text-sm text-muted">{t("programs.perInstall")}</span>
+                  </p>
+                  <div className="flex items-center gap-3">
+                    {p.joined && (
+                      <span className="reveal inline-flex items-center gap-1 text-[0.9375rem] font-medium">
+                        <Check className="size-4" aria-hidden /> {t("programs.joined")}
+                      </span>
                     )}
-                    <Button
-                      variant={p.joined ? "ghost" : "ink"}
-                      className="h-12"
-                      loading={toggle.isPending && toggle.variables?.id === p.id}
-                      onClick={() => toggle.mutate({ id: p.id, join: !p.joined })}
-                    >
+                    <Button variant={p.joined ? "secondary" : "ink"} loading={toggle.isPending && toggle.variables?.id === p.id} onClick={() => toggle.mutate({ id: p.id, join: !p.joined })}>
                       {p.joined ? t("programs.leave") : t("programs.join")}
                     </Button>
                   </div>
-                </Card>
+                </div>
               </li>
             ))}
-          </ul>
-          <p className="mt-3 text-xs text-muted">
+          </Rows>
+          <p className="mt-3 text-sm text-muted">
             <Trans t={t} i18nKey="programs.feeNote" values={{ pct: q.data!.feePct }} components={{ a: <Link href="/shop/billing" className="underline underline-offset-2 hover:text-ink" /> }} />
           </p>
         </>

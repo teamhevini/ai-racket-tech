@@ -9,6 +9,7 @@
     "rackets": "Raquetas",
     "logIn": "Entrar",
     "joinFree": "Únete gratis",
+    "joinShort": "Únete gratis",
     "queue": "Cola",
     "brand": "Marca",
     "forBusiness": "Para negocios",
@@ -78,7 +79,8 @@
     "tryAgain": "Reintentar",
     "change": "Cambiar",
     "close": "Cerrar",
-    "back": "Atrás"
+    "back": "Atrás",
+    "clear": "Borrar"
   },
   "loading": "Cargando",
   "optional": "Opcional",

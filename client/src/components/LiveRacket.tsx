@@ -63,7 +63,7 @@ export function LiveRacket({
 
   return (
     <div className={cn("relative", className)}>
-      <div className={cn("absolute inset-0 grid place-items-center transition-opacity duration-500", ready && "opacity-0")}>
+      <div className={cn("absolute inset-0 flex items-center justify-center transition-opacity duration-500", ready && "opacity-0")}>
         <RacketDrawing className="h-[82%]" />
       </div>
       {start && (

@@ -15,32 +15,27 @@ const POSITIONS = Array.from({ length: DOTS }, (_, i) => {
 export function DotRing({
   days,
   loading,
-  tone = "lime",
   dot = 7,
   className,
   children,
 }: {
   days: number | null;
   loading?: boolean;
-  /** "lime" sits on the lime card, "card" on a normal surface. */
-  tone?: "lime" | "card";
   dot?: number;
   className?: string;
   children?: React.ReactNode;
 }) {
   const lit = Math.max(0, Math.min(DOTS, days ?? 0));
-  const base = tone === "lime" ? "bg-[#A6BD30]" : "bg-line";
-  const on = tone === "lime" ? "bg-ball-ink" : "bg-[#5F7212] dark:bg-ball";
   return (
     <div className={cn("relative aspect-square shrink-0", className)} aria-hidden>
       {POSITIONS.map(([x, y], i) => (
         <span
           key={i}
-          className={cn("absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full", base)}
+          className={cn("absolute -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-line")}
           style={{ left: `${x}%`, top: `${y}%`, width: dot, height: dot }}
         >
           <span
-            className={cn("block size-full rounded-full transition-opacity duration-500", on, loading ? "animate-ring-sweep" : i < lit ? "opacity-100" : "opacity-0")}
+            className={cn("block size-full rounded-full transition-opacity duration-500 bg-ink", loading ? "animate-ring-sweep" : i < lit ? "opacity-100" : "opacity-0")}
             style={loading ? { animationDelay: `${i * 50}ms`, opacity: 0 } : { transitionDelay: `${i * 12}ms` }}
           />
         </span>
@@ -55,7 +50,7 @@ export function WaitDots({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex gap-2", className)} aria-hidden>
       {[0, 1, 2].map((i) => (
-        <span key={i} className="size-3 animate-wait-dot rounded-full bg-current" style={{ animationDelay: `${i * 180}ms` }} />
+        <span key={i} className="size-2.5 animate-wait-dot rounded-full bg-current" style={{ animationDelay: `${i * 180}ms` }} />
       ))}
     </span>
   );

@@ -1,8 +1,9 @@
 import * as React from "react";
 import { Link, useLocation } from "wouter";
 import { Draw } from "./Draw";
+import { OpenArrow } from "./motion";
 import { motion } from "framer-motion";
-import { ArrowRight, Bell, Briefcase, ChevronLeft, Home, MapPin, Menu, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3, Wrench } from "lucide-react";
+import { Bell, Briefcase, ChevronLeft, Home, MapPin, Menu, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3, Wrench } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 import { Sheet } from "./ui/sheet";
@@ -14,7 +15,8 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { LanguagePicker } from "./intl/LanguagePicker";
 
-type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match?: (p: string) => boolean };
+/** `wide`: only fits the top bar on a computer. Tablets find it in the menu. */
+type NavItem = { wide?: boolean; href: string; label: string; icon: React.ComponentType<{ className?: string }>; match?: (p: string) => boolean };
 
 function useNav(signedIn: boolean, me: ReturnType<typeof useMe>["me"], t: TFunction): NavItem[] {
   // Stringers get their queue where "Home" was; brands get their portal. Both keep their player tabs.
@@ -57,7 +59,7 @@ function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggle } = useTheme();
   const { t } = useTranslation();
   return (
-    <Button variant="secondary" size="icon" className={cn("size-10 bg-surface ring-0", className)} onClick={toggle} aria-label={theme === "dark" ? t("nav.dayMode") : t("nav.nightMode")}>
+    <Button variant="secondary" size="icon" className={cn("size-11 bg-transparent hover:bg-surface-2", className)} onClick={toggle} aria-label={theme === "dark" ? t("nav.dayMode") : t("nav.nightMode")}>
       <Draw key={theme}>{theme === "dark" ? <Sun /> : <Moon />}</Draw>
     </Button>
   );
@@ -69,13 +71,13 @@ function Reminders() {
   const bag = useBag();
   const due = bag.data?.rackets.filter((r) => r.reminderEnabled && (r.reminder.status === "overdue" || r.reminder.status === "due-soon")).length ?? 0;
   return (
-    <Button asChild variant="secondary" size="icon" className="size-10 bg-surface ring-0">
+    <Button asChild variant="secondary" size="icon" className="size-11 bg-transparent hover:bg-surface-2">
       <Link href="/bag" aria-label={due ? t("nav.remindersDue", { count: due }) : t("nav.reminders")}>
         <Draw>
           <Bell />
         </Draw>
         {due > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid min-w-[1.1rem] place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-[1.1rem] text-brand-ink">{due}</span>
+          <span className="absolute right-0.5 top-1 grid min-w-[1.1rem] place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-[1.1rem] text-brand-ink">{due}</span>
         )}
       </Link>
     </Button>
@@ -115,16 +117,34 @@ function useStep(location: string): { step: Step; first: boolean } {
   return kept.current;
 }
 
-/** Pages opened since this tab loaded, so our Back button never leaves 10IS. Going back counts down again. */
+/**
+ * How many 10IS pages are behind this one, so our Back button never leaves 10IS. The number is kept on each entry
+ * in the browser's history, so it stays right after jumping several pages, going forward or reloading.
+ */
 let opened = 0;
-if (typeof window !== "undefined") window.addEventListener("popstate", () => (opened -= 2));
+const mark = () => window.history.replaceState({ ...window.history.state, opened }, "");
+if (typeof window !== "undefined") {
+  const marked = () => typeof window.history.state?.opened === "number";
+  if (marked()) opened = window.history.state.opened;
+  else mark();
+  // wouter announces pushState and replaceState. Replacing a page (after signing up, say) adds nothing to go back to.
+  window.addEventListener("pushState", () => {
+    opened++;
+    mark();
+  });
+  window.addEventListener("replaceState", () => {
+    if (!marked()) mark();
+  });
+  window.addEventListener("popstate", () => {
+    if (marked()) opened = window.history.state.opened;
+    else {
+      opened++; // a link within the page (#section) adds an entry without announcing it
+      mark();
+    }
+  });
+}
 function useBack(location: string) {
   const [, navigate] = useLocation();
-  const last = React.useRef(location);
-  if (last.current !== location) {
-    last.current = location;
-    opened++;
-  }
   if (depthOf(location) === 0) return null;
   return () => {
     if (opened > 0) window.history.back();
@@ -146,14 +166,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0 });
   }, [location]);
 
-  const desktopLinks = signedIn
+  const desktopLinks: NavItem[] = signedIn
     ? nav
     : [
         { href: "/setup", label: t("nav.getSetup"), icon: Sparkles, match: (p: string) => p.startsWith("/setup") },
         { href: "/stringers", label: t("nav.stringers"), icon: MapPin, match: (p: string) => p.startsWith("/stringers") || p.startsWith("/shops") },
         { href: "/rackets", label: t("nav.rackets"), icon: Library, match: (p: string) => p.startsWith("/rackets") },
-        { href: "/pricing", label: t("nav.pricing"), icon: Library, match: (p: string) => p.startsWith("/pricing") },
-        { href: "/business", label: t("nav.forBusiness"), icon: Library, match: (p: string) => p.startsWith("/business") },
+        { href: "/pricing", label: t("nav.pricing"), icon: Library, wide: true, match: (p: string) => p.startsWith("/pricing") },
+        { href: "/business", label: t("nav.forBusiness"), icon: Library, wide: true, match: (p: string) => p.startsWith("/business") },
       ];
 
   return (
@@ -162,10 +182,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {t("nav.skip")}
       </a>
 
-      <header className="sticky top-0 z-40 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/75">
-        <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      {/* The same rounded bar as the tabs at the bottom. Its height is --header in index.css. */}
+      <header className="sticky top-0 z-40 px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-6">
+        <div aria-hidden className="edge-top pointer-events-none absolute inset-x-0 top-0 h-[calc(100%+0.75rem)]" />
+        <div className={cn("relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full bg-surface/90 pr-1.5 shadow-[0_8px_30px_-14px_rgb(0_0_0/0.25)] ring-1 ring-line/70 backdrop-blur-xl md:pl-6 md:pr-3", back ? "pl-1.5" : "pl-5")}>
           {back && (
-            <Button variant="secondary" size="icon" className="size-10 bg-surface ring-0 md:hidden" onClick={back} aria-label={t("actions.back")}>
+            <Button variant="secondary" size="icon" className="size-11 bg-transparent hover:bg-surface-2 md:hidden" onClick={back} aria-label={t("actions.back")}>
               <Draw key={location}>
                 <ChevronLeft />
               </Draw>
@@ -175,7 +197,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-0.5 rounded-full bg-surface p-1 md:flex" aria-label={t("nav.main")}>
+          <nav className="hidden items-center gap-0.5 rounded-full md:flex" aria-label={t("nav.main")}>
             {desktopLinks.map((n) => {
               const active = n.match ? n.match(location) : location === n.href;
               return (
@@ -184,11 +206,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   href={n.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-10 items-center rounded-full px-3 text-sm font-medium transition-colors active:scale-[0.97] lg:px-4",
-                    active ? "text-ball-ink" : "text-ink hover:bg-surface-2",
+                    "relative min-h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors active:scale-[0.97] xl:px-4",
+                    n.wide ? "hidden lg:flex" : "flex",
+                    active ? "text-bg" : "text-ink hover:bg-surface-2",
                   )}
                 >
-                  {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-ball" transition={{ duration: 0.3, ease: IOS }} />}
+                  {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.3, ease: IOS }} />}
                   <span className="relative flex items-center gap-1.5">
                     {signedIn && (
                       <Draw key={active ? "on" : "off"} className="hidden lg:grid">
@@ -202,8 +225,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5">
-            <ThemeToggle className={cn("max-[359px]:hidden", back && "max-md:hidden")} />
+          <div className="flex items-center md:gap-1">
+            <ThemeToggle className={cn("max-md:hidden")} />
             {loading ? (
               <div className="h-10 w-20" />
             ) : signedIn ? (
@@ -213,11 +236,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm" className="hidden h-10 md:inline-flex">
+                <Button asChild variant="ghost" size="sm" className="hidden h-10 lg:inline-flex">
                   <Link href="/login">{t("nav.logIn")}</Link>
                 </Button>
-                <Button asChild size="sm" className={cn("h-10", back && "hidden md:inline-flex")}>
-                  <Link href="/signup">{t("nav.joinFree")}</Link>
+                <Button asChild size="sm" variant="ink" className={cn("mr-1", back && "hidden md:inline-flex")}>
+                  <Link href="/signup">{t("nav.joinShort")}</Link>
                 </Button>
                 <MoreMenu signedIn={false} hasShop={false} />
               </>
@@ -241,10 +264,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Thumb-reachable tab bar on phones. The court preview keeps its own panel at the bottom instead. */}
       {location !== "/courts" && <>
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-bg via-bg/80 to-transparent md:hidden" />
+      <div aria-hidden className="edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface p-1.5 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line/60 md:hidden"
+        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface/90 p-1 shadow-[0_2px_12px_-3px_rgb(0_0_0/0.2)] ring-1 ring-line/70 backdrop-blur-xl md:hidden"
       >
         <ul className="grid grid-cols-5">
           {nav.map((n) => {
@@ -257,13 +280,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   onClick={() => setTapped((x) => x + 1)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-medium transition-[color,transform] duration-150 active:scale-95",
-                    active ? "text-ball-ink" : "text-muted",
+                    "relative flex h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] font-medium transition-[color,transform] duration-150 active:scale-95",
+                    active ? "text-ink" : "text-muted",
                   )}
                 >
-                  {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-ball" transition={{ duration: 0.32, ease: IOS }} />}
+                  {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-surface-2" transition={{ duration: 0.32, ease: IOS }} />}
                   <Draw key={active ? `on-${tapped}` : "off"} className="relative">
-                    <Icon className="size-5" />
+                    <Icon className={cn("size-[1.375rem]", active && "[stroke-width:2.4]")} />
                   </Draw>
                   <span className="relative max-w-full truncate px-0.5">{n.label}</span>
                 </Link>
@@ -299,7 +322,7 @@ function MoreMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }
   ];
   return (
     <>
-      <Button variant="secondary" size="icon" className={cn("size-10 bg-surface ring-0", !signedIn && "md:hidden")} onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
+      <Button variant="secondary" size="icon" className={cn("size-11 bg-transparent hover:bg-surface-2", !signedIn && "lg:hidden")} onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
         <Draw>
           <Menu />
         </Draw>
@@ -307,21 +330,19 @@ function MoreMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }
       <Sheet open={open} onOpenChange={setOpen} title={t("nav.menu")}>
         <div className="space-y-4">
           {!hasShop && (
-          <Link href="/shop/new" className="group flex items-center gap-4 rounded-3xl bg-ball px-4 py-4 text-ball-ink">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball-ink text-ball">
-              <Wrench className="size-5" />
-            </span>
+          <Link href="/shop/new" className="group flex items-center gap-3.5 rounded-3xl bg-surface-2 px-4 py-4">
+            <Wrench className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{t("menu.openShop")}</span>
-              <span className="block text-sm text-ball-muted">{t("menu.openShopBody")}</span>
+              <span className="block text-sm text-muted">{t("menu.openShopBody")}</span>
             </span>
-            <ArrowRight className="size-5 shrink-0" />
+            <OpenArrow />
           </Link>
           )}
           <nav aria-label={t("nav.more")} className="divide-y divide-line rounded-3xl bg-surface-2">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="flex items-center justify-between px-4 py-3.5 text-[0.9375rem] font-medium">
-                {l.label} <ArrowRight className="size-4 text-muted" />
+              <Link key={l.href} href={l.href} className="flex items-center min-h-[3.25rem] justify-between px-4 text-[1.0625rem] font-medium">
+                {l.label} <OpenArrow className="text-muted" />
               </Link>
             ))}
           </nav>
@@ -386,5 +407,5 @@ function Footer() {
 
 /** Standard page container. */
 export function Page({ children, className, narrow }: { children: React.ReactNode; className?: string; narrow?: boolean }) {
-  return <div className={cn("mx-auto w-full px-4 pt-6 sm:px-6 sm:pt-10", narrow ? "max-w-2xl" : "max-w-6xl", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full px-4 pt-4 sm:px-6 sm:pt-10", narrow ? "max-w-2xl" : "max-w-6xl", className)}>{children}</div>;
 }

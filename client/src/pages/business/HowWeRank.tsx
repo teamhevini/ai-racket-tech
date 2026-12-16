@@ -1,9 +1,8 @@
 import { Link } from "wouter";
 import { useTranslation, Trans } from "react-i18next";
-import { Mail, ShieldCheck } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/surface";
 import { proseClass } from "@/components/ui/prose";
 import { K_ANONYMITY, SAMPLE_PLATFORM_FEE_PCT } from "@shared/tiers";
 
@@ -12,22 +11,19 @@ const PARTNERS = "partners@10is.app";
 export default function HowWeRank() {
   const { t } = useTranslation("pricing");
   const T = (k: string, values?: Record<string, unknown>) => (
-    <Trans t={t} i18nKey={`rank.${k}`} values={values} components={{ strong: <strong />, code: <code />, link: <Link href="/privacy" /> }} />
+    <Trans t={t} i18nKey={`rank.${k}`} values={values} components={{ strong: <strong />, code: <code />, lnk: <Link href="/privacy" /> }} />
   );
   return (
     <Page narrow className="pb-16">
-      <div className="flex flex-col items-center text-center">
-        <span className="grid size-16 place-items-center rounded-full bg-grass-soft text-grass">
-          <ShieldCheck className="size-8" />
-        </span>
-        <p className="eyebrow mt-6">{t("rank.eyebrow")}</p>
-        <h1 className="display mt-3 text-5xl leading-[1.02] sm:text-6xl">
-          <Trans t={t} i18nKey="rank.title" components={{ em: <em className="text-brand" /> }} />
+      <header className="pt-4">
+        <p className="eyebrow">{t("rank.eyebrow")}</p>
+        <h1 className="display mt-2 text-[2.75rem] leading-[1.03] tracking-[-0.035em] sm:text-6xl">
+          <Trans t={t} i18nKey="rank.title" components={{ em: <em /> }} />
         </h1>
-        <p className="mt-5 max-w-lg text-[0.9375rem] leading-relaxed text-muted">{t("rank.intro")}</p>
-      </div>
+        <p className="mt-4 text-[1.1875rem] leading-snug text-muted">{t("rank.intro")}</p>
+      </header>
 
-      <article className={`${proseClass} mt-12`}>
+      <article className={`${proseClass} mt-12 prose-code:break-words prose-code:text-ink`}>
         <h2>{t("rank.h1")}</h2>
         <p>{t("rank.p1")}</p>
         <p>{T("p2")}</p>
@@ -66,23 +62,25 @@ export default function HowWeRank() {
         <p>{t("rank.p10", { k: K_ANONYMITY })}</p>
 
         <h2>{t("rank.h8")}</h2>
-        <p>{T("p11", { k: K_ANONYMITY })}</p>
+        <p>
+          {T("p11", { k: K_ANONYMITY })}
+        </p>
 
         <h2>{t("rank.h9")}</h2>
         <p>{t("rank.p12")}</p>
       </article>
 
-      <Card className="mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mt-12 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="display text-2xl">{t("rank.questions")}</h2>
-          <p className="mt-1 text-sm text-muted">{t("rank.questionsBody")}</p>
+          <h2 className="display text-[1.375rem] leading-tight">{t("rank.questions")}</h2>
+          <p className="mt-1 text-[1.0625rem] text-muted">{t("rank.questionsBody")}</p>
         </div>
         <Button asChild variant="secondary">
           <a href={`mailto:${PARTNERS}`}>
             <Mail /> {PARTNERS}
           </a>
         </Button>
-      </Card>
+      </section>
     </Page>
   );
 }

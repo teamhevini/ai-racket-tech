@@ -1,25 +1,22 @@
 import { Link } from "wouter";
 import { ArrowRight, Mail as MailIcon } from "lucide-react";
 import { Page } from "@/components/Layout";
-import { Mark } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/surface";
 import { SUPPORT_EMAIL } from "@shared/contact";
 import { proseClass } from "@/components/ui/prose";
 
 export default function About() {
   return (
     <Page narrow className="pb-16">
-      <div className="flex flex-col items-center text-center">
-        <Mark className="size-16" />
-        <p className="eyebrow mt-6">About 10IS</p>
-        <h1 className="display mt-3 text-5xl leading-[1.02] sm:text-6xl">
-          The right strings, and a stringer <em className="text-brand">close by</em>.
+      <header className="pt-4">
+        <p className="eyebrow">About 10IS</p>
+        <h1 className="display mt-2 text-[2.75rem] leading-[1.03] tracking-[-0.035em] sm:text-6xl">
+          The right strings, and a stringer <em>close by</em>.
         </h1>
-        <p className="mt-5 max-w-lg text-[0.9375rem] leading-relaxed text-muted">
+        <p className="mt-4 text-[1.1875rem] leading-snug text-muted">
           10IS is a tennis app by Hevini Sporting: string setups tuned to your racket and arm, restring reminders, and stringers near you.
         </p>
-      </div>
+      </header>
 
       <article className={`${proseClass} mt-12`}>
         <h2>How 10IS works</h2>
@@ -48,25 +45,25 @@ export default function About() {
         </p>
       </article>
 
-      <Card className="mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mt-12 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="display text-2xl">Get in touch</h2>
-          <p className="mt-1 text-sm text-muted">Questions, feedback, or partnership enquiries.</p>
+          <h2 className="display text-[1.375rem] leading-tight">Get in touch</h2>
+          <p className="mt-1 text-[1.0625rem] text-muted">Questions, feedback, or partnership inquiries.</p>
         </div>
         <Button asChild variant="secondary">
           <a href={`mailto:${SUPPORT_EMAIL}`}>
             <MailIcon /> {SUPPORT_EMAIL}
           </a>
         </Button>
-      </Card>
+      </section>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-12 flex flex-col gap-2.5 sm:flex-row">
         <Button asChild size="lg">
           <Link href="/setup">
             Get your recommendation <ArrowRight />
           </Link>
         </Button>
-        <Button asChild size="lg" variant="outline">
+        <Button asChild size="lg" variant="secondary">
           <Link href="/pricing">See pricing</Link>
         </Button>
       </div>

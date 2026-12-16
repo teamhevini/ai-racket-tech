@@ -1,11 +1,12 @@
 import * as React from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, BadgeCheck, BarChart3, Clock } from "lucide-react";
+import { BadgeCheck, BarChart3, Clock } from "lucide-react";
 import { BRAND_PLANS } from "@shared/tiers";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Badge, EmptyState, Skeleton } from "@/components/ui/surface";
+import { OpenArrow } from "@/components/motion";
+import { EmptyState, Skeleton } from "@/components/ui/surface";
 import { useMe } from "@/hooks/use-me";
 import { CatalogueTab } from "@/features/brand/Catalogue";
 import { OffersTab } from "@/features/brand/Offers";
@@ -52,18 +53,11 @@ export default function BrandPortal() {
   if (loading || !signedIn || q.isLoading) {
     return (
       <Page>
-        <Skeleton className="mb-3 h-5 w-32" />
-        <Skeleton className="mb-8 h-12 w-2/3 max-w-md" />
-        <div className="mb-8 flex gap-2">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-9 w-24 rounded-full" />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-32 rounded-2xl" />
-          ))}
-        </div>
+        <Skeleton className="mb-3 h-4 w-32" />
+        <Skeleton className="h-10 w-2/3 max-w-xs" />
+        <Skeleton className="mb-8 mt-6 h-11 w-full max-w-md rounded-full" />
+        <Skeleton className="h-40 max-w-4xl lg:h-20" />
+        <Skeleton className="mt-10 h-72 rounded-3xl" />
       </Page>
     );
   }
@@ -103,37 +97,33 @@ export default function BrandPortal() {
 
   return (
     <Page>
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-5">
-        <div className="min-w-0">
-          <p className="eyebrow mb-3 flex items-center gap-2">
-            <AccentDot color={brand.accent} />
-            {KIND_LABEL[brand.kind]}
-          </p>
-          <h1 className="display text-[2.75rem] leading-[1.02] sm:text-6xl">{brand.name}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Badge tone={brand.plan === "free" ? "neutral" : "ball"}>{BRAND_PLANS[brand.plan].name}</Badge>
-            {brand.claimed ? (
-              <Badge tone="grass">
-                <BadgeCheck className="size-3.5" /> Verified
-              </Badge>
-            ) : (
-              <Badge tone="clay" title="We'll confirm you represent the company. Email partners@10is.app to speed it up.">
-                <Clock className="size-3.5" /> Unverified
-              </Badge>
-            )}
-            {brand.tagline && <span className="hidden text-sm text-muted sm:inline">{brand.tagline}</span>}
-          </div>
-        </div>
-        <Button asChild variant="secondary" size="sm">
-          <Link href={`/brands/${brand.slug}`}>
-            Public page <ArrowUpRight />
+      <header className="mb-4 sm:mb-6">
+        <p className="flex items-center gap-2 text-[0.9375rem] text-muted">
+          <AccentDot color={brand.accent} />
+          {KIND_LABEL[brand.kind]}
+        </p>
+        <h1 className="display mt-1 text-[2.125rem] leading-[1.1] sm:text-5xl">{brand.name}</h1>
+        {brand.tagline && <p className="mt-2 hidden max-w-xl text-[1.0625rem] leading-snug text-muted sm:block">{brand.tagline}</p>}
+        <div className="mt-1 flex flex-wrap items-center gap-x-5 text-[0.9375rem]">
+          <span className="text-muted">{BRAND_PLANS[brand.plan].name}</span>
+          {brand.claimed ? (
+            <span className="inline-flex items-center gap-1.5 text-muted">
+              <BadgeCheck className="size-[1.125rem]" strokeWidth={1.75} aria-hidden /> Verified
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 font-medium" title="We'll confirm you represent the company. Email partners@10is.app to speed it up.">
+              <Clock className="size-[1.125rem]" strokeWidth={1.75} aria-hidden /> Unverified
+            </span>
+          )}
+          <Link href={`/brands/${brand.slug}`} className="inline-flex min-h-11 items-center gap-1 font-medium">
+            Public page <OpenArrow />
           </Link>
-        </Button>
+        </div>
       </header>
 
       <PillTabs tabs={tabs} value={tab} onChange={setTab} label="Brand portal sections" />
 
-      <div role="tabpanel" className="animate-fade-up" key={tab}>
+      <div role="tabpanel" className="reveal" key={tab}>
         {tab === "overview" && <OverviewTab brand={brand} />}
         {tab === "catalogue" && <CatalogueTab strings={strings} />}
         {tab === "sponsored" && <SponsoredTab brand={brand} strings={strings} />}

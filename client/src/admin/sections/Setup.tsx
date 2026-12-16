@@ -43,15 +43,15 @@ interface AdminBrand {
 /** Which keys are set on this server. Shows yes/no only, never the values. */
 export function Integrations() {
   const q = useQuery<Integration[]>({ queryKey: ["/api/admin/integrations"] });
-  if (q.isLoading) return <Skeleton className="mb-10 h-48" />;
+  if (q.isLoading) return <Skeleton className="mb-10 h-48 rounded-3xl" />;
   const list = q.data ?? [];
   const missing = list.filter((i) => i.required && !i.ok).length;
   return (
-    <section className="mb-10" aria-labelledby="integrations">
-      <h2 id="integrations" className="mb-1 text-lg font-semibold">
+    <section className="mb-14" aria-labelledby="integrations">
+      <h2 id="integrations" className="display mb-1 text-[1.375rem] leading-tight">
         Launch setup
       </h2>
-      <p className="mb-4 text-sm text-muted">
+      <p className="mb-4 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">
         {missing ? `${missing} required setting${missing > 1 ? "s" : ""} missing on this server.` : "Every required setting is in place."} Values are never shown here.
       </p>
       <Card className="divide-y divide-line">
@@ -60,13 +60,13 @@ export function Integrations() {
             {i.ok ? (
               <CheckCircle2 className="size-5 shrink-0 text-grass" aria-label="Set" />
             ) : i.required ? (
-              <XCircle className="size-5 shrink-0 text-brand" aria-label="Missing" />
+              <XCircle className="size-5 shrink-0 text-danger" aria-label="Missing" />
             ) : (
-              <Circle className="size-5 shrink-0 text-faint" aria-label="Optional, not set" />
+              <Circle className="size-5 shrink-0 text-muted" aria-label="Optional, not set" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="font-medium leading-snug">{i.label}</p>
-              <p className="truncate font-mono text-xs text-muted">
+              <p className="text-[0.9375rem] font-medium leading-snug">{i.label}</p>
+              <p className="truncate text-xs text-muted">
                 {i.key}
                 {i.note ? ` · ${i.note}` : ""}
                 {!i.required && !i.ok ? " · optional" : ""}
@@ -129,11 +129,11 @@ export function ShopListings() {
   const hidden = all.filter((s) => !s.listed).length;
   const ours = all.filter((s) => s.affiliatedWith10is).length;
   return (
-    <section className="mb-10" aria-labelledby="shop-listings">
-      <h2 id="shop-listings" className="mb-1 text-lg font-semibold">
+    <section className="mb-14" aria-labelledby="shop-listings">
+      <h2 id="shop-listings" className="display mb-1 text-[1.375rem] leading-tight">
         Shop listings
       </h2>
-      <p className="mb-4 text-sm text-muted">
+      <p className="mb-4 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">
         Hide a shop that shouldn't be listed (outside the US, say): it leaves
         every public list and page, and its owner keeps their dashboard and
         history. Label any shop run by the team behind 10IS; the label never
@@ -143,7 +143,7 @@ export function ShopListings() {
       {all.length > 6 && (
         <div className="relative mb-3">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint"
+            className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted"
             aria-hidden
           />
           <Input
@@ -151,11 +151,11 @@ export function ShopListings() {
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Find a shop"
             aria-label="Find a shop"
-            className="h-10 pl-9"
+            className="h-11 bg-surface pl-11"
           />
         </div>
       )}
-      {q.isLoading && <Skeleton className="h-32" />}
+      {q.isLoading && <Skeleton className="h-32 rounded-3xl" />}
       {!q.isLoading && !all.length && (
         <p className="text-sm text-muted">No shops yet.</p>
       )}
@@ -174,7 +174,7 @@ export function ShopListings() {
                     <Badge tone="neutral">Run by the 10IS team</Badge>
                   )}
                 </p>
-                <p className="break-all text-xs text-muted">
+                <p className="text-sm [overflow-wrap:anywhere] text-muted">
                   {[s.city, s.state, s.zip].filter(Boolean).join(", ") ||
                     "no location"}{" "}
                   · {s.plan} · {s.ownerEmail ?? "no owner"} · /shops/{s.slug}
@@ -182,8 +182,8 @@ export function ShopListings() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
-                  size="sm"
-                  variant={s.listed ? "outline" : "primary"}
+                  size="md"
+                  variant={s.listed ? "secondary" : "ink"}
                   disabled={update.isPending}
                   aria-pressed={!s.listed}
                   onClick={() =>
@@ -193,8 +193,8 @@ export function ShopListings() {
                   {s.listed ? "Hide from listings" : "Show in listings"}
                 </Button>
                 <Button
-                  size="sm"
-                  variant={s.affiliatedWith10is ? "primary" : "outline"}
+                  size="md"
+                  variant={s.affiliatedWith10is ? "ink" : "secondary"}
                   disabled={update.isPending}
                   aria-pressed={s.affiliatedWith10is}
                   onClick={() =>
@@ -233,28 +233,28 @@ export function Businesses() {
   const list = q.data ?? [];
   const waiting = list.filter((b) => b.ownerEmail && !b.claimed).length;
   return (
-    <section className="mb-10" aria-labelledby="businesses">
-      <h2 id="businesses" className="mb-1 text-lg font-semibold">
+    <section className="mb-14" aria-labelledby="businesses">
+      <h2 id="businesses" className="display mb-1 text-[1.375rem] leading-tight">
         Brands and retailers
       </h2>
-      <p className="mb-4 text-sm text-muted">
+      <p className="mb-4 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">
         Verify a company only after they email partners@10is.app from an address on their own website. {waiting ? `${waiting} waiting.` : ""}
       </p>
-      {q.isLoading && <Skeleton className="h-32" />}
+      {q.isLoading && <Skeleton className="h-32 rounded-3xl" />}
       {!q.isLoading && !list.length && <p className="text-sm text-muted">No brands yet.</p>}
-      <div className="space-y-3">
+      <Card className="divide-y divide-line empty:hidden">
         {list.map((b) => (
-          <Card key={b.id} className="p-4">
+          <div key={b.id} className="p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 font-medium">
                   {b.name} {b.claimed && <BadgeCheck className="size-4 text-grass" aria-label="Verified" />}
                 </p>
-                <p className="break-all text-xs text-muted">
+                <p className="text-sm [overflow-wrap:anywhere] text-muted">
                   <span className="capitalize">{b.kind}</span> · {b.plan} · {b.website ?? "no website"} · {b.ownerEmail ?? "no owner yet"}
                 </p>
               </div>
-              <Button size="sm" variant={b.claimed ? "outline" : "primary"} onClick={() => update.mutate({ id: b.id, body: { claimed: !b.claimed } })}>
+              <Button size="md" variant={b.claimed ? "secondary" : "ink"} onClick={() => update.mutate({ id: b.id, body: { claimed: !b.claimed } })}>
                 {b.claimed ? "Unverify" : "Verify"}
               </Button>
             </div>
@@ -272,16 +272,16 @@ export function Businesses() {
                   onChange={(e) => setOwner({ ...owner, [b.id]: e.target.value })}
                   placeholder="Give to account (email)"
                   aria-label={`Owner email for ${b.name}`}
-                  className="h-10 min-w-0 flex-1"
+                  className="h-11 min-w-0 flex-1"
                 />
-                <Button size="sm" type="submit" variant="outline">
+                <Button size="md" type="submit" variant="secondary">
                   Assign
                 </Button>
               </form>
             )}
-          </Card>
+          </div>
         ))}
-      </div>
+      </Card>
     </section>
   );
 }
@@ -311,7 +311,7 @@ export function Members() {
     <Select
       aria-label={`Plan for ${u.email}`}
       value={u.tier}
-      className="h-10 min-w-[7rem]"
+      className="h-11 min-w-[7rem]"
       onChange={(e) => update.mutate({ id: u.id, kind: "tier", body: { tier: e.target.value } })}
     >
       <option value="free">Free</option>
@@ -321,8 +321,8 @@ export function Members() {
   );
   const adminToggle = (u: AdminUser) => (
     <Button
-      size="sm"
-      variant={u.isAdmin ? "ink" : "outline"}
+      size="md"
+      variant={u.isAdmin ? "ink" : "secondary"}
       disabled={u.id === me.id}
       onClick={() => update.mutate({ id: u.id, kind: "admin", body: { isAdmin: !u.isAdmin } })}
     >
@@ -332,21 +332,21 @@ export function Members() {
 
   return (
     <section aria-labelledby="members">
-      <h2 id="members" className="mb-1 text-lg font-semibold">Members</h2>
-      <p className="mb-4 text-sm text-muted">{`${users.data?.length ?? 0} accounts · ${counts.club ?? 0} Club · ${counts.pro ?? 0} Pro · ${counts.free ?? 0} Free`}</p>
+      <h2 id="members" className="display mb-1 text-[1.375rem] leading-tight">Members</h2>
+      <p className="mb-4 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">{`${users.data?.length ?? 0} accounts · ${counts.club ?? 0} Club · ${counts.pro ?? 0} Pro · ${counts.free ?? 0} Free`}</p>
       <div className="relative mb-4 max-w-sm">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email" className="pl-11" aria-label="Search members" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or email" className="bg-surface pl-11" aria-label="Search members" />
       </div>
 
-      {users.isLoading && <Skeleton className="h-64" />}
+      {users.isLoading && <Skeleton className="h-64 rounded-3xl" />}
 
       {/* Phone: cards */}
-      <div className="space-y-3 md:hidden">
+      <Card className="divide-y divide-line empty:hidden md:hidden">
         {list.map((u) => (
-          <Card key={u.id} className="p-4">
+          <div key={u.id} className="p-4">
             <p className="truncate font-medium">{u.email}</p>
-            <p className="text-xs text-muted">
+            <p className="text-[0.8125rem] text-muted">
               {[u.firstName, u.lastName].filter(Boolean).join(" ") || "No name"} · joined {formatDate(u.createdAt)}
               {!u.hasPassword && " · no password"}
             </p>
@@ -354,14 +354,14 @@ export function Members() {
               {tierSelect(u)}
               {adminToggle(u)}
             </div>
-          </Card>
+          </div>
         ))}
-      </div>
+      </Card>
 
       {/* Desktop: table */}
       <Card className="hidden overflow-hidden md:block">
         <table className="w-full text-sm">
-          <thead className="bg-surface-2 text-left text-xs text-muted">
+          <thead className="border-b border-line text-left text-sm text-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Member</th>
               <th className="px-4 py-3 font-medium">Joined</th>
@@ -374,7 +374,7 @@ export function Members() {
               <tr key={u.id} className="border-t border-line">
                 <td className="px-4 py-3">
                   <p className="font-medium">{u.email}</p>
-                  <p className="text-xs text-muted">
+                  <p className="text-[0.8125rem] text-muted">
                     {[u.firstName, u.lastName].filter(Boolean).join(" ") || "—"}
                     {!u.hasPassword && <Badge className="ml-2">no password</Badge>}
                   </p>
@@ -405,10 +405,10 @@ export function NumbersCheckPanel() {
   const r = run.data;
   const failed = r?.checks.filter((c) => !c.ok) ?? [];
   return (
-    <section className="mb-10" aria-labelledby="numbers-check">
+    <section className="mb-14" aria-labelledby="numbers-check">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="numbers-check" className="mb-1 text-lg font-semibold">
+          <h2 id="numbers-check" className="display mb-1 text-[1.375rem] leading-tight">
             Numbers check
           </h2>
           <p className="text-sm text-muted">Recounts every dashboard figure straight from the database and checks the sections agree. Reads only; changes nothing.</p>
@@ -418,14 +418,14 @@ export function NumbersCheckPanel() {
         </Button>
       </div>
       {run.isError && (
-        <p className="text-sm text-brand" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {run.error instanceof Error ? run.error.message : "The check couldn't run."}
         </p>
       )}
       {r && (
         <Card className="divide-y divide-line">
           <div className="flex items-center gap-3 px-4 py-3" role="status">
-            {failed.length ? <XCircle className="size-5 shrink-0 text-brand" /> : <CheckCircle2 className="size-5 shrink-0 text-grass" />}
+            {failed.length ? <XCircle className="size-5 shrink-0 text-danger" /> : <CheckCircle2 className="size-5 shrink-0 text-grass" />}
             <p className="text-sm font-medium">
               {r.passed} of {r.total} figures match{failed.length ? `, ${failed.length} don't` : ""}.
             </p>
@@ -433,16 +433,16 @@ export function NumbersCheckPanel() {
           </div>
           {(failed.length ? failed : r.checks).map((c, i) => (
             <div key={i} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-              {c.ok ? <CheckCircle2 className="size-4 shrink-0 text-grass" /> : <XCircle className="size-4 shrink-0 text-brand" />}
+              {c.ok ? <CheckCircle2 className="size-4 shrink-0 text-grass" /> : <XCircle className="size-4 shrink-0 text-danger" />}
               <div className="min-w-0 flex-1">
                 <p className="truncate">{c.check}</p>
-                <p className="text-xs text-muted">
+                <p className="text-[0.8125rem] text-muted">
                   {c.group} · {c.basis === "sql" ? "vs database" : "vs another section"}
                 </p>
               </div>
-              <p className="shrink-0 text-right text-xs tabular-nums text-muted">
+              <p className="shrink-0 text-right text-xs tabular text-muted">
                 shows {c.api ?? "—"}
-                {!c.ok && <span className="block text-brand">expected {c.expected ?? "—"}</span>}
+                {!c.ok && <span className="block text-danger">expected {c.expected ?? "—"}</span>}
               </p>
             </div>
           ))}
@@ -455,7 +455,7 @@ export function NumbersCheckPanel() {
 /** Setup: the launch checklist, brand verification, shop listing switches and member roles (the old /admin page). */
 export default function Setup() {
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="max-w-4xl">
       <Integrations />
       <NumbersCheckPanel />
       <Businesses />

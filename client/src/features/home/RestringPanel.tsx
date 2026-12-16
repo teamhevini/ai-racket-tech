@@ -2,6 +2,7 @@ import * as React from "react";
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
+import { PopNumber, SwapText } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { DotRing, WaitDots } from "@/components/DotRing";
 import { LiveRacket } from "@/components/LiveRacket";
@@ -46,11 +47,11 @@ export function RestringPanel({
   const shown = rackets.slice(0, TABS);
 
   return (
-    <section aria-label={t("next.aria")} aria-busy={loading || undefined} className={cn("flex flex-col rounded-3xl bg-ball p-2 pb-2.5 text-ball-ink lg:p-3.5", className)}>
+    <section aria-label={t("next.aria")} aria-busy={loading || undefined} className={cn("flex flex-col rounded-3xl bg-surface p-4 lg:p-5", className)}>
       {loading ? (
-        <div className="h-[3.125rem] rounded-full bg-ball-deep" />
+        <div className="h-11 rounded-full bg-surface-2" />
       ) : rackets.length > 1 ? (
-        <div className="flex gap-0.5 rounded-full bg-ball-deep p-[3px]">
+        <div className="flex gap-0.5 rounded-full bg-surface-2 p-[3px]">
           <div role="group" aria-label={t("next.choose")} className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-0.5">
             {shown.map((x) => {
               const on = x.id === r?.id;
@@ -60,9 +61,9 @@ export function RestringPanel({
                   type="button"
                   aria-pressed={on}
                   onClick={() => onSelect(x.id)}
-                  className="relative h-11 min-w-0 rounded-full px-2 text-[0.9375rem] font-medium transition-transform active:scale-[0.97]"
+                  className="relative h-11 min-w-0 rounded-full px-2 text-[0.9375rem] font-medium transition-transform active:scale-[0.97] aria-[pressed=false]:text-muted"
                 >
-                  {on && <motion.span layoutId="racket-pill" className="absolute inset-0 rounded-full bg-ball-light" transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }} />}
+                  {on && <motion.span layoutId="racket-pill" className="absolute inset-0 rounded-full bg-surface shadow-[0_1px_4px_rgb(0_0_0/0.14)] dark:bg-ink/20" transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }} />}
                   <span className="relative block truncate">{x.nickname}</span>
                 </button>
               );
@@ -75,36 +76,35 @@ export function RestringPanel({
           )}
         </div>
       ) : (
-        <p className="truncate px-3 pt-3 text-lg font-medium">{r?.nickname}</p>
+        <p className="truncate px-1 pt-1 text-lg font-semibold">{r?.nickname}</p>
       )}
 
-      <div className="flex flex-1 items-center justify-between gap-3 px-3 py-4 lg:px-8 lg:py-8">
+      <div className="flex flex-1 items-center justify-between gap-3 px-1 pb-5 pt-6 lg:px-6 lg:py-8">
         <div className="min-w-0" aria-live="polite">
-          <p className="text-[0.9375rem] text-ball-muted">{label}</p>
-          <div className="display relative flex min-h-[6rem] items-center lg:min-h-[9.5rem]">
+          <p className="text-[0.9375rem] text-muted">{label}</p>
+          <div className="display relative flex min-h-[6.25rem] items-center lg:min-h-[10rem]">
             {loading ? (
               <WaitDots />
             ) : (
-              <motion.span
+              <span
                 key={`${r?.id}-${days}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
-                className={cn(word ? "text-[2.75rem] leading-none lg:text-7xl" : "text-[7rem] leading-[0.86] tracking-[-0.04em] lg:text-[11rem]")}
+                className={cn(word ? "text-[2.5rem] leading-none lg:text-7xl" : "-ml-1 text-[6.75rem] leading-[0.9] tracking-[-0.055em] lg:text-[11rem]", days !== null && days < 0 && "text-mark")}
               >
-                {word ?? Math.abs(days!)}
-              </motion.span>
+                {word ? <SwapText>{word}</SwapText> : <PopNumber value={Math.abs(days!)} />}
+              </span>
             )}
           </div>
-          {!word && <p className="text-[1.0625rem] font-medium">{loading ? " " : t("next.days", { count: Math.abs(days!) })}</p>}
-          <p className="text-[0.9375rem] text-ball-muted">{note}</p>
+          {!word && <p className="text-[1.0625rem] font-semibold">{loading ? " " : t("next.days", { count: Math.abs(days!) })}</p>}
+          <p className="text-[0.9375rem] text-muted">{note}</p>
         </div>
         <DotRing days={days} loading={loading} className="w-[9.75rem] shrink-0 max-[359px]:w-[7.5rem] lg:w-[19rem]" dot={7}>
           {r ? (
             <LiveRacket key={r.id} brand={r.brand} model={r.model} headSize={r.headSize} pattern={r.stringPattern} className="h-[84%] w-[72%]" />
           ) : (
-            <span className="grid h-[84%] w-[72%] place-items-center">
-              <RacketDrawing className="h-[82%]" />
+            <span className="relative h-[84%] w-[72%]">
+              <span className="absolute inset-0 flex items-center justify-center">
+                <RacketDrawing className="h-[82%]" />
+              </span>
             </span>
           )}
         </DotRing>
@@ -113,24 +113,24 @@ export function RestringPanel({
       <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2">
         {loading || !r ? (
           <>
-            <span className="h-[3.125rem] rounded-full bg-ball-ink/90" />
-            <span className="h-[3.125rem] rounded-full border border-ball-ink" />
+            <span className="h-[3.125rem] rounded-full bg-surface-2" />
+            <span className="h-[3.125rem] rounded-full bg-surface-2" />
           </>
         ) : never ? (
           <>
-            <Button variant="slab" className="h-[3.125rem]" onClick={() => onLog(r)}>
+            <Button className="h-[3.125rem]" onClick={() => onLog(r)}>
               {t("next.logFirst")}
             </Button>
-            <Button asChild variant="onlime" className="h-[3.125rem] px-2">
+            <Button asChild variant="secondary" className="h-[3.125rem] px-2">
               <Link href={`/bag/${r.id}`}>{t("next.open")}</Link>
             </Button>
           </>
         ) : (
           <>
-            <BookRestringButton variant="slab" className="h-[3.125rem]" prefill={{ savedRacketId: r.id, source: "reminder" }}>
+            <BookRestringButton variant="primary" className="h-[3.125rem]" prefill={{ savedRacketId: r.id, source: "reminder" }}>
               {t("next.book")}
             </BookRestringButton>
-            <Button variant="onlime" className="h-[3.125rem] px-2" onClick={() => onLog(r)}>
+            <Button variant="secondary" className="h-[3.125rem] px-2" onClick={() => onLog(r)}>
               {t("next.did")}
             </Button>
           </>
@@ -144,13 +144,13 @@ export function RestringPanel({
 export function StartPanel({ onAdd, className }: { onAdd: () => void; className?: string }) {
   const { t } = useTranslation("home");
   return (
-    <section className={cn("relative flex flex-col justify-between overflow-hidden rounded-3xl bg-ball p-5 text-ball-ink sm:p-8", className)}>
-      <RacketDrawing className="pointer-events-none absolute -right-10 -top-3 h-[22rem] rotate-[24deg] sm:right-8 sm:h-[26rem]" />
+    <section className={cn("relative flex flex-col justify-between overflow-hidden rounded-3xl bg-surface p-5 sm:p-8", className)}>
+      <RacketDrawing className="pointer-events-none absolute -right-6 -top-4 h-[15.5rem] rotate-[24deg] sm:right-8 sm:h-[26rem]" />
       <div className="relative max-w-[12rem] sm:max-w-sm">
-        <h2 className="display text-[2.5rem] leading-[1.02] sm:text-6xl">{t("start.title")}</h2>
-        <p className="mt-3 text-[0.9375rem] text-ball-muted sm:text-lg">{t("start.body")}</p>
+        <h2 className="display text-[2rem] leading-[1.06] sm:text-6xl">{t("start.title")}</h2>
+        <p className="mt-3 text-[1.0625rem] leading-snug text-muted sm:text-lg">{t("start.body")}</p>
       </div>
-      <Button variant="slab" size="lg" className="relative mt-20 w-full sm:w-auto sm:self-start sm:px-10" onClick={onAdd}>
+      <Button size="lg" className="relative mt-20 w-full sm:w-auto sm:self-start sm:px-10" onClick={onAdd}>
         {t("start.add")}
       </Button>
     </section>

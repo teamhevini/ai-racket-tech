@@ -12,6 +12,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { RACKET_CATALOG } from "../server/seed-data";
+import { toAmerican } from "./us-english";
 import { ATTRIBUTES, keyOf, type EvidenceSource, type RacketEvidence, type SourcedLine } from "../shared/racket-profile";
 
 type Raw = Record<string, any>;
@@ -28,7 +29,7 @@ const KINDS = new Set(["retailer-playtest", "expert-review", "forum", "video"]);
 
 function cleanText(where: string, s: unknown, maxWords: number): string | null {
   if (typeof s !== "string" || !s.trim()) return null;
-  const t = s.trim().replace(/\s+/g, " ");
+  const t = toAmerican(s.trim().replace(/\s+/g, " "));
   if (/["“”]/.test(t)) problems.push(`${where}: contains quotation marks (paraphrase, don't quote)`);
   if (words(t) > maxWords) problems.push(`${where}: ${words(t)} words (max ${maxWords})`);
   return t;
