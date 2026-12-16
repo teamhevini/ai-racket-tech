@@ -12,13 +12,18 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
-- **Minimal redesign + new front page (draft PR #38, do not merge):** branch `claude/app-redesign-minimal`, built on #36. Waiting for the founder's notes in `docs/design/redesign/index.html` (start with its first section). Colors are decided: A, Hevini red (Dec 16). Draft #39 (blank links) is separate; merging both conflicts on one line of `Setup.tsx` (keep `lnk`).
+- **Minimal redesign + new front page (draft PR #38, do not merge):** branch `claude/app-redesign-minimal`, built on #36. The founder approved the screens on Dec 16 (112 of 113 marked, none asking for a change; signed-out Plans was left unmarked). Waiting for their go-ahead to merge. Colors are decided: A, Hevini red (Dec 16). Draft #39 (blank links) is separate; merging both conflicts on one line of `Setup.tsx` (keep `lnk`).
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-16 · Founder approved the redesign (draft PR #38, still not merged)
+- Every marked screen came back "New look" or "Keep" (both mean: use the redesign). The one written note, on the front page, asks for a simple headline that starts the string finder or buttons for each tool; the page already has both, so no code changed.
+- Screen 62 (Plans, signed out) was not marked; its signed-in twin (63) was kept.
+- Next, only on the founder's yes: bring #39 into this branch (keep `lnk` in `Setup.tsx`), re-run checks, merge. Merging deploys. Still untested: a real Stripe test payment and a real iPhone.
 
 ### 2026-12-16 · Front page that converts, American English (same draft PR #38)
 - Front page (`Landing.tsx`): "Find the right strings for your racket", with the racket question right there (`features/RacketSearch.tsx`, shared with Setup), then a button per tool, join, Pro. `/setup` takes `?racketId=…&start=2`, `?unknown=1&start=2` and `?q=`.
