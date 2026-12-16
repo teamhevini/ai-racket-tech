@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { notSet, useDueText } from "./JobSheet";
 import type { JobDetail } from "./types";
 import { stringText, useSetStatus } from "./util";
+import { useEdgeColor } from "@/hooks/use-theme";
 
 const fmt = (n: number | null | undefined) => (n == null ? "—" : Number.isInteger(n) ? String(n) : n.toFixed(1));
 
@@ -26,6 +27,7 @@ export function MachineMode({ id, onClose }: { id: number; onClose: () => void }
   const started = React.useRef(false);
   const { t } = useTranslation("console");
   const dueText = useDueText();
+  useEdgeColor("rgb(10, 11, 10)");
 
   // Keep the screen awake and lock page scroll while the overlay is up.
   React.useEffect(() => {

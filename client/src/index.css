@@ -10,6 +10,8 @@
  */
 @layer base {
   :root {
+    /* Height of the top bar (components/Layout.tsx), for anything that sticks below it. */
+    --header: calc(4rem + env(safe-area-inset-top));
     --bg: 246 246 244;
     --surface: 255 255 255;
     --surface-2: 238 238 235;
@@ -220,6 +222,27 @@
     background-size: 400px 100%;
     background-repeat: no-repeat;
     animation: shimmer 1.4s linear infinite;
+  }
+
+  /* Pages slide under the bars at the top and bottom and melt away: no box, no hard line. */
+  .edge-top {
+    background: linear-gradient(to bottom, rgb(var(--bg)) 0%, rgb(var(--bg) / 0.92) 45%, rgb(var(--bg) / 0.6) 75%, rgb(var(--bg) / 0) 100%);
+  }
+  .edge-bottom {
+    background: linear-gradient(to top, rgb(var(--bg)) 0%, rgb(var(--bg) / 0.96) calc(0.75rem + env(safe-area-inset-bottom)), rgb(var(--bg) / 0.7) 65%, rgb(var(--bg) / 0) 100%);
+  }
+  /* A block that stays under the top bar while the page scrolls. Solid behind its content, then the same fade. */
+  .edge-under {
+    position: sticky;
+    top: var(--header);
+  }
+  .edge-under::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.25rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(var(--bg)) calc(100% - 1.75rem), rgb(var(--bg) / 0));
   }
 
   .safe-bottom {

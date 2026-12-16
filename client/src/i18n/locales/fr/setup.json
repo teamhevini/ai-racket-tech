@@ -191,7 +191,7 @@
     "stringing": "Cordage de <b>{{name}}</b>",
     "unknown": "Je ne connais pas ma raquette",
     "unknownHint": "Nous vous donnerons un réglage estimé.",
-    "create": "<link>Créez un compte gratuit</link> pour enregistrer vos réglages et recevoir des rappels de recordage.",
+    "create": "<lnk>Créez un compte gratuit</lnk> pour enregistrer vos réglages et recevoir des rappels de recordage.",
     "byBrand": "Chercher par marque",
     "more": "Continuez à taper pour voir plus de raquettes."
   },
@@ -234,7 +234,7 @@
     "share": "Partager",
     "title": "Votre réglage",
     "titleFor": " pour {{racket}}",
-    "fallback": "Notre technicien IA était occupé, voici donc une base sûre. <link>Relancez-le</link> dans une minute pour un réglage entièrement personnalisé.",
+    "fallback": "Notre technicien IA était occupé, voici donc une base sûre. <lnk>Relancez-le</lnk> dans une minute pour un réglage entièrement personnalisé.",
     "mains": "Montants",
     "fullBed": "Cordage complet",
     "crosses": "Travers",

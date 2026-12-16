@@ -150,7 +150,7 @@ export default function RecommendationPage() {
         <div className="mb-6 flex gap-3 rounded-3xl bg-surface px-5 py-4 text-[0.9375rem] leading-snug">
           <Info className="size-5 shrink-0" strokeWidth={1.75} />
           <p>
-            <Trans t={t} i18nKey="rec.fallback" components={{ link: <Link href="/setup" className="font-semibold underline underline-offset-4" /> }} />
+            <Trans t={t} i18nKey="rec.fallback" components={{ lnk: <Link href="/setup" className="font-semibold underline underline-offset-4" /> }} />
           </p>
         </div>
       )}

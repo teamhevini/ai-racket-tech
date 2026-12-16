@@ -4,7 +4,7 @@
     "loadError": "Impossible de charger votre sac",
     "fullTitle": "L'offre gratuite accepte {{limit}} raquettes",
     "fullBody": "Passez à l'offre supérieure pour des raquettes illimitées et l'historique complet des recordages de chacune.",
-    "count": "{{n}} raquettes sur {{limit}} dans l'offre gratuite · <link>passez en illimité</link>",
+    "count": "{{n}} raquettes sur {{limit}} dans l'offre gratuite · <lnk>passez en illimité</lnk>",
     "count2_one": "{{count}} raquette.",
     "count2_other": "{{count}} raquettes.",
     "first": "{{name}} passe en premier."

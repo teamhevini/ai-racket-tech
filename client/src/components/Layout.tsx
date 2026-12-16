@@ -163,8 +163,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {t("nav.skip")}
       </a>
 
-      <header className="sticky top-0 z-40 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/80">
-        <div className="relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      {/* The same rounded bar as the tabs at the bottom. Its height is --header in index.css. */}
+      <header className="sticky top-0 z-40 px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] sm:px-6">
+        <div aria-hidden className="edge-top pointer-events-none absolute inset-x-0 top-0 h-[calc(100%+0.75rem)]" />
+        <div className={cn("relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full bg-surface/90 pr-1.5 shadow-[0_8px_30px_-14px_rgb(0_0_0/0.25)] ring-1 ring-line/70 backdrop-blur-xl md:pl-6 md:pr-3", back ? "pl-1.5" : "pl-5")}>
           {back && (
             <Button variant="secondary" size="icon" className="size-11 bg-transparent hover:bg-surface-2 md:hidden" onClick={back} aria-label={t("actions.back")}>
               <Draw key={location}>
@@ -176,7 +178,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-0.5 rounded-full bg-surface p-1 md:flex" aria-label={t("nav.main")}>
+          <nav className="hidden items-center gap-0.5 rounded-full md:flex" aria-label={t("nav.main")}>
             {desktopLinks.map((n) => {
               const active = n.match ? n.match(location) : location === n.href;
               return (
@@ -203,7 +205,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="-mr-2 flex items-center md:mr-0 md:gap-1">
+          <div className="flex items-center md:gap-1">
             <ThemeToggle className={cn("max-md:hidden")} />
             {loading ? (
               <div className="h-10 w-20" />
@@ -242,7 +244,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Thumb-reachable tab bar on phones. The court preview keeps its own panel at the bottom instead. */}
       {location !== "/courts" && <>
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-bg via-bg/80 to-transparent md:hidden" />
+      <div aria-hidden className="edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav
         aria-label={t("nav.main")}
         className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface/90 p-1 shadow-[0_8px_30px_-10px_rgb(0_0_0/0.3)] ring-1 ring-line/70 backdrop-blur-xl md:hidden"

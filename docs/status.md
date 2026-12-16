@@ -37,6 +37,12 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - Found, not fixed (already live): links inside some translated sentences show no text, for example "Create a free account" on Setup and "privacy policy" on How we rank.
 - Next: founder marks screens, then apply the notes and drop `docs/design/redesign/live/`.
 
+### 2026-12-16 · Blank links session (draft PR, not merged)
+- On `claude/fix-translated-links`: four links inside translated sentences had no visible text in any language (Setup "Create a free account", Bag "go unlimited", recommendation "Run it again", How we rank "privacy policy"). The strings used a `<link>` tag, which HTML treats as always empty. Renamed to `<lnk>` in the 4 components and 16 strings; no wording changed.
+- `tests/i18n-tags.test.ts` fails if a locale string uses a void HTML tag again. Checked: 401 tests and tsc pass; all 4 links seen at phone width in en/de/es/fr (the "AI was busy" notice was forced on for the check).
+- Watch out: #38 (minimal redesign) edits the same pages. When the two meet, keep `lnk:` in the components and `<lnk>` in the strings together.
+- Found, not fixed: the "AI was busy, run it again" notice never shows to real players. `POST /api/recommend` returns `fallback`, but the recommendation page reloads the run from `GET /api/recommendation-runs/:id`, which doesn't include it.
+
 ### 2026-12-15 · UI redesign session (open PR, not merged)
 - On `claude/ui-redesign`: new look for Home, Bag, Setup, Stringers, Account, the front page, business page and contact page, on phone and computer, day and night. Colors and shared pieces: `client/src/index.css`, `components/ui/`, `DotRing`, `RacketDrawing`, `LiveRacket`. The 3D rackets are unchanged and only one runs at a time.
 - New: `/courts` (example club, nothing can be booked, "Tell me when it opens" sign-up) and a contact form (`shared/contact-form.ts`, `server/routes/interest.ts`). Both show in admin under Engagement. The team email is a dry run in development. Migration 0011, two new tables only; schema-guard found nothing that would be dropped.

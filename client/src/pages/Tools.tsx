@@ -166,7 +166,7 @@ function Choice<T extends string>({ label, value, onChange, options }: { label: 
 /** The answer, kept in view while you change the questions below it. */
 function Hero({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="sticky top-14 z-10 -mx-4 bg-bg px-4 pb-3 pt-2 sm:-mx-6 sm:px-6">
+    <div className="edge-under z-10 -mx-4 px-4 py-3 sm:-mx-6 sm:px-6">
       <Card className="p-5 sm:p-6" aria-live="polite">
         <p className="eyebrow">{label}</p>
         {children}
