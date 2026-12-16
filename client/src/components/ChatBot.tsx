@@ -88,7 +88,7 @@ export function ChatBot() {
             )}
           >
             <MessageCircle className="size-5 md:size-6" />
-            <span className="absolute right-1 top-1 size-3 rounded-full bg-ball ring-2 ring-ink" />
+            <span className="absolute right-1 top-1 size-2.5 rounded-full bg-mark ring-2 ring-ink" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -147,11 +147,11 @@ export function ChatBot() {
 function LockedPanel({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="safe-bottom flex flex-1 flex-col items-center justify-center px-8 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-ball text-ball-ink">
-        <Lock className="size-6" />
+      <span className="grid size-14 place-items-center rounded-full border-[1.5px] border-ink">
+        <Lock className="size-6" strokeWidth={1.75} />
       </span>
-      <h2 className="display mt-5 text-3xl">Talk to a technician, any time.</h2>
-      <p className="mt-3 text-sm leading-relaxed text-muted">
+      <h2 className="display mt-5 text-2xl leading-tight">Talk to a technician, any time.</h2>
+      <p className="mt-2 text-[0.9375rem] leading-normal text-muted">
         Live chat with our AI racket technician is part of 10IS Club — ask about tension, string swaps, arm pain or a frame you're eyeing.
       </p>
       <Button asChild className="mt-6" onClick={onNavigate}>
@@ -275,7 +275,7 @@ function ChatPanel({ chat }: { chat: Chat }) {
                 m.role === "user"
                   ? "rounded-br-md bg-ink text-bg"
                   : m.error
-                    ? "rounded-bl-md bg-brand-soft text-brand"
+                    ? "rounded-bl-md bg-surface-2 text-danger"
                     : "rounded-bl-md bg-surface-2 text-ink",
               )}
             >

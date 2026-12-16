@@ -1,8 +1,9 @@
 import * as React from "react";
 import { Link, useLocation } from "wouter";
 import { Draw } from "./Draw";
+import { OpenArrow } from "./motion";
 import { motion } from "framer-motion";
-import { ArrowRight, Bell, Briefcase, ChevronLeft, Home, MapPin, Menu, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3, Wrench } from "lucide-react";
+import { Bell, Briefcase, ChevronLeft, Home, MapPin, Menu, Moon, Sparkles, Sun, UserRound, Library, LogIn, ClipboardList, BarChart3, Wrench } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
 import { Sheet } from "./ui/sheet";
@@ -57,7 +58,7 @@ function ThemeToggle({ className }: { className?: string }) {
   const { theme, toggle } = useTheme();
   const { t } = useTranslation();
   return (
-    <Button variant="secondary" size="icon" className={cn("size-10 bg-surface ring-0", className)} onClick={toggle} aria-label={theme === "dark" ? t("nav.dayMode") : t("nav.nightMode")}>
+    <Button variant="secondary" size="icon" className={cn("size-11 bg-transparent hover:bg-surface-2", className)} onClick={toggle} aria-label={theme === "dark" ? t("nav.dayMode") : t("nav.nightMode")}>
       <Draw key={theme}>{theme === "dark" ? <Sun /> : <Moon />}</Draw>
     </Button>
   );
@@ -69,13 +70,13 @@ function Reminders() {
   const bag = useBag();
   const due = bag.data?.rackets.filter((r) => r.reminderEnabled && (r.reminder.status === "overdue" || r.reminder.status === "due-soon")).length ?? 0;
   return (
-    <Button asChild variant="secondary" size="icon" className="size-10 bg-surface ring-0">
+    <Button asChild variant="secondary" size="icon" className="size-11 bg-transparent hover:bg-surface-2">
       <Link href="/bag" aria-label={due ? t("nav.remindersDue", { count: due }) : t("nav.reminders")}>
         <Draw>
           <Bell />
         </Draw>
         {due > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid min-w-[1.1rem] place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-[1.1rem] text-brand-ink">{due}</span>
+          <span className="absolute right-0.5 top-1 grid min-w-[1.1rem] place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold leading-[1.1rem] text-brand-ink">{due}</span>
         )}
       </Link>
     </Button>
@@ -162,10 +163,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {t("nav.skip")}
       </a>
 
-      <header className="sticky top-0 z-40 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/75">
-        <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/80">
+        <div className="relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {back && (
-            <Button variant="secondary" size="icon" className="size-10 bg-surface ring-0 md:hidden" onClick={back} aria-label={t("actions.back")}>
+            <Button variant="secondary" size="icon" className="size-11 bg-transparent hover:bg-surface-2 md:hidden" onClick={back} aria-label={t("actions.back")}>
               <Draw key={location}>
                 <ChevronLeft />
               </Draw>
@@ -185,10 +186,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "relative flex min-h-10 items-center rounded-full px-3 text-sm font-medium transition-colors active:scale-[0.97] lg:px-4",
-                    active ? "text-ball-ink" : "text-ink hover:bg-surface-2",
+                    active ? "text-bg" : "text-ink hover:bg-surface-2",
                   )}
                 >
-                  {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-ball" transition={{ duration: 0.3, ease: IOS }} />}
+                  {active && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.3, ease: IOS }} />}
                   <span className="relative flex items-center gap-1.5">
                     {signedIn && (
                       <Draw key={active ? "on" : "off"} className="hidden lg:grid">
@@ -202,8 +203,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5">
-            <ThemeToggle className={cn("max-[359px]:hidden", back && "max-md:hidden")} />
+          <div className="-mr-2 flex items-center md:mr-0 md:gap-1">
+            <ThemeToggle className={cn("max-md:hidden")} />
             {loading ? (
               <div className="h-10 w-20" />
             ) : signedIn ? (
@@ -216,7 +217,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Button asChild variant="ghost" size="sm" className="hidden h-10 md:inline-flex">
                   <Link href="/login">{t("nav.logIn")}</Link>
                 </Button>
-                <Button asChild size="sm" className={cn("h-10", back && "hidden md:inline-flex")}>
+                <Button asChild size="sm" variant="ink" className={cn("mr-1", back && "hidden md:inline-flex")}>
                   <Link href="/signup">{t("nav.joinFree")}</Link>
                 </Button>
                 <MoreMenu signedIn={false} hasShop={false} />
@@ -244,7 +245,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-bg via-bg/80 to-transparent md:hidden" />
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface p-1.5 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line/60 md:hidden"
+        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface/90 p-1 shadow-[0_8px_30px_-10px_rgb(0_0_0/0.3)] ring-1 ring-line/70 backdrop-blur-xl md:hidden"
       >
         <ul className="grid grid-cols-5">
           {nav.map((n) => {
@@ -257,13 +258,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   onClick={() => setTapped((x) => x + 1)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex h-14 flex-col items-center justify-center gap-1 rounded-full text-[0.6875rem] font-medium transition-[color,transform] duration-150 active:scale-95",
-                    active ? "text-ball-ink" : "text-muted",
+                    "relative flex h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] font-medium transition-[color,transform] duration-150 active:scale-95",
+                    active ? "text-ink" : "text-muted",
                   )}
                 >
-                  {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-ball" transition={{ duration: 0.32, ease: IOS }} />}
+                  {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-surface-2" transition={{ duration: 0.32, ease: IOS }} />}
                   <Draw key={active ? `on-${tapped}` : "off"} className="relative">
-                    <Icon className="size-5" />
+                    <Icon className={cn("size-[1.375rem]", active && "[stroke-width:2.4]")} />
                   </Draw>
                   <span className="relative max-w-full truncate px-0.5">{n.label}</span>
                 </Link>
@@ -299,7 +300,7 @@ function MoreMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }
   ];
   return (
     <>
-      <Button variant="secondary" size="icon" className={cn("size-10 bg-surface ring-0", !signedIn && "md:hidden")} onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
+      <Button variant="secondary" size="icon" className={cn("size-11 bg-transparent hover:bg-surface-2", !signedIn && "md:hidden")} onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
         <Draw>
           <Menu />
         </Draw>
@@ -307,21 +308,19 @@ function MoreMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }
       <Sheet open={open} onOpenChange={setOpen} title={t("nav.menu")}>
         <div className="space-y-4">
           {!hasShop && (
-          <Link href="/shop/new" className="group flex items-center gap-4 rounded-3xl bg-ball px-4 py-4 text-ball-ink">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball-ink text-ball">
-              <Wrench className="size-5" />
-            </span>
+          <Link href="/shop/new" className="group flex items-center gap-3.5 rounded-3xl bg-surface-2 px-4 py-4">
+            <Wrench className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{t("menu.openShop")}</span>
-              <span className="block text-sm text-ball-muted">{t("menu.openShopBody")}</span>
+              <span className="block text-sm text-muted">{t("menu.openShopBody")}</span>
             </span>
-            <ArrowRight className="size-5 shrink-0" />
+            <OpenArrow />
           </Link>
           )}
           <nav aria-label={t("nav.more")} className="divide-y divide-line rounded-3xl bg-surface-2">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="flex items-center justify-between px-4 py-3.5 text-[0.9375rem] font-medium">
-                {l.label} <ArrowRight className="size-4 text-muted" />
+              <Link key={l.href} href={l.href} className="flex items-center min-h-[3.25rem] justify-between px-4 text-[1.0625rem] font-medium">
+                {l.label} <OpenArrow className="text-muted" />
               </Link>
             ))}
           </nav>
@@ -386,5 +385,5 @@ function Footer() {
 
 /** Standard page container. */
 export function Page({ children, className, narrow }: { children: React.ReactNode; className?: string; narrow?: boolean }) {
-  return <div className={cn("mx-auto w-full px-4 pt-6 sm:px-6 sm:pt-10", narrow ? "max-w-2xl" : "max-w-6xl", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full px-4 pt-4 sm:px-6 sm:pt-10", narrow ? "max-w-2xl" : "max-w-6xl", className)}>{children}</div>;
 }

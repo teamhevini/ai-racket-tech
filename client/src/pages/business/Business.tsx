@@ -38,10 +38,10 @@ export default function Business() {
           <h1 className="display text-[2.75rem] leading-[1.02] sm:text-6xl lg:text-7xl">{t("biz.heroTitle")}</h1>
           <p className="mt-4 max-w-lg text-[1.0625rem] text-ball-muted sm:text-lg">{t("biz.heroBody")}</p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <Button asChild size="lg" variant="slab">
+            <Button asChild size="lg" variant="ink">
               <Link href={shopHref}>{shopCta}</Link>
             </Button>
-            <Button asChild size="lg" variant="onlime">
+            <Button asChild size="lg" variant="secondary">
               <Link href={brandHref}>{brandCta}</Link>
             </Button>
           </div>

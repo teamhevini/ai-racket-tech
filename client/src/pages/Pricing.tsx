@@ -188,12 +188,12 @@ export default function Pricing() {
                     </Button>
                   )
                 ) : isCurrent(p.id) || covered(p.id) ? (
-                  <Button disabled variant={featured ? "ball" : "secondary"} className="w-full">
+                  <Button disabled variant={featured ? "primary" : "secondary"} className="w-full">
                     {isCurrent(p.id) ? t("page.currentPlan") : t("page.includedInPlan")}
                   </Button>
                 ) : (
                   <Button
-                    variant={featured ? "ball" : "primary"}
+                    variant={featured ? "primary" : "primary"}
                     className="w-full"
                     size="lg"
                     loading={loading === p.id}

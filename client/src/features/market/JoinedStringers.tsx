@@ -29,12 +29,12 @@ export function JoinedStringers({ className }: { className?: string }) {
   return (
     <div className={cn("space-y-3", className)}>
       {q.data.map((j) => (
-        <div key={j.id} role="status" className="relative flex flex-col gap-3 rounded-2xl bg-grass-soft p-4 pr-12 text-grass sm:flex-row sm:items-center">
+        <div key={j.id} role="status" className="relative flex flex-col gap-3 reveal rounded-3xl bg-surface p-4 pr-12 sm:flex-row sm:items-center">
           <PartyPopper className="size-5 shrink-0" aria-hidden />
-          <p className="flex-1 text-sm leading-relaxed">
+          <p className="flex-1 text-[0.9375rem] leading-snug">
             <Trans t={t} i18nKey="joined.body" values={{ shop: j.shop.name }} components={{ b: <span className="font-semibold" /> }} />
           </p>
-          <Button asChild size="sm" className="self-start sm:self-auto">
+          <Button asChild size="sm" variant="ink" className="self-start sm:self-auto">
             <Link href={`/shops/${j.shop.slug}?book=1`} onClick={() => seen.mutate(j.id)}>
               <CalendarCheck /> {t("joined.bookNow")}
             </Link>
@@ -43,7 +43,7 @@ export function JoinedStringers({ className }: { className?: string }) {
             type="button"
             onClick={() => seen.mutate(j.id)}
             aria-label={t("joined.dismiss", { shop: j.shop.name })}
-            className="absolute right-2 top-2 grid size-9 place-items-center rounded-full hover:bg-grass/10"
+            className="absolute right-2 top-2 grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2"
           >
             <X className="size-4" />
           </button>

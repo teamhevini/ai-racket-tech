@@ -228,7 +228,7 @@ function JobCard({ job, now, onOpen }: { job: QueueItem; now: number; onOpen: ()
             </Button>
           )}
           <Button
-            variant={job.status === "in_progress" ? "ball" : job.status === "ready" ? "ink" : "primary"}
+            variant={job.status === "in_progress" ? "ink" : job.status === "ready" ? "ink" : "primary"}
             className="h-14 flex-1 text-base"
             loading={pending}
             onClick={() => go(next.to)}

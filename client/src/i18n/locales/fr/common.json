@@ -78,7 +78,8 @@
     "tryAgain": "Réessayer",
     "change": "Modifier",
     "close": "Fermer",
-    "back": "Retour"
+    "back": "Retour",
+    "clear": "Effacer"
   },
   "loading": "Chargement",
   "optional": "Facultatif",

@@ -19,8 +19,8 @@ export function HeviniCard({ perk, className }: { perk: PerkView; className?: st
     return (
       <Card className={cn("p-5 sm:p-6", className)}>
         <div className="flex items-center gap-2">
-          <Tag className="size-4 text-brand" aria-hidden />
-          <p className="eyebrow text-brand">Hevini member price</p>
+          <Tag className="size-4 text-muted" aria-hidden />
+          <p className="eyebrow">Hevini member price</p>
         </div>
         <p className="mt-2 font-semibold">{perk.ended ? "Your member code ended with your plan." : `Pro and Club members get ${MEMBER_PERK_SHORT}.`}</p>
         <p className="mt-1 text-sm leading-relaxed text-muted">
@@ -36,7 +36,7 @@ export function HeviniCard({ perk, className }: { perk: PerkView; className?: st
             <CodeRow code={perk.welcome.code} href={perk.welcome.href} />
           </div>
         )}
-        <Button asChild className="mt-4">
+        <Button asChild variant="secondary" className="mt-4">
           <Link href="/pricing">{perk.ended ? "Rejoin" : "See Pro"}</Link>
         </Button>
       </Card>
@@ -61,27 +61,28 @@ export function HeviniCard({ perk, className }: { perk: PerkView; className?: st
   const live = perk.state === "live";
   return (
     <Card className={cn("overflow-hidden p-0", className)}>
-      <div className="bg-brand p-5 text-white sm:p-6">
+      <div className="p-5 pb-0 sm:p-6 sm:pb-0">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Tag className="size-4" aria-hidden />
-            <p className="eyebrow text-white/85">Hevini member price</p>
+            <Tag className="size-4 text-muted" aria-hidden />
+            <p className="eyebrow">Hevini member price</p>
           </div>
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none",
-              live ? "bg-ball text-ball-ink" : "bg-white/20 text-white",
+              live ? "bg-ink text-bg" : "bg-surface-2 text-muted",
             )}
           >
             {live && <Check className="size-3" aria-hidden />}
             {s.badge}
           </span>
         </div>
-        <p className="display mt-2 text-3xl leading-tight sm:text-4xl">
+        <p className="display mt-3 text-[1.75rem] leading-tight sm:text-4xl">
           ${m.amount} off every order of ${m.minOrder}+
         </p>
-        <p className="mt-1 text-sm text-white/85">{s.body}</p>
+        <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{s.body}</p>
       </div>
+      {!live && <div className="h-5 sm:h-6" />}
       {live && perk.code && perk.href && (
         <div className="p-5 sm:p-6">
           <CodeRow code={perk.code} href={perk.href} big />
@@ -107,17 +108,17 @@ function CodeRow({ code, href, big }: { code: string; href: string; big?: boolea
       <div className="flex items-stretch gap-2">
         <code
           className={cn(
-            "flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-xl border-2 border-dashed border-line px-2 py-2.5 text-center font-mono font-bold tracking-normal",
+            "flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-surface-2 px-2 py-2.5 text-center font-mono font-bold tracking-normal",
             big ? "text-[15px] sm:text-lg sm:tracking-wider" : "text-sm",
           )}
         >
           {code}
         </code>
         <Button variant="secondary" onClick={copy} aria-label="Copy code" className="shrink-0">
-          {copied ? <Check /> : <Copy />}
+          {copied ? <Check className="reveal" /> : <Copy />}
         </Button>
       </div>
-      <Button asChild className="mt-3 w-full" variant={big ? "primary" : "secondary"}>
+      <Button asChild className="mt-3 w-full" variant={big ? "ink" : "secondary"}>
         <a href={href} target="_blank" rel="noopener noreferrer">
           Shop hevini.com with my code <ExternalLink />
         </a>

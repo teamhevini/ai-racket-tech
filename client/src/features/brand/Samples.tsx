@@ -88,7 +88,7 @@ function SamplesLocked() {
           ))}
         </ul>
         <div className="mt-7 flex flex-wrap items-center gap-4">
-          <Button variant="ball" size="lg" loading={checkout.isPending} onClick={() => checkout.mutate("partner")}>
+          <Button variant="ink" size="lg" loading={checkout.isPending} onClick={() => checkout.mutate("partner")}>
             <Sparkles /> Upgrade to Partner
           </Button>
           <p className="text-sm text-panel-ink/70">

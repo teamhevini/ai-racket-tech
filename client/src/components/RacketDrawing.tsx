@@ -10,7 +10,7 @@ const CROSSES = lines(16, 187, 9).map((y) => `M0 ${y}H160`).join("");
  * more than one racket is on screen (only one live 3D racket runs at a time).
  * Colors come from the text color; `accent` paints the frame stripes and the grip.
  */
-export function RacketDrawing({ className, accent = "#F0EFE8", strings = 0.45 }: { className?: string; accent?: string; strings?: number }) {
+export function RacketDrawing({ className, accent = "rgb(var(--surface))", strings = 0.45 }: { className?: string; accent?: string; strings?: number }) {
   const id = React.useId();
   return (
     <svg viewBox="4 8 152 356" fill="none" aria-hidden className={cn("h-full w-auto", className)}>

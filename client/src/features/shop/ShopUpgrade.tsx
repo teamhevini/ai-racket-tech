@@ -19,7 +19,7 @@ export function ShopUpgrade({ title, body, className, compact }: { title: string
           <p className="mt-0.5 text-sm leading-relaxed text-panel-ink/70">{body}</p>
         </div>
       </div>
-      <Button asChild variant="ball" size="sm" className={cn("relative shrink-0", !compact && "mt-4 w-full sm:mt-0 sm:w-auto")}>
+      <Button asChild variant="ink" size="sm" className={cn("relative shrink-0", !compact && "mt-4 w-full sm:mt-0 sm:w-auto")}>
         <Link href="/shop/billing">{t("upgrade.cta")}</Link>
       </Button>
     </div>

@@ -78,7 +78,8 @@
     "tryAgain": "Try again",
     "change": "Change",
     "close": "Close",
-    "back": "Back"
+    "back": "Back",
+    "clear": "Clear"
   },
   "loading": "Loading",
   "optional": "Optional",

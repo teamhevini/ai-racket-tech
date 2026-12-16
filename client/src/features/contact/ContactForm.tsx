@@ -48,11 +48,11 @@ export function ContactForm() {
         <p className="mt-2 text-ball-muted">{t("sent.body", { email: address })}</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           {self && (
-            <Button asChild variant="slab" size="lg">
+            <Button asChild variant="ink" size="lg">
               <Link href={self}>{t(`self.${need}`)}</Link>
             </Button>
           )}
-          <Button variant="onlime" size="lg" onClick={() => send.reset()}>
+          <Button variant="secondary" size="lg" onClick={() => send.reset()}>
             {t("sent.again")}
           </Button>
         </div>

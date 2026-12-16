@@ -187,14 +187,14 @@ function PlanTab({ profile }: { profile: Profile }) {
         )}
         <div className="mt-6 flex flex-wrap gap-2">
           {tier !== "club" && (
-            <Button asChild variant={paid ? "slab" : "primary"}>
+            <Button asChild variant={paid ? "ink" : "primary"}>
               <Link href="/pricing">
                 <Sparkles /> {tier === "pro" ? "Add Club" : "Upgrade"}
               </Link>
             </Button>
           )}
           {profile.hasSubscription && (
-            <Button variant={paid ? "onlime" : "secondary"} loading={portal.isPending} onClick={() => portal.mutate()}>
+            <Button variant={paid ? "secondary" : "secondary"} loading={portal.isPending} onClick={() => portal.mutate()}>
               Manage billing <ArrowUpRight />
             </Button>
           )}

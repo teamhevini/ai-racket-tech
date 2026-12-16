@@ -78,7 +78,8 @@
     "tryAgain": "Erneut versuchen",
     "change": "Ändern",
     "close": "Schließen",
-    "back": "Zurück"
+    "back": "Zurück",
+    "clear": "Löschen"
   },
   "loading": "Lädt",
   "optional": "Optional",

@@ -78,7 +78,8 @@
     "tryAgain": "Reintentar",
     "change": "Cambiar",
     "close": "Cerrar",
-    "back": "Atrás"
+    "back": "Atrás",
+    "clear": "Borrar"
   },
   "loading": "Cargando",
   "optional": "Opcional",

@@ -34,25 +34,23 @@ export function StringLife({ racketId, className }: { racketId: number | null; c
   return (
     <Link
       href={racketId ? `/bag/${racketId}` : "/bag"}
-      className={cn("flex min-h-[11.5rem] flex-col rounded-3xl bg-sun p-4 pb-3 text-ball-ink transition-transform duration-150 ease-ios active:scale-[0.985] lg:p-5", className)}
+      className={cn("lift flex flex-col rounded-3xl bg-surface p-4 pb-3 lg:p-5", className)}
     >
       <span className="flex items-start justify-between gap-3">
-        <span className="font-medium lg:text-lg">{t("life.title")}</span>
+        <span className="font-semibold lg:text-lg">{t("life.title")}</span>
         <Draw>
-          <ArrowUpRight className="size-5" />
+          <ArrowUpRight className="size-5 text-muted" />
         </Draw>
       </span>
-      {waiting ? <span className="flex-1" /> : sets.length ? <Bars sets={sets} /> : <span className="mt-auto max-w-[17rem] pb-1 text-[0.9375rem] text-sun-muted">{t("life.empty")}</span>}
+      {waiting ? <span className="min-h-[7.5rem] flex-1" /> : sets.length ? <Bars sets={sets} /> : <span className="mt-1 max-w-[17rem] pb-1 text-[0.9375rem] text-muted">{t("life.empty")}</span>}
     </Link>
   );
 }
 
-/** Each bar has its own pattern so they can be told apart without color; the latest one is solid. */
+/** Quiet bars with their number on top; the latest one is solid ink. */
 export function Bars({ sets }: { sets: StringSet[] }) {
   const { t } = useTranslation("home");
   const max = Math.max(...sets.map((s) => s.days));
-  // Full class names, so Tailwind keeps them.
-  const patterns = ["bar-waves", "bar-dots", "bar-grid"];
   return (
     <span
       role="img"
@@ -63,9 +61,9 @@ export function Bars({ sets }: { sets: StringSet[] }) {
         const last = i === sets.length - 1;
         return (
           <span key={s.from} aria-hidden className="flex flex-col justify-end">
-            <span className="pl-0.5 text-lg leading-snug tabular">{s.days}</span>
-            <span className={cn("origin-bottom animate-in fade-in-0 slide-in-from-bottom-2 rounded-xl duration-500", last ? "bg-ball-ink" : patterns[i % 3])} style={{ height: `${Math.max(1.25, (s.days / max) * 4.75)}rem` }} />
-            <span className="pl-0.5 pt-1 text-xs">{month(s.from)}</span>
+            <span className={cn("pb-0.5 pl-0.5 text-[1.0625rem] font-semibold leading-snug tabular", !last && "text-muted")}>{s.days}</span>
+            <span className={cn("origin-bottom animate-in fade-in-0 slide-in-from-bottom-2 rounded-lg duration-500", last ? "bg-ink" : "bg-ink/15")} style={{ height: `${Math.max(1.25, (s.days / max) * 4.75)}rem` }} />
+            <span className="pl-0.5 pt-1 text-xs text-muted">{month(s.from)}</span>
           </span>
         );
       })}

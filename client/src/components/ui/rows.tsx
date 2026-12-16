@@ -12,8 +12,8 @@ export function MoreRow({ icon, title, note, end, children }: { icon?: React.Rea
   return (
     <li>
       <details className="group">
-        <summary className="flex min-h-[4.25rem] cursor-pointer list-none items-center gap-3.5 px-4 py-3 transition-colors hover:bg-surface-2/60 sm:px-5 [&::-webkit-details-marker]:hidden">
-          {icon && <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 [&_svg]:size-5">{icon}</span>}
+        <summary className="flex min-h-[3.75rem] cursor-pointer list-none items-center gap-3.5 px-4 py-3 transition-colors hover:bg-surface-2/60 sm:px-5 [&::-webkit-details-marker]:hidden">
+          {icon && <span className="grid size-6 shrink-0 place-items-center [&_svg]:size-[1.375rem]">{icon}</span>}
           <span className="min-w-0 flex-1">
             <span className="block text-[1.0625rem] font-medium leading-snug">{title}</span>
             {note && <span className="block text-[0.9375rem] leading-snug text-muted">{note}</span>}
@@ -21,7 +21,7 @@ export function MoreRow({ icon, title, note, end, children }: { icon?: React.Rea
           {end}
           <ChevronDown className="size-5 shrink-0 text-muted transition-transform duration-300 ease-ios group-open:rotate-180" aria-hidden />
         </summary>
-        <div className={cn("px-4 pb-5 sm:px-5", icon && "pl-[4.375rem] sm:pl-[4.625rem]")}>{children}</div>
+        <div className={cn("px-4 pb-5 sm:px-5", icon && "pl-[3.375rem] sm:pl-[3.625rem]")}>{children}</div>
       </details>
     </li>
   );

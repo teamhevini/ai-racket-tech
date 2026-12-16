@@ -658,7 +658,7 @@ export function ShopResultCard({ n, result, carry, unit = "mi" }: { n?: number; 
       </p>
       <div className="mt-auto flex gap-2 pt-4">
         {s.acceptingBookings ? (
-          <Button asChild size="md" variant="ball" className="flex-1">
+          <Button asChild size="md" variant="ink" className="flex-1">
             <Link href={book}>
               <CalendarCheck /> {t("card.book")}
             </Link>

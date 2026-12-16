@@ -25,29 +25,23 @@ export function UpgradeCard({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl bg-panel p-5 text-panel-ink",
+        "relative overflow-hidden rounded-3xl bg-surface p-5",
         compact ? "flex items-center gap-4" : "sm:flex sm:items-center sm:gap-6",
         className,
       )}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-ball/25 blur-2xl"
-      />
       <div className="relative flex min-w-0 flex-1 gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ball text-ball-ink">
-          <Lock className="size-4" />
-        </span>
+        <Lock className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden />
         <div className="min-w-0">
           <p className="font-semibold">{title}</p>
-          <p className="mt-0.5 text-sm text-panel-ink/70">{body}</p>
-          <p className="mt-2 inline-flex items-start gap-1.5 rounded-xl bg-ball px-2.5 py-1.5 text-xs font-semibold text-ball-ink">
+          <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted">{body}</p>
+          <p className="mt-2 flex items-start gap-1.5 text-sm text-muted">
             <Tag className="mt-px size-3.5 shrink-0" aria-hidden />
             <span>{t("upgrade.also", { perk })}</span>
           </p>
         </div>
       </div>
-      <Button asChild variant="ball" size="sm" className={cn("relative shrink-0", !compact && "mt-4 w-full sm:mt-0 sm:w-auto")}>
+      <Button asChild variant="ink" size="sm" className={cn("relative shrink-0", !compact && "mt-4 w-full sm:mt-0 sm:w-auto")}>
         <Link href="/pricing">{t("upgrade.seePlans")}</Link>
       </Button>
     </div>

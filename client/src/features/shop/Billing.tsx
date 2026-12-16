@@ -131,7 +131,7 @@ export function Billing({ data }: { data: ShopMe }) {
                 ))}
               </ul>
               {k === "pro" && !pro && (
-                <Button variant="ball" size="lg" className="relative mt-6 w-full" loading={checkout.isPending} onClick={() => checkout.mutate()}>
+                <Button variant="ink" size="lg" className="relative mt-6 w-full" loading={checkout.isPending} onClick={() => checkout.mutate()}>
                   {t("billing.upgradePrice", { price: p.price })}
                 </Button>
               )}

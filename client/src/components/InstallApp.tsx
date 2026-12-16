@@ -58,7 +58,7 @@ export function InstallApp({ dismissible, className }: { dismissible?: boolean; 
           <p className="font-semibold leading-snug">{t("install.title")}</p>
           <p className="mt-0.5 text-sm leading-snug text-muted">{t("install.body")}</p>
         </div>
-        <Button size="sm" className="shrink-0" onClick={install}>
+        <Button size="sm" variant="secondary" className="shrink-0" onClick={install}>
           {platform === "prompt" ? <Download /> : <Smartphone />} {platform === "prompt" ? t("install.install") : t("install.how")}
         </Button>
         {dismissible && (
@@ -80,7 +80,7 @@ export function InstallApp({ dismissible, className }: { dismissible?: boolean; 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-bg">{n}</span>
+      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-ink text-sm font-bold text-bg">{n}</span>
       <p className="pt-0.5 text-[0.9375rem] leading-relaxed">{children}</p>
     </li>
   );
