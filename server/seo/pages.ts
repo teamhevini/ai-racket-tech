@@ -131,7 +131,7 @@ function page(p: Partial<SeoPage> & Pick<SeoPage, "title" | "description" | "can
 }
 
 function noindex(title: string, status = 200): SeoPage {
-  return { status, title, description: "10IS: know when your racket needs new strings.", canonical: null, index: false, jsonLd: [], body: "" };
+  return { status, title, description: "10IS: Find the right strings for your tennis racket.", canonical: null, index: false, jsonLd: [], body: "" };
 }
 
 export const NOT_FOUND = (): SeoPage => ({
@@ -144,7 +144,7 @@ export const NOT_FOUND = (): SeoPage => ({
 const STATIC: Record<string, () => SeoPage> = {
   "/": () =>
     page({
-      title: "10IS: Tennis string setups, restring reminders & stringers near you",
+      title: "10IS: Find the right strings for your tennis racket",
       description:
         "Get the right strings and tension for your racket, your game and your arm. Track every restring, get reminded when strings go dead, and book a stringer near you.",
       canonical: "/",

@@ -81,7 +81,7 @@ function Router() {
 
 /** Browser-tab and search-result titles per page. The admin area sets its own. */
 const TITLES: Array<[RegExp, string]> = [
-  [/^\/$/, "10IS: Know when your racket needs new strings"],
+  [/^\/$/, "10IS: Find the right strings for your tennis racket"],
   [/^\/setup/, "Get your string setup"],
   [/^\/recommendation\//, "Your string setup"],
   [/^\/bag/, "My bag"],
