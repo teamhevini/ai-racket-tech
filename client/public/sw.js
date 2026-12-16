@@ -6,6 +6,8 @@
  */
 const VERSION = "10is-v3";
 const SHELL = `${VERSION}-shell`;
+// Visited pages live apart from the four files below, so the offline page is never mistaken for one or tidied away.
+const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/favicon.svg", "/manifest.webmanifest"];
 
@@ -42,7 +44,7 @@ self.addEventListener("fetch", (event) => {
           // Each page has its own title and content now, so keep each under its own path (the last few).
           if (res.ok && res.type === "basic") {
             const copy = res.clone();
-            caches.open(SHELL).then(async (c) => {
+            caches.open(PAGES).then(async (c) => {
               await c.put(url.pathname, copy);
               const keys = await c.keys();
               for (const k of keys.slice(0, Math.max(0, keys.length - 25))) await c.delete(k);
@@ -51,7 +53,7 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(async () => {
-          const c = await caches.open(SHELL);
+          const c = await caches.open(PAGES);
           // This page if we have it, else any page we have (the app routes itself), else the offline page.
           return (await c.match(url.pathname)) || (await c.match("/")) || (await c.keys().then((k) => (k.length ? c.match(k[k.length - 1]) : undefined))) || caches.match("/offline.html");
         }),

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { Shake, SuccessCheck } from "@/components/motion";
-import { AuthShell, rememberNext } from "./Login";
+import { AuthShell } from "./Login";
+import { rememberNext } from "@/lib/safe-next";
 
 export default function ForgotPassword() {
   const search = useSearch();

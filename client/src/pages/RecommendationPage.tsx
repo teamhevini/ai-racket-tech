@@ -59,6 +59,7 @@ export default function RecommendationPage() {
     saving.current = false;
     window.history.replaceState(null, "", window.location.pathname);
     if (q.data.isOwner) toast.success(t("rec.saved"), { description: t("rec.savedBody") });
+    else toast(t("rec.notYours"), { description: t("rec.notYoursBody") });
     const r = q.data.racket;
     const full = bag.data.limit !== null && bag.data.rackets.length >= bag.data.limit;
     if (r && !full && !bag.data.rackets.some((x) => x.model === r.model)) setAdding(true);

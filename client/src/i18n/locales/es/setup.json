@@ -263,6 +263,8 @@
     "proBody": "Envía ajustes a tu encordador o a tus compañeros de juego con un solo enlace.",
     "lbsTension": "lbs de tensión",
     "gauge": "calibre",
+    "notYours": "Este ajuste no está en tu cuenta",
+    "notYoursBody": "Lo creó otra persona o se hizo en otro dispositivo. Aun así, puedes guardar tu raqueta en tu bolsa.",
     "saved": "Ajuste guardado",
     "savedBody": "Lo tienes siempre en tu cuenta."
   },

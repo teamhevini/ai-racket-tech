@@ -123,17 +123,25 @@
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    /* Links to a section, and keyboard focus, stop clear of the bars at the top and bottom. */
-    scroll-padding-top: calc(var(--header) + 1rem);
-    scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
-  html:has(.edge-under) {
-    scroll-padding-top: calc(var(--header) + 9.5rem);
+
+  /* Links to a section, and keyboard focus, stop clear of the bars at the top and bottom. Set on the page's own
+     content, never on the window: the bars are sticky too, and the page would jump when someone uses them. */
+  main :is(a, button, input, select, textarea, [tabindex], [id]) {
+    scroll-margin-top: calc(var(--header) + 1rem);
+    scroll-margin-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
-  @media (min-width: 768px) {
-    html {
-      scroll-padding-bottom: 1rem;
+  main:has(.edge-under) :is(a, button, input, select, textarea, [tabindex], [id]) {
+    scroll-margin-top: calc(var(--header) + 9.5rem);
+  }
+  @media (min-width: 1024px) {
+    /* The brand filters wrap onto more lines here. */
+    main:has(.edge-under) :is(a, button, input, select, textarea, [tabindex], [id]) {
+      scroll-margin-top: calc(var(--header) + 14rem);
     }
+  }
+  main :is(.sticky, .edge-under, .overflow-y-auto) :is(a, button, input, select, textarea, [tabindex], [id]) {
+    scroll-margin: 0 !important;
   }
 
   /* Grid items may shrink below their longest line, so a long name truncates or wraps
@@ -147,6 +155,12 @@
   body {
     overflow-x: clip;
     overscroll-behavior-x: none;
+  }
+
+  /* While a dialog or machine mode is open the page behind must not scroll. That lock sits on <body> and only
+     reaches the window when <html> has no overflow of its own. */
+  html:has(body[data-scroll-locked], body[style*="overflow: hidden"]) {
+    overflow: visible;
   }
 
   /* Sideways on a phone, keep clear of the camera. */

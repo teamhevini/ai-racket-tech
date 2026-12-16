@@ -8,7 +8,8 @@ import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
 import { Shake } from "@/components/motion";
-import { AuthShell, PasswordInput, takeNext } from "./Login";
+import { AuthShell, PasswordInput } from "./Login";
+import { takeNext } from "@/lib/safe-next";
 
 export default function ResetPassword() {
   const search = useSearch();
@@ -41,7 +42,7 @@ export default function ResetPassword() {
   const footer = (
     <>
       Link not working?{" "}
-      <Link href="/forgot-password" className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
+      <Link href="/forgot-password?again=1" className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
         Request a new one
       </Link>
     </>
@@ -51,7 +52,7 @@ export default function ResetPassword() {
     return (
       <AuthShell title="Reset password" subtitle="This page needs the link from your reset email." footer={footer}>
         <Button asChild size="lg" className="w-full">
-          <Link href="/forgot-password">Email me a link</Link>
+          <Link href="/forgot-password?again=1">Email me a link</Link>
         </Button>
       </AuthShell>
     );

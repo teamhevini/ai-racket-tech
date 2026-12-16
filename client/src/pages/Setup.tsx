@@ -572,6 +572,13 @@ function RacketStep({
 }) {
   const { t } = useTranslation("setup");
   const [query, setQuery] = React.useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
+  // Used once, or it would fill the box again on the way back to this question.
+  React.useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("q")) return;
+    url.searchParams.delete("q");
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }, []);
   const selectedLabel = state.unknownRacket ? null : state.racketLabel;
 
   return (
@@ -615,7 +622,6 @@ function RacketStep({
           onPick={(r) => {
             setState((s) => ({ ...s, racketId: r.id, racketLabel: `${r.brand} ${r.model}`, savedRacketId: null, unknownRacket: false }));
             setQuery("");
-            window.history.replaceState(null, "", window.location.pathname); // or ?q= would fill the box again on the way back
           }}
         />
       </div>

@@ -263,6 +263,8 @@
     "proBody": "Envoyez vos réglages à votre cordeur ou à vos partenaires avec un seul lien.",
     "lbsTension": "lbs de tension",
     "gauge": "jauge",
+    "notYours": "Ce réglage n'est pas dans votre compte",
+    "notYoursBody": "Il a été créé par quelqu'un d'autre ou sur un autre appareil. Vous pouvez quand même ajouter votre raquette à votre sac.",
     "saved": "Réglage enregistré",
     "savedBody": "Retrouvez-le à tout moment dans votre compte."
   },

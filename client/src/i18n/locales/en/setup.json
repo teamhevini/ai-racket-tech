@@ -263,6 +263,8 @@
     "proBody": "Send setups to your stringer or hitting partners with one link.",
     "lbsTension": "lbs tension",
     "gauge": "gauge",
+    "notYours": "This setup isn't in your account",
+    "notYoursBody": "It was made by someone else or on another device. Your racket can still go in your bag.",
     "saved": "Setup saved",
     "savedBody": "Find it any time in your account."
   },

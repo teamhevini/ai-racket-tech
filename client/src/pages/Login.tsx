@@ -6,39 +6,10 @@ import { Field, Input } from "@/components/ui/field";
 import { Mark } from "@/components/Logo";
 import { Shake } from "@/components/motion";
 import { api } from "@/lib/api";
+import { safeNext } from "@/lib/safe-next";
 import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
 import { useTranslation } from "react-i18next";
-
-/** Only allow same-site relative redirects. */
-export function safeNext(search: string, fallback = "/") {
-  const next = new URLSearchParams(search).get("next");
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : fallback;
-}
-
-const AFTER_RESET = "10is-after-reset";
-
-/** The reset link opens from an email, often in a new tab, so where they were going waits here for an hour. */
-export function rememberNext(search: string) {
-  try {
-    const next = safeNext(search, "");
-    if (next) localStorage.setItem(AFTER_RESET, JSON.stringify({ next, at: Date.now() }));
-    else localStorage.removeItem(AFTER_RESET);
-  } catch {
-    /* private mode */
-  }
-}
-
-export function takeNext(fallback: string) {
-  try {
-    const kept = JSON.parse(localStorage.getItem(AFTER_RESET) ?? "null") as { next?: unknown; at?: unknown } | null;
-    localStorage.removeItem(AFTER_RESET);
-    if (typeof kept?.next !== "string" || typeof kept.at !== "number" || Date.now() - kept.at > 60 * 60_000) return fallback;
-    return safeNext(`?next=${encodeURIComponent(kept.next)}`, fallback);
-  } catch {
-    return fallback;
-  }
-}
 
 export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   const [show, setShow] = React.useState(false);

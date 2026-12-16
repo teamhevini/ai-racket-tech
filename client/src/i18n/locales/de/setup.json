@@ -263,6 +263,8 @@
     "proBody": "Schick Setups mit einem Link an deinen Bespanner oder deine Trainingspartner.",
     "lbsTension": "lbs Spannung",
     "gauge": "Stärke",
+    "notYours": "Dieses Setup ist nicht in deinem Konto",
+    "notYoursBody": "Jemand anderes hat es erstellt, oder es entstand auf einem anderen Gerät. Deinen Schläger kannst du trotzdem in deine Tasche legen.",
     "saved": "Setup gespeichert",
     "savedBody": "Du findest es jederzeit in deinem Konto."
   },

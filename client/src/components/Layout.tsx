@@ -117,12 +117,31 @@ function useStep(location: string): { step: Step; first: boolean } {
   return kept.current;
 }
 
-/** Pages opened since this tab loaded, so our Back button never leaves 10IS. Going back counts down again. */
+/**
+ * How many 10IS pages are behind this one, so our Back button never leaves 10IS. The number is kept on each entry
+ * in the browser's history, so it stays right after jumping several pages, going forward or reloading.
+ */
 let opened = 0;
+const mark = () => window.history.replaceState({ ...window.history.state, opened }, "");
 if (typeof window !== "undefined") {
-  // wouter announces pushState. Replacing a page (after signing up, say) adds nothing to go back to.
-  window.addEventListener("pushState", () => opened++);
-  window.addEventListener("popstate", () => (opened = Math.max(0, opened - 1)));
+  const marked = () => typeof window.history.state?.opened === "number";
+  if (marked()) opened = window.history.state.opened;
+  else mark();
+  // wouter announces pushState and replaceState. Replacing a page (after signing up, say) adds nothing to go back to.
+  window.addEventListener("pushState", () => {
+    opened++;
+    mark();
+  });
+  window.addEventListener("replaceState", () => {
+    if (!marked()) mark();
+  });
+  window.addEventListener("popstate", () => {
+    if (marked()) opened = window.history.state.opened;
+    else {
+      opened++; // a link within the page (#section) adds an entry without announcing it
+      mark();
+    }
+  });
 }
 function useBack(location: string) {
   const [, navigate] = useLocation();
