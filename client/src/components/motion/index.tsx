@@ -114,7 +114,7 @@ export function Tilt({ children, className, max = 5 }: { children: React.ReactNo
   };
   const reset = () => ref.current && (ref.current.style.transform = "");
   return (
-    <div ref={ref} onPointerMove={move} onPointerLeave={reset} className={cn("transition-transform duration-300 ease-spring will-change-transform", className)}>
+    <div ref={ref} data-tilt onPointerMove={move} onPointerLeave={reset} className={cn("transition-transform duration-300 ease-spring will-change-transform", className)}>
       {children}
     </div>
   );

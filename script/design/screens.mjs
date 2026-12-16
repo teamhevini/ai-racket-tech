@@ -70,7 +70,7 @@ export const SCREENS = [
   // ── Player
   ["home", "player", "player", "/", "Home", "The days left is the one number that matters. Everything else is quiet."],
   ["home-late", "player", "free", "/", "Home, strings overdue", "Same screen when the date has passed."],
-  ["home-left", "player", "player", "/", "Home, time left", "Nothing is late, so the number is black and the dots count down.", { act: chip(/match racket/i) }],
+  ["home-left", "player", "player", "/", "Home, time left", "Nothing is late, so the number is black and the dots count down.", { act: async (p) => { await p.locator("main").getByRole("button", { name: /match racket/i }).first().dispatchEvent("click"); await p.waitForTimeout(1500); } }],
   ["bag", "player", "player", "/bag", "My bag", "Every racket, most urgent first."],
   ["racket", "player", "player", "/bag/{bag}", "One racket", "Its strings, its dates and its history."],
   ["log", "player", "player", "/bag", "Log a restring", "Slides up from the bottom.", { act: chip(/log/i), sheet: true }],
@@ -188,8 +188,8 @@ export const SCREENS = [
       await p.locator('input[type="email"]').fill("player@example.com"); await p.locator('input[type="password"]').fill("not-the-password");
       await p.locator("main form button[type=submit]").click(); await p.waitForTimeout(1400);
     } }],
-  ["signup-error", "states", "guest", "/signup", "Form mistakes", "Each mistake sits under its field.", { act: async (p) => {
-      await p.locator('input[type="email"]').fill("player@example.com"); await p.locator('input[type="password"]').fill("short");
+  ["signup-error", "states", "guest", "/signup", "Email already used", "Says what is wrong, right above the button.", { act: async (p) => {
+      await p.locator('input[type="email"]').fill("player@example.com"); await p.locator('input[type="password"]').fill("demo-tennis-2026"); for (const [i, v] of ["Alex", "Kim"].entries()) await p.locator('main form input[type="text"], main form input:not([type])').nth(i).fill(v);
       await p.locator("main form button[type=submit]").click(); await p.waitForTimeout(1200);
     } }],
   ["racket-missing", "states", "player", "/bag/999999", "Racket not found", "A way back to the bag."],

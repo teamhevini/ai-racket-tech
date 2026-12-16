@@ -22,7 +22,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 
 /** who, path, `before` runs off camera, `go` is recorded. */
 const CLIPS = {
-  number: { who: "player", path: "/bag", go: async (p) => {
+  number: { who: "player", path: "/bag", flat: true, go: async (p) => {
     await p.locator("nav a[href='/']").last().click({ force: true });
     await p.locator(".pop-digit").first().waitFor({ timeout: 20000 });
     await wait(p, 1800);
@@ -57,10 +57,13 @@ const CLIPS = {
     await p.locator("main").getByRole("button", { name: /book/i }).first().click();
     await wait(p, 2000);
   } },
-  tilt: { who: "guest", path: "/rackets", mouse: true, go: async (p) => {
-    const b = await p.locator("main a[href^='/rackets/'] >> visible=true").first().boundingBox();
-    for (let i = 0; i <= 60; i++) {
-      await p.mouse.move(b.x + b.width * (0.5 + 0.42 * Math.cos(i / 8)), b.y + Math.min(b.height, 260) * (0.5 + 0.42 * Math.sin(i / 8)));
+  tilt: { who: "guest", path: "/rackets", mouse: true, before: async (p) => {
+    await p.locator("main [data-tilt]").first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 190));
+    await wait(p, 500);
+  }, go: async (p) => {
+    const b = await p.locator("main [data-tilt]").first().boundingBox();
+    for (let i = 0; i <= 70; i++) {
+      await p.mouse.move(b.x + b.width * (0.5 + 0.44 * Math.cos(i / 8)), b.y + b.height * (0.5 + 0.44 * Math.sin(i / 8)));
       await wait(p, 30);
     }
     await p.mouse.move(5, 5);
@@ -79,6 +82,8 @@ for (const [id, c] of Object.entries(CLIPS)) {
     localStorage.setItem("10is-analytics", "denied");
     localStorage.setItem("10is-install-dismissed", String(Date.now()));
   });
+  // Without a graphics chip the 3D racket freezes the recording, so this clip keeps the line drawing.
+  if (c.flat) await ctx.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   const page = await ctx.newPage();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "clip-"));
   try {

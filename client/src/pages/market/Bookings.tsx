@@ -217,7 +217,7 @@ function BookingCard({ booking: b }: { booking: PlayerBooking }) {
           </Button>
         )}
         {canCancel && (
-          <Button variant="ghost" className="ml-auto text-danger" onClick={() => setConfirm(true)}>
+          <Button variant="ghost" className="text-danger sm:ml-auto" onClick={() => setConfirm(true)}>
             <X /> {t("bookings.cancel")}
           </Button>
         )}

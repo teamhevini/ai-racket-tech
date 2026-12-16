@@ -1241,7 +1241,7 @@ export default function HoloRacket({
           {labels.map((l) => (
             <div key={l.id}>
               <dt className="text-xs text-muted">{l.title}</dt>
-              <dd className="font-mono font-semibold">{l.value}</dd>
+              <dd className="font-semibold">{l.value}</dd>
             </div>
           ))}
         </dl>
@@ -1269,8 +1269,8 @@ export default function HoloRacket({
           onPointerLeave={() => setActive(null)}
           className="absolute left-0 top-0 max-w-[9.5rem] rounded-xl border border-line/70 bg-surface/80 px-2.5 py-1.5 opacity-0 shadow-card backdrop-blur-md transition-opacity duration-500"
         >
-          <p className="text-[0.625rem] font-medium uppercase tracking-wider text-muted">{l.title}</p>
-          <p className="truncate font-mono text-xs font-semibold text-ink">{l.value}</p>
+          <p className="text-[0.6875rem] font-medium text-muted">{l.title}</p>
+          <p className="truncate text-xs font-semibold text-ink">{l.value}</p>
         </div>
       ))}
       {hint && showHint && (

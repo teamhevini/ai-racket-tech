@@ -115,7 +115,10 @@ async function shoot({ s, mode }) {
     localStorage.setItem("10is-member", "1");
     localStorage.setItem("10is-analytics", "denied");
     localStorage.setItem("10is-install-dismissed", String(Date.now()));
-    if (palette) document.documentElement.dataset.palette = palette;
+    if (!palette) return;
+    const set = () => document.documentElement && (document.documentElement.dataset.palette = palette);
+    set(); // there may be no <html> yet
+    document.addEventListener("readystatechange", set);
   }, [mode, PALETTE]);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`pageerror ${e.message}`));

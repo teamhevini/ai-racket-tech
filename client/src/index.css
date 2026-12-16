@@ -70,8 +70,8 @@
   :root[data-theme="dark"] {
     --bg: 10 11 10;
     --surface: 27 28 27;
-    --surface-2: 42 44 42;
-    --line: 50 52 50;
+    --surface-2: 43 43 42;
+    --line: 52 52 51;
     --ink: 245 245 242;
     --muted: 172 176 173;
     --faint: 156 160 157;
@@ -83,11 +83,11 @@
     --logo: 236 48 76;
     --danger: 255 122 138;
     --grass: 112 201 142;
-    --grass-soft: 42 44 42;
+    --grass-soft: 43 43 42;
     --clay: 236 170 104;
-    --clay-soft: 42 44 42;
+    --clay-soft: 43 43 42;
     --hard: 206 209 206;
-    --hard-soft: 42 44 42;
+    --hard-soft: 43 43 42;
     --ok: 48 178 88;
     --ball: 245 245 242;
     --ball-ink: 17 19 18;
@@ -96,10 +96,10 @@
     --ball-light: 198 200 197;
     --sun: 27 28 27;
     --sun-muted: 172 176 173;
-    --navy: 42 44 42;
+    --navy: 43 43 42;
     --navy-muted: 178 182 179;
     --navy-line: 110 114 111;
-    --panel: 42 44 42;
+    --panel: 43 43 42;
     --panel-ink: 250 250 247;
     --panel-muted: 184 188 185;
     --shadow: 0 0 0;
@@ -210,6 +210,12 @@
 
   .eyebrow {
     @apply text-sm font-medium text-muted;
+  }
+
+  /* The typography plugin puts backticks around code. These pages are for people, not programmers. */
+  .prose code::before,
+  .prose code::after {
+    content: none;
   }
 
   .no-scrollbar {

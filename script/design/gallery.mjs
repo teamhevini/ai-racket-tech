@@ -39,8 +39,8 @@ const card = (s) => {
 
 const P = [
   ["red", "A", "Hevini red", "My pick. It is already your brand, it stays readable on white and on black, and none of the ten tennis apps we looked at leads with red."],
-  ["optic", "B", "Tennis-ball yellow", "Most obviously tennis, and best at night. On white it is too pale for words or thin lines, so by day it can only fill buttons. PlayYourCourt already uses exactly this: tennis-ball yellow with black."],
-  ["clay", "C", "Clay orange", "Warm and easy to read. But Strava is already known for orange, and beside the red Hevini logo it looks like a near miss."],
+  ["optic", "B", "Tennis-ball yellow", "Most obviously tennis, and best at night. On white it is too pale for words or thin lines, so by day it can only fill buttons. PlayYourCourt already uses tennis-ball yellow with black, and the logo has to turn black here too."],
+  ["clay", "C", "Clay orange", "Warm and easy to read. But Strava is already known for orange, and the red Hevini logo has to turn black, because red next to clay looks like a mistake."],
 ];
 const KEY = [["home", "Home"], ["racket-page", "A racket"], ["booking", "Booking a stringer"]];
 const pal = P.map(([k, letter, title, why]) => {
@@ -69,7 +69,7 @@ const clips = CLIPS.length ? `<section id="motion"><h2>How it moves</h2><p class
 const redone = shots.filter((s) => PR36.has(s.id) && has(`live/${s.id}-light.png`));
 const before = [["shop", "A stringer's page"], ["pricing", "Plans"], ["shop-queue", "Stringer's queue"], ["admin", "Command center"]].filter(([id]) => has(`live/${id}-light.png`));
 const ba = `<section id="before"><h2>What was already new</h2><div class="cols"><div><p class="lead">A redesign went live on December 15 (#36). It gave ${redone.length} of these screens a new layout. This version is built on top of it, and nothing in it is thrown away without asking you.</p>
-<p class="jump">${redone.map((s) => `<a href="#s${s.n}"><b>${s.n}</b>${esc(s.title)}</a>`).join("")}</p></div><div><h3>Kept from #36</h3><ul><li>The order of everything on the page, and every word.</li><li>The five tabs at the bottom and the menu.</li><li>The ring of dots, the big number and the 3D racket.</li><li>Flat cards with no shadows, and lists with thin lines.</li></ul><h3>Where the two disagree</h3><ul><li><strong>Color.</strong> #36 gives lime to the next restring, orange to string life and navy to courts. Your brief asks for two quiet colors and one loud one, so here they are white, black and red.</li><li><strong>Headlines.</strong> #36 uses a book-style typeface. Your brief asks for the iPhone's own.</li><li><strong>Corners.</strong> Slightly less round here.</li></ul><p class="lead" style="margin-top:1rem">Those are your call. On each of these screens press <strong>New look</strong> or <strong>Live look</strong>.</p></div></div>
+<p class="jump">${redone.map((s) => `<a href="#s${s.n}"><b>${s.n}</b>${esc(s.title)}</a>`).join("")}</p></div><div><h3>Kept from #36</h3><ul><li>The order of things on each page, and the words.</li><li>The five tabs at the bottom and the menu.</li><li>The ring of dots, the big number and the 3D racket.</li><li>Flat cards with no shadows, and lists with thin lines.</li></ul><h3>Where the two disagree</h3><ul><li><strong>Color.</strong> #36 gives lime to the next restring, orange to string life and navy to courts. Your brief asks for two quiet colors and one loud one, so here they are white, black and red.</li><li><strong>Headlines.</strong> #36 uses a book-style typeface. Your brief asks for the iPhone's own.</li><li><strong>Corners.</strong> Slightly less round here.</li><li><strong>Night-mode button.</strong> #36 keeps it in the top bar. Here it is in the menu, and still in Account, so the top bar has fewer buttons.</li></ul><p class="lead" style="margin-top:1rem">Those are your call. On each of these screens press <strong>New look</strong> or <strong>Live look</strong>.</p></div></div>
 <h3 style="margin-top:3rem">Screens #36 had not redone, live and new</h3><div class="ba">${before.map(([id, t]) => `<figure><div>${phone(`<span class="l">${img(id, "light", `${t}, live now`, "", "live")}</span><span class="d">${img(id, "dark", `${t}, live now`, "", "live")}</span>`, `${t}, live now`)}${phone(`<span class="l">${img(id, "light", `${t}, new`)}</span><span class="d">${img(id, "dark", `${t}, new`)}</span>`, `${t}, new`)}</div><figcaption>${t}</figcaption></figure>`).join("")}</div></section>`;
 
 const rows = table();
@@ -116,7 +116,7 @@ table{border-collapse:collapse;width:100%;max-width:640px;font-size:.9375rem}cap
 <p>Mark each one, then press <strong>Copy my notes</strong> and paste them back to Claude. Or just say the numbers: “12, make the button smaller”.</p></header>
 <div class="bar"><div><nav aria-label="Sections">${nav.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav><button id="mode" aria-pressed="false">Show night</button><button id="copy" class="go">Copy my notes</button></div></div>
 <main>
-<section id="palettes"><h2>Three ways to color it</h2><p class="lead">Two quiet colors do the work. One loud color appears only on the main button, or on the one number that needs you. Every screen further down uses A, and switching takes a few lines.</p>${liveRow}${pal}</section>
+<section id="palettes"><h2>Pick the colors: today's, or one of three</h2><p class="lead">In A, B and C, two quiet colors do the work. One loud color appears only on the main button, or on the one number that needs you. Every screen further down uses A, and switching takes a few lines.</p>${liveRow}${pal}</section>
 ${ba}${clips}${groups}
 <section id="why"><h2>Why it looks like this</h2><div class="cols"><div><ul>
 <li><strong>Apple's guidelines.</strong> Tap areas of at least 44 points, normal text at 15 to 17, one filled button for the likeliest action, and the phone's own typeface.</li>
@@ -136,6 +136,7 @@ document.querySelectorAll(".card").forEach(c=>{const id=c.dataset.id,t=c.querySe
 const draw=()=>{const n=notes[id]||{};c.dataset.vote=n.v||"";c.classList.toggle("noted",!!n.t);b.forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===n.v))};
 t.value=(notes[id]||{}).t||"";draw();b.forEach(x=>x.onclick=()=>{const n=notes[id]=notes[id]||{};n.v=n.v===x.dataset.v?"":x.dataset.v;save();draw();if(n.v==="Change")t.focus()});
 t.oninput=()=>{(notes[id]=notes[id]||{}).t=t.value;save()}});
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.6});document.querySelectorAll("video").forEach(v=>io.observe(v))}
 copy.onclick=async()=>{const out=[...document.querySelectorAll(".card")].map(c=>{const n=notes[c.dataset.id];return n&&(n.v||n.t)?c.querySelector("h3").innerText.replace(/^(\\d+)\\s*/,"$1. ")+": "+[n.v,n.t].filter(Boolean).join(", "):null}).filter(Boolean).join("\\n");
 let ok=!!out;if(out)try{await navigator.clipboard.writeText(out)}catch{const a=document.createElement("textarea");a.value=out;a.style.cssText="display:block;position:fixed;opacity:0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
 copy.textContent=!out?"No notes yet":ok?"Copied":"Couldn't copy";setTimeout(()=>copy.textContent="Copy my notes",1800)};

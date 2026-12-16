@@ -119,7 +119,7 @@ export default function Pricing() {
         title={<Trans t={t} i18nKey="page.title" components={{ em: <em /> }} />}
         description={t("page.description", { count: FREE_RACKET_LIMIT })}
       />
-      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Segmented
           label={t("page.billing")}
           value={interval}

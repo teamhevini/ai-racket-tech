@@ -4,6 +4,8 @@ const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 const SANS = ["-apple-system", "BlinkMacSystemFont", '"SF Pro Text"', "Inter", "system-ui", "sans-serif"];
 
 module.exports = {
+  // A tap on a phone must not leave the hover color behind.
+  future: { hoverOnlyWhenSupported: true },
   darkMode: ["class", '[data-theme="dark"]'],
   content: ["./client/src/**/*.{ts,tsx}", "./client/index.html"],
   theme: {

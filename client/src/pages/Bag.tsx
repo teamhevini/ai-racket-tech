@@ -40,7 +40,7 @@ export default function Bag() {
         <div>
           <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">{tc("nav.bag")}</h1>
           {rackets.length > 0 && (
-            <p className="mt-1 text-[0.9375rem] text-muted">
+            <p className="mt-1 text-balance text-[0.9375rem] text-muted">
               {t("bag.count2", { count: rackets.length })} {next && t("bag.first", { name: next.nickname })}
             </p>
           )}
