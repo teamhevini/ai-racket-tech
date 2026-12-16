@@ -274,5 +274,11 @@
     "p12": "Diseñamos estos avisos para cumplir las FTC Endorsement Guides de EE. UU. y la guía de la FTC sobre publicidad nativa (los anuncios de pago deben ser claros y visibles, y las relaciones comerciales relevantes, reveladas), así como las normas de la UE y del Reino Unido que obligan a las plataformas a revelar el posicionamiento de pago y los parámetros principales que determinan la clasificación (incluida la Directiva Ómnibus de la UE y las normas de protección del consumidor del Reino Unido). Si crees que nos hemos quedado cortos, dínoslo.",
     "questions": "¿Preguntas o dudas?",
     "questionsBody": "Jugadores, marcas y talleres pueden contactar directamente con el equipo de alianzas."
+  },
+  "offer": {
+    "title": "Pásate a {{name}}",
+    "compare": "Comparar planes",
+    "cancel": "Cancela cuando quieras.",
+    "opening": "Abriendo el pago seguro…"
   }
 }

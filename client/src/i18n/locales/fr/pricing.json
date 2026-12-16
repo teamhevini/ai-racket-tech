@@ -274,5 +274,11 @@
     "p12": "Nous concevons ces mentions pour respecter les Endorsement Guides de la FTC américaine et ses recommandations sur la publicité native — les emplacements payants doivent être clairs et visibles, et les liens commerciaux significatifs divulgués — ainsi que les règles de l'UE et du Royaume-Uni qui obligent les plateformes à indiquer le classement payant et les principaux paramètres qui déterminent le classement (dont la directive Omnibus de l'UE et les règles britanniques de protection des consommateurs). Si vous pensez que nous avons manqué à ces règles, dites-le-nous.",
     "questions": "Des questions ou des inquiétudes ?",
     "questionsBody": "Les joueurs, les marques et les ateliers peuvent joindre directement l'équipe partenariats."
+  },
+  "offer": {
+    "title": "Passez à {{name}}",
+    "compare": "Comparer les offres",
+    "cancel": "Annulable à tout moment.",
+    "opening": "Ouverture du paiement sécurisé…"
   }
 }

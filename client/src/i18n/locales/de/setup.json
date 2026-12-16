@@ -191,7 +191,9 @@
     "stringing": "Bespannung für <b>{{name}}</b>",
     "unknown": "Ich kenne meinen Schläger nicht",
     "unknownHint": "Wir geben dir ein geschätztes Setup.",
-    "create": "<link>Erstelle ein kostenloses Konto</link>, um deine Setups zu speichern und Erinnerungen zur Neubespannung zu bekommen."
+    "create": "<link>Erstelle ein kostenloses Konto</link>, um deine Setups zu speichern und Erinnerungen zur Neubespannung zu bekommen.",
+    "byBrand": "Nach Marke suchen",
+    "more": "Tippe weiter, um mehr Schläger zu sehen."
   },
   "thinking": {
     "lines": [
@@ -259,7 +261,9 @@
     "proTitle": "Teilen ist eine Pro-Funktion",
     "proBody": "Schick Setups mit einem Link an deinen Bespanner oder deine Trainingspartner.",
     "lbsTension": "lbs Spannung",
-    "gauge": "Stärke"
+    "gauge": "Stärke",
+    "saved": "Setup gespeichert",
+    "savedBody": "Du findest es jederzeit in deinem Konto."
   },
   "short": {
     "racket": "dein Schläger",

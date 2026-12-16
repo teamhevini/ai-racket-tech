@@ -441,5 +441,5 @@ export async function seedDemoGrowth(): Promise<void> {
 
   // Keep lookupCity warm for the markets map (no-op if already cached).
   for (const [c, s] of CITIES.slice(0, 5)) lookupCity(c, s);
-  log(`command centre demo: ${inserted.length} players, ${shopN} shops, ${bookingRows.length} bookings, ${activity.length} activity rows`, "seed");
+  log(`command center demo: ${inserted.length} players, ${shopN} shops, ${bookingRows.length} bookings, ${activity.length} activity rows`, "seed");
 }

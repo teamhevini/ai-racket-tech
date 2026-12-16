@@ -138,7 +138,7 @@ function csv(d: ReturnType<typeof investorsData>) {
       "Players per active shop",
       "Booking rate %",
       "Fill rate %",
-      "Shop utilisation %",
+      "Shop utilization %",
       "GMV collected (USD)",
     ],
   ];

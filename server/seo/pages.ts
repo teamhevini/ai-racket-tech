@@ -163,11 +163,14 @@ const STATIC: Record<string, () => SeoPage> = {
         },
       ],
       body: shell(
-        `<h1>Know when your racket needs new strings</h1>
-<p>10IS picks the right strings, finds the nearest stringer, and reminds you before your strings go dead. It keeps a history of every restring too.</p>
+        `<h1>Find the right strings for your racket</h1>
+<p>Answer a few quick questions and get your string and tension. Free, no account needed. Then 10IS finds the nearest stringer and reminds you before your strings go dead.</p>
 <h2>What you can do</h2>${ul([
           `${a("/setup", "Get a free string and tension setup")} for any of 140+ rackets in 60 seconds.`,
           `${a("/stringers", "Find a racket stringer near you")}: every stringer nearby, nearest first. Book the ones on 10IS online.`,
+          `${a("/tools/restring-frequency", "Find out when to restring")}, based on how much you play.`,
+          `${a("/rackets/compare", "Compare rackets")} side by side: power, control, spin and comfort.`,
+          `${a("/tools/string-tension", "Work out your string tension")}, mains and crosses.`,
           `${a("/rackets", "Look up your racket")}: head size, pattern, stiffness and recommended tension.`,
           `${a("/shop/new", "String rackets? Open your shop on 10IS")}, free.`,
         ])}${footerLinks()}`,
@@ -298,7 +301,7 @@ function shopLd(s: Shop, rating?: { avg: number | null; count: number }) {
           },
         }
       : {}),
-    priceRange: `From ${usd(s.labourCents)} labour`,
+    priceRange: `From ${usd(s.labourCents)} labor`,
     makesOffer: {
       "@type": "Offer",
       itemOffered: { "@type": "Service", name: "Tennis racket restringing", serviceType: "Racket stringing" },
@@ -313,7 +316,7 @@ function shopLd(s: Shop, rating?: { avg: number | null; count: number }) {
 export const RUN_BY_10IS = "Run by the team behind 10IS";
 
 const shopLine = (s: Shop, extra = "") =>
-  `${a(shopPath(s), s.name)}${s.city ? `, ${esc(s.city)}` : ""}: from ${usd(s.labourCents)} labour, ${turnaround(s.turnaroundHours)} turnaround${extra}${
+  `${a(shopPath(s), s.name)}${s.city ? `, ${esc(s.city)}` : ""}: from ${usd(s.labourCents)} labor, ${turnaround(s.turnaroundHours)} turnaround${extra}${
     s.affiliatedWith10is ? ` · <strong>${RUN_BY_10IS}</strong>` : ""
   }`;
 
@@ -336,7 +339,7 @@ async function allShopsPage(): Promise<SeoPage> {
   const rows = (await db.select().from(shops).orderBy(asc(shops.name))).filter((s) => !s.isDemo && s.listed);
   return page({
     title: "Every tennis stringing shop on 10IS, A to Z",
-    description: `${rows.length || "All"} stringing shops that take bookings through 10IS, with labour prices and turnaround. Listed A to Z; shops can't pay to rank higher.`,
+    description: `${rows.length || "All"} stringing shops that take bookings through 10IS, with labor prices and turnaround. Listed A to Z; shops can't pay to rank higher.`,
     canonical: "/stringers/all",
     jsonLd: [
       crumbs([["10IS", "/"], ["Stringers", "/stringers"], ["All shops", "/stringers/all"]]),
@@ -358,7 +361,7 @@ async function shopPage(slug: string): Promise<SeoPage> {
   const cityLink = s.city && s.state ? cityPath({ city: s.city, state: s.state }) : null;
   return page({
     title: `${s.name}: tennis racket stringing${s.city ? ` in ${s.city}${s.state ? `, ${s.state}` : ""}` : ""} | 10IS`,
-    description: `Book a restring with ${s.name}${where ? ` in ${where}` : ""} on 10IS. Labour from ${usd(s.labourCents)}, ${turnaround(s.turnaroundHours)} turnaround, live status until it's ready.${s.tagline ? ` ${s.tagline}` : ""}`,
+    description: `Book a restring with ${s.name}${where ? ` in ${where}` : ""} on 10IS. Labor from ${usd(s.labourCents)}, ${turnaround(s.turnaroundHours)} turnaround, live status until it's ready.${s.tagline ? ` ${s.tagline}` : ""}`,
     canonical: shopPath(s),
     // Demo listings are for showing the product, not for search.
     index: !s.isDemo,
@@ -372,7 +375,7 @@ async function shopPage(slug: string): Promise<SeoPage> {
     body: shell(
       `<h1>${esc(s.name)}</h1>${s.affiliatedWith10is ? `<p><strong>${RUN_BY_10IS}.</strong> Listed by distance like every other shop.</p>` : ""}${s.tagline ? `<p>${esc(s.tagline)}</p>` : ""}${s.bio ? `<p>${esc(s.bio)}</p>` : ""}${ul(
         [
-          `Labour from ${usd(s.labourCents)} per racket, plus string`,
+          `Labor from ${usd(s.labourCents)} per racket, plus string`,
           `Usual turnaround: ${turnaround(s.turnaroundHours)}`,
           s.address || where ? `Drop off: ${esc([s.address, where, s.zip].filter(Boolean).join(", "))}` : "",
           s.phone ? `Phone: ${esc(s.phone)}` : "",
@@ -402,7 +405,7 @@ async function cityPageFor(c: CityPage | null): Promise<SeoPage> {
   return page({
     title: `Tennis racket stringing in ${label}: book a stringer | 10IS`,
     description: c.shops.length
-      ? `${c.shops.length} tennis stringer${c.shops.length === 1 ? "" : "s"} on 10IS within ${radius} of ${label}${f.minLabourCents != null ? `, labour from ${priceShort(f.minLabourCents, f.currency)}` : ""}. Nearest first, book online, live status.`
+      ? `${c.shops.length} tennis stringer${c.shops.length === 1 ? "" : "s"} on 10IS within ${radius} of ${label}${f.minLabourCents != null ? `, labor from ${priceShort(f.minLabourCents, f.currency)}` : ""}. Nearest first, book online, live status.`
       : `Find a tennis racket stringer near ${label}: every stringer nearby, nearest first, with online booking where available.`,
     canonical: c.indexable ? c.path : null,
     index: c.indexable,
@@ -454,7 +457,7 @@ async function compareRacketsPage(): Promise<SeoPage> {
     canonical: "/rackets/compare",
     jsonLd: [crumbs([["10IS", "/"], ["Rackets", "/rackets"], ["Compare", "/rackets/compare"]])],
     body: shell(
-      `<h1>Compare rackets</h1><p>How each frame actually plays: contact, feedback and vibration, swing, forgiveness, and who it suits. Scores come from public reviews and measured specs, summarised in our own words, with sources listed.</p><h2>Frames with play profiles</h2>${ul(
+      `<h1>Compare rackets</h1><p>How each frame actually plays: contact, feedback and vibration, swing, forgiveness, and who it suits. Scores come from public reviews and measured specs, summarized in our own words, with sources listed.</p><h2>Frames with play profiles</h2>${ul(
         profiled.map((r) => a(`/rackets/compare?ids=${r.id}`, `${r.brand} ${r.model}`)),
       )}<p>${a("/rackets", "All rackets")}</p>${footerLinks()}`,
     ),

@@ -22,6 +22,18 @@ const chip = (re) => async (p) => {
   await p.locator("main").getByRole("button", { name: re }).first().click({ timeout: 6000, force: true }); // force: a live 3D racket keeps the page from ever counting as still
   await p.waitForTimeout(700);
 };
+/** What happens after "Save it to my bag" and joining: the same setup, now in a new account. */
+const saveRun = async (p) => {
+  const id = await p.evaluate(async () => {
+    const [racket] = await (await fetch("/api/rackets/search?q=Pure%20Aero%2098")).json();
+    const body = { racketId: racket.id, level: "intermediate", playstyle: "baseliner", goals: ["spin"], swingSpeed: "medium", injuryRisk: "elbow", frequency: "3-4", experience: "5-10", spin: "heavy", feel: "muted", preferredType: "hybrid", stringHistory: "", tensionHistory: "" };
+    return (await (await fetch("/api/recommend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json()).runId;
+  });
+  if (!id) throw new Error("no setup came back");
+  await p.goto(new URL(`/recommendation/${id}?save=1`, p.url()).href);
+  await p.getByRole("dialog").waitFor({ timeout: 15000 });
+  await p.waitForTimeout(1200);
+};
 const setupTo = (n) => async (p) => {
   const picks = [/don.t know/i, /Intermediate/i, /2.5 years/i, /baseliner|baseline/i, /heavy/i, /^\s*spin/i, /crisp/i, /moderate/i, /no pain/i, /3.4/];
   for (let i = 0; i < n; i++) {
@@ -35,6 +47,7 @@ const CLAIM = { firstName: "Sam", racketLabel: "Wilson Blade 98", mains: "Solinc
 const PAID = { tier: "pro", user: "ME", perk: { state: "live", member: true, code: "EXAMPLE-CODE-1234", href: "https://hevini.com", unlocksAt: null, ended: false, welcome: null } };
 
 export const GROUPS = [
+  ["path", "New: from first visit to paying", "The front page starts the string finder itself. After the answer, people are asked to save it, and then to go Pro."],
   ["start", "First visit", "Someone who has never signed in."],
   ["join", "Joining and signing in", "Short forms with one button each."],
   ["player", "A player's home and bag", "The everyday screens for a signed-in player."],
@@ -51,8 +64,16 @@ export const GROUPS = [
 
 /** [id, group, who, path, title, one-line note, { act, fail, hold, viewport }] */
 export const SCREENS = [
+  // ── From first visit to paying
+  ["front", "path", "guest", "/", "Front page", "The first question is already on the page. Below it, a button for each tool, then joining, then Pro."],
+  ["front-brand", "path", "guest", "/", "Tap a brand, then a racket", "Nobody has to type. Tapping a racket goes straight to question 2.", { act: name("button", /^Babolat$/), sheet: true }],
+  ["front-level", "path", "guest", "/setup?racketId={racket}&start=2", "Question 2 comes next", "The racket they picked stays at the top."],
+  ["result", "path", "guest", "/recommendation/{run}", "The answer", "Free, no account. The red button saves it. The Pro card sits under it."],
+  ["join-save", "path", "guest", "/signup?next=%2Frecommendation%2F{run}%3Fsave%3D1", "Join to save it", "It says what they get. The player or stringer choice is gone here, because we already know."],
+  ["join-saved", "path", "fresh", "/", "Back to the answer, racket filled in", "One tap puts the racket in their bag. Before, they landed on an empty bag.", { act: saveRun, sheet: true }],
+  ["join-pro", "path", "guest", "/signup?next=%2Fpricing%3Fbuy%3Dpro", "Join to get Pro", "Step 1 of 2. Payment opens by itself after this."],
+
   // ── First visit
-  ["front", "start", "guest", "/", "Front page", "One headline, one red button. The racket is the only picture."],
   ["menu", "start", "guest", "/", "Menu", "Everything the five tabs leave out, as one list.", { act: name("button", /^menu$/i), sheet: true }],
   ["courts", "start", "guest", "/courts", "Book a court (preview)", "Still a preview. Nothing here can be booked."],
   ["claim", "start", "guest", "/r/sample", "Link from a stringer", "What a customer sees after a stringer sends them their racket.", { mock: { "/api/claim/sample": CLAIM } }],
@@ -84,7 +105,6 @@ export const SCREENS = [
   ["setup-goals", "setup", "guest", "/setup", "A question with several answers", "The picked answer turns solid black.", { act: setupTo(5) }],
   ["setup-arm", "setup", "guest", "/setup", "Arm pain question", "Asked plainly, because it changes the answer.", { act: setupTo(8) }],
   ["setup-building", "setup", "guest", "/setup", "Working out the answer", "The ring fills and the words shimmer.", { hold: /\/api\/recommend$/, act: async (p) => { await setupTo(10)(p); await p.getByRole("button", { name: /build my setup/i }).click(); await p.waitForTimeout(1500); } }],
-  ["result", "setup", "guest", "/recommendation/{run}", "Your setup", "The tension is the hero. The reasons follow."],
   ["result-player", "setup", "player", "/recommendation/{runPlayer}", "Your setup, signed in", "Adds saving and booking."],
   ["feedback", "setup", "player", "/feedback?run={runPlayer}", "How did it play?", "Five taps and an optional note."],
 

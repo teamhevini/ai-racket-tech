@@ -10,6 +10,8 @@ import { Rows } from "@/components/ui/rows";
 import { OpenArrow, PopNumber } from "@/components/motion";
 import { Sheet } from "@/components/ui/sheet";
 import { UpgradeCard } from "@/components/UpgradeCard";
+import { ProOffer } from "@/features/ProOffer";
+import { RacketForm } from "@/features/RacketForm";
 import { JobForm, type JobPrefill } from "@/features/JobForm";
 import { BookRestringButton } from "@/features/market/BookRestring";
 import { WhereToBuy } from "@/features/market/Offers";
@@ -17,7 +19,7 @@ import { SponsoredSlot } from "@/features/market/SponsoredSlot";
 import { useMe } from "@/hooks/use-me";
 import { useBag } from "@/hooks/use-bag";
 import { formatDate } from "@/lib/format";
-import type { BagRacket, RecommendationRunResponse } from "@/lib/types";
+import type { BagRacket, CatalogRacket, RecommendationRunResponse } from "@/lib/types";
 import type { RecommendationOutput } from "@shared/schema";
 import { cn } from "@/lib/utils";
 import { useTranslation, Trans } from "react-i18next";
@@ -46,6 +48,19 @@ export default function RecommendationPage() {
   const [shareGate, setShareGate] = React.useState(false);
   // Stable object so the open restring form isn't reset by background refetches.
   const prefill = React.useMemo(() => (q.data ? prefillFrom(q.data) : undefined), [q.data]);
+
+  const [adding, setAdding] = React.useState(false);
+
+  // Back from "Save it to my bag": the setup is in their account now, so offer to save the racket too.
+  const saving = React.useRef(new URLSearchParams(window.location.search).get("save") === "1");
+  React.useEffect(() => {
+    if (!saving.current || !signedIn || !q.data?.isOwner || !bag.data) return;
+    saving.current = false;
+    window.history.replaceState(null, "", window.location.pathname);
+    toast.success(t("rec.saved"), { description: t("rec.savedBody") });
+    const r = q.data.racket;
+    if (r && !bag.data.rackets.some((x) => x.model === r.model)) setAdding(true);
+  }, [signedIn, q.data, bag.data, t]);
 
   if (q.isLoading) {
     return (
@@ -174,7 +189,7 @@ export default function RecommendationPage() {
               <Briefcase /> {t("rec.logToRacket")}
             </>
           ) : (
-            <Link href="/signup">
+            <Link href={`/signup?next=${encodeURIComponent(`/recommendation/${data.runId}?save=1`)}`}>
               <Briefcase /> {t("rec.saveToBag")}
             </Link>
           )}
@@ -192,7 +207,7 @@ export default function RecommendationPage() {
       </div>
 
       {/* Get it strung */}
-      <Card className="mb-12 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="mb-3 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-[1.0625rem] font-semibold leading-snug">{t("rec.getStrung")}</p>
           <p className="text-[0.9375rem] leading-snug text-muted">{t("rec.getStrungBody")}</p>
@@ -213,6 +228,8 @@ export default function RecommendationPage() {
           <CalendarCheck /> {t("rec.book")}
         </BookRestringButton>
       </Card>
+
+      <ProOffer className="mb-12" />
 
       {rec.factors && rec.factors.length > 0 && (
         <section className="mb-12" aria-labelledby="why-title">
@@ -291,8 +308,13 @@ export default function RecommendationPage() {
             title={t("rec.bagEmpty")}
             body={t("rec.bagEmptyBody")}
             action={
-              <Button asChild>
-                <Link href="/bag?add=1">{t("rec.addRacket")}</Link>
+              <Button
+                onClick={() => {
+                  setPicking(false);
+                  setAdding(true);
+                }}
+              >
+                {t("rec.addRacket")}
               </Button>
             }
           />
@@ -319,6 +341,9 @@ export default function RecommendationPage() {
           </ul>
         )}
       </Sheet>
+
+      {/* The racket they just asked about is already filled in. */}
+      <RacketForm open={adding} onOpenChange={setAdding} initial={(data.racket as CatalogRacket | null | undefined) ?? null} />
 
       {logFor && (
         <JobForm open={!!logFor} onOpenChange={(v) => !v && setLogFor(null)} racket={logFor} prefill={prefill} />

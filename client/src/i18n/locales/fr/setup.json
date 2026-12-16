@@ -191,7 +191,9 @@
     "stringing": "Cordage de <b>{{name}}</b>",
     "unknown": "Je ne connais pas ma raquette",
     "unknownHint": "Nous vous donnerons un réglage estimé.",
-    "create": "<link>Créez un compte gratuit</link> pour enregistrer vos réglages et recevoir des rappels de recordage."
+    "create": "<link>Créez un compte gratuit</link> pour enregistrer vos réglages et recevoir des rappels de recordage.",
+    "byBrand": "Chercher par marque",
+    "more": "Continuez à taper pour voir plus de raquettes."
   },
   "thinking": {
     "lines": [
@@ -259,7 +261,9 @@
     "proTitle": "Le partage est une fonction Pro",
     "proBody": "Envoyez vos réglages à votre cordeur ou à vos partenaires avec un seul lien.",
     "lbsTension": "lbs de tension",
-    "gauge": "jauge"
+    "gauge": "jauge",
+    "saved": "Réglage enregistré",
+    "savedBody": "Retrouvez-le à tout moment dans votre compte."
   },
   "short": {
     "racket": "votre raquette",

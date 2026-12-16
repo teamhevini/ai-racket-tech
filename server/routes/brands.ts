@@ -418,7 +418,7 @@ brandsRouter.post(
       return res.status(403).json({ message: "This payment belongs to a different brand." });
     }
     const applied = await applyBusinessCheckout(session);
-    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you cancelled your plan, start a new checkout." });
+    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you canceled your plan, start a new checkout." });
     const updated = applied.row;
     res.json({ brand: updated });
   }),

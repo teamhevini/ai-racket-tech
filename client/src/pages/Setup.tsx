@@ -1,19 +1,19 @@
 import * as React from "react";
 import { useLocation, Link } from "wouter";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Briefcase, Check, HelpCircle, Search } from "lucide-react";
+import { ArrowLeft, Briefcase, Check, HelpCircle } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/surface";
-import { ClearInput, Field, Input, UnitInput } from "@/components/ui/field";
+import { Field, Input, UnitInput } from "@/components/ui/field";
 import { DotRing } from "@/components/DotRing";
 import { RacketDrawing } from "@/components/RacketDrawing";
+import { RacketSearch } from "@/features/RacketSearch";
 import { ShimmerText } from "@/components/motion";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/hooks/use-me";
 import { useBag } from "@/hooks/use-bag";
-import { useDebounce } from "@/hooks/use-debounce";
 import type { CatalogRacket, RecommendationRunResponse, BagRacket } from "@/lib/types";
 import type { OnboardingInputs } from "@shared/schema";
 import { cn } from "@/lib/utils";
@@ -127,7 +127,7 @@ function initialState(): State {
     racketId,
     racketLabel: p.get("racketName") ?? "",
     savedRacketId: Number(p.get("racket")) || null,
-    unknownRacket: false,
+    unknownRacket: p.get("racketId") ? false : p.get("unknown") === "1",
     level: "",
     goals: [],
     stringHistory: "",
@@ -152,7 +152,8 @@ export default function Setup() {
   const { signedIn } = useMe();
   const bag = useBag(signedIn);
   const [state, setState] = React.useState<State>(initialState);
-  const [step, setStep] = React.useState(0);
+  // The front page already asked which racket, so it sends people straight to the second question.
+  const [step, setStep] = React.useState(() => (new URLSearchParams(window.location.search).get("start") === "2" && (state.racketId || state.unknownRacket) ? 1 : 0));
   const [dir, setDir] = React.useState(1);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -167,7 +168,9 @@ export default function Setup() {
       })
       .catch(() => {
         // Unknown id: drop it so the player picks again instead of sending a dead reference.
-        if (!cancelled) setState((s) => (s.racketId === id ? { ...s, racketId: null, racketLabel: "" } : s));
+        if (cancelled) return;
+        setState((s) => (s.racketId === id ? { ...s, racketId: null, racketLabel: "" } : s));
+        setStep(0);
       });
     return () => {
       cancelled = true;
@@ -284,8 +287,8 @@ export default function Setup() {
     <Page narrow className="flex min-h-[calc(100dvh-4rem)] flex-col pt-2 sm:pt-8">
       <div className="mb-7">
         <div className="mb-2.5 flex items-center justify-between text-sm text-muted">
-          <span>{t("progress.eyebrow")}</span>
-          <span className="tabular">{t("progress.of", { n: step + 1, total: STEPS.length })}</span>
+          <span className="min-w-0 truncate pr-3">{(step > 0 && state.racketLabel) || t("progress.eyebrow")}</span>
+          <span className="shrink-0 tabular">{t("progress.of", { n: step + 1, total: STEPS.length })}</span>
         </div>
         <div className="flex gap-1" role="progressbar" aria-label={t("progress.eyebrow")} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
           {STEPS.map((s, i) => (
@@ -565,13 +568,7 @@ function RacketStep({
   signedIn: boolean;
 }) {
   const { t } = useTranslation("setup");
-  const [query, setQuery] = React.useState("");
-  const debounced = useDebounce(query, 250);
-  const search = useQuery<CatalogRacket[]>({
-    queryKey: [`/api/rackets/search?q=${encodeURIComponent(debounced)}`],
-    enabled: debounced.trim().length >= 2,
-  });
-
+  const [query, setQuery] = React.useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
   const selectedLabel = state.unknownRacket ? null : state.racketLabel;
 
   return (
@@ -607,53 +604,16 @@ function RacketStep({
 
       <div>
         {bagRackets.length > 0 && <p className="eyebrow mb-3">{t("racket.orSearch")}</p>}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-muted" strokeWidth={1.75} aria-hidden />
-          <ClearInput
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onClear={() => setQuery("")}
-            placeholder={t("racket.placeholder")}
-            className="h-14 rounded-2xl bg-surface pl-12"
-            aria-label={t("racket.searchLabel")}
-            autoFocus={bagRackets.length === 0}
-          />
-        </div>
-        {debounced.trim().length >= 2 && (
-          <div className="grow-down mt-2 overflow-hidden rounded-3xl bg-surface">
-            {search.isLoading && <p className="px-5 py-4 text-[0.9375rem] text-muted">{t("racket.searching")}</p>}
-            {!search.isLoading && (search.data?.length ?? 0) === 0 && (
-              <p className="px-5 py-4 text-[0.9375rem] leading-snug text-muted">{t("racket.noMatch")}</p>
-            )}
-            <ul className="max-h-80 divide-y divide-line overflow-y-auto">
-              {search.data?.map((r) => {
-                const on = state.racketId === r.id && !state.savedRacketId;
-                return (
-                  <li key={r.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setState((s) => ({ ...s, racketId: r.id, racketLabel: `${r.brand} ${r.model}`, savedRacketId: null, unknownRacket: false }));
-                        setQuery("");
-                      }}
-                      className={"flex min-h-[3.75rem] w-full items-center justify-between gap-3 px-5 py-2.5 text-left -outline-offset-2 hover:bg-surface-2/60"}
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-[1.0625rem] font-medium leading-snug">
-                          {r.brand} {r.model}
-                        </span>
-                        <span className="block truncate text-sm text-muted tabular">
-                          {[r.headSize && `${r.headSize} in²`, r.stringPattern, r.stiffnessRa && `RA ${r.stiffnessRa}`].filter(Boolean).join(" · ")}
-                        </span>
-                      </span>
-                      {on && <Check className="size-5 shrink-0" />}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+        <RacketSearch
+          query={query}
+          onQuery={setQuery}
+          selectedId={state.savedRacketId ? null : state.racketId}
+          autoFocus={bagRackets.length === 0}
+          onPick={(r) => {
+            setState((s) => ({ ...s, racketId: r.id, racketLabel: `${r.brand} ${r.model}`, savedRacketId: null, unknownRacket: false }));
+            setQuery("");
+          }}
+        />
       </div>
 
       {selectedLabel && (

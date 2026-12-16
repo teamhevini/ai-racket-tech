@@ -144,7 +144,7 @@ export function engagementPayload(f: Facts, range: ReturnType<typeof rangeOf>) {
     ],
     funnel: FUNNEL.map((s, i) => ({ key: s === "in_progress" ? "stringing" : s, label: FUNNEL_LABEL[s], value: i === 0 ? curApp.length : curApp.filter((x) => rank(x.status) >= i).length })),
     exits: [
-      { key: "cancelled", label: "Cancelled", value: curApp.filter((x) => x.status === "cancelled").length },
+      { key: "cancelled", label: "Canceled", value: curApp.filter((x) => x.status === "cancelled").length },
       { key: "declined", label: "Declined", value: curApp.filter((x) => x.status === "declined").length },
     ],
     sources: [...SOURCES, ...new Set(f.bookings.map((b) => b.source).filter((s) => !(SOURCES as readonly string[]).includes(s)))].map((s) => ({

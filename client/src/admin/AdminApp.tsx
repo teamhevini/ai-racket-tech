@@ -88,7 +88,7 @@ function TopBar({ meta, showRange }: { meta?: Meta; showRange: boolean }) {
         </Link>
         <Mark className="size-7 shrink-0" />
         <p className="hidden text-[1.0625rem] font-semibold lg:block">10IS</p>
-        <p className="whitespace-nowrap text-[0.9375rem] font-semibold lg:text-[1.0625rem] lg:font-normal lg:text-muted">Command centre</p>
+        <p className="whitespace-nowrap text-[0.9375rem] font-semibold lg:text-[1.0625rem] lg:font-normal lg:text-muted">Command center</p>
         <EnvBadges meta={meta} className="ml-3 hidden md:flex" />
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {meta && meta.environment !== "production" && (
@@ -136,7 +136,7 @@ function Gate({ children }: { children: React.ReactNode }) {
       <div className="grid min-h-dvh place-items-center bg-bg px-6">
         <div className="max-w-sm text-center">
           <ShieldCheck className="mx-auto size-8" strokeWidth={1.75} aria-hidden />
-          <h1 className="display mt-4 text-[2.125rem] leading-[1.1]">Command centre</h1>
+          <h1 className="display mt-4 text-[2.125rem] leading-[1.1]">Command center</h1>
           <p className="mt-2 text-[1.0625rem] leading-snug text-muted">
             {signedIn ? "This area is for the 10IS team. Your account doesn't have access." : "Private to the 10IS team. Log in with your admin account."}
           </p>
@@ -178,7 +178,7 @@ export default function AdminApp() {
   const showRange = current.ranged;
 
   React.useEffect(() => {
-    document.title = `${current.label} · 10IS Command centre`;
+    document.title = `${current.label} · 10IS Command center`;
     window.scrollTo({ top: 0 });
   }, [current.label]);
 

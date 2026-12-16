@@ -191,7 +191,9 @@
     "stringing": "Stringing <b>{{name}}</b>",
     "unknown": "I don't know my racket",
     "unknownHint": "We'll give you an estimated setup.",
-    "create": "<link>Create a free account</link> to save your setups and get restring reminders."
+    "create": "<link>Create a free account</link> to save your setups and get restring reminders.",
+    "byBrand": "Search by brand",
+    "more": "Keep typing to see more rackets."
   },
   "thinking": {
     "lines": [
@@ -259,7 +261,9 @@
     "proTitle": "Sharing is a Pro feature",
     "proBody": "Send setups to your stringer or hitting partners with one link.",
     "lbsTension": "lbs tension",
-    "gauge": "gauge"
+    "gauge": "gauge",
+    "saved": "Setup saved",
+    "savedBody": "Find it any time in your account."
   },
   "short": {
     "racket": "your racket",

@@ -21,12 +21,12 @@ import {
   FREE_HISTORY_LIMIT,
   FREE_STRINGER_RESULTS,
   HEVINI_PERK,
-  FREE_SHOP_MONTHLY_BOOKINGS,
-  K_ANONYMITY,
   type BillingInterval,
   type PlanFeatureKey,
 } from "@shared/tiers";
-import enPricing from "@/i18n/locales/en/pricing.json";
+import { buyPath, perkShort, planFeatureText, readBuy, type Buyable } from "@/features/plans";
+import { WaitDots } from "@/components/DotRing";
+import { ShimmerText } from "@/components/motion";
 import { Segmented } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
 
@@ -34,22 +34,8 @@ type PlanId = "free" | "pro" | "club";
 
 type Feature = { text: string; kind?: "member" | "welcome" };
 
-/**
- * Every plan feature key in shared/tiers must have English text under `feat.` in
- * pricing.json: this line stops the build if one is missing, so a tiers change
- * can't quietly show a raw key. (The other languages are checked by key-set.)
- */
-const FEAT: Record<Exclude<PlanFeatureKey, "perk">, string> = enPricing.feat;
-void FEAT;
-
-const perkShort = (t: TFunction) => t("perk.short", { amount: HEVINI_PERK.member.amount, shop: HEVINI_PERK.shopName, min: HEVINI_PERK.member.minOrder });
 const welcomeShort = (t: TFunction) => t("perk.welcome", { amount: HEVINI_PERK.welcome.amount, shop: HEVINI_PERK.shopName, min: HEVINI_PERK.welcome.minOrder });
 
-/** One plan feature line in the reader's language, from its stable key in shared/tiers. Shared with /business. */
-export function planFeatureText(key: PlanFeatureKey, t: TFunction): string {
-  if (key === "perk") return perkShort(t);
-  return t(`feat.${key}`, { count: FREE_SHOP_MONTHLY_BOOKINGS, k: K_ANONYMITY });
-}
 const feature = (key: PlanFeatureKey, t: TFunction): Feature => (key === "perk" ? { text: perkShort(t), kind: "member" } : { text: planFeatureText(key, t) });
 
 const cadenceText = (c: string, t: TFunction) => (c === "per month" ? t("common.perMonth") : c === "per year" ? t("common.perYear") : c === "forever" ? t("common.forever") : c);
@@ -63,16 +49,16 @@ const ordersToCover = (cents: number) => Math.ceil(cents / (HEVINI_PERK.member.a
 export default function Pricing() {
   const { t } = useTranslation("pricing");
   const { country } = useCountry();
-  const { me, signedIn } = useMe();
+  const { me, signedIn, loading: loadingMe } = useMe();
   const [, navigate] = useLocation();
   const [loading, setLoading] = React.useState<PlanId | "lifetime" | null>(null);
-  const [interval, setInterval] = React.useState<BillingInterval>("year");
+  const [interval, setInterval] = React.useState<BillingInterval>(() => readBuy(window.location.search)?.interval ?? "year");
   const tier = signedIn ? me.tier : null;
   const hevini = useQuery<{ open: boolean }>({ queryKey: ["/api/hevini"] });
   const heviniClosed = hevini.data?.open === false;
 
-  async function checkout(plan: "pro" | "club" | "lifetime") {
-    if (!signedIn) return navigate(`/signup?next=${encodeURIComponent("/pricing")}`);
+  async function checkout(plan: Buyable) {
+    if (!signedIn) return navigate(`/signup?next=${encodeURIComponent(buyPath(plan, interval))}`);
     setLoading(plan);
     try {
       const { url } = await api<{ url: string }>("POST", `/api/checkout/${plan}${plan === "lifetime" ? "" : `?interval=${interval}`}`);
@@ -80,8 +66,36 @@ export default function Pricing() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("page.checkoutError"));
       setLoading(null);
+      setBuying(false);
     }
   }
+
+  // Someone who chose a plan before signing up goes on to payment once, as soon as they're in.
+  const wanted = React.useRef(readBuy(window.location.search));
+  const [buying, setBuying] = React.useState(() => wanted.current !== null);
+  React.useEffect(() => {
+    if (loadingMe || !wanted.current) return;
+    const { plan } = wanted.current;
+    const has = me.tier === "club" || (me.tier === "pro" && plan !== "club");
+    if (!signedIn || has || (plan === "lifetime" && !lifetimeOnSale())) return setBuying(false);
+    wanted.current = null;
+    // Coming back from the payment page must show the plans, not send them to pay again.
+    window.history.replaceState(null, "", "/pricing");
+    void checkout(plan);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadingMe, signedIn]);
+
+  if (buying)
+    return (
+      <Page className="grid min-h-[70dvh] place-items-center">
+        <div className="text-center" role="status">
+          <WaitDots />
+          <p className="mt-6 text-[1.0625rem]">
+            <ShimmerText>{t("offer.opening")}</ShimmerText>
+          </p>
+        </div>
+      </Page>
+    );
 
   const proPrice = planPrice("pro", interval);
   const clubPrice = planPrice("club", interval);

@@ -48,7 +48,7 @@ export default function About() {
       <section className="mt-12 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="display text-[1.375rem] leading-tight">Get in touch</h2>
-          <p className="mt-1 text-[1.0625rem] text-muted">Questions, feedback, or partnership enquiries.</p>
+          <p className="mt-1 text-[1.0625rem] text-muted">Questions, feedback, or partnership inquiries.</p>
         </div>
         <Button asChild variant="secondary">
           <a href={`mailto:${SUPPORT_EMAIL}`}>

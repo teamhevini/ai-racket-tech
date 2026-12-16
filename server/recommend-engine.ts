@@ -105,7 +105,7 @@ ${lastSetupLines(last)}
   overrides the listed one):
 ${playNoteLines(play)}
   Treat low Comfort like high stiffness (softer strings, lower tension) and low Feel
-  as a reason to favour strings with more touch. Never contradict the SAFETY rules.
+  as a reason to favor strings with more touch. Never contradict the SAFETY rules.
 
   Rules: apply ALL that fit, weighted by how strongly the spec and the player's
   profile push in the same direction.
@@ -165,7 +165,7 @@ ${playNoteLines(play)}
   - Feel "crisp": firm, responsive co-poly (e.g. Luxilon ALU Power). "muted":
     soft, dampened poly (e.g. Yonex Poly Tour Pro). "lively": multifilament,
     natural gut, or a gut/poly hybrid.
-  - Preferred string type: honour it unless the arm rules forbid it. If you
+  - Preferred string type: honor it unless the arm rules forbid it. If you
     deviate, say why in a factor.
 
   LAST SETUP (when recorded)

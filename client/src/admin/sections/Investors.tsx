@@ -198,7 +198,7 @@ export default function Investors() {
           <SmallChart title="Players per active shop" format="ratio" color="c1" data={L("playersPerShop")} def="Active players ÷ shops that had a booking or are taking bookings." />
           <SmallChart title="Booking rate" format="pct" color="c1" data={L("bookingRate")} def="App bookings ÷ active players in the month." />
           <SmallChart title="Fill rate" format="pct" color="c1" data={L("fillRate")} def="Bookings the shop accepted (through to collected) ÷ bookings answered." />
-          <SmallChart title="Shop utilisation" format="pct" color="c1" data={L("utilisation")} def="Share of listed shops with at least one booking in the month." />
+          <SmallChart title="Shop utilization" format="pct" color="c1" data={L("utilisation")} def="Share of listed shops with at least one booking in the month." />
         </div>
         <div className="mt-8">
           <SmallChart title="GMV, collected bookings" format="cents" color="c1" kind="bar" data={L("gmvCents")} def="Stringing price of bookings collected in the month. 10IS doesn't take a cut today; shown for scale." />

@@ -18,23 +18,23 @@ export function localeOf(req: Request): Locale {
 type Dict = Record<string, string>;
 
 const en = {
-  placeNotFound: "We couldn't find that place in {country}. Try a town or city name.",
+  placeNotFound: "We couldn't find that place in {country}. Try a city name.",
   placeNotFoundUS: "We couldn't find that place. Try a 5-digit US ZIP code or “City, ST”.",
-  postcodeNeedsTown: "We can't place {postcode} on its own yet. Type your town after it, like “{postcode}, your town”.",
-  searchNotFound: "We couldn't find “{q}” in {country}. Try a town or city name.",
+  postcodeNeedsTown: "We can't place {postcode} on its own yet. Type your city after it, like “{postcode}, your city”.",
+  searchNotFound: "We couldn't find “{q}” in {country}. Try a city name.",
   searchNotFoundUS: "We couldn't find “{q}”. Try a 5-digit ZIP code or “City, ST”.",
-  needPlace: "Share your location or type a postcode or town.",
+  needPlace: "Share your location or type a postal code or city.",
   needPlaceUS: "Share your location or type a ZIP code or city.",
-  enterPlace: "Enter a postcode or a town",
+  enterPlace: "Enter a postal code or a city",
   noHome: "You haven't saved a home area yet.",
   homeUnplaceable: "We couldn't place your home area. Update it in Account.",
   badLocation: "That location doesn't look right.",
   searchOff: "Stringer search isn't configured yet.",
   searchDown: "Stringer search is unavailable right now.",
-  postcodeFormat: "That doesn't look like a postcode in {country} (for example {example}).",
+  postcodeFormat: "That doesn't look like a postal code in {country} (for example {example}).",
   zipFormat: "Use a 5-digit ZIP code",
-  needTown: "Add your town or city so players nearby can find you.",
-  townNotFound: "We couldn't find {town} in {country}. Check the spelling, or try the nearest larger town.",
+  needTown: "Add your city so players nearby can find you.",
+  townNotFound: "We couldn't find {town} in {country}. Check the spelling, or try the nearest larger city.",
   yourLocation: "your location",
 } satisfies Dict;
 

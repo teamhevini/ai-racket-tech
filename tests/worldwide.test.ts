@@ -277,7 +277,7 @@ describe("places near a border and postcodes on their own", () => {
     const alone = await agent.patch("/api/account/location").send({ text: "L1 8JQ", country: "GB" });
     expect(alone.status).toBe(400);
     expect(alone.body.message).toContain("L1 8JQ");
-    expect(alone.body.message).toMatch(/town/i);
+    expect(alone.body.message).toMatch(/city/i);
     const withTown = await agent.patch("/api/account/location").send({ text: "L1 8JQ, Liverpool", country: "GB" });
     expect(withTown.status).toBe(200);
     expect(withTown.body).toMatchObject({ homeCity: "Liverpool", homeZip: "L1 8JQ", country: "GB" });
@@ -320,7 +320,7 @@ describe("city pages outside the US", () => {
     expect(page.status).toBe(200);
     expect(page.text).toContain("Tennis racket stringing in Liverpool, United Kingdom");
     expect(page.text).toContain('<link rel="canonical" href="https://10is.app/gb/stringers/liverpool"');
-    expect(page.text).toMatch(/labour from £15/);
+    expect(page.text).toMatch(/labor from £15/);
     const upper = await request(site).get("/GB/stringers/Liverpool");
     expect(upper.status).toBe(301);
     expect(upper.headers.location).toBe("/gb/stringers/liverpool");

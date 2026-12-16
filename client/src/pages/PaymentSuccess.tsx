@@ -49,7 +49,7 @@ export default function PaymentSuccess() {
             <X className="size-6" />
           </span>
           <h1 className="display mt-6 text-[2.125rem] leading-[1.1]">Something didn't land</h1>
-          <p className="mt-3 text-[1.0625rem] leading-snug text-muted">{state.message} If you were charged, your plan will still activate within a few minutes — or contact us and we'll sort it.</p>
+          <p className="mt-3 text-[1.0625rem] leading-snug text-muted">{state.message} If you were charged, your plan will still activate within a few minutes — or contact us and we'll fix it.</p>
           <div className="mt-8 flex gap-3">
             <Button asChild variant="secondary"><Link href="/account?tab=plan">Check my plan</Link></Button>
             <Button asChild><Link href="/pricing">Back to pricing</Link></Button>

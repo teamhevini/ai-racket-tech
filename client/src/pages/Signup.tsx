@@ -9,6 +9,8 @@ import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
 import { AuthShell, PasswordInput, safeNext } from "./Login";
 import { cn } from "@/lib/utils";
+import { LIFETIME, PLANS } from "@shared/tiers";
+import { readBuy } from "@/features/plans";
 import { signupSourceForRequest } from "@/lib/signup-source";
 import { Trans, useTranslation } from "react-i18next";
 import { CountrySelect } from "@/components/intl/CountrySelect";
@@ -21,6 +23,9 @@ export default function Signup() {
   const [, navigate] = useLocation();
   const refreshMe = useRefreshMe();
   const asked = safeNext(search, "/bag");
+  // What they were doing when they were asked to join, so the page can say what happens next.
+  const buy = asked.startsWith("/pricing?") ? readBuy(asked.slice(asked.indexOf("?"))) : null;
+  const saving = asked.startsWith("/recommendation/");
   const forShop = /^\/shop(\/|\?|$)/.test(asked);
   // "I string rackets" sends them straight on to open their shop (keeping an invite link if they came from one).
   const [role, setRole] = React.useState<"player" | "stringer">(() => (forShop || new URLSearchParams(search).get("as") === "stringer" ? "stringer" : "player"));
@@ -60,8 +65,8 @@ export default function Signup() {
 
   return (
     <AuthShell
-      title={role === "stringer" ? t("signup.titleStringer") : t("signup.titlePlayer")}
-      subtitle={role === "stringer" ? t("signup.subtitleStringer") : t("signup.subtitlePlayer")}
+      title={role === "stringer" ? t("signup.titleStringer") : buy ? t("signup.titleBuy") : saving ? t("signup.titleSave") : t("signup.titlePlayer")}
+      subtitle={role === "stringer" ? t("signup.subtitleStringer") : buy ? t("signup.subtitleBuy", { plan: buy.plan === "lifetime" ? LIFETIME.name : PLANS[buy.plan].name }) : saving ? t("signup.subtitleSave") : t("signup.subtitlePlayer")}
       footer={
         <>
           {t("signup.have")}{" "}
@@ -73,7 +78,7 @@ export default function Signup() {
     >
       <Shake when={error}>
         <form onSubmit={submit} className="space-y-5" noValidate>
-          <div role="radiogroup" aria-label={t("signup.joiningAs")} className="grid grid-cols-2 gap-2">
+          {!buy && !saving && <div role="radiogroup" aria-label={t("signup.joiningAs")} className="grid grid-cols-2 gap-2">
             {(
               [
                 { value: "player", label: t("signup.player"), icon: UserRound },
@@ -94,7 +99,7 @@ export default function Signup() {
                 <o.icon className="size-4 shrink-0" /> {o.label}
               </button>
             ))}
-          </div>
+          </div>}
           <div className="grid grid-cols-2 gap-3">
             <Field label={t("field.firstName")}>
               <Input autoComplete="given-name" value={v.firstName} onChange={set("firstName")} required autoFocus />
@@ -128,7 +133,7 @@ export default function Signup() {
             </p>
           )}
           <Button type="submit" size="lg" className="w-full" loading={loading}>
-            {role === "stringer" ? t("signup.submitStringer") : t("signup.submitPlayer")}
+            {role === "stringer" ? t("signup.submitStringer") : buy ? t("signup.submitBuy") : t("signup.submitPlayer")}
           </Button>
           <p className="text-center text-xs leading-relaxed text-muted">
             <Trans t={t} i18nKey="signup.agree" components={{ terms: <Link href="/terms" className="underline" />, privacy: <Link href="/privacy" className="underline" /> }} />

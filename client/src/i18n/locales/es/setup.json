@@ -191,7 +191,9 @@
     "stringing": "Encordando <b>{{name}}</b>",
     "unknown": "No sé cuál es mi raqueta",
     "unknownHint": "Te daremos un ajuste estimado.",
-    "create": "<link>Crea una cuenta gratis</link> para guardar tus ajustes y recibir recordatorios de encordado."
+    "create": "<link>Crea una cuenta gratis</link> para guardar tus ajustes y recibir recordatorios de encordado.",
+    "byBrand": "Buscar por marca",
+    "more": "Sigue escribiendo para ver más raquetas."
   },
   "thinking": {
     "lines": [
@@ -259,7 +261,9 @@
     "proTitle": "Compartir es una función Pro",
     "proBody": "Envía ajustes a tu encordador o a tus compañeros de juego con un solo enlace.",
     "lbsTension": "lbs de tensión",
-    "gauge": "calibre"
+    "gauge": "calibre",
+    "saved": "Ajuste guardado",
+    "savedBody": "Lo tienes siempre en tu cuenta."
   },
   "short": {
     "racket": "tu raqueta",

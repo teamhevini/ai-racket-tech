@@ -12,13 +12,19 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
-- **Minimal redesign (draft PR, do not merge):** branch `claude/app-redesign-minimal`, built on #36. Looks and movement only. Waiting for the founder's notes on each screen in `docs/design/redesign/index.html`. Colors are decided: A, Hevini red (Dec 16).
+- **Minimal redesign + new front page (draft PR #38, do not merge):** branch `claude/app-redesign-minimal`, built on #36. Waiting for the founder's notes in `docs/design/redesign/index.html` (start with its first section). Colors are decided: A, Hevini red (Dec 16). Draft #39 (blank links) is separate; merging both conflicts on one line of `Setup.tsx` (keep `lnk`).
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-16 · Front page that converts, American English (same draft PR #38)
+- Front page (`Landing.tsx`): "Find the right strings for your racket", with the racket question right there (`features/RacketSearch.tsx`, shared with Setup), then a button per tool, join, Pro. `/setup` takes `?racketId=…&start=2`, `?unknown=1&start=2` and `?q=`.
+- Result → "Save it to my bag" → sign up → back to the same setup with the racket filled in (`?save=1`). Pro card (`features/ProOffer.tsx`) → sign up → payment opens once (`/pricing?buy=pro`, `features/plans.ts`). Prices, Stripe and `shared/schema.ts` unchanged.
+- British spelling is out of the site, guarded by `tests/american-english.test.ts` (fix with `npx tsx script/us-english.ts --fix`). Emails in `server/email/` were left alone and still have some ("labour", "straight away").
+- Not done: real Stripe test payment (it was faked in the click-through), native check of new de/es/fr text, site title and share picture still use the old headline.
 
 ### 2026-12-16 · Minimal redesign session (draft PR, not merged)
 - On `claude/app-redesign-minimal`: every screen restyled on top of #36 with two quiet colors and one accent, iPhone-style type and small movement. Nothing changed in `shared/`, `server/`, prices or words. Colors live in `client/src/index.css`, movement in `client/src/components/motion/`.

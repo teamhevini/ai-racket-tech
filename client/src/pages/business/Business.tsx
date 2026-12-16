@@ -8,7 +8,7 @@ import { CheckRow, MoreRow, Rows, Ticks } from "@/components/ui/rows";
 import { useMe } from "@/hooks/use-me";
 import { BRAND_PLANS, K_ANONYMITY, SAMPLE_PLATFORM_FEE_PCT, SHOP_CLUB, SHOP_PLANS, SPONSORED_MIN_CPC_CENTS } from "@shared/tiers";
 import { BUSINESS_FAQ_ITEMS } from "@shared/business-faq";
-import { planFeatureText } from "@/pages/Pricing";
+import { planFeatureText } from "@/features/plans";
 import type { PlanFeatureKey } from "@shared/tiers";
 
 const minCpc = `$${(SPONSORED_MIN_CPC_CENTS / 100).toFixed(2)}`;

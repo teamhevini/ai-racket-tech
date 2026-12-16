@@ -56,7 +56,7 @@ export default function Privacy() {
             stringer. We never message them for you; you choose how to share the link.
           </li>
           <li>
-            <strong>Country and language</strong> — the country and language you choose, so prices, distances, postcodes and emails
+            <strong>Country and language</strong> — the country and language you choose, so prices, distances, ZIP codes and emails
             match where you are.
           </li>
           <li>
@@ -69,7 +69,7 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Location data</strong> — if you use the stringer search, your browser may share your approximate location. This is
-            used only to find nearby stringers and is not stored. If you save a home area, we store only its town and postcode.
+            used only to find nearby stringers and is not stored. If you save a home area, we store only its city and ZIP code.
           </li>
         </ul>
 
@@ -180,7 +180,7 @@ export default function Privacy() {
             <strong>Contract</strong>: your account, rackets, reminders you turn on, bookings with shops and paid plans.
           </li>
           <li>
-            <strong>Consent</strong>: marketing emails (the box is unticked until you tick it) and Google Analytics cookies (off until you
+            <strong>Consent</strong>: marketing emails (the box is unchecked until you check it) and Google Analytics cookies (off until you
             allow them). You can withdraw either at any time, in Account or from the cookie notice, without affecting anything else.
           </li>
           <li>

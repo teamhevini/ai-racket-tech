@@ -274,5 +274,11 @@
     "p12": "Wir gestalten diese Hinweise so, dass sie die US-amerikanischen FTC Endorsement Guides und die FTC-Richtlinien zu nativer Werbung erfüllen — bezahlte Platzierungen müssen klar und deutlich sein, und wesentliche geschäftliche Verbindungen müssen offengelegt werden — sowie die EU- und UK-Regeln, nach denen Plattformen bezahltes Ranking und die wichtigsten Rankingparameter offenlegen müssen (darunter die EU-Omnibus-Richtlinie und die britischen Verbraucherschutzregeln). Wenn du findest, dass wir dahinter zurückbleiben, sag es uns.",
     "questions": "Fragen oder Bedenken?",
     "questionsBody": "Spieler, Marken und Shops erreichen das Partnerschaftsteam direkt."
+  },
+  "offer": {
+    "title": "Hol dir {{name}}",
+    "compare": "Pläne vergleichen",
+    "cancel": "Jederzeit kündbar.",
+    "opening": "Sichere Zahlung wird geöffnet…"
   }
 }

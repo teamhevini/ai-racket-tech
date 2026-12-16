@@ -52,8 +52,8 @@ export function cityFaq(city: string, f: CityFacts, opts: CityFaqOptions = {}): 
             q: line("priceQ", `How much does tennis racket stringing cost in ${city}?`),
             a:
               f.minLabourCents === f.maxLabourCents
-                ? line("priceA_single", `On 10IS, labour near ${city} is ${money(f.minLabourCents)} per racket, plus the string you choose.`, { price: money(f.minLabourCents) })
-                : line("priceA_range", `On 10IS, labour at shops near ${city} runs from ${money(f.minLabourCents)} to ${money(f.maxLabourCents!)} per racket, plus the string you choose.`, {
+                ? line("priceA_single", `On 10IS, labor near ${city} is ${money(f.minLabourCents)} per racket, plus the string you choose.`, { price: money(f.minLabourCents) })
+                : line("priceA_range", `On 10IS, labor at shops near ${city} runs from ${money(f.minLabourCents)} to ${money(f.maxLabourCents!)} per racket, plus the string you choose.`, {
                     min: money(f.minLabourCents),
                     max: money(f.maxLabourCents!),
                   }),
