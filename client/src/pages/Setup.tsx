@@ -670,7 +670,7 @@ function RacketStep({
 
       {!signedIn && (
         <p className="text-sm text-muted">
-          <Trans t={t} i18nKey="racket.create" components={{ link: <Link href="/signup" className="font-medium text-ink underline underline-offset-4" /> }} />
+          <Trans t={t} i18nKey="racket.create" components={{ lnk: <Link href="/signup" className="font-medium text-ink underline underline-offset-4" /> }} />
         </p>
       )}
     </div>

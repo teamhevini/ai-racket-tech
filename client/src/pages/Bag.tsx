@@ -76,7 +76,7 @@ export default function Bag() {
 
       {limit !== null && rackets.length > 0 && !full && (
         <p className="mt-4 text-center text-sm text-muted">
-          <Trans t={t} i18nKey="bag.count" values={{ n: rackets.length, limit }} components={{ link: <Link href="/pricing" className="underline underline-offset-2" /> }} />
+          <Trans t={t} i18nKey="bag.count" values={{ n: rackets.length, limit }} components={{ lnk: <Link href="/pricing" className="underline underline-offset-2" /> }} />
         </p>
       )}
 

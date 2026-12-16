@@ -11,6 +11,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
+- **Blank links fix (draft PR, not merged):** branch `claude/fix-translated-links`. No schema change.
 - **New look (open PR, not merged):** branch `claude/ui-redesign`. Adds two tables (`court_waitlist`, `contact_requests`); run the predeploy check before merging. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
@@ -18,6 +19,12 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-16 · Blank links session (draft PR, not merged)
+- On `claude/fix-translated-links`: four links inside translated sentences had no visible text in any language (Setup "Create a free account", Bag "go unlimited", recommendation "Run it again", How we rank "privacy policy"). The strings used a `<link>` tag, which HTML treats as always empty. Renamed to `<lnk>` in the 4 components and 16 strings; no wording changed.
+- `tests/i18n-tags.test.ts` fails if a locale string uses a void HTML tag again. Checked: 401 tests and tsc pass; all 4 links seen at phone width in en/de/es/fr (the "AI was busy" notice was forced on for the check).
+- Watch out: #38 (minimal redesign) edits the same pages. When the two meet, keep `lnk:` in the components and `<lnk>` in the strings together.
+- Found, not fixed: the "AI was busy, run it again" notice never shows to real players. `POST /api/recommend` returns `fallback`, but the recommendation page reloads the run from `GET /api/recommendation-runs/:id`, which doesn't include it.
 
 ### 2026-12-15 · UI redesign session (open PR, not merged)
 - On `claude/ui-redesign`: new look for Home, Bag, Setup, Stringers, Account, the front page, business page and contact page, on phone and computer, day and night. Colors and shared pieces: `client/src/index.css`, `components/ui/`, `DotRing`, `RacketDrawing`, `LiveRacket`. The 3D rackets are unchanged and only one runs at a time.

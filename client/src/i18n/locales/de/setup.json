@@ -191,7 +191,7 @@
     "stringing": "Bespannung für <b>{{name}}</b>",
     "unknown": "Ich kenne meinen Schläger nicht",
     "unknownHint": "Wir geben dir ein geschätztes Setup.",
-    "create": "<link>Erstelle ein kostenloses Konto</link>, um deine Setups zu speichern und Erinnerungen zur Neubespannung zu bekommen."
+    "create": "<lnk>Erstelle ein kostenloses Konto</lnk>, um deine Setups zu speichern und Erinnerungen zur Neubespannung zu bekommen."
   },
   "thinking": {
     "lines": [
@@ -232,7 +232,7 @@
     "share": "Teilen",
     "title": "Dein Setup",
     "titleFor": " für {{racket}}",
-    "fallback": "Unser KI-Techniker war ausgelastet, deshalb ist das eine sichere Basis. <link>Starte es noch einmal</link> in einer Minute für ein voll personalisiertes Setup.",
+    "fallback": "Unser KI-Techniker war ausgelastet, deshalb ist das eine sichere Basis. <lnk>Starte es noch einmal</lnk> in einer Minute für ein voll personalisiertes Setup.",
     "mains": "Längssaiten",
     "fullBed": "Komplette Bespannung",
     "crosses": "Quersaiten",

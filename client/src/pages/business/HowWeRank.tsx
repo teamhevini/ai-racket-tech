@@ -12,7 +12,7 @@ const PARTNERS = "partners@10is.app";
 export default function HowWeRank() {
   const { t } = useTranslation("pricing");
   const T = (k: string, values?: Record<string, unknown>) => (
-    <Trans t={t} i18nKey={`rank.${k}`} values={values} components={{ strong: <strong />, code: <code />, link: <Link href="/privacy" /> }} />
+    <Trans t={t} i18nKey={`rank.${k}`} values={values} components={{ strong: <strong />, code: <code />, lnk: <Link href="/privacy" /> }} />
   );
   return (
     <Page narrow className="pb-16">

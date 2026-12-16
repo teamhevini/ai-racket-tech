@@ -4,7 +4,7 @@
     "loadError": "No pudimos cargar tu bolsa",
     "fullTitle": "El plan gratis admite {{limit}} raquetas",
     "fullBody": "Mejora tu plan para tener raquetas ilimitadas y el historial completo de encordados de cada una.",
-    "count": "{{n}} de {{limit}} raquetas en el plan gratis · <link>pasa a ilimitado</link>",
+    "count": "{{n}} de {{limit}} raquetas en el plan gratis · <lnk>pasa a ilimitado</lnk>",
     "count2_one": "{{count}} raqueta.",
     "count2_other": "{{count}} raquetas.",
     "first": "{{name}} es la primera."
