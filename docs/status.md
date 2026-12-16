@@ -8,17 +8,24 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Now
 
-- **Live on 10is.app:** everything on `main` up to PR #26 (worldwide), deployed Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
+- **Live on 10is.app:** everything on `main` up to PR #38 (Dec 16). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
-- **Minimal redesign + new front page (draft PR #38, do not merge):** branch `claude/app-redesign-minimal`, built on #36. The founder approved the screens on Dec 16 (112 of 113 marked, none asking for a change; signed-out Plans was left unmarked). Waiting for their go-ahead to merge. Colors are decided: A, Hevini red (Dec 16). Draft #39 (blank links) is separate; merging both conflicts on one line of `Setup.tsx` (keep `lnk`).
+- **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-16 · Rounded edges, code review, go-live (#38)
+- The top bar is now a rounded bar like the one at the bottom, and pages fade out behind both. The strips the phone paints around the page follow the site's day/night choice instead of the phone's (`client/src/hooks/use-theme.ts`, guarded by `tests/theme-edges.test.ts`). Anything that sticks below the top bar uses `--header` / `.edge-under` in `index.css`.
+- Reviewed with the Elephant and Goldfish add-on (`egm`). Fixed: Back from Stripe could leave "Opening secure payment…" on screen forever; "Save it to my bag" did nothing on a setup someone else shared; a password reset lost the guest's setup and where they were going; the top bar was too crowded on tablets and in German and French; keyboard focus and section links hid behind the bar; a failed racket search said "No match".
+- No schema, price, Stripe or email change. Server changes: `signInKeepingRuns` in `server/routes/account.ts`, also used by the password reset.
+- Not checked: a real iPhone, a real Stripe payment, native speakers for de/es/fr.
+- Known, not fixed: the "AI was busy, run it again" notice never shows (see the blank-links entry); site title and share picture still use the old headline.
 
 ### 2026-12-16 · Founder approved the redesign (draft PR #38, still not merged)
 - Every marked screen came back "New look" or "Keep" (both mean: use the redesign). The one written note, on the front page, asks for a simple headline that starts the string finder or buttons for each tool; the page already has both, so no code changed.
