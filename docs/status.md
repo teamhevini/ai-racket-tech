@@ -24,7 +24,9 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - The top bar is now a rounded bar like the one at the bottom, and pages fade out behind both. The strips the phone paints around the page follow the site's day/night choice instead of the phone's (`client/src/hooks/use-theme.ts`, guarded by `tests/theme-edges.test.ts`). Anything that sticks below the top bar uses `--header` / `.edge-under` in `index.css`.
 - Reviewed with the Elephant and Goldfish add-on (`egm`). Fixed: Back from Stripe could leave "Opening secure payment…" on screen forever; "Save it to my bag" did nothing on a setup someone else shared; a password reset lost the guest's setup and where they were going; the top bar was too crowded on tablets and in German and French; keyboard focus and section links hid behind the bar; a failed racket search said "No match".
 - No schema, price, Stripe or email change. Server changes: `signInKeepingRuns` in `server/routes/account.ts`, also used by the password reset.
-- Not checked: a real iPhone, a real Stripe payment, native speakers for de/es/fr.
+- Second round: the offline page never showed (`client/public/sw.js`), the Back button miscounted after in-page links and jumps, the page could scroll or jump behind an open menu, redirects after login are stricter (`client/src/lib/safe-next.ts`).
+- Checked in Safari on the iPhone simulator, front page by day, by night, and day page on a night phone. It showed a gray strip around Safari's own bar; fixed in `.edge-bottom` (solid color with a mask, never a see-through gradient). With a menu open, Safari keeps the strip by the clock undimmed; `theme-color` does not change that.
+- Not checked: a physical iPhone, a real Stripe payment, native speakers for de/es/fr.
 - Known, not fixed: the "AI was busy, run it again" notice never shows (see the blank-links entry); site title and share picture still use the old headline.
 
 ### 2026-12-16 · Founder approved the redesign (draft PR #38, still not merged)

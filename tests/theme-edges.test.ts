@@ -21,4 +21,9 @@ describe("the color around the page on phones", () => {
     expect(html).toContain(`<meta name="theme-color" content="${bg(":root")}" />`);
     expect(html).toContain(`.content = "${bg(':root[data-theme="dark"]')}"`);
   });
+  it("is solid behind the tabs, or iPhone Safari paints its own bar gray", () => {
+    const rule = css.slice(css.indexOf("  .edge-bottom {")).split("\n  }")[0];
+    expect(rule).toContain("background-color: rgb(var(--bg));");
+    expect(rule).not.toMatch(/background(-image)?: linear-gradient/);
+  });
 });

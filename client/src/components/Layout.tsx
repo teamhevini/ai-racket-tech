@@ -267,7 +267,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div aria-hidden className="edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav
         aria-label={t("nav.main")}
-        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface/90 p-1 shadow-[0_8px_30px_-10px_rgb(0_0_0/0.3)] ring-1 ring-line/70 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-surface/90 p-1 shadow-[0_2px_12px_-3px_rgb(0_0_0/0.2)] ring-1 ring-line/70 backdrop-blur-xl md:hidden"
       >
         <ul className="grid grid-cols-5">
           {nav.map((n) => {

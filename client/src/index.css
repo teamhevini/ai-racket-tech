@@ -256,8 +256,13 @@
   .edge-top {
     background: linear-gradient(to bottom, rgb(var(--bg)) 0%, rgb(var(--bg) / 0.92) 45%, rgb(var(--bg) / 0.6) 75%, rgb(var(--bg) / 0) 100%);
   }
+  /* Safari on iPhone colors its own bar from the background of whatever is fixed at the bottom. It must be a solid
+     color with a mask: a see-through gradient here turns that bar gray. */
   .edge-bottom {
-    background: linear-gradient(to top, rgb(var(--bg)) 0%, rgb(var(--bg) / 0.96) calc(0.75rem + env(safe-area-inset-bottom)), rgb(var(--bg) / 0.7) 65%, rgb(var(--bg) / 0) 100%);
+    --fade: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.96) calc(0.75rem + env(safe-area-inset-bottom)), rgb(0 0 0 / 0.7) 65%, transparent 100%);
+    background-color: rgb(var(--bg));
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
   }
   /* A block that stays under the top bar while the page scrolls. Solid behind its content, then the same fade. */
   .edge-under {
