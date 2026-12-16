@@ -8,7 +8,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Now
 
-- **Live on 10is.app:** everything on `main` up to PR #38 (Dec 16). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
+- **Live on 10is.app:** everything on `main` up to the new site title and share picture (Dec 16, after #38). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
@@ -20,6 +20,11 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
+### 2026-12-16 · New headline in search results and shared links
+- Founder said yes. The site title (browser tab, Google, installed app name, link previews) is now "10IS: Find the right strings for your tennis racket"; "tennis" is added because the title is read without the page around it. `server/seo/pages.ts` is what Google sees, `client/index.html` is the fallback.
+- New share picture in the Hevini red look (the old one was still lime green). Redraw with `script/design/share-picture.mjs`, then raise `?v=` on `og.png`, or chat apps keep showing the old one.
+- #38 is live and was checked on 10is.app. Google updates its results in its own time.
+
 ### 2026-12-16 · Rounded edges, code review, go-live (#38)
 - The top bar is now a rounded bar like the one at the bottom, and pages fade out behind both. The strips the phone paints around the page follow the site's day/night choice instead of the phone's (`client/src/hooks/use-theme.ts`, guarded by `tests/theme-edges.test.ts`). Anything that sticks below the top bar uses `--header` / `.edge-under` in `index.css`.
 - Reviewed with the Elephant and Goldfish add-on (`egm`). Fixed: Back from Stripe could leave "Opening secure payment…" on screen forever; "Save it to my bag" did nothing on a setup someone else shared; a password reset lost the guest's setup and where they were going; the top bar was too crowded on tablets and in German and French; keyboard focus and section links hid behind the bar; a failed racket search said "No match".
@@ -27,7 +32,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - Second round: the offline page never showed (`client/public/sw.js`), the Back button miscounted after in-page links and jumps, the page could scroll or jump behind an open menu, redirects after login are stricter (`client/src/lib/safe-next.ts`).
 - Checked in Safari on the iPhone simulator, front page by day, by night, and day page on a night phone. It showed a gray strip around Safari's own bar; fixed in `.edge-bottom` (solid color with a mask, never a see-through gradient). With a menu open, Safari keeps the strip by the clock undimmed; `theme-color` does not change that.
 - Not checked: a physical iPhone, a real Stripe payment, native speakers for de/es/fr.
-- Known, not fixed: the "AI was busy, run it again" notice never shows (see the blank-links entry); site title and share picture still use the old headline.
+- Known, not fixed: the "AI was busy, run it again" notice never shows (see the blank-links entry).
 
 ### 2026-12-16 · Founder approved the redesign (draft PR #38, still not merged)
 - Every marked screen came back "New look" or "Keep" (both mean: use the redesign). The one written note, on the front page, asks for a simple headline that starts the string finder or buttons for each tool; the page already has both, so no code changed.

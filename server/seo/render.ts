@@ -22,7 +22,7 @@ const verify = (name: string, token: string | undefined) =>
 
 export function headFor(p: SeoPage, path = ""): string {
   const url = p.canonical ? `${SITE}${p.canonical}` : null;
-  const image = p.ogImage ?? `${SITE}/og.png`;
+  const image = p.ogImage ?? `${SITE}/og.png?v=2`;
   return [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
