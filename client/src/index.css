@@ -25,7 +25,7 @@
     --brand-text: 196 14 44;
     --mark: 200 16 46;
     --logo: 200 16 46;
-    /* Something went wrong, or is late. Same red as the accent in the red palette. */
+    /* Something went wrong, or is late. Same red as the accent. */
     --danger: 196 14 44;
 
     /* Quiet status colors: used for small icons and text, never as a fill behind words. */
@@ -112,41 +112,6 @@
     --series-b: 150 155 152;
     --series-c: 84 88 85;
     color-scheme: dark;
-  }
-
-  /*
-   * The two other palettes from the design review, for comparing side by side. The app never sets
-   * data-palette; script/design/shoot.mjs does. Remove them once one is picked.
-   */
-  :root[data-palette="optic"] {
-    --brand: 218 242 64;
-    --brand-ink: 17 19 18;
-    --brand-soft: 241 248 200;
-    --brand-text: 84 98 0;
-    --mark: 17 19 18;
-    --logo: 17 19 18;
-  }
-  :root[data-palette="optic"][data-theme="dark"] {
-    --brand: 218 242 64;
-    --brand-soft: 46 52 14;
-    --brand-text: 218 242 64;
-    --mark: 218 242 64;
-    --logo: 245 245 242;
-  }
-  :root[data-palette="clay"] {
-    --brand: 190 74 24;
-    --brand-ink: 255 255 255;
-    --brand-soft: 252 238 230;
-    --brand-text: 172 64 18;
-    --mark: 206 84 30;
-    --logo: 17 19 18;
-  }
-  :root[data-palette="clay"][data-theme="dark"] {
-    --brand: 192 76 26;
-    --brand-soft: 58 32 18;
-    --brand-text: 255 158 112;
-    --mark: 238 112 54;
-    --logo: 245 245 242;
   }
 
   * {

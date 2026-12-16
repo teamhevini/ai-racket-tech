@@ -12,7 +12,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
-- **Minimal redesign (draft PR, do not merge):** branch `claude/app-redesign-minimal`, built on #36. Looks and movement only. Waiting for the founder's notes on `docs/design/redesign/index.html`, including which colors to keep.
+- **Minimal redesign (draft PR, do not merge):** branch `claude/app-redesign-minimal`, built on #36. Looks and movement only. Waiting for the founder's notes on each screen in `docs/design/redesign/index.html`. Colors are decided: A, Hevini red (Dec 16).
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
@@ -22,9 +22,9 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ### 2026-12-16 · Minimal redesign session (draft PR, not merged)
 - On `claude/app-redesign-minimal`: every screen restyled on top of #36 with two quiet colors and one accent, iPhone-style type and small movement. Nothing changed in `shared/`, `server/`, prices or words. Colors live in `client/src/index.css`, movement in `client/src/components/motion/`.
-- Review page: `docs/design/redesign/index.html`, 108 screens day and night, live look next to the new one where #36 had redone it, three color choices. Rebuild with `script/design/` (`shoot.mjs`, `clips.mjs`, `gallery.mjs`).
+- Review page: `docs/design/redesign/index.html`, 108 screens day and night, live look next to the new one where #36 had redone it, three color choices (the founder picked A, Hevini red; yellow and clay are out of the code). Rebuild with `script/design/` (`shoot.mjs`, `clips.mjs`, `gallery.mjs`).
 - Found, not fixed (already live): links inside some translated sentences show no text, for example "Create a free account" on Setup and "privacy policy" on How we rank.
-- Next: founder picks colors and marks screens. Then remove the two unused palettes from `index.css`, and drop `docs/design/redesign/live/`.
+- Next: founder marks screens, then apply the notes and drop `docs/design/redesign/live/`.
 
 ### 2026-12-15 · UI redesign session (open PR, not merged)
 - On `claude/ui-redesign`: new look for Home, Bag, Setup, Stringers, Account, the front page, business page and contact page, on phone and computer, day and night. Colors and shared pieces: `client/src/index.css`, `components/ui/`, `DotRing`, `RacketDrawing`, `LiveRacket`. The 3D rackets are unchanged and only one runs at a time.

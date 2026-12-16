@@ -38,21 +38,22 @@ const card = (s) => {
 };
 
 const P = [
-  ["red", "A", "Hevini red", "My pick. It is already your brand, it stays readable on white and on black, and none of the ten tennis apps we looked at leads with red."],
+  ["red", "A", "Hevini red", "You picked this one. It is already your brand, it stays readable on white and on black, and none of the ten tennis apps we looked at leads with red."],
   ["optic", "B", "Tennis-ball yellow", "Most obviously tennis, and best at night. On white it is too pale for words or thin lines, so by day it can only fill buttons. PlayYourCourt already uses tennis-ball yellow with black, and the logo has to turn black here too."],
   ["clay", "C", "Clay orange", "Warm and easy to read. But Strava is already known for orange, and the red Hevini logo has to turn black, because red next to clay looks like a mistake."],
 ];
 const KEY = [["home", "Home"], ["racket-page", "A racket"], ["booking", "Booking a stringer"]];
 const pal = P.map(([k, letter, title, why]) => {
-  const t = PALETTES[k];
+  // B and C were turned down and left the app, so their pictures stay but their colors are written here.
+  const t = { light: { ...PALETTES.red.light, ...({ optic: { brand: [218, 242, 64] }, clay: { brand: [190, 74, 24] } })[k] } };
   const sfx = (m) => (k === "red" ? m : `${m}-${k}`);
   const sw = (c, n) => `<span class="sw"><i style="background:rgb(${c.join(" ")})"></i>${n}<small>${hex(c)}</small></span>`;
-  return `<section class="pal" aria-labelledby="p-${k}"><header><h3 id="p-${k}"><b>${letter}</b>${title}${k === "red" ? "<em>Recommended</em>" : ""}</h3><p>${why}</p>
+  return `<section class="pal" aria-labelledby="p-${k}"><header><h3 id="p-${k}"><b>${letter}</b>${title}${k === "red" ? "<em>Chosen</em>" : ""}</h3><p>${why}</p>
   <div class="sws">${sw(t.light.bg, "Court white")}${sw(t.light.ink, "Ink")}${sw(t.light.brand, "Accent")}</div></header>
   <div class="trio">${KEY.map(([id, name]) => `<figure>${phone(`<span class="l">${img(id, sfx("light"), `${name} in ${title}, day`)}</span><span class="d">${img(id, sfx("dark"), `${name} in ${title}, night`)}</span>`, `${name} in ${title}`)}<figcaption>${name}</figcaption></figure>`).join("")}</div></section>`;
 }).join("");
 
-const liveRow = has("live/home-light.png") ? `<section class="pal" aria-labelledby="p-live"><header><h3 id="p-live"><b>0</b>What is live today<em>From #36</em></h3><p>Lime marks the next restring, orange string life, navy courts, and red the logo. Lively, but four colors ask for attention on one screen. If you like it better, say “keep 0” and the colors stay as they are.</p>
+const liveRow = has("live/home-light.png") ? `<section class="pal" aria-labelledby="p-live"><header><h3 id="p-live"><b>0</b>What is live today<em>From #36</em></h3><p>Lime marks the next restring, orange string life, navy courts, and red the logo. Lively, but four colors ask for attention on one screen.</p>
   <div class="sws">${[["214 240 74", "Lime", "#D6F04A"], ["255 122 69", "Orange", "#FF7A45"], ["28 51 130", "Navy", "#1C3382"], ["200 16 46", "Red", "#C8102E"]].map(([c, n, h]) => `<span class="sw"><i style="background:rgb(${c})"></i>${n}<small>${h}</small></span>`).join("")}</div></header>
   <div class="trio">${KEY.map(([id, name]) => `<figure>${phone(`<span class="l">${img(id, "light", `${name}, live today`, "", "live")}</span><span class="d">${img(id, "dark", `${name}, live today, night`, "", "live")}</span>`, `${name}, live today`)}<figcaption>${name}</figcaption></figure>`).join("")}</div></section>` : "";
 
@@ -69,12 +70,12 @@ const clips = CLIPS.length ? `<section id="motion"><h2>How it moves</h2><p class
 const redone = shots.filter((s) => PR36.has(s.id) && has(`live/${s.id}-light.png`));
 const before = [["shop", "A stringer's page"], ["pricing", "Plans"], ["shop-queue", "Stringer's queue"], ["admin", "Command center"]].filter(([id]) => has(`live/${id}-light.png`));
 const ba = `<section id="before"><h2>What was already new</h2><div class="cols"><div><p class="lead">A redesign went live on December 15 (#36). It gave ${redone.length} of these screens a new layout. This version is built on top of it, and nothing in it is thrown away without asking you.</p>
-<p class="jump">${redone.map((s) => `<a href="#s${s.n}"><b>${s.n}</b>${esc(s.title)}</a>`).join("")}</p></div><div><h3>Kept from #36</h3><ul><li>The order of things on each page, and the words.</li><li>The five tabs at the bottom and the menu.</li><li>The ring of dots, the big number and the 3D racket.</li><li>Flat cards with no shadows, and lists with thin lines.</li></ul><h3>Where the two disagree</h3><ul><li><strong>Color.</strong> #36 gives lime to the next restring, orange to string life and navy to courts. Your brief asks for two quiet colors and one loud one, so here they are white, black and red.</li><li><strong>Headlines.</strong> #36 uses a book-style typeface. Your brief asks for the iPhone's own.</li><li><strong>Corners.</strong> Slightly less round here.</li><li><strong>Night-mode button.</strong> #36 keeps it in the top bar. Here it is in the menu, and still in Account, so the top bar has fewer buttons.</li></ul><p class="lead" style="margin-top:1rem">Those are your call. On each of these screens press <strong>New look</strong> or <strong>Live look</strong>.</p></div></div>
+<p class="jump">${redone.map((s) => `<a href="#s${s.n}"><b>${s.n}</b>${esc(s.title)}</a>`).join("")}</p></div><div><h3>Kept from #36</h3><ul><li>The order of things on each page, and the words.</li><li>The five tabs at the bottom and the menu.</li><li>The ring of dots, the big number and the 3D racket.</li><li>Flat cards with no shadows, and lists with thin lines.</li></ul><h3>Where the two disagree</h3><ul><li><strong>Color.</strong> #36 gives lime to the next restring, orange to string life and navy to courts. You picked white, black and red, so this one is settled.</li><li><strong>Headlines.</strong> #36 uses a book-style typeface. Your brief asks for the iPhone's own.</li><li><strong>Corners.</strong> Slightly less round here.</li><li><strong>Night-mode button.</strong> #36 keeps it in the top bar. Here it is in the menu, and still in Account, so the top bar has fewer buttons.</li></ul><p class="lead" style="margin-top:1rem">The others are still your call. On each of these screens press <strong>New look</strong> or <strong>Live look</strong>.</p></div></div>
 <h3 style="margin-top:3rem">Screens #36 had not redone, live and new</h3><div class="ba">${before.map(([id, t]) => `<figure><div>${phone(`<span class="l">${img(id, "light", `${t}, live now`, "", "live")}</span><span class="d">${img(id, "dark", `${t}, live now`, "", "live")}</span>`, `${t}, live now`)}${phone(`<span class="l">${img(id, "light", `${t}, new`)}</span><span class="d">${img(id, "dark", `${t}, new`)}</span>`, `${t}, new`)}</div><figcaption>${t}</figcaption></figure>`).join("")}</div></section>`;
 
 const rows = table();
 const bad = rows.filter((r) => r.ratio < r.min).length;
-const contrast = `<table><caption>Every pair in the recommended palette. AA needs 4.5 for normal words and 3 for very large ones.</caption><thead><tr><th scope="col">Pair</th><th scope="col">Day</th><th scope="col">Night</th></tr></thead><tbody>${rows.filter((r) => r.palette === "red" && r.mode === "light").map((r) => { const d = rows.find((x) => x.palette === "red" && x.mode === "dark" && x.a === r.a && x.b === r.b); return `<tr><th scope="row">${r.what}</th><td>${r.ratio.toFixed(1)}</td><td>${d.ratio.toFixed(1)}</td></tr>`; }).join("")}</tbody></table>`;
+const contrast = `<table><caption>Every pair in the app. AA needs 4.5 for normal words and 3 for very large ones.</caption><thead><tr><th scope="col">Pair</th><th scope="col">Day</th><th scope="col">Night</th></tr></thead><tbody>${rows.filter((r) => r.palette === "red" && r.mode === "light").map((r) => { const d = rows.find((x) => x.palette === "red" && x.mode === "dark" && x.a === r.a && x.b === r.b); return `<tr><th scope="row">${r.what}</th><td>${r.ratio.toFixed(1)}</td><td>${d.ratio.toFixed(1)}</td></tr>`; }).join("")}</tbody></table>`;
 
 const groups = GROUPS.map(([g, t, d]) => { const list = shots.filter((s) => s.group === g); return list.length ? `<section id="${g}"><h2>${t}</h2><p class="lead">${d}</p><div class="grid">${list.map(card).join("")}</div></section>` : ""; }).join("");
 const nav = [["palettes", "Colors"], ["before", "What was already new"], ...(clips ? [["motion", "Movement"]] : []), ...GROUPS.filter(([g]) => shots.some((s) => s.group === g)).map(([g, t]) => [g, t]), ["why", "Why it looks like this"]];
@@ -116,7 +117,7 @@ table{border-collapse:collapse;width:100%;max-width:640px;font-size:.9375rem}cap
 <p>Mark each one, then press <strong>Copy my notes</strong> and paste them back to Claude. Or just say the numbers: “12, make the button smaller”.</p></header>
 <div class="bar"><div><nav aria-label="Sections">${nav.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav><button id="mode" aria-pressed="false">Show night</button><button id="copy" class="go">Copy my notes</button></div></div>
 <main>
-<section id="palettes"><h2>Pick the colors: today's, or one of three</h2><p class="lead">In A, B and C, two quiet colors do the work. One loud color appears only on the main button, or on the one number that needs you. Every screen further down uses A, and switching takes a few lines.</p>${liveRow}${pal}</section>
+<section id="palettes"><h2>The colors: Hevini red, chosen December 16</h2><p class="lead">In A, B and C, two quiet colors do the work. One loud color appears only on the main button, or on the one number that needs you. Every screen further down uses A. The others stay here only to compare.</p>${liveRow}${pal}</section>
 ${ba}${clips}${groups}
 <section id="why"><h2>Why it looks like this</h2><div class="cols"><div><ul>
 <li><strong>Apple's guidelines.</strong> Tap areas of at least 44 points, normal text at 15 to 17, one filled button for the likeliest action, and the phone's own typeface.</li>

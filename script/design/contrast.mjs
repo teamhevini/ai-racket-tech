@@ -1,4 +1,4 @@
-/** WCAG contrast for every text/background pair in the three palettes, read straight from index.css. */
+/** WCAG contrast for every text/background pair, read straight from index.css. */
 import fs from "node:fs";
 const css = fs.readFileSync(new URL("../../client/src/index.css", import.meta.url), "utf8");
 const block = (sel) => {
@@ -9,8 +9,6 @@ const block = (sel) => {
 const light = block(":root"), dark = { ...light, ...block(':root[data-theme="dark"]') };
 export const PALETTES = {
   red: { light, dark },
-  optic: { light: { ...light, ...block(':root[data-palette="optic"]') }, dark: { ...dark, ...block(':root[data-palette="optic"]'), ...block(':root[data-palette="optic"][data-theme="dark"]') } },
-  clay: { light: { ...light, ...block(':root[data-palette="clay"]') }, dark: { ...dark, ...block(':root[data-palette="clay"]'), ...block(':root[data-palette="clay"][data-theme="dark"]') } },
 };
 const lum = (c) => c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
 export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };

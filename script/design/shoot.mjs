@@ -1,6 +1,6 @@
 /**
  * Takes the gallery pictures from the running app. Needs Playwright (not a project dependency):
- *   PW=/path/to/node_modules node script/design/shoot.mjs --out docs/design/redesign/screens [--only home,bag] [--modes light,dark] [--palette red] [--base http://localhost:5020]
+ *   PW=/path/to/node_modules node script/design/shoot.mjs --out docs/design/redesign/screens [--only home,bag] [--modes light,dark] [--base http://localhost:5020]
  * The app must be running on a throwaway database with SEED_DEMO=1. Nothing leaves this computer:
  * every request that isn't to the local app is blocked, so analytics never sees these visits.
  */
@@ -20,7 +20,6 @@ const OUT = path.resolve(arg("out", "docs/design/redesign/screens"));
 const MODES = arg("modes", "light,dark").split(",");
 const ONLY = arg("only", "")?.split(",").filter(Boolean);
 const GROUP = arg("group", "")?.split(",").filter(Boolean);
-const PALETTE = arg("palette", "");
 const WIDTH = Number(arg("width", 390));
 const CAP = Number(arg("cap", 3600));
 const JOBS = Number(arg("jobs", 4));
@@ -110,16 +109,12 @@ async function shoot({ s, mode }) {
     }
     return route.abort();
   });
-  await ctx.addInitScript(([m, palette]) => {
+  await ctx.addInitScript((m) => {
     localStorage.setItem("10is-theme", m);
     localStorage.setItem("10is-member", "1");
     localStorage.setItem("10is-analytics", "denied");
     localStorage.setItem("10is-install-dismissed", String(Date.now()));
-    if (!palette) return;
-    const set = () => document.documentElement && (document.documentElement.dataset.palette = palette);
-    set(); // there may be no <html> yet
-    document.addEventListener("readystatechange", set);
-  }, [mode, PALETTE]);
+  }, mode);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`pageerror ${e.message}`));
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource|ERR_FAILED/.test(m.text()) && errors.push(m.text().slice(0, 200)));
@@ -152,7 +147,7 @@ async function shoot({ s, mode }) {
     }, WIDTH);
     await page.addScriptTag({ path: axePath });
     const axe = await page.evaluate(() => window.axe.run(document, { runOnly: ["color-contrast", "button-name", "link-name", "label", "target-size"] }));
-    const file = path.join(OUT, `${s.id}-${mode}${PALETTE ? `-${PALETTE}` : ""}.png`);
+    const file = path.join(OUT, `${s.id}-${mode}.png`);
     const raw = await page.screenshot({ animations: s.hold ? "allow" : "disabled" });
     await sharp(raw).png({ palette: true, quality: 90, compressionLevel: 9, effort: 8 }).toFile(file);
     const issues = axe.violations.flatMap((v) => v.nodes.slice(0, 6).map((n) => ({ rule: v.id, target: n.target.join(" ").slice(0, 120), html: n.html.slice(0, 160), msg: (n.any[0]?.message ?? "").slice(0, 160) })));
@@ -169,7 +164,7 @@ await Promise.all(Array.from({ length: JOBS }, async () => {
 }));
 await browser.close();
 report.sort((a, b) => a.id.localeCompare(b.id));
-fs.writeFileSync(path.join(STATE, `report-${arg("report", PALETTE || "all")}.json`), JSON.stringify(report, null, 1));
+fs.writeFileSync(path.join(STATE, `report-${arg("report", "all")}.json`), JSON.stringify(report, null, 1));
 for (const r of report) {
   const bad = [r.failed, r.overflow && `sideways scroll: ${r.overflow}`, ...(r.errors ?? [])].filter(Boolean);
   if (bad.length || r.issues.length) console.log(`${r.id} [${r.mode}] ${bad.join(" | ")}${r.issues.map((x) => `\n    ${x.rule}: ${x.target}  ${x.msg}`).join("")}`);
