@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Gift, Lock, Pause, Play, Plus, Sparkles, Square } from "lucide-react";
+import { Check, Gift, Lock, Pause, Play, Plus, Square } from "lucide-react";
 import { BRAND_PLANS, SAMPLE_PLATFORM_FEE_PCT } from "@shared/tiers";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
@@ -18,7 +18,7 @@ export function SamplesTab({ strings }: { strings: BrandString[] }) {
   const q = useQuery<ProgramsResponse>({ queryKey: programsKey });
   const [open, setOpen] = React.useState(false);
 
-  if (q.isLoading) return <Skeleton className="h-72 rounded-2xl" />;
+  if (q.isLoading) return <Skeleton className="h-72 rounded-3xl" />;
   if (q.isError || !q.data) return <EmptyState title="Couldn't load programs" body={errMsg(q.error)} action={<Button onClick={() => q.refetch()}>Try again</Button>} />;
   if (!q.data.unlocked) return <SamplesLocked />;
 
@@ -27,7 +27,7 @@ export function SamplesTab({ strings }: { strings: BrandString[] }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="display text-4xl leading-tight">Samples</h2>
+          <h2 className="display text-[1.375rem] leading-tight">Samples</h2>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
             Put your string in players' rackets through partner stringers. You pay an install fee per racket strung, and we track who buys it again.
           </p>
@@ -69,30 +69,27 @@ function SamplesLocked() {
   const checkout = useBrandCheckout();
   const plan = BRAND_PLANS.partner;
   return (
-    <Card className="relative overflow-hidden bg-panel p-6 text-panel-ink sm:p-10">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-ball/20 blur-3xl" />
-      <div className="relative max-w-xl">
-        <span className="grid size-11 place-items-center rounded-full bg-ball text-ball-ink">
-          <Lock className="size-5" />
-        </span>
-        <h2 className="display mt-5 text-4xl leading-tight">Sample programs come with Partner</h2>
-        <p className="mt-2 text-sm leading-relaxed text-panel-ink/70">
+    <Card className="p-6 sm:p-10">
+      <div className="max-w-xl">
+        <Lock className="size-6" strokeWidth={1.75} aria-hidden />
+        <h2 className="display mt-4 text-[1.75rem] leading-tight">Sample programs come with Partner</h2>
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
           Fund installs at partner stringers, then see who rated it and who came back to buy it at full price.
         </p>
         <ul className="mt-5 space-y-2">
           {plan.features.map((f) => (
-            <li key={f} className="flex gap-2.5 text-sm">
-              <Check className="mt-0.5 size-4 shrink-0 text-ball" aria-hidden />
+            <li key={f} className="flex gap-3 text-[0.9375rem] leading-snug">
+              <Check className="mt-px size-[1.125rem] shrink-0 text-muted" aria-hidden />
               {f}
             </li>
           ))}
         </ul>
         <div className="mt-7 flex flex-wrap items-center gap-4">
-          <Button variant="ink" size="lg" loading={checkout.isPending} onClick={() => checkout.mutate("partner")}>
-            <Sparkles /> Upgrade to Partner
+          <Button size="lg" loading={checkout.isPending} onClick={() => checkout.mutate("partner")}>
+            Upgrade to Partner
           </Button>
-          <p className="text-sm text-panel-ink/70">
-            <span className="font-semibold text-panel-ink tabular">{plan.price}</span> {plan.cadence}
+          <p className="text-[0.9375rem] text-muted">
+            <span className="font-semibold text-ink tabular">{plan.price}</span> {plan.cadence}
           </p>
         </div>
       </div>
@@ -114,38 +111,36 @@ function ProgramCard({ p, model }: { p: ProgramsResponse["programs"][number]; mo
     <Card className="flex flex-col p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="display text-2xl leading-tight">{p.title}</h3>
-            <StatusPill status={p.status} />
-          </div>
-          <p className="mt-1 text-sm text-muted">
+          <h3 className="text-[1.0625rem] font-semibold leading-snug">{p.title}</h3>
+          <p className="text-[0.9375rem] leading-snug text-muted">
             {model} · {dollars(p.installFeeCents)} per install · {int(p.shops)} {p.shops === 1 ? "shop" : "shops"}
           </p>
         </div>
+        <StatusPill status={p.status} />
       </div>
-      <div className="mt-5">
-        <div className="mb-1.5 flex justify-between text-xs text-muted">
+      <div className="mt-6">
+        <div className="mb-1.5 flex justify-between text-sm text-muted">
           <span>Claimed</span>
-          <span className="font-mono tabular">
+          <span className="tabular text-ink">
             {int(claimed)} of {int(p.unitsTotal)}
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full rounded-full bg-grass" style={{ width: `${fill}%` }} />
+          <div className="h-full rounded-full bg-ink" style={{ width: `${fill}%` }} />
         </div>
       </div>
-      <dl className="mt-5 grid grid-cols-4 gap-3">
+      <dl className="mt-6 grid grid-cols-4 gap-3">
         <Stat label="Installed" value={int(st?.installed ?? 0)} />
         <Stat label="Rating" value={<Kv value={st?.avgRating ?? null} format={(n) => n.toFixed(1)} />} />
         <Stat label="Rebuy" value={<Kv value={st?.rebuyRate ?? null} format={(n) => pct(n)} />} />
         <Stat label="Spend" value={dollars(st?.spendCents ?? 0)} />
       </dl>
       {p.status !== "ended" && (
-        <div className="mt-5 flex gap-2 border-t border-line pt-4">
-          <Button size="sm" variant="outline" loading={setStatus.isPending && setStatus.variables !== "ended"} onClick={() => setStatus.mutate(p.status === "active" ? "paused" : "active")}>
+        <div className="mt-6 flex gap-2">
+          <Button variant="secondary" loading={setStatus.isPending && setStatus.variables !== "ended"} onClick={() => setStatus.mutate(p.status === "active" ? "paused" : "active")}>
             {p.status === "active" ? <Pause /> : <Play />} {p.status === "active" ? "Pause" : "Resume"}
           </Button>
-          <Button size="sm" variant="ghost" loading={setStatus.isPending && setStatus.variables === "ended"} onClick={() => setStatus.mutate("ended")}>
+          <Button variant="ghost" loading={setStatus.isPending && setStatus.variables === "ended"} onClick={() => setStatus.mutate("ended")}>
             <Square /> End
           </Button>
         </div>
@@ -157,8 +152,8 @@ function ProgramCard({ p, model }: { p: ProgramsResponse["programs"][number]; mo
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 truncate font-mono text-sm font-semibold tabular">{value}</dd>
+      <dt className="text-[0.8125rem] text-muted">{label}</dt>
+      <dd className="truncate text-[0.9375rem] font-semibold tabular">{value}</dd>
     </div>
   );
 }
@@ -213,7 +208,7 @@ function ProgramSheet({
       title="New sample program"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted">{maxSpend != null && <>Up to {dollars(maxSpend)} if every unit is installed</>}</p>
+          <p className="text-sm text-muted">{maxSpend != null && <>Up to {dollars(maxSpend)} if every unit is installed</>}</p>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
               Cancel
@@ -261,7 +256,7 @@ function ProgramSheet({
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium">Partner shops</p>
             {shops.length > 0 && (
-              <button type="button" className="text-xs font-medium text-muted underline-offset-2 hover:underline" onClick={() => setF({ ...f, shopIds: allOn ? [] : shops.map((s) => s.id) })}>
+              <button type="button" className="-my-3 min-h-11 text-sm font-medium underline-offset-4 hover:underline" onClick={() => setF({ ...f, shopIds: allOn ? [] : shops.map((s) => s.id) })}>
                 {allOn ? "Clear all" : "Select all"}
               </button>
             )}
@@ -269,7 +264,7 @@ function ProgramSheet({
           {shops.length === 0 ? (
             <p className="mt-2 text-sm text-muted">No Shop Pro partners yet. We'll let you know when stringers join.</p>
           ) : (
-            <ul className="mt-3 max-h-56 divide-y divide-line overflow-y-auto rounded-2xl ring-1 ring-line">
+            <ul className="mt-3 max-h-56 divide-y divide-line overflow-y-auto rounded-xl bg-surface-2">
               {shops.map((s) => {
                 const on = f.shopIds.includes(s.id);
                 return (
@@ -278,13 +273,13 @@ function ProgramSheet({
                       type="button"
                       aria-pressed={on}
                       onClick={() => setF({ ...f, shopIds: on ? f.shopIds.filter((x) => x !== s.id) : [...f.shopIds, s.id] })}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2/60"
+                      className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left hover:bg-line"
                     >
-                      <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on ? "border-ink bg-ink text-bg" : "border-line")}>
+                      <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on ? "border-ink bg-ink text-bg" : "border-faint bg-surface")}>
                         {on && <Check className="size-3.5" />}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
-                      {s.city && <span className="shrink-0 text-xs text-muted">{s.city}</span>}
+                      <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-medium">{s.name}</span>
+                      {s.city && <span className="shrink-0 text-sm text-muted">{s.city}</span>}
                     </button>
                   </li>
                 );
@@ -293,7 +288,7 @@ function ProgramSheet({
           )}
         </div>
         {err && (
-          <p className="text-sm text-brand" role="alert">
+          <p className="text-[0.9375rem] text-danger" role="alert">
             {err}
           </p>
         )}

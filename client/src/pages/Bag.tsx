@@ -65,7 +65,7 @@ export default function Bag() {
       ) : rackets.length === 0 ? (
         <StartPanel onAdd={() => setAdding(true)} className="min-h-[20rem]" />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="reveal grid gap-3 md:grid-cols-2">
           {rackets.map((r) => (
             <RacketCard key={r.id} racket={r} lead={r.id === (next ?? rackets[0]).id} onLog={setLogFor} />
           ))}

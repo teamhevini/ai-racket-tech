@@ -19,18 +19,18 @@ export function HeviniCard({ perk, className }: { perk: PerkView; className?: st
     return (
       <Card className={cn("p-5 sm:p-6", className)}>
         <div className="flex items-center gap-2">
-          <Tag className="size-4 text-muted" aria-hidden />
+          <Tag className="size-4 text-muted" strokeWidth={1.75} aria-hidden />
           <p className="eyebrow">Hevini member price</p>
         </div>
-        <p className="mt-2 font-semibold">{perk.ended ? "Your member code ended with your plan." : `Pro and Club members get ${MEMBER_PERK_SHORT}.`}</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
+        <p className="mt-2 text-[1.0625rem] font-semibold leading-snug">{perk.ended ? "Your member code ended with your plan." : `Pro and Club members get ${MEMBER_PERK_SHORT}.`}</p>
+        <p className="mt-1 text-[0.9375rem] leading-snug text-muted">
           {perk.ended
             ? `Rejoin Pro or Club and you get a fresh code: ${MEMBER_PERK_SHORT}, for as long as you're a member.`
             : "Tennis clothing and rackets from Hevini Sporting, the team that makes 10IS, for as long as you're a member."}
         </p>
         {perk.welcome && (
-          <div className="mt-4 rounded-2xl bg-surface-2 p-4">
-            <p className="text-sm">
+          <div className="mt-5 border-t border-line pt-4">
+            <p className="text-[0.9375rem] leading-snug">
               Your one-time welcome code, if you haven't used it yet: <strong>{WELCOME_PERK_SHORT}</strong>
             </p>
             <CodeRow code={perk.welcome.code} href={perk.welcome.href} />
@@ -64,20 +64,20 @@ export function HeviniCard({ perk, className }: { perk: PerkView; className?: st
       <div className="p-5 pb-0 sm:p-6 sm:pb-0">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Tag className="size-4 text-muted" aria-hidden />
+            <Tag className="size-4 text-muted" strokeWidth={1.75} aria-hidden />
             <p className="eyebrow">Hevini member price</p>
           </div>
           <span
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none",
-              live ? "bg-ink text-bg" : "bg-surface-2 text-muted",
+              "inline-flex shrink-0 items-center gap-1 text-sm font-medium",
+              live ? "text-ink" : "text-muted",
             )}
           >
-            {live && <Check className="size-3" aria-hidden />}
+            {live && <Check className="size-4" aria-hidden />}
             {s.badge}
           </span>
         </div>
-        <p className="display mt-3 text-[1.75rem] leading-tight sm:text-4xl">
+        <p className="display mt-3 text-[1.75rem] leading-[1.1] sm:text-4xl">
           ${m.amount} off every order of ${m.minOrder}+
         </p>
         <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{s.body}</p>
@@ -108,8 +108,8 @@ function CodeRow({ code, href, big }: { code: string; href: string; big?: boolea
       <div className="flex items-stretch gap-2">
         <code
           className={cn(
-            "flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-surface-2 px-2 py-2.5 text-center font-mono font-bold tracking-normal",
-            big ? "text-[15px] sm:text-lg sm:tracking-wider" : "text-sm",
+            "flex min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-surface-2 px-2 py-2.5 text-center font-bold tabular",
+            big ? "text-[15px] sm:text-lg" : "text-sm",
           )}
         >
           {code}

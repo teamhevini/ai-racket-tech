@@ -7,7 +7,7 @@ import { useTranslation, Trans } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, PageHeader } from "@/components/ui/surface";
+import { Card, PageHeader } from "@/components/ui/surface";
 import { api } from "@/lib/api";
 import { useMe } from "@/hooks/use-me";
 import { useCountry } from "@/hooks/use-country";
@@ -109,14 +109,17 @@ export default function Pricing() {
   const isCurrent = (id: PlanId) => tier === id;
   const covered = (id: PlanId) => tier === "club" ? id !== "club" : tier === "pro" ? id === "free" : false;
 
+  // One accent button: our pick, or the next plan up for someone who already has it.
+  const accent: PlanId = tier === "pro" ? "club" : "pro";
+
   return (
     <Page>
       <PageHeader
         eyebrow={t("page.eyebrow")}
-        title={<Trans t={t} i18nKey="page.title" components={{ em: <em className="italic text-brand" /> }} />}
+        title={<Trans t={t} i18nKey="page.title" components={{ em: <em /> }} />}
         description={t("page.description", { count: FREE_RACKET_LIMIT })}
       />
-      <div className="mb-8 flex flex-wrap items-center gap-3">
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1">
         <Segmented
           label={t("page.billing")}
           value={interval}
@@ -126,12 +129,12 @@ export default function Pricing() {
             { value: "month", label: t("page.monthly") },
           ]}
         />
-        <span className="rounded-full bg-grass-soft px-3 py-1 text-xs font-semibold text-grass">{t("page.saves")}</span>
-        <a href="#hevini-perk" className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
-          <Tag className="size-3.5" aria-hidden /> {t("page.perkChip", { perk: perkShort(t) })}
+        <span className="text-[0.9375rem] text-muted">{t("page.saves")}</span>
+        <a href="#hevini-perk" className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium leading-snug underline-offset-4 hover:underline">
+          <Tag className="size-4 shrink-0" strokeWidth={1.75} aria-hidden /> {t("page.perkChip", { perk: perkShort(t) })}
         </a>
       </div>
-      <div className="grid items-stretch gap-4 md:grid-cols-3">
+      <div className="grid items-stretch gap-3 md:grid-cols-3">
         {plans.map((p) => {
           const featured = p.id === "pro";
           return (
@@ -139,38 +142,35 @@ export default function Pricing() {
               key={p.id}
               className={cn(
                 "relative flex flex-col p-6",
-                featured && "bg-panel text-panel-ink md:-my-3 md:py-9",
+                featured && "md:-my-3 md:py-9",
               )}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{p.name}</h2>
+                <h2 className="display text-[1.375rem] leading-tight">{p.name}</h2>
                 {isCurrent(p.id) ? (
-                  <Badge tone="grass">{t("page.yourPlan")}</Badge>
+                  <span className="text-[0.9375rem] font-medium">{t("page.yourPlan")}</span>
                 ) : featured ? (
-                  <Badge tone="ball">{t("common.ourPick")}</Badge>
+                  <span className="rounded-lg bg-ink px-2 py-1 text-[0.8125rem] font-semibold leading-none text-bg">{t("common.ourPick")}</span>
                 ) : null}
               </div>
               <p className="mt-4 flex items-baseline gap-2">
-                <span className="display text-6xl">{p.price}</span>
-                <span className={cn("text-sm", featured ? "text-panel-ink/60" : "text-muted")}>{p.cadence}</span>
+                <span className="display text-[3.5rem] leading-none tabular">{p.price}</span>
+                <span className="text-[0.9375rem] text-muted">{p.cadence}</span>
               </p>
-              <p className={cn("mt-2 text-sm", featured ? "text-panel-ink/70" : "text-muted")}>{p.pitch}</p>
-              <ul className="mt-6 flex-1 space-y-3">
+              <p className="mt-3 text-[0.9375rem] leading-snug text-muted">{p.pitch}</p>
+              <ul className="mt-6 flex-1 space-y-2.5 text-[0.9375rem] leading-snug">
                 {p.features.map((f) =>
                   isPerk(f) ? (
                     <li
                       key={f.text}
-                      className={cn(
-                        "-mx-2 flex gap-3 rounded-xl px-2 py-1.5 text-sm font-semibold",
-                        featured ? "bg-ball text-ball-ink" : f.kind === "member" ? "bg-brand-soft text-brand" : "text-ink",
-                      )}
+                      className="flex gap-3 font-semibold"
                     >
-                      <Tag className="mt-0.5 size-4 shrink-0" aria-hidden />
+                      <Tag className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
                       <span>{f.kind === "member" ? t("page.memberPrice", { perk: f.text }) : f.text}</span>
                     </li>
                   ) : (
-                    <li key={f.text} className="flex gap-3 text-sm">
-                      <Check className={cn("mt-0.5 size-4 shrink-0", featured ? "text-ball" : "text-grass")} />
+                    <li key={f.text} className="flex gap-3">
+                      <Check className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
                       {f.text}
                     </li>
                   ),
@@ -179,21 +179,21 @@ export default function Pricing() {
               <div className="mt-8">
                 {p.id === "free" ? (
                   signedIn ? (
-                    <Button asChild variant="outline" className={cn("w-full", featured && "border-panel-ink/30 text-panel-ink")}>
+                    <Button asChild variant="secondary" size="lg" className="w-full">
                       <Link href="/bag">{isCurrent("free") ? t("page.goToBag") : t("page.included")}</Link>
                     </Button>
                   ) : (
-                    <Button asChild variant="outline" className="w-full">
+                    <Button asChild variant="secondary" size="lg" className="w-full">
                       <Link href="/signup">{t("page.joinFree")}</Link>
                     </Button>
                   )
                 ) : isCurrent(p.id) || covered(p.id) ? (
-                  <Button disabled variant={featured ? "primary" : "secondary"} className="w-full">
+                  <Button disabled variant="secondary" size="lg" className="w-full">
                     {isCurrent(p.id) ? t("page.currentPlan") : t("page.includedInPlan")}
                   </Button>
                 ) : (
                   <Button
-                    variant={featured ? "primary" : "primary"}
+                    variant={p.id === accent ? "primary" : "secondary"}
                     className="w-full"
                     size="lg"
                     loading={loading === p.id}
@@ -213,15 +213,15 @@ export default function Pricing() {
       {tier !== "pro" && tier !== "club" && lifetimeOnSale() && (
         <Card className="mt-6 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
           <div>
-            <p className="font-semibold">{t("page.lifetimeTitle", { name: LIFETIME.name, price: LIFETIME.price })}</p>
-            <p className="mt-1 text-sm text-muted">{t("page.lifetimeBody")}</p>
+            <p className="text-[1.0625rem] font-semibold">{t("page.lifetimeTitle", { name: LIFETIME.name, price: LIFETIME.price })}</p>
+            <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{t("page.lifetimeBody")}</p>
           </div>
-          <Button variant="outline" loading={loading === "lifetime"} onClick={() => checkout("lifetime")}>
+          <Button variant="secondary" className="shrink-0" loading={loading === "lifetime"} onClick={() => checkout("lifetime")}>
             {t("page.getLifetime")}
           </Button>
         </Card>
       )}
-      <p className="mt-10 text-center text-sm text-muted">
+      <p className="mx-auto mt-10 max-w-xl text-balance text-center text-sm leading-relaxed text-muted">
         {t("page.footer")}
       </p>
     </Page>
@@ -236,37 +236,37 @@ function HeviniPerk({ closed }: { closed: boolean }) {
   const ord = (c: number) => t("common.ordinal", { count: c, ordinal: true });
   const unlock = t("perk.unlock", { amount: m.amount, pro: ord(perkPaymentsNeeded("pro")), club: ord(perkPaymentsNeeded("club")) });
   return (
-    <section id="hevini-perk" aria-labelledby="hevini-perk-title" className="mt-6 scroll-mt-24 overflow-hidden rounded-3xl bg-brand text-white">
+    <section id="hevini-perk" aria-labelledby="hevini-perk-title" className="mt-6 scroll-mt-24 rounded-3xl bg-surface">
       <div className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="eyebrow text-white/80">{t("hevini.eyebrow")}</p>
-          {closed && <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">{t("hevini.opens")}</span>}
+          <p className="text-[0.9375rem] text-muted">{t("hevini.eyebrow")}</p>
+          {closed && <span className="rounded-full bg-surface-2 px-2.5 py-1 text-[0.8125rem] font-medium">{t("hevini.opens")}</span>}
         </div>
-        <h2 id="hevini-perk-title" className="display mt-2 text-4xl leading-tight sm:text-5xl">
+        <h2 id="hevini-perk-title" className="display mt-2 text-[1.75rem] leading-[1.12] sm:text-4xl">
           {t("hevini.title", { amount: m.amount, min: m.minOrder })}
         </h2>
-        <p className="mt-3 max-w-2xl text-white/85">
+        <p className="mt-3 max-w-2xl text-[0.9375rem] leading-normal text-muted">
           {t("hevini.intro", { orders: t(`hevini.number.${n}`, { defaultValue: String(n) }) })}
         </p>
-        <ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-          <li className="rounded-2xl bg-white/10 p-4">
-            <Tag className="mb-2 size-5" aria-hidden />
+        <ul className="mt-6 grid gap-x-8 text-[0.9375rem] leading-snug max-sm:divide-y max-sm:divide-line sm:grid-cols-3">
+          <li className="py-4">
+            <Tag className="mb-2 size-5" strokeWidth={1.75} aria-hidden />
             <p className="font-semibold">{t("hevini.everyTitle")}</p>
-            <p className="mt-1 text-white/75">{t("hevini.everyBody", { min: m.minOrder, uses: m.usesPerCode })}</p>
+            <p className="mt-1 text-muted">{t("hevini.everyBody", { min: m.minOrder, uses: m.usesPerCode })}</p>
           </li>
-          <li className="rounded-2xl bg-white/10 p-4">
-            <Check className="mb-2 size-5" aria-hidden />
+          <li className="py-4">
+            <Check className="mb-2 size-5" strokeWidth={1.75} aria-hidden />
             <p className="font-semibold">{t("hevini.whenTitle")}</p>
-            <p className="mt-1 text-white/75">{unlock}</p>
+            <p className="mt-1 text-muted">{unlock}</p>
           </li>
-          <li className="rounded-2xl bg-white/10 p-4">
-            <RefreshCw className="mb-2 size-5" aria-hidden />
+          <li className="py-4">
+            <RefreshCw className="mb-2 size-5" strokeWidth={1.75} aria-hidden />
             <p className="font-semibold">{t("hevini.whileTitle")}</p>
-            <p className="mt-1 text-white/75">{t("hevini.whileBody", { welcome: welcomeShort(t) })}</p>
+            <p className="mt-1 text-muted">{t("hevini.whileBody", { welcome: welcomeShort(t) })}</p>
           </li>
         </ul>
-        <p className="mt-6 flex items-start gap-2 text-sm text-white/85">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p className="mt-4 flex items-start gap-2 text-[0.9375rem] leading-snug">
+          <ShieldCheck className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
           <span>
             {t("hevini.promise")}{" "}
             <Link href="/how-we-rank" className="font-semibold underline underline-offset-2">

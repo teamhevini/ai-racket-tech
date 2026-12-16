@@ -1,15 +1,15 @@
 import * as React from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
 import { Page } from "@/components/Layout";
-import { Badge, Card, Chip, PageHeader, Skeleton } from "@/components/ui/surface";
-import { SpecBar } from "@/features/market/bits";
+import { Rows } from "@/components/ui/rows";
+import { Card, Chip, PageHeader, Skeleton } from "@/components/ui/surface";
 import type { CatalogString } from "@/features/market/types";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { GUIDES, guideBySlug, guideFaq, rankForGuide, type GuideKey } from "@shared/string-guides";
 import { stringPath } from "@shared/seo-paths";
 import NotFound from "@/pages/not-found";
+import { Faq, LinkRow } from "@/pages/Tools";
 import { cn } from "@/lib/utils";
 
 const RATINGS: Array<[GuideKey, string]> = [
@@ -19,6 +19,9 @@ const RATINGS: Array<[GuideKey, string]> = [
   ["power", "Power"],
   ["durability", "Durability"],
 ];
+
+/** One line of chips that scrolls sideways on a phone and wraps on a wide screen. */
+const CHIP_ROW = "no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0";
 
 /**
  * /strings: every string in the catalogue, by type, with the "best for" guides.
@@ -46,7 +49,7 @@ export default function StringsGuide() {
       ) : null}
       <PageHeader
         eyebrow={guide ? "String guide" : "Strings"}
-        title={guide ? guide.h1 : <>Tennis strings, <em className="text-brand">compared</em></>}
+        title={guide ? guide.h1 : <>Tennis strings, <em>compared</em></>}
         description={
           guide
             ? guide.intro
@@ -55,15 +58,15 @@ export default function StringsGuide() {
       />
 
       <p className="eyebrow mb-2">Best strings for</p>
-      <nav className="mb-6 flex flex-wrap gap-2" aria-label="String guides">
+      <nav className={CHIP_ROW} aria-label="String guides">
         {GUIDES.map((g) => (
           <Link
             key={g.slug}
             href={`/strings/best/${g.slug}`}
             aria-current={guide?.slug === g.slug ? "page" : undefined}
             className={cn(
-              "rounded-full border px-4 py-2.5 text-sm font-medium transition-all duration-200 ease-spring active:scale-[0.97]",
-              guide?.slug === g.slug ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-ink/30",
+              "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[0.9375rem] font-medium transition-all duration-200 ease-spring active:scale-[0.97]",
+              guide?.slug === g.slug ? "bg-ink text-bg" : "bg-surface text-ink hover:bg-surface-2",
             )}
           >
             {g.key === "comfort" ? "A sore arm" : RATINGS.find(([k]) => k === g.key)![1]}
@@ -74,7 +77,7 @@ export default function StringsGuide() {
       {q.isLoading ? (
         <div className="grid gap-3 md:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-36 rounded-2xl" />
+            <Skeleton key={i} className="h-36 rounded-3xl" />
           ))}
         </div>
       ) : guide ? (
@@ -83,10 +86,10 @@ export default function StringsGuide() {
         <ByFamily all={all} />
       )}
 
-      <div className="mt-12 grid gap-3 sm:grid-cols-2">
-        <ToolCard href="/tools/string-tension" title="What tension should I use?" body="Free calculator: mains and crosses for your racket and game." />
-        <ToolCard href="/setup" title="Not sure which string?" body="Get a free setup for your racket, swing and arm in 60 seconds." />
-      </div>
+      <Rows className="mt-12 max-w-3xl">
+        <LinkRow href="/tools/string-tension" title="What tension should I use?" note="Free calculator: mains and crosses for your racket and game." />
+        <LinkRow href="/setup" title="Not sure which string?" note="Get a free setup for your racket, swing and arm in 60 seconds." />
+      </Rows>
     </Page>
   );
 }
@@ -97,42 +100,45 @@ function GuideList({ guide, all }: { guide: NonNullable<ReturnType<typeof guideB
   const label = RATINGS.find(([k]) => k === guide.key)![1];
   return (
     <>
-      <p className="mb-5 rounded-2xl bg-surface-2/70 px-4 py-3 text-sm leading-relaxed text-muted">{guide.tip}</p>
-      <ol className="grid gap-3 md:grid-cols-2">
-        {top.map((s, i) => (
-          <li key={s.id} className="min-w-0">
-            <Link href={stringPath(s)} className="group block h-full">
-              <Card className="flex h-full items-start gap-4 p-5 transition-all duration-300 ease-spring group-hover:shadow-lift">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink font-mono text-sm font-semibold text-bg tabular">{i + 1}</span>
+      <p className="mb-6 max-w-2xl  text-[1.0625rem] font-medium leading-snug">{guide.tip}</p>
+      <div className="grid items-start gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-8">
+        <ol className="divide-y divide-line overflow-hidden rounded-3xl bg-surface">
+          {top.map((s, i) => (
+            <li key={s.id}>
+              <Link href={stringPath(s)} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-2/60 sm:px-5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink text-[0.9375rem] font-bold text-bg tabular">{i + 1}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="eyebrow">{s.brandName}</p>
-                  <h2 className="mt-0.5 font-semibold leading-snug">{s.model}</h2>
-                  <div className="mt-1 flex flex-wrap gap-1.5">
-                    <Badge className="capitalize">{s.family}</Badge>
-                  </div>
-                  <div className="mt-3">
-                    <SpecBar label={label} value={s[guide.key] ?? 0} />
-                  </div>
+                  <h2 className="text-[1.0625rem] font-semibold leading-snug">{s.model}</h2>
+                  <p className="text-[0.9375rem] leading-snug text-muted">
+                    {s.brandName} · <span className="capitalize">{s.family}</span>
+                  </p>
                 </div>
-              </Card>
-            </Link>
-          </li>
-        ))}
-      </ol>
-      <section aria-labelledby="guide-faq" className="mt-12 max-w-3xl">
-        <h2 id="guide-faq" className="display text-3xl sm:text-4xl">
-          Questions
-        </h2>
-        <dl className="mt-5 space-y-5">
-          {qa.map((x) => (
-            <div key={x.q}>
-              <dt className="font-semibold">{x.q}</dt>
-              <dd className="mt-1 text-[0.9375rem] leading-relaxed text-muted">{x.a}</dd>
-            </div>
+                <Score label={label} value={s[guide.key] ?? 0} className="w-[6rem]" />
+              </Link>
+            </li>
           ))}
-        </dl>
-      </section>
+        </ol>
+        <Faq id="guide-faq" items={qa} className="mt-0" />
+      </div>
     </>
+  );
+}
+
+/** A rating out of ten: the number, with a thin line under it to compare by eye. */
+function Score({ label, value, className }: { label: string; value: number; className?: string }) {
+  return (
+    <div className={cn("shrink-0", className)}>
+      <p className="flex items-baseline justify-between gap-1">
+        <span className="text-xs text-muted">{label}</span>
+        <span className="text-[1.0625rem] font-semibold leading-none tabular">
+          {value}
+          <span className="text-xs font-normal text-muted">/10</span>
+        </span>
+      </p>
+      <div className="mt-1.5 h-[3px] overflow-hidden rounded-full bg-surface-2" role="meter" aria-valuemin={1} aria-valuemax={10} aria-valuenow={value} aria-label={label}>
+        <div className="h-full rounded-full bg-ink" style={{ width: `${value * 10}%` }} />
+      </div>
+    </div>
   );
 }
 
@@ -143,12 +149,12 @@ function ByFamily({ all }: { all: CatalogString[] }) {
   return (
     <>
       <p className="eyebrow mb-2">Type</p>
-      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="String type">
-        <Chip selected={!family} onClick={() => setFamily(null)}>
+      <div className={CHIP_ROW} role="group" aria-label="String type">
+        <Chip selected={!family} className="shrink-0" onClick={() => setFamily(null)}>
           All types
         </Chip>
         {families.map((f) => (
-          <Chip key={f} selected={family === f} onClick={() => setFamily(f)} className="capitalize">
+          <Chip key={f} selected={family === f} onClick={() => setFamily(f)} className="shrink-0 capitalize">
             {f}
           </Chip>
         ))}
@@ -156,19 +162,18 @@ function ByFamily({ all }: { all: CatalogString[] }) {
       <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((s) => (
           <li key={s.id} className="min-w-0">
-            <Link href={stringPath(s)} className="group block h-full">
-              <Card className="h-full p-5 transition-all duration-300 ease-spring group-hover:shadow-lift">
-                <p className="eyebrow">{s.brandName}</p>
-                <h2 className="mt-0.5 font-semibold leading-snug">{s.model}</h2>
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  <Badge className="capitalize">{s.family}</Badge>
-                  {s.gauges && <Badge>{s.gauges}</Badge>}
-                </div>
-                <div className="mt-3 space-y-1.5">
+            <Link href={stringPath(s)} className="lift block h-full rounded-3xl">
+              <Card className="flex h-full flex-col p-5">
+                <h2 className="text-[1.0625rem] font-semibold leading-snug">{s.model}</h2>
+                <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted">
+                  {s.brandName} · <span className="capitalize">{s.family}</span>
+                  {s.gauges && <> · {s.gauges}</>}
+                </p>
+                <div className="mt-auto grid grid-cols-3 gap-4 pt-5">
                   {RATINGS.filter(([k]) => s[k] != null)
                     .slice(0, 3)
                     .map(([k, label]) => (
-                      <SpecBar key={k} label={label} value={s[k] ?? 0} />
+                      <Score key={k} label={label} value={s[k] ?? 0} />
                     ))}
                 </div>
               </Card>
@@ -177,19 +182,5 @@ function ByFamily({ all }: { all: CatalogString[] }) {
         ))}
       </ul>
     </>
-  );
-}
-
-function ToolCard({ href, title, body }: { href: string; title: string; body: string }) {
-  return (
-    <Link href={href} className="group block">
-      <Card className="flex h-full items-center gap-4 p-4 transition-all duration-300 ease-spring group-hover:shadow-lift">
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">{title}</p>
-          <p className="text-sm text-muted">{body}</p>
-        </div>
-        <ArrowRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
-      </Card>
-    </Link>
   );
 }

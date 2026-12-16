@@ -1,11 +1,12 @@
 import * as React from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ExternalLink, Info, Plus, Search, X } from "lucide-react";
+import { ExternalLink, Info, Plus, Search, X } from "lucide-react";
 import { Page } from "@/components/Layout";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
-import { Badge, Card, Chip, PageHeader, Skeleton } from "@/components/ui/surface";
+import { OpenArrow } from "@/components/motion";
+import { ClearInput } from "@/components/ui/field";
+import { MoreRow, Rows } from "@/components/ui/rows";
+import { Card, Chip, PageHeader, Skeleton } from "@/components/ui/surface";
 import { Sheet } from "@/components/ui/sheet";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import type { CatalogRacket } from "@/lib/types";
@@ -31,11 +32,14 @@ export interface ProfiledRacket {
 
 export type ProfileSummary = { racketId: number; coverage: Coverage; playSources: number };
 
-/** One color and letter per slot, never per brand: the color follows the slot you put a racket in. */
+/**
+ * One shade and letter per slot, never per brand: the shade follows the slot you put a racket in.
+ * Every dot gets the same ink outline, so the lightest shade weighs as much as the darkest.
+ */
 export const SLOTS = [
-  { letter: "A", color: "rgb(var(--series-a))", ink: "#ffffff" },
-  { letter: "B", color: "rgb(var(--series-b))", ink: "#16110d" },
-  { letter: "C", color: "rgb(var(--series-c))", ink: "#0b1713" },
+  { letter: "A", color: "rgb(var(--series-a))", ink: "rgb(var(--bg))" },
+  { letter: "B", color: "rgb(var(--series-b))", ink: "#0a0b0a" },
+  { letter: "C", color: "rgb(var(--series-c))", ink: "rgb(var(--ink))" },
 ] as const;
 
 const MAX = 3;
@@ -45,8 +49,6 @@ export const COVERAGE_LABEL: Record<Coverage, string> = {
   partial: "Partial play profile",
   limited: "Little outside data yet",
 };
-
-const COVERAGE_TONE: Record<Coverage, "grass" | "hard" | "neutral"> = { full: "grass", partial: "hard", limited: "neutral" };
 
 const CONFIDENCE_LABEL: Record<Confidence, string> = {
   high: "Sources agree",
@@ -98,8 +100,8 @@ export default function RacketCompare() {
 
   return (
     <Page>
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-        <Link href="/rackets" className="hover:text-ink">
+      <nav aria-label="Breadcrumb" className="mb-2 text-sm text-muted">
+        <Link href="/rackets" className="inline-flex min-h-11 items-center hover:text-ink">
           Rackets
         </Link>{" "}
         / <span className="text-ink">Compare</span>
@@ -108,16 +110,15 @@ export default function RacketCompare() {
         eyebrow="Compare rackets"
         title={
           <>
-            How they <em className="text-brand">actually</em> play
+            How they <em>actually</em> play
           </>
         }
         description="Put two or three frames side by side: power, control, spin, comfort, feel, how they swing and how forgiving they are. Scores come from player reviews and measured specs, with every source listed."
       />
 
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Rackets being compared">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3" aria-label="Rackets being compared">
         {Array.from({ length: MAX }).map((_, i) => {
           const x = items[i];
-          const slot = SLOTS[i];
           if (x)
             return (
               <li key={x.racket.id}>
@@ -130,38 +131,36 @@ export default function RacketCompare() {
               <button
                 type="button"
                 onClick={() => setPicking(true)}
-                className="flex h-full min-h-[5.5rem] w-full items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-3 text-left text-sm font-medium text-muted transition-colors hover:border-ink/30 hover:text-ink"
+                className={cn(
+                  "flex h-full min-h-[5.5rem] w-full items-center gap-3 rounded-3xl border border-dashed border-ink/25 px-4 py-3 text-left text-[0.9375rem] font-medium transition-colors hover:border-ink/60 hover:text-ink",
+                  i !== items.length && "text-muted",
+                )}
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full font-mono text-xs font-bold" style={{ background: slot.color, color: slot.ink }} aria-hidden>
-                  {slot.letter}
-                </span>
+                <SlotDot slot={i} />
                 <span className="flex-1">{i === 0 ? "Pick a racket" : i === 1 ? "Add one to compare" : "Add a third (optional)"}</span>
-                <Plus className="size-4" />
+                <Plus className="size-4" aria-hidden />
               </button>
             </li>
           );
         })}
       </ul>
 
-      {ids.length > 0 && compare.isLoading && <Skeleton className="mt-6 h-96 rounded-3xl" />}
+      {ids.length > 0 && compare.isLoading && <Skeleton className="mt-12 h-96 rounded-3xl" />}
 
       {items.length < 2 && !compare.isLoading && starters.length > 0 && (
-        <section className="mt-8" aria-labelledby="starters">
-          <h2 id="starters" className="eyebrow mb-3">
+        <section className="mt-12" aria-labelledby="starters">
+          <h2 id="starters" className="display mb-4  text-[1.375rem] leading-tight">
             Often compared
           </h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid gap-2 sm:grid-cols-2 sm:gap-3">
             {starters.map(([a, b]) => (
               <li key={`${a.id}-${b.id}`}>
-                <Link
-                  href={`/rackets/compare?ids=${a.id},${b.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3.5 text-sm transition-shadow hover:shadow-lift"
-                >
+                <Link href={`/rackets/compare?ids=${a.id},${b.id}`} className="lift flex h-full items-center justify-between gap-3 rounded-3xl bg-surface px-4 py-3.5 text-[0.9375rem]">
                   <span className="min-w-0">
                     <span className="font-semibold">{a.brand} {a.model}</span> <span className="text-muted">vs</span>{" "}
                     <span className="font-semibold">{b.brand} {b.model}</span>
                   </span>
-                  <ArrowRight className="size-4 shrink-0 text-muted" />
+                  <OpenArrow className="text-muted" />
                 </Link>
               </li>
             ))}
@@ -170,7 +169,7 @@ export default function RacketCompare() {
       )}
 
       {items.length >= 1 && (
-        <div className="mt-8 space-y-10">
+        <div className="mt-12 space-y-14">
           <ScoreChart items={items} />
           {items.length >= 2 && <SuitsYou items={items} />}
           <SpecsTable items={items} />
@@ -201,11 +200,11 @@ function SlotDot({ slot, size = "md", hollow = false }: { slot: number; size?: "
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-full font-mono font-bold",
-        size === "sm" ? "size-5 text-[0.625rem]" : "size-7 text-xs",
-        hollow ? "border-2 border-dashed bg-surface text-ink" : "ring-2 ring-surface",
+        "grid shrink-0 place-items-center rounded-full border-[1.5px] border-ink font-bold leading-none",
+        size === "sm" ? "size-5 text-[0.6875rem]" : "size-6 text-xs",
+        hollow && "border-dashed bg-surface text-ink",
       )}
-      style={hollow ? { borderColor: s.color } : { background: s.color, color: s.ink }}
+      style={hollow ? undefined : { background: s.color, color: s.ink }}
       aria-hidden
     >
       {s.letter}
@@ -218,22 +217,20 @@ function SlotCard({ x, slot, onRemove }: { x: ProfiledRacket; slot: number; onRe
   return (
     <Card className="relative flex h-full items-start gap-3 p-4">
       <SlotDot slot={slot} />
-      <div className="min-w-0 flex-1 pr-6">
-        <p className="eyebrow">{r.brand}</p>
-        <Link href={racketPath(r)} className="mt-0.5 block font-semibold leading-snug hover:underline">
+      <div className="min-w-0 flex-1 pr-8">
+        <Link href={racketPath(r)} className="block text-[1.0625rem] font-semibold leading-snug hover:underline">
+          <span className="block text-[0.9375rem] font-normal text-muted">{r.brand}</span>
           {r.model}
         </Link>
-        <Badge tone={COVERAGE_TONE[p.coverage]} className="mt-2">
-          {COVERAGE_LABEL[p.coverage]}
-        </Badge>
+        <p className="mt-0.5 text-sm text-muted">{COVERAGE_LABEL[p.coverage]}</p>
       </div>
       <button
         type="button"
         onClick={onRemove}
-        className="absolute right-2 top-2 grid size-8 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
+        className="absolute right-1 top-1 grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink"
         aria-label={`Remove ${r.brand} ${r.model}`}
       >
-        <X className="size-4" />
+        <X className="size-4" aria-hidden />
       </button>
     </Card>
   );
@@ -244,25 +241,25 @@ function SlotCard({ x, slot, onRemove }: { x: ProfiledRacket; slot: number; onRe
 function ScoreChart({ items }: { items: ProfiledRacket[] }) {
   return (
     <section aria-labelledby="scores">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h2 id="scores" className="display text-3xl">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 ">
+        <h2 id="scores" className="display text-[1.75rem] leading-tight sm:text-4xl">
           At a glance
         </h2>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Legend">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted" aria-label="Legend">
           <li className="flex items-center gap-1.5">
-            <span className="size-3 rounded-full bg-muted" aria-hidden /> From player reviews
+            <span className="size-3.5 rounded-full bg-ink" aria-hidden /> From player reviews
           </li>
           <li className="flex items-center gap-1.5">
-            <span className="size-3 rounded-full border-2 border-dashed border-muted" aria-hidden /> Estimated from specs
+            <span className="size-3.5 rounded-full border-[1.5px] border-dashed border-ink" aria-hidden /> Estimated from specs
           </li>
         </ul>
       </div>
-      <Card className="divide-y divide-line p-0">
+      <Card className="divide-y divide-line">
         {ATTRIBUTES.map((a) => (
           <ScoreRow key={a} attr={a} items={items} />
         ))}
       </Card>
-      <p className="mt-2 text-xs text-faint">Scores run 1 to 10 against today's popular frames. Tap a score to see how sure we are.</p>
+      <p className="mt-3 text-sm text-muted">Scores run 1 to 10 against today's popular frames. Tap a score to see how sure we are.</p>
     </section>
   );
 }
@@ -272,26 +269,26 @@ function ScoreRow({ attr, items }: { attr: Attribute; items: ProfiledRacket[] })
   const scores = items.map((x) => x.profile.scores.find((s) => s.key === attr)!);
   const pct = (v: number) => ((v - 1) / 9) * 100;
   const [lo, hi] = ATTRIBUTE_ENDS[attr];
-  // A dot is 28 px on a ~310 px track, so scores less than about a point apart would overlap: those dots
+  // A dot is 24 px on a ~310 px track, so scores less than about a point apart would overlap: those dots
   // are stacked above and below the line instead, so none hides another.
-  const LIFT = [0, -11, 11];
+  const LIFT = [0, -17, 17];
   const offsets = scores.map((s, i) => LIFT[scores.slice(0, i).filter((o) => Math.abs(o.score - s.score) < 0.9).length] ?? 0);
   const panel = `why-${attr}`;
   return (
-    <div className="px-4 py-3.5 sm:px-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-semibold">{ATTRIBUTE_LABEL[attr]}</h3>
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={panel} className="flex gap-2.5 font-mono text-sm tabular">
+    <div className="px-4 pb-4 pt-2 sm:px-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-[1.0625rem] font-semibold leading-tight">{ATTRIBUTE_LABEL[attr]}</h3>
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={panel} className="-mr-2 flex min-h-11 items-center gap-3 rounded-xl px-2 text-[0.9375rem] tabular">
           {scores.map((s, i) => (
-            <span key={i} className="flex items-center gap-1">
+            <span key={i} className="flex items-center gap-1.5">
               <SlotDot slot={i} size="sm" hollow={s.confidence === "estimate"} />
               <span className="font-semibold">{s.score.toFixed(1)}</span>
             </span>
           ))}
         </button>
       </div>
-      <div className={cn("relative mt-3", offsets.some((o) => o !== 0) ? "h-12" : "h-7")} role="img" aria-label={items.map((x, i) => `${x.racket.model}: ${scores[i].score.toFixed(1)} out of 10, ${CONFIDENCE_LABEL[scores[i].confidence].toLowerCase()}`).join("; ")}>
-        <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-surface-2" />
+      <div className={cn("relative mx-3.5 mt-1", offsets.some((o) => o !== 0) ? "h-[3.75rem]" : "h-7")} role="img" aria-label={items.map((x, i) => `${x.racket.model}: ${scores[i].score.toFixed(1)} out of 10, ${CONFIDENCE_LABEL[scores[i].confidence].toLowerCase()}`).join("; ")}>
+        <div className="absolute -inset-x-3.5 top-1/2 h-1 -translate-y-1/2 rounded-full bg-surface-2" />
         {[25, 50, 75].map((t) => (
           <div key={t} className="absolute top-1/2 h-2.5 w-px -translate-y-1/2 bg-line" style={{ left: `${t}%` }} aria-hidden />
         ))}
@@ -305,12 +302,12 @@ function ScoreRow({ attr, items }: { attr: Attribute; items: ProfiledRacket[] })
           </div>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[0.6875rem] text-faint" aria-hidden>
+      <div className="mt-1.5 flex justify-between gap-4 text-xs text-muted" aria-hidden>
         <span>{lo}</span>
         <span>{hi}</span>
       </div>
       {open && (
-        <ul id={panel} className="mt-3 space-y-1 rounded-xl bg-surface-2/70 px-3 py-2.5 text-xs text-muted">
+        <ul id={panel} className="grow-down mt-3 space-y-2 border-t border-line pt-3 text-sm leading-snug text-muted">
           {scores.map((s, i) => (
             <li key={i} className="flex items-start gap-2">
               <SlotDot slot={i} size="sm" hollow={s.confidence === "estimate"} />
@@ -351,20 +348,20 @@ function SuitsYou({ items }: { items: ProfiledRacket[] }) {
   const close = fit.length >= 2 && fit[0].fit - fit[1].fit < CLOSE_CALL;
   return (
     <section aria-labelledby="suits">
-      <h2 id="suits" className="display text-3xl">
+      <h2 id="suits" className="display text-[1.75rem] leading-tight sm:text-4xl">
         Which one suits you?
       </h2>
-      <p className="mt-2 text-sm text-muted">Pick up to three things that matter most in your game.</p>
+      <p className="mt-1.5 text-[1.0625rem] leading-snug text-muted">Pick up to three things that matter most in your game.</p>
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="What matters to you">
         {WANTS.map((w) => (
-          <Chip key={w.key} selected={wants.includes(w.key)} onClick={() => toggle(w.key)} className="py-2">
+          <Chip key={w.key} selected={wants.includes(w.key)} onClick={() => toggle(w.key)}>
             {w.label}
           </Chip>
         ))}
       </div>
       {fit.length > 0 && (
         <Card className="mt-4 p-5" aria-live="polite">
-          <p className="text-[0.9375rem] leading-relaxed">
+          <p className="text-[1.0625rem] leading-snug">
             {close ? (
               <>
                 <strong>Too close to call</strong> on what you picked: {fit.slice(0, 2).map((f) => name(f.racketId).model).join(" and ")} are within half a point. Demo both
@@ -376,21 +373,21 @@ function SuitsYou({ items }: { items: ProfiledRacket[] }) {
               </>
             )}
           </p>
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 space-y-3">
             {fit.map((f) => (
-              <li key={f.racketId} className="flex items-center gap-3 text-sm">
+              <li key={f.racketId} className="flex items-center gap-3 text-[0.9375rem]">
                 <SlotDot slot={slotOf(f.racketId)} size="sm" />
                 <span className="min-w-0 flex-1 truncate">{name(f.racketId).model}</span>
-                <span className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-2 sm:w-40" aria-hidden>
-                  <span className="block h-full rounded-full" style={{ width: `${((f.fit - 1) / 9) * 100}%`, background: SLOTS[slotOf(f.racketId)].color }} />
+                <span className="h-1 w-20 overflow-hidden rounded-full bg-surface-2 sm:w-40" aria-hidden>
+                  <span className="block h-full rounded-full bg-ink" style={{ width: `${((f.fit - 1) / 9) * 100}%` }} />
                 </span>
-                <span className="w-9 text-right font-mono font-semibold tabular">{f.fit.toFixed(1)}</span>
+                <span className="w-9 text-right font-semibold tabular">{f.fit.toFixed(1)}</span>
               </li>
             ))}
           </ul>
           {fit.some((f) => f.estimated > 0) && (
-            <p className="mt-3 flex gap-1.5 text-xs text-muted">
-              <Info className="mt-px size-3.5 shrink-0" /> Part of this rests on specs alone, because no player has described that yet. Treat it as a rough guide.
+            <p className="mt-4 flex gap-2 text-sm leading-snug text-muted">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> Part of this rests on specs alone, because no player has described that yet. Treat it as a rough guide.
             </p>
           )}
         </Card>
@@ -416,14 +413,14 @@ function InThreeD({ items }: { items: ProfiledRacket[] }) {
   }, []);
   return (
     <section ref={ref} aria-labelledby="in3d">
-      <h2 id="in3d" className="display text-3xl">
+      <h2 id="in3d" className="display text-[1.75rem] leading-tight sm:text-4xl">
         See them in 3D
       </h2>
-      <p className="mt-2 text-sm text-muted">Drag any frame to spin it. Shapes and colors are drawn from published specs and photos.</p>
-      <div className={cn("mt-4 grid gap-2 sm:gap-4", items.length === 1 ? "grid-cols-1" : items.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+      <p className="mt-1.5 text-[1.0625rem] leading-snug text-muted">Drag any frame to spin it. Shapes and colors are drawn from published specs and photos.</p>
+      <div className={cn("mt-4 grid gap-2 sm:gap-3", items.length === 1 ? "grid-cols-1" : items.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
         {items.map((x, i) => (
-          <div key={x.racket.id} className="min-w-0 rounded-2xl bg-surface p-2 sm:p-3">
-            <p className="flex items-start gap-1.5 px-1 text-xs font-semibold leading-tight sm:text-sm">
+          <div key={x.racket.id} className="min-w-0 rounded-3xl bg-surface p-2.5 sm:p-4">
+            <p className="flex min-h-9 items-start gap-2 px-1 text-sm font-semibold leading-tight sm:text-[1.0625rem]">
               <SlotDot slot={i} size="sm" />
               <span className="min-w-0 break-words">{x.racket.model}</span>
             </p>
@@ -463,19 +460,19 @@ function SpecsTable({ items }: { items: ProfiledRacket[] }) {
   ];
   return (
     <section aria-labelledby="specs">
-      <h2 id="specs" className="display mb-4 text-3xl">
+      <h2 id="specs" className="display mb-4  text-[1.75rem] leading-tight sm:text-4xl">
         Specs side by side
       </h2>
-      <div className="overflow-x-auto rounded-2xl bg-surface">
-        <table className="w-full min-w-[20rem] text-xs sm:text-sm">
+      <div className="overflow-x-auto rounded-3xl bg-surface">
+        <table className="w-full min-w-[20rem] text-[0.8125rem] sm:text-[0.9375rem]">
           <thead>
             <tr className="border-b border-line text-left">
-              <th scope="col" className="sticky left-0 bg-surface px-3 py-3 font-medium text-muted sm:px-4">
+              <th scope="col" className="sticky left-0 bg-surface px-4 py-3.5 font-medium text-muted sm:px-5">
                 <span className="sr-only">Spec</span>
               </th>
               {items.map((x, i) => (
-                <th key={x.racket.id} scope="col" className="px-2.5 py-3 align-bottom font-semibold sm:px-3">
-                  <span className="flex items-center gap-1.5">
+                <th key={x.racket.id} scope="col" className="px-2 py-3.5 align-top font-semibold sm:px-3">
+                  <span className="flex flex-col gap-1.5 leading-tight sm:flex-row sm:items-center sm:gap-2">
                     <SlotDot slot={i} size="sm" />
                     <span>{x.racket.model}</span>
                   </span>
@@ -486,11 +483,11 @@ function SpecsTable({ items }: { items: ProfiledRacket[] }) {
           <tbody className="divide-y divide-line">
             {rows.map(([label, cell]) => (
               <tr key={label}>
-                <th scope="row" className="sticky left-0 bg-surface px-3 py-2.5 text-left font-normal text-muted sm:px-4">
+                <th scope="row" className="sticky left-0 bg-surface py-3 pl-4 pr-2 text-left font-normal text-muted sm:px-5">
                   {label}
                 </th>
                 {items.map((x) => (
-                  <td key={x.racket.id} className="whitespace-nowrap px-2.5 py-2.5 font-mono font-semibold tabular sm:px-3">
+                  <td key={x.racket.id} className="whitespace-nowrap px-2 py-3 font-semibold tabular sm:px-3">
                     {cell(x)}
                   </td>
                 ))}
@@ -499,7 +496,7 @@ function SpecsTable({ items }: { items: ProfiledRacket[] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-faint">
+      <p className="mt-3 text-sm leading-snug text-muted">
         {measured ? "✓ measured by Tennis Warehouse (weight and swingweight strung). " : ""}≈ estimated by 10IS from the maker's listed weight and balance. Everything else is the maker's listed spec.
       </p>
     </section>
@@ -512,7 +509,7 @@ function Measured({ v, m, listed }: { v: string; m: boolean; listed?: boolean })
       {!m && !listed ? "≈ " : ""}
       {v}
       {m && (
-        <span className="ml-1 font-sans text-xs font-normal text-grass" title="Measured by Tennis Warehouse">
+        <span className="ml-1 text-xs font-normal text-muted" title="Measured by Tennis Warehouse">
           ✓
         </span>
       )}
@@ -525,10 +522,10 @@ function Measured({ v, m, listed }: { v: string; m: boolean; listed?: boolean })
 function HowItPlays({ items }: { items: ProfiledRacket[] }) {
   return (
     <section aria-labelledby="plays">
-      <h2 id="plays" className="display mb-4 text-3xl">
+      <h2 id="plays" className="display mb-4  text-[1.75rem] leading-tight sm:text-4xl">
         How each one plays
       </h2>
-      <div className={cn("grid gap-4", items.length === 2 && "md:grid-cols-2", items.length === 3 && "lg:grid-cols-3")}>
+      <div className={cn("grid items-start gap-3", items.length === 2 && "md:grid-cols-2", items.length === 3 && "lg:grid-cols-3")}>
         {items.map((x, i) => (
           <PlayCard key={x.racket.id} x={x} slot={i} others={items.map((o) => o.racket.id)} narrow={items.length === 3} />
         ))}
@@ -540,7 +537,7 @@ function HowItPlays({ items }: { items: ProfiledRacket[] }) {
 function SourceRefs({ line, profile }: { line: PlayLine; profile: RacketProfile }) {
   if (line.estimated)
     return (
-      <span className="ml-1 whitespace-nowrap text-xs italic text-faint">(estimated from specs)</span>
+      <span className="ml-1 whitespace-nowrap text-sm text-muted">(estimated from specs)</span>
     );
   return (
     <>
@@ -551,7 +548,7 @@ function SourceRefs({ line, profile }: { line: PlayLine; profile: RacketProfile 
             key={id}
             href={`#src-${profile.racketId}-${id}`}
             onClick={() => document.getElementById(`src-${profile.racketId}-${id}`)?.closest("details")?.setAttribute("open", "")}
-            className="ml-0.5 align-super text-[0.625rem] font-semibold text-muted hover:text-ink"
+            className="ml-0.5 align-super text-[0.6875rem] font-semibold text-muted hover:text-ink"
             aria-label={`Source ${n}`}
           >
             [{n}]
@@ -575,26 +572,26 @@ function PlayCard({ x, slot, others, narrow }: { x: ProfiledRacket; slot: number
       <div className="flex items-start gap-3">
         <SlotDot slot={slot} />
         <div className="min-w-0">
-          <p className="eyebrow">{r.brand}</p>
-          <h3 className="text-lg font-semibold leading-snug">{r.model}</h3>
-          <p className="mt-1 text-xs text-muted">
+          <p className="text-[0.9375rem] leading-snug text-muted">{r.brand}</p>
+          <h3 className="display text-[1.375rem] leading-tight">{r.model}</h3>
+          <p className="mt-1 text-sm leading-snug text-muted">
             {COVERAGE_LABEL[p.coverage]} · {p.playSources} source{p.playSources === 1 ? "" : "s"} describe playing it
           </p>
         </div>
       </div>
 
       {p.coverage === "limited" && (
-        <p className="mt-4 flex gap-2 rounded-xl bg-surface-2/70 px-3 py-2.5 text-xs leading-relaxed text-muted">
-          <Info className="mt-px size-3.5 shrink-0" />
+        <p className="mt-4 flex gap-2 text-sm leading-snug text-muted">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           Little independent player data exists for this frame yet, so most of what you see here is estimated from its specs. We'll update it as reviews appear.
         </p>
       )}
 
-      <dl className="mt-4 space-y-3">
+      <dl className="mt-5 space-y-4">
         {rows.map(([label, line]) => (
           <div key={label}>
-            <dt className="text-xs font-medium text-muted">{label}</dt>
-            <dd className="mt-0.5 text-sm leading-relaxed">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="mt-0.5 text-[0.9375rem] leading-relaxed">
               {line.text}
               <SourceRefs line={line} profile={p} />
             </dd>
@@ -602,39 +599,39 @@ function PlayCard({ x, slot, others, narrow }: { x: ProfiledRacket; slot: number
         ))}
       </dl>
 
-      <div className={cn("mt-5 grid gap-4", narrow ? "sm:grid-cols-2 lg:grid-cols-1" : "sm:grid-cols-2")}>
-        <FitList title="Great if…" lines={p.greatIf} profile={p} tone="grass" />
-        <FitList title="Skip if…" lines={p.skipIf} profile={p} tone="clay" />
+      <div className={cn("mt-5 grid gap-5 border-t border-line pt-5", narrow ? "sm:grid-cols-2 lg:grid-cols-1" : "sm:grid-cols-2")}>
+        <FitList title="Great if…" lines={p.greatIf} profile={p} />
+        <FitList title="Skip if…" lines={p.skipIf} profile={p} />
       </div>
 
       {p.maker && (
-        <div className="mt-5 rounded-xl border border-line p-3.5">
-          <p className="text-xs font-semibold">{p.maker.label}</p>
-          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted">
+        <div className="mt-5 border-t border-line pt-5">
+          <p className="text-[0.9375rem] font-semibold">{p.maker.label}</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[0.9375rem] leading-relaxed text-muted">
             {p.maker.lines.map((l) => (
               <li key={l}>{l}</li>
             ))}
           </ul>
-          <p className="mt-2 text-[0.6875rem] text-faint">
+          <p className="mt-2 text-xs leading-snug text-muted">
             The maker's own words, not a review. No maker's description is used in any score, this one included.
           </p>
         </div>
       )}
 
       {p.similar.length > 0 && (
-        <div className="mt-5">
-          <p className="text-xs font-medium text-muted">Plays a lot like</p>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+        <div className="mt-5 border-t border-line pt-5">
+          <p className="text-[0.9375rem] font-semibold">Plays a lot like</p>
+          <ul className="mt-2.5 flex flex-wrap gap-2">
             {p.similar.map((s) => (
               <li key={s.racketId}>
                 {others.includes(s.racketId) ? (
-                  <span className="inline-flex rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted">
+                  <span className="inline-flex min-h-11 items-center text-sm text-muted">
                     {s.brand} {s.model} (on this page)
                   </span>
                 ) : (
                   <Link
                     href={`/rackets/compare?ids=${swapIn(others, p.racketId, s.racketId).join(",")}`}
-                    className="inline-flex rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:border-ink/30"
+                    className="inline-flex min-h-11 items-center rounded-full bg-surface-2 px-4 text-sm font-medium hover:bg-line"
                   >
                     {s.brand} {s.model}
                   </Link>
@@ -646,13 +643,13 @@ function PlayCard({ x, slot, others, narrow }: { x: ProfiledRacket; slot: number
       )}
 
       {p.sources.length > 0 && (
-        <details className="group mt-5 border-t border-line pt-4">
-          <summary className="cursor-pointer list-none text-sm font-semibold">
+        <details className="group mt-5 border-t border-line pt-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[0.9375rem] font-semibold [&::-webkit-details-marker]:hidden">
             Sources ({p.sources.length}) <span className="text-muted group-open:hidden">· show</span>
           </summary>
-          <ol className="mt-3 space-y-3">
+          <ol className="mt-1 space-y-4">
             {p.sources.map((s, i) => (
-              <li key={s.id} id={`src-${p.racketId}-${s.id}`} className="text-xs leading-relaxed">
+              <li key={s.id} id={`src-${p.racketId}-${s.id}`} className="text-sm leading-relaxed">
                 <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-start gap-1 font-medium text-ink hover:underline">
                   [{i + 1}] {s.site}
                   {s.date ? `, ${s.date}` : ""}
@@ -662,10 +659,10 @@ function PlayCard({ x, slot, others, narrow }: { x: ProfiledRacket; slot: number
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[0.6875rem] text-faint">Summaries are in our own words. {p.gathered ? `Gathered ${p.gathered}.` : ""}</p>
+          <p className="mt-3 text-xs text-muted">Summaries are in our own words. {p.gathered ? `Gathered ${p.gathered}.` : ""}</p>
         </details>
       )}
-      {p.notes && p.coverage !== "full" && <p className="mt-3 text-[0.6875rem] leading-relaxed text-faint">{p.notes}</p>}
+      {p.notes && p.coverage !== "full" && <p className="mt-3 text-xs leading-relaxed text-muted">{p.notes}</p>}
     </Card>
   );
 }
@@ -681,12 +678,12 @@ function swapIn(ids: number[], from: number, add: number): number[] {
   return ids.map((id, i) => (i === at ? add : id));
 }
 
-function FitList({ title, lines, profile, tone }: { title: string; lines: PlayLine[]; profile: RacketProfile; tone: "grass" | "clay" }) {
+function FitList({ title, lines, profile }: { title: string; lines: PlayLine[]; profile: RacketProfile }) {
   if (!lines.length) return null;
   return (
     <div>
-      <p className={cn("text-xs font-semibold", tone === "grass" ? "text-grass" : "text-clay")}>{title}</p>
-      <ul className="mt-1.5 space-y-1.5 text-sm leading-relaxed">
+      <p className="text-[0.9375rem] font-semibold">{title}</p>
+      <ul className="mt-1.5 space-y-2 text-[0.9375rem] leading-relaxed">
         {lines.map((l) => (
           <li key={l.text}>
             {l.text}
@@ -700,16 +697,17 @@ function FitList({ title, lines, profile, tone }: { title: string; lines: PlayLi
 
 function Method() {
   return (
-    <details className="rounded-2xl bg-surface-2/60 p-5 text-sm leading-relaxed text-muted">
-      <summary className="cursor-pointer list-none font-semibold text-ink">How these scores work</summary>
-      <ul className="mt-3 list-disc space-y-1.5 pl-5">
-        <li>We read public reviews and player discussion (Tennis Warehouse playtests, Tennisnerd, Reddit r/10s, Talk Tennis and YouTube reviews) and note what each says about each trait.</li>
-        <li>Specs give a second, rough estimate. Measured specs come first; otherwise we use the maker's listed specs.</li>
-        <li>The score blends the two, leaning on the reviews the more of them there are. With no reviews it's the spec estimate, shown as a hollow dot.</li>
-        <li>Every frame goes through the same formula. 10IS is made by Hevini Sporting, and Hevini's Solution 1 gets no special treatment: its maker notes are shown labeled and never scored.</li>
-        <li>No brand pays to be here, and nothing on this page is for sale.</li>
-      </ul>
-    </details>
+    <Rows>
+      <MoreRow title="How these scores work">
+        <ul className="max-w-3xl list-disc space-y-2 pl-4 text-[0.9375rem] leading-relaxed text-muted">
+          <li>We read public reviews and player discussion (Tennis Warehouse playtests, Tennisnerd, Reddit r/10s, Talk Tennis and YouTube reviews) and note what each says about each trait.</li>
+          <li>Specs give a second, rough estimate. Measured specs come first; otherwise we use the maker's listed specs.</li>
+          <li>The score blends the two, leaning on the reviews the more of them there are. With no reviews it's the spec estimate, shown as a hollow dot.</li>
+          <li>Every frame goes through the same formula. 10IS is made by Hevini Sporting, and Hevini's Solution 1 gets no special treatment: its maker notes are shown labeled and never scored.</li>
+          <li>No brand pays to be here, and nothing on this page is for sale.</li>
+        </ul>
+      </MoreRow>
+    </Rows>
   );
 }
 
@@ -745,8 +743,8 @@ function RacketPicker({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Pick a racket" description="Any of the catalog's frames. Ones with a play profile have player reviews behind them.">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search brand or model" className="pl-11" aria-label="Search rackets" autoFocus enterKeyHint="search" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-4 -translate-y-1/2 text-muted" aria-hidden />
+        <ClearInput value={q} onClear={() => setQ("")} onChange={(e) => setQ(e.target.value)} placeholder="Search brand or model" className="pl-11" aria-label="Search rackets" autoFocus enterKeyHint="search" />
       </div>
       <ul className="mt-3 divide-y divide-line">
         {list.slice(0, 60).map((r) => {
@@ -755,10 +753,10 @@ function RacketPicker({
             <li key={r.id}>
               <button type="button" onClick={() => onPick(r)} className="flex w-full items-center gap-3 py-3 text-left hover:text-ink">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs text-muted">{r.brand}</span>
-                  <span className="block font-medium">{r.model}</span>
+                  <span className="block text-sm text-muted">{r.brand}</span>
+                  <span className="block text-[1.0625rem] font-medium leading-snug">{r.model}</span>
                 </span>
-                {c && c !== "limited" ? <Badge tone={COVERAGE_TONE[c]}>Play profile</Badge> : <span className="text-xs text-faint">Specs only</span>}
+                {c && c !== "limited" ? <span className="text-sm font-medium">Play profile</span> : <span className="text-sm text-muted">Specs only</span>}
               </button>
             </li>
           );

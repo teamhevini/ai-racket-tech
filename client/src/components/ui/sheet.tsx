@@ -55,7 +55,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
                 )}
               </div>
               <Dialog.Close asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Close" className="-mr-2 -mt-1">
+                <Button variant="ghost" size="icon" aria-label="Close" className="-mr-3 -mt-2 size-11">
                   <X />
                 </Button>
               </Dialog.Close>

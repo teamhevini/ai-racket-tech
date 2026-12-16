@@ -44,15 +44,15 @@ export function AnalyticsConsent() {
   };
 
   return (
-    <div role="dialog" aria-live="polite" aria-label={t("consent.title")} className="fixed inset-x-3 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-lg rounded-2xl bg-surface p-4 shadow-lift ring-1 ring-line md:bottom-6">
+    <div role="dialog" aria-live="polite" aria-label={t("consent.title")} className="fixed inset-x-3 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-lg rounded-3xl bg-surface p-5 shadow-lift md:bottom-6">
       <p className="font-semibold">{t("consent.title")}</p>
-      <p className="mt-1 text-sm leading-relaxed text-muted">
+      <p className="mt-1 text-[0.9375rem] leading-snug text-muted">
         {t("consent.body")}{" "}
         <Link href="/privacy#cookies" className="underline underline-offset-2">
           {t("consent.more")}
         </Link>
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <Button variant="secondary" onClick={() => answer("denied")}>
           {t("consent.decline")}
         </Button>

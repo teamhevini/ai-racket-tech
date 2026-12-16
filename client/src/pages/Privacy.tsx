@@ -13,9 +13,9 @@ const Ext = ({ href, children }: { href: string; children: React.ReactNode }) =>
 export default function Privacy() {
   return (
     <Page narrow className="pb-16">
-      <p className="eyebrow mb-3">Legal</p>
-      <h1 className="display text-5xl leading-none sm:text-6xl">Privacy policy</h1>
-      <p className="mt-4 text-sm text-muted">Updated November 2026 · Hevini Sporting</p>
+      <p className="eyebrow mb-2">Legal</p>
+      <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">Privacy policy</h1>
+      <p className="mt-2 text-[0.9375rem] text-muted">Updated November 2026 · Hevini Sporting</p>
 
       <article className={`${proseClass} mt-10`}>
         <h2>1. Information we collect</h2>

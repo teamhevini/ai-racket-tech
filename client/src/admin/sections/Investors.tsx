@@ -36,11 +36,11 @@ interface InvestorsData {
 }
 
 const TYPES: Array<{ key: AccountType; label: string; color: Token }> = [
-  { key: "player", label: "Players", color: "grass" },
-  { key: "stringer", label: "Stringers", color: "hard" },
-  { key: "string_brand", label: "String brands", color: "clay" },
-  { key: "racket_brand", label: "Racket brands", color: "brand" },
-  { key: "retailer", label: "Retailers", color: "ball" },
+  { key: "player", label: "Players", color: "c1" },
+  { key: "stringer", label: "Stringers", color: "c2" },
+  { key: "string_brand", label: "String brands", color: "c3" },
+  { key: "racket_brand", label: "Racket brands", color: "c4" },
+  { key: "retailer", label: "Retailers", color: "c5" },
 ];
 
 const asOfFmt = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -75,13 +75,13 @@ function usePrintLight() {
 
 function Headline({ items }: { items: Array<{ label: string; value: string; sub?: string }> }) {
   return (
-    <div className="cc-avoid-break overflow-hidden rounded-xl bg-board text-board-ink ring-1 ring-board-line">
-      <dl className="grid grid-cols-2 gap-px bg-board-line sm:grid-cols-3 lg:grid-cols-5">
+    <div className="cc-avoid-break rounded-3xl bg-surface px-4 py-5 sm:px-5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((it) => (
-          <div key={it.label} className="min-w-0 bg-board px-4 py-3">
-            <dt className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-board-muted">{it.label}</dt>
-            <dd className="score mt-1 text-2xl font-semibold leading-tight sm:text-3xl">{it.value}</dd>
-            {it.sub && <dd className="score mt-0.5 truncate text-[0.6875rem] text-board-muted">{it.sub}</dd>}
+          <div key={it.label} className="min-w-0">
+            <dt className="text-sm leading-snug text-muted">{it.label}</dt>
+            <dd className="display text-[1.75rem] leading-tight tabular">{it.value}</dd>
+            {it.sub && <dd className="text-[0.8125rem] leading-tight tabular text-muted">{it.sub}</dd>}
           </div>
         ))}
       </dl>
@@ -94,11 +94,11 @@ function SmallChart({ title, def, data, format, color, kind = "line" }: { title:
   return (
     <div className="cc-avoid-break min-w-0">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="truncate text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted">{title}</h3>
-        <span className="score text-sm font-semibold">{last == null ? "—" : fmt(last, format)}</span>
+        <h3 className="text-[0.9375rem] font-semibold leading-snug">{title}</h3>
+        <span className="text-[0.9375rem] font-semibold tabular">{last == null ? "—" : fmt(last, format)}</span>
       </div>
       <TrendChart data={data} series={[{ key: "v", label: title, color }]} format={format} kind={kind} bucket="month" height={130} />
-      <p className="mt-1 text-xs leading-snug text-muted">{def}</p>
+      <p className="mt-2 text-sm leading-snug text-muted">{def}</p>
     </div>
   );
 }
@@ -136,14 +136,14 @@ export default function Investors() {
             <button
               type="button"
               onClick={print}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-board px-3 text-sm font-semibold text-board-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-bg"
             >
               <Printer className="size-4" aria-hidden /> Print / Save as PDF
             </button>
             <a
               href="/api/admin/cc/investors.csv"
               download
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-surface-2 px-3 text-sm font-semibold text-ink ring-1 ring-line/70 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold hover:bg-line"
             >
               <Download className="size-4" aria-hidden /> Download CSV
             </a>
@@ -168,13 +168,13 @@ export default function Investors() {
 
       <div className="grid gap-3 md:grid-cols-2">
         <Panel title="Accounts" subtitle="Total at each month end">
-          <TrendChart data={s.map((p) => ({ t: p.t, v: p.accounts }))} series={[{ key: "v", label: "Accounts", color: "grass" }]} bucket="month" height={220} />
+          <TrendChart data={s.map((p) => ({ t: p.t, v: p.accounts }))} series={[{ key: "v", label: "Accounts", color: "c1" }]} bucket="month" height={220} />
         </Panel>
         <Panel title="Monthly active accounts" subtitle="Distinct accounts active in the month">
-          <TrendChart data={s.map((p) => ({ t: p.t, v: p.mau }))} series={[{ key: "v", label: "MAU", color: "hard" }]} kind="bar" bucket="month" height={220} />
+          <TrendChart data={s.map((p) => ({ t: p.t, v: p.mau }))} series={[{ key: "v", label: "MAU", color: "c1" }]} kind="bar" bucket="month" height={220} />
         </Panel>
         <Panel title="MRR" subtitle="At each month end, list price">
-          <TrendChart data={s.map((p) => ({ t: p.t, v: p.mrrCents }))} series={[{ key: "v", label: "MRR", color: "grass" }]} format="cents" bucket="month" height={220} />
+          <TrendChart data={s.map((p) => ({ t: p.t, v: p.mrrCents }))} series={[{ key: "v", label: "MRR", color: "c1" }]} format="cents" bucket="month" height={220} />
         </Panel>
         <Panel title="New signups by type" subtitle="Per month">
           <TrendChart
@@ -194,20 +194,20 @@ export default function Investors() {
       </Panel>
 
       <Panel title="Marketplace liquidity" subtitle="Players and stringers finding each other through 10IS">
-        <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
-          <SmallChart title="Players per active shop" format="ratio" color="hard" data={L("playersPerShop")} def="Active players ÷ shops that had a booking or are taking bookings." />
-          <SmallChart title="Booking rate" format="pct" color="grass" data={L("bookingRate")} def="App bookings ÷ active players in the month." />
-          <SmallChart title="Fill rate" format="pct" color="clay" data={L("fillRate")} def="Bookings the shop accepted (through to collected) ÷ bookings answered." />
-          <SmallChart title="Shop utilisation" format="pct" color="ball" data={L("utilisation")} def="Share of listed shops with at least one booking in the month." />
+        <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+          <SmallChart title="Players per active shop" format="ratio" color="c1" data={L("playersPerShop")} def="Active players ÷ shops that had a booking or are taking bookings." />
+          <SmallChart title="Booking rate" format="pct" color="c1" data={L("bookingRate")} def="App bookings ÷ active players in the month." />
+          <SmallChart title="Fill rate" format="pct" color="c1" data={L("fillRate")} def="Bookings the shop accepted (through to collected) ÷ bookings answered." />
+          <SmallChart title="Shop utilisation" format="pct" color="c1" data={L("utilisation")} def="Share of listed shops with at least one booking in the month." />
         </div>
-        <div className="mt-6 border-t border-line/70 pt-4">
-          <SmallChart title="GMV, collected bookings" format="cents" color="grass" kind="bar" data={L("gmvCents")} def="Stringing price of bookings collected in the month. 10IS doesn't take a cut today; shown for scale." />
+        <div className="mt-8">
+          <SmallChart title="GMV, collected bookings" format="cents" color="c1" kind="bar" data={L("gmvCents")} def="Stringing price of bookings collected in the month. 10IS doesn't take a cut today; shown for scale." />
         </div>
       </Panel>
 
-      <footer className="cc-avoid-break rounded-xl bg-surface p-4 ring-1 ring-line/80">
-        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted">As of {asOf} · definitions</p>
-        <dl className="mt-2 grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2">
+      <footer className="cc-avoid-break px-1 pt-8">
+        <p className="text-[1.0625rem] font-semibold">As of {asOf} · definitions</p>
+        <dl className="mt-3 grid gap-x-10 gap-y-3 text-sm leading-relaxed sm:grid-cols-2">
           {DEFINITIONS.map(([k, v]) => (
             <div key={k}>
               <dt className="inline font-semibold text-ink">{k}: </dt>

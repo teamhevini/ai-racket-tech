@@ -2,10 +2,10 @@ import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import { BRAND_PLANS } from "@shared/tiers";
 import { Button } from "@/components/ui/button";
-import { Badge, Card } from "@/components/ui/surface";
+import { Card } from "@/components/ui/surface";
 import { api } from "@/lib/api";
 import { useRefreshMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
@@ -50,9 +50,9 @@ export function PlanTab({ brand }: { brand: BrandJson }) {
   const ids: BrandPlanId[] = brand.kind === "string" ? ["free", "insights", "partner"] : brand.kind === "racket" ? ["free", "insights"] : ["free"];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="max-w-2xl">
-        <h2 className="display text-4xl leading-tight">Plans</h2>
+        <h2 className="display text-[1.375rem] leading-tight">Plans</h2>
         <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
           {brand.kind === "retailer"
             ? "Retail listings are free. Players see every in-stock offer for a string, cheapest first, and your commission rate never changes that order."
@@ -60,7 +60,7 @@ export function PlanTab({ brand }: { brand: BrandJson }) {
         </p>
       </div>
 
-      <div className={cn("grid gap-4", ids.length === 3 ? "lg:grid-cols-3" : ids.length === 2 ? "md:grid-cols-2" : "max-w-md")}>
+      <div className={cn("grid gap-3", ids.length === 3 ? "lg:grid-cols-3" : ids.length === 2 ? "md:grid-cols-2" : "max-w-md")}>
         {ids.map((id) => {
           const p = BRAND_PLANS[id];
           const current = brand.plan === id;
@@ -69,31 +69,31 @@ export function PlanTab({ brand }: { brand: BrandJson }) {
           return (
             <Card
               key={id}
-              className={cn("relative flex flex-col p-6 sm:p-7", featured && !current && "ring-2 ring-ink", current && "ring-2 ring-grass")}
+              className={"flex flex-col p-5 sm:p-6"}
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="eyebrow">{p.name}</p>
-                {current ? <Badge tone="grass">Current plan</Badge> : featured ? <Badge tone="ball">Recommended</Badge> : null}
+              <div className="flex min-h-7 items-center justify-between gap-3">
+                <h3 className="text-[1.0625rem] font-semibold">{p.name}</h3>
+                {current ? <span className="rounded-lg bg-ink px-2 py-1 text-xs font-semibold leading-none text-bg">Current plan</span> : featured ? <span className="text-sm text-muted">Recommended</span> : null}
               </div>
               <p className="mt-4 flex items-baseline gap-2">
-                <span className="display text-5xl leading-none tabular">{p.price}</span>
-                <span className="text-sm text-muted">{p.cadence}</span>
+                <span className="display text-[3.5rem] leading-none tabular">{p.price}</span>
+                <span className="text-[0.9375rem] text-muted">{p.cadence}</span>
               </p>
-              <ul className="mt-6 flex-1 space-y-2.5">
+              <ul className="mt-6 flex-1 space-y-3">
                 {p.features.map((f) => (
-                  <li key={f} className="flex gap-2.5 text-sm leading-snug">
-                    <Check className="mt-0.5 size-4 shrink-0 text-grass" aria-hidden />
+                  <li key={f} className="flex gap-3 text-[0.9375rem] leading-snug">
+                    <Check className="mt-px size-[1.125rem] shrink-0 text-muted" aria-hidden />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-7">
+              <div className="mt-8">
                 {current ? (
-                  <Button variant="outline" className="w-full" disabled>
+                  <Button variant="secondary" size="lg" className="w-full" disabled>
                     Your plan
                   </Button>
                 ) : id === "free" || lower ? (
-                  <p className="text-center text-xs text-muted">
+                  <p className="text-center text-sm text-muted">
                     To change down, email{" "}
                     <a href="mailto:partners@10is.app" className="underline underline-offset-2">
                       partners@10is.app
@@ -101,13 +101,14 @@ export function PlanTab({ brand }: { brand: BrandJson }) {
                   </p>
                 ) : (
                   <Button
+                    size="lg"
                     className="w-full"
                     variant={featured ? "primary" : "ink"}
                     loading={checkout.isPending && checkout.variables === id}
                     disabled={checkout.isPending}
                     onClick={() => checkout.mutate(id as "insights" | "partner")}
                   >
-                    <Sparkles /> Upgrade to {p.name}
+                    Upgrade to {p.name}
                   </Button>
                 )}
               </div>

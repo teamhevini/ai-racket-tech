@@ -42,14 +42,14 @@ export function SponsoredSlot({ runId }: { runId: number }) {
   }
 
   return (
-    <aside aria-label={t("sponsored.aria", { paidBy: p.paidBy })} className="mb-10 rounded-3xl border-2 border-dashed border-hard/40 bg-hard-soft/50 p-5 sm:p-6">
+    <aside aria-label={t("sponsored.aria", { paidBy: p.paidBy })} className="mb-12 rounded-3xl bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="inline-flex items-center rounded-md bg-ink px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-bg">{t("sponsored.label")}</span>
-        <span className="text-sm font-medium text-ink">{t("sponsored.paidBy", { paidBy: p.paidBy })}</span>
+        <span className="inline-flex items-center rounded-lg bg-ink px-2.5 py-1.5 text-sm font-bold leading-none text-bg">{t("sponsored.label")}</span>
+        <span className="text-[0.9375rem] font-medium text-ink">{t("sponsored.paidBy", { paidBy: p.paidBy })}</span>
       </div>
 
-      <h3 className="display mt-4 text-2xl leading-tight sm:text-3xl">{p.headline}</h3>
-      <p className="mt-2 text-sm font-semibold">
+      <h3 className="display mt-4 text-[1.375rem] leading-tight">{p.headline}</h3>
+      <p className="mt-2 text-[0.9375rem] font-semibold leading-snug">
         {p.string.brandName} {p.string.model}
         <span className="font-normal text-muted">
           {" "}
@@ -58,10 +58,10 @@ export function SponsoredSlot({ runId }: { runId: number }) {
           {p.string.setPriceCents ? ` · ${t("common.perSet", { price: cents(p.string.setPriceCents) })}` : ""}
         </span>
       </p>
-      {p.string.description && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{p.string.description}</p>}
+      {p.string.description && <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-normal text-muted">{p.string.description}</p>}
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Button variant="ink" size="lg" onClick={open} loading={busy} className="sm:flex-1">
+        <Button variant="secondary" size="lg" onClick={open} loading={busy} className="sm:flex-1">
           {t("sponsored.see", { model: p.string.model })} <ArrowRight />
         </Button>
         <Button variant="ghost" size="lg" aria-expanded={why} onClick={() => setWhy((w) => !w)}>
@@ -71,7 +71,7 @@ export function SponsoredSlot({ runId }: { runId: number }) {
       </div>
 
       {why && (
-        <div className="mt-4 rounded-2xl bg-surface p-4 text-sm ring-1 ring-line animate-in fade-in-0">
+        <div className="grow-down mt-4 border-t border-line pt-4 text-[0.9375rem]">
           {p.whyShown.length > 0 && (
             <ul className="mb-3 list-disc space-y-1 pl-5 text-muted">
               {p.whyShown.map((r) => (

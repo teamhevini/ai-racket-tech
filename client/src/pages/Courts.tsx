@@ -70,10 +70,10 @@ export default function Courts() {
   return (
     <Page className="pt-2 sm:pt-8">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="display min-w-0 text-[2rem] leading-[1.1] sm:text-5xl">Riverside Tennis Club</h1>
-        <span className="shrink-0 rounded-full bg-navy px-3.5 py-1.5 text-sm font-medium text-white">{t("preview")}</span>
+        <h1 className="display min-w-0 text-[2.125rem] leading-[1.1] sm:text-5xl">Riverside Tennis Club</h1>
+        <span className="shrink-0 rounded-full bg-ink px-3.5 py-1.5 text-sm font-medium text-bg">{t("preview")}</span>
       </div>
-      <p className="mt-1.5 text-[0.9375rem] text-muted">
+      <p className="mt-1.5 text-pretty text-[0.9375rem] leading-snug text-muted">
         {day === 0 ? t("now", { busy: BUSY_NOW, total: COURTS.length, time: at(19) }) : t("later", { total: COURTS.length, from: at(9), time: at(19) })}
       </p>
 
@@ -86,10 +86,10 @@ export default function Courts() {
                 type="button"
                 aria-pressed={day === i}
                 onClick={() => changeDay(i)}
-                className={cn("flex h-[3.375rem] min-w-0 flex-col items-center justify-center rounded-2xl text-sm leading-tight transition-[transform,background-color] active:scale-[0.96]", day === i ? "bg-ball text-ball-ink" : "bg-surface text-ink")}
+                className={cn("flex h-[3.375rem] min-w-0 flex-col items-center justify-center rounded-2xl text-sm leading-tight transition-[transform,background-color,color] duration-150 ease-ios active:scale-[0.96]", day === i ? "bg-ink text-bg" : "bg-surface text-ink")}
               >
-                <span className="max-w-full truncate">{i === 0 ? t("today") : new Intl.DateTimeFormat(locale(), { weekday: "short" }).format(d)}</span>
-                <span className="text-lg font-medium leading-none tabular">{d.getDate()}</span>
+                <span className={cn("max-w-full truncate", day !== i && "text-muted")}>{i === 0 ? t("today") : new Intl.DateTimeFormat(locale(), { weekday: "short" }).format(d)}</span>
+                <span className="text-[1.1875rem] font-semibold leading-none tabular">{d.getDate()}</span>
               </button>
             ))}
           </div>
@@ -113,7 +113,7 @@ export default function Courts() {
                   <tr key={c.n}>
                     <th scope="row" className="sticky left-0 z-10 bg-surface pl-3 text-left font-normal">
                       <span className="flex items-center gap-2.5">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-[0.625rem] bg-navy font-medium text-white">{c.n}</span>
+                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink text-[0.9375rem] font-bold text-bg">{c.n}</span>
                         <span className="text-sm leading-tight">
                           <span className="block first-letter:uppercase">{t(`surface.${c.surface}`)}</span>
                           <span className="block text-muted">{dollars(c.price)}</span>
@@ -132,12 +132,12 @@ export default function Courts() {
                               aria-pressed={on}
                               aria-label={t("slot", { court: t("court", { n: c.n }), time: at(FIRST_HOUR + h), state })}
                               onClick={() => choose(c.n, h)}
-                              className={cn("h-[2.875rem] w-full min-w-[3.75rem] rounded-2xl px-1 text-sm font-medium transition-[transform,background-color] active:scale-[0.95]", on ? "bg-ball text-ball-ink" : "bg-navy text-white")}
+                              className={cn("h-[2.875rem] w-full min-w-[3.75rem] rounded-xl px-1 text-sm font-semibold transition-[transform,background-color,color] duration-150 ease-ios active:scale-[0.95]", on ? "bg-ink text-bg" : "bg-surface-2 text-ink hover:bg-line")}
                             >
                               {state}
                             </button>
                           ) : (
-                            <span className="grid h-[2.875rem] min-w-[3.75rem] place-items-center text-sm text-muted">{state}</span>
+                            <span className="grid h-[2.875rem] min-w-[3.75rem] place-items-center text-sm text-faint">{state}</span>
                           )}
                         </td>
                       );
@@ -147,15 +147,15 @@ export default function Courts() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 px-1 text-sm text-muted">{t("previewNote")}</p>
+          <p className="mt-3 text-balance px-1 text-sm text-muted">{t("previewNote")}</p>
         </div>
 
-        <section aria-live="polite" className="sticky bottom-3 z-20 rounded-3xl bg-surface-2 p-4 max-lg:shadow-lift lg:top-24 lg:bottom-auto lg:p-5">
+        <section aria-live="polite" className="sticky bottom-3 z-20 rounded-3xl bg-surface p-4 max-lg:shadow-lift lg:top-24 lg:bottom-auto lg:p-5">
           {court && pick ? (
             <>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="text-lg font-medium leading-tight">{t("courtOn", { n: court.n, surface: t(`surface.${court.surface}`) })}</h2>
+                  <h2 className="text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em]">{t("courtOn", { n: court.n, surface: t(`surface.${court.surface}`) })}</h2>
                   <p className="text-[0.9375rem] text-muted">{range}</p>
                 </div>
                 <p className="shrink-0 text-right">
@@ -163,18 +163,18 @@ export default function Courts() {
                   <span className="text-sm text-muted">{t("noFees")}</span>
                 </p>
               </div>
-              <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                 {court.extras.map((x) => {
                   const Icon = ICON[x];
                   return (
                     <li key={x} className="flex items-center gap-1.5">
-                      <Icon className="size-4" aria-hidden /> {t(`extra.${x}`)}
+                      <Icon className="size-4" strokeWidth={1.75} aria-hidden /> {t(`extra.${x}`)}
                     </li>
                   );
                 })}
               </ul>
               <div className="mt-3 flex gap-2">
-                <div role="group" aria-label={t("length")} className="flex shrink-0 gap-0.5 rounded-full bg-bg p-[3px]">
+                <div role="group" aria-label={t("length")} className="flex shrink-0 gap-0.5 rounded-full bg-surface-2 p-[3px]">
                   {[1, 2].map((n) => (
                     <button
                       key={n}
@@ -183,7 +183,7 @@ export default function Courts() {
                       disabled={n === 2 && !canTwo}
                       title={n === 2 && !canTwo ? t("twoHoursTaken") : undefined}
                       onClick={() => setTwo(n === 2)}
-                      className={cn("h-11 min-w-[3.375rem] rounded-full px-2 text-[0.9375rem] font-medium disabled:text-faint", length === n && "bg-ball text-ball-ink")}
+                      className={cn("h-11 min-w-[3.375rem] rounded-full px-2 text-[0.9375rem] font-semibold transition-colors duration-150 disabled:text-faint", length === n && "bg-ink text-bg")}
                     >
                       {t("hours", { n })}
                     </button>
@@ -221,7 +221,7 @@ function CheckBooking({ open, onOpenChange, court, range, price }: { open: boole
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-3">
             <dt className="shrink-0 text-muted">{k}</dt>
-            <dd className="text-right">{v}</dd>
+            <dd className="text-right font-medium">{v}</dd>
           </div>
         ))}
       </dl>
@@ -229,13 +229,13 @@ function CheckBooking({ open, onOpenChange, court, range, price }: { open: boole
         type="button"
         aria-pressed={strung}
         onClick={() => setStrung((v) => !v)}
-        className="mt-3 flex w-full items-center justify-between gap-3 rounded-3xl bg-ball px-4 py-3 text-left text-ball-ink transition-transform active:scale-[0.985]"
+        className="mt-3 flex w-full items-center justify-between gap-3 rounded-3xl bg-surface-2 px-4 py-3 text-left transition-transform duration-150 ease-ios active:scale-[0.985]"
       >
         <span>
-          <span className="block font-medium">{t("check.string")}</span>
-          <span className="block text-[0.9375rem] text-ball-muted">{t("check.stringBody")}</span>
+          <span className="block font-semibold">{t("check.string")}</span>
+          <span className="block text-[0.9375rem] text-muted">{t("check.stringBody")}</span>
         </span>
-        <span className="flex shrink-0 items-center gap-1 font-medium">
+        <span className="flex shrink-0 items-center gap-1 font-semibold">
           {strung && <Check className="size-4" aria-hidden />}
           {strung ? t("check.added") : t("check.add")}
         </span>
@@ -258,25 +258,25 @@ function TellMe() {
     onSuccess: (r) => qc.setQueryData(KEY, r),
   });
   const joined = !!q.data?.joined;
-  const look = "mt-3 h-[3.125rem] w-full bg-white text-[#101A3C] hover:bg-white/90";
+  const look = "mt-3 w-full";
   return (
-    <section className="mt-3 rounded-3xl bg-navy p-4 text-white">
-      <h3 className="text-lg font-medium leading-tight">{t("end.title")}</h3>
-      <p className="mt-1 text-[0.9375rem] text-navy-muted" aria-live="polite">
+    <section className="mt-3 rounded-3xl bg-surface-2 p-4">
+      <h3 className="text-[1.1875rem] font-semibold leading-snug">{t("end.title")}</h3>
+      <p className="mt-1 text-[0.9375rem] leading-snug text-muted" aria-live="polite">
         {joined ? t("end.onBody") : t("end.body")}
       </p>
       {signedIn ? (
-        <Button variant="ghost" className={look} aria-pressed={joined} loading={toggle.isPending} disabled={q.isLoading} onClick={() => toggle.mutate(!joined)}>
+        <Button size="lg" variant={joined ? "ink" : "primary"} className={look} aria-pressed={joined} loading={toggle.isPending} disabled={q.isLoading} onClick={() => toggle.mutate(!joined)}>
           {joined && <Check aria-hidden />}
           {joined ? t("end.on") : t("end.tell")}
         </Button>
       ) : (
-        <Button asChild variant="ghost" className={look}>
+        <Button asChild size="lg" className={look}>
           <Link href="/signup?next=/courts">{t("end.join")}</Link>
         </Button>
       )}
       {toggle.isError && (
-        <p role="alert" className="mt-2 text-sm">
+        <p role="alert" className="reveal mt-2 text-sm text-danger">
           {t("end.failed")}
         </p>
       )}

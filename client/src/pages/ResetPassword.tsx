@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
+import { Shake } from "@/components/motion";
 import { AuthShell, PasswordInput } from "./Login";
 
 export default function ResetPassword() {
@@ -40,7 +41,7 @@ export default function ResetPassword() {
   const footer = (
     <>
       Link not working?{" "}
-      <Link href="/forgot-password" className="font-semibold text-ink underline-offset-4 hover:underline">
+      <Link href="/forgot-password" className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
         Request a new one
       </Link>
     </>
@@ -58,29 +59,31 @@ export default function ResetPassword() {
 
   return (
     <AuthShell title="New password" subtitle="Choose a password you'll use to log in on any device." footer={footer}>
-      <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field
-          label="New password"
-          hint={
-            <span className={cn("inline-flex items-center gap-1", longEnough && "text-grass")}>
-              <Check className="size-3.5" /> At least 8 characters
-            </span>
-          }
-        >
-          <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoFocus />
-        </Field>
-        <Field label="Confirm password">
-          <PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} />
-        </Field>
-        {error && (
-          <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
-            {error}
-          </p>
-        )}
-        <Button type="submit" size="lg" className="w-full" loading={loading}>
-          Save and log in
-        </Button>
-      </form>
+      <Shake when={error}>
+        <form onSubmit={submit} className="space-y-5" noValidate>
+          <Field
+            label="New password"
+            hint={
+              <span className={cn("inline-flex items-center gap-1 transition-colors", longEnough && "font-medium text-ink")}>
+                <Check className="size-3.5" /> At least 8 characters
+              </span>
+            }
+          >
+            <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoFocus />
+          </Field>
+          <Field label="Confirm password">
+            <PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} />
+          </Field>
+          {error && (
+            <p className="text-[0.9375rem] leading-snug text-danger" role="alert">
+              {error}
+            </p>
+          )}
+          <Button type="submit" size="lg" className="w-full" loading={loading}>
+            Save and log in
+          </Button>
+        </form>
+      </Shake>
     </AuthShell>
   );
 }

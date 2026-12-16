@@ -1,10 +1,11 @@
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
-import { ArrowRight, MapPin, Search } from "lucide-react";
+import { MapPin, Search } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
+import { EmptyState, Skeleton } from "@/components/ui/surface";
+import { GoCard } from "@/features/market/bits";
 import { OpenYourShopCard } from "@/features/market/OpenYourShop";
 import { type MarketShop } from "@/features/market/types";
 import { cityFaq, type CityFacts } from "@shared/city-faq";
@@ -56,53 +57,44 @@ export default function CityStringers() {
     );
   }
 
+  const firstBookable = c.shops.find((x) => x.shop.acceptingBookings)?.shop.id;
+
   // English comes straight from shared/city-faq (word-for-word the server's structured data); other languages from city.json.
   const qa = cityFaq(c.city, c.facts, { locale, translate: (id, english, vars) => t(`faq.${id}`, { ...vars, defaultValue: english }) });
   const radius = unit === "km" ? radiusLabel(c.radiusMiles, unit) : t("miles", { count: c.radiusMiles });
 
   return (
     <Page>
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-        <Link href="/stringers" className="hover:text-ink">
+      <nav aria-label="Breadcrumb" className="mb-2 text-[0.9375rem] text-muted">
+        <Link href="/stringers" className="inline-block py-2.5 hover:text-ink">
           {t("crumb")}
         </Link>{" "}
         / <span className="text-ink">{label}</span>
       </nav>
       <header className="mb-6 sm:mb-8">
         <p className="eyebrow mb-2">{us ? c.stateName : countryName(country, locale)}</p>
-        <h1 className="display text-[2.5rem] leading-[1] sm:text-6xl">
-          <Trans t={t} i18nKey="heading" values={{ city: c.city }} components={{ em: <em className="text-brand" /> }} />
+        <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">
+          <Trans t={t} i18nKey="heading" values={{ city: c.city }} components={{ em: <em /> }} />
         </h1>
-        <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-muted">
+        <p className="mt-2 max-w-xl text-[1.0625rem] leading-snug text-muted">
           {c.shops.length ? t("intro", { count: c.shops.length, radius, place: label }) : t("introNone", { place: label })}
         </p>
       </header>
 
-      <Link href={finder} className="group mb-6 block">
-        <div className="flex items-center gap-4 rounded-2xl bg-panel px-5 py-4 text-panel-ink transition-transform duration-300 ease-spring group-active:scale-[0.99]">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ball text-ball-ink">
-            <Search className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">{t("every", { city: c.city })}</p>
-            <p className="text-sm text-panel-ink/65">{t("everySub")}</p>
-          </div>
-          <ArrowRight className="size-5 shrink-0" />
-        </div>
-      </Link>
+      <GoCard href={finder} className="mb-6" icon={<Search />} title={t("every", { city: c.city })} body={t("everySub")} />
 
       {c.shops.length > 0 ? (
         <>
-          <p className="mb-3 text-sm text-muted">
+          <p className="mb-3 text-[0.9375rem] text-muted">
             {t("rankNote")}{" "}
-            <Link href="/how-we-rank" className="underline underline-offset-2">
+            <Link href="/how-we-rank" className="inline-block py-1 underline underline-offset-2">
               {t("rankLink")}
             </Link>
           </p>
           <ul className="grid gap-3 md:grid-cols-2">
             {c.shops.map((x) => (
               <li key={x.shop.id} className="min-w-0">
-                <ShopResultCard result={{ kind: "shop", key: `shop:${x.shop.id}`, distanceMiles: x.distanceMiles, saved: false, shop: x.shop }} carry="" unit={unit} />
+                <ShopResultCard result={{ kind: "shop", key: `shop:${x.shop.id}`, distanceMiles: x.distanceMiles, saved: false, shop: x.shop }} carry="" unit={unit} primary={x.shop.id === firstBookable} />
               </li>
             ))}
           </ul>
@@ -113,7 +105,7 @@ export default function CityStringers() {
           title={t("emptyTitle", { city: c.city })}
           body={t("emptyBody")}
           action={
-            <Button asChild variant="ink">
+            <Button asChild>
               <Link href={finder}>{t("emptyAction", { city: c.city })}</Link>
             </Button>
           }
@@ -121,14 +113,14 @@ export default function CityStringers() {
       )}
 
       <section aria-labelledby="city-faq" className="mt-12 max-w-3xl">
-        <h2 id="city-faq" className="display text-3xl sm:text-4xl">
+        <h2 id="city-faq" className="display text-[1.375rem] leading-tight">
           {t("questions")}
         </h2>
         <dl className="mt-5 space-y-5">
           {qa.map((x) => (
             <div key={x.q}>
-              <dt className="font-semibold">{x.q}</dt>
-              <dd className="mt-1 text-[0.9375rem] leading-relaxed text-muted">{x.a}</dd>
+              <dt className="text-[1.0625rem] font-semibold leading-snug">{x.q}</dt>
+              <dd className="mt-1 text-[0.9375rem] leading-normal text-muted">{x.a}</dd>
             </div>
           ))}
         </dl>
@@ -136,10 +128,10 @@ export default function CityStringers() {
 
       {c.nearby.length > 0 && (
         <section className="mt-12">
-          <h2 className="eyebrow mb-3">{t("nearby")}</h2>
+          <h2 className="display mb-4 text-[1.375rem] leading-tight">{t("nearby")}</h2>
           <div className="flex flex-wrap gap-2">
             {c.nearby.map((n) => (
-              <Link key={n.path} href={n.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium hover:ring-ink/20">
+              <Link key={n.path} href={n.path} className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-[0.9375rem] font-medium transition-colors hover:bg-surface-2">
                 {n.city}
                 {n.state ? `, ${n.state}` : ""}
               </Link>
@@ -150,15 +142,7 @@ export default function CityStringers() {
 
       <div className="mt-12 grid gap-3 sm:grid-cols-2">
         <OpenYourShopCard title={t("openShop", { city: c.city })} />
-        <Link href="/setup" className="group block">
-          <Card className="flex h-full items-center gap-4 p-4 transition-all duration-300 ease-spring group-hover:shadow-lift">
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{t("setupTitle")}</p>
-              <p className="text-sm text-muted">{t("setupBody")}</p>
-            </div>
-            <ArrowRight className="size-5 shrink-0 text-muted" />
-          </Card>
-        </Link>
+        <GoCard href="/setup" title={t("setupTitle")} body={t("setupBody")} />
       </div>
     </Page>
   );

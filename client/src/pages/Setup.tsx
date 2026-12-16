@@ -2,11 +2,14 @@ import * as React from "react";
 import { useLocation, Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, Search, Briefcase, HelpCircle } from "lucide-react";
+import { ArrowLeft, Briefcase, Check, HelpCircle, Search } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/surface";
-import { Field, Input, UnitInput } from "@/components/ui/field";
+import { ClearInput, Field, Input, UnitInput } from "@/components/ui/field";
+import { DotRing } from "@/components/DotRing";
+import { RacketDrawing } from "@/components/RacketDrawing";
+import { ShimmerText } from "@/components/motion";
 import { api, ApiError } from "@/lib/api";
 import { useMe } from "@/hooks/use-me";
 import { useBag } from "@/hooks/use-bag";
@@ -287,7 +290,7 @@ export default function Setup() {
         <div className="flex gap-1" role="progressbar" aria-label={t("progress.eyebrow")} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
           {STEPS.map((s, i) => (
             <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-line">
-              <span className={cn("block h-full origin-left rounded-full bg-[#5F7212] transition-transform duration-500 ease-ios dark:bg-ball", i > step && "scale-x-0")} />
+              <span className={cn("block h-full origin-left rounded-full bg-ink transition-transform duration-500 ease-ios", i > step && "scale-x-0")} />
             </span>
           ))}
         </div>
@@ -304,10 +307,10 @@ export default function Setup() {
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             aria-labelledby="step-title"
           >
-            <h1 id="step-title" className="display text-[2.25rem] leading-[1.05] sm:text-5xl">
+            <h1 id="step-title" className="display text-[2.125rem] leading-[1.1] sm:text-5xl">
               {t(`steps.${current.id}.title`)}
             </h1>
-            {current.sub && <p className="mt-3 text-[0.9375rem] text-muted">{t(`steps.${current.id}.sub`)}</p>}
+            {current.sub && <p className="mt-2 text-[1.0625rem] leading-snug text-muted">{t(`steps.${current.id}.sub`)}</p>}
             <div className="mt-8">
               <StepBody
                 id={current.id}
@@ -324,7 +327,7 @@ export default function Setup() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-6 rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand">
+        <p role="alert" className="reveal mt-6 text-[0.9375rem] leading-snug text-danger">
           {error}
         </p>
       )}
@@ -416,12 +419,12 @@ function StepBody({
                 key={g}
                 selected={on}
                 disabled={full}
-                className={cn("px-5 py-3 text-base", full && "opacity-40")}
+                className={cn("px-5 py-3 text-base", full && "text-faint")}
                 onClick={() =>
                   setState((s) => ({ ...s, goals: on ? s.goals.filter((x) => x !== g) : [...s.goals, g].slice(0, 3) }))
                 }
               >
-                {on && <Check className="-ml-1 mr-1 inline size-4" />}
+                {on && <DrawnCheck className="-ml-1 mr-1 inline size-4" />}
                 {t(`goal.${g}`)}
               </Chip>
             );
@@ -454,7 +457,7 @@ function StepBody({
       );
     case "history":
       return (
-        <div className="space-y-4">
+        <div className="space-y-6 [&_input]:bg-surface">
           <div>
             <p className="mb-2.5 text-sm font-medium">{t("history.typeLabel")}</p>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("history.typeLabel")}>
@@ -505,7 +508,7 @@ function OptionList({
   onPick: (v: string) => void;
 }) {
   return (
-    <div className="grid gap-2.5" role="radiogroup">
+    <div className="grid gap-3" role="radiogroup">
       {options.map((o) => {
         const on = value === o.value;
         return (
@@ -517,25 +520,34 @@ function OptionList({
             onClick={() => onPick(o.value)}
             className={cn(
               "flex min-h-[4.25rem] items-center justify-between gap-4 rounded-3xl px-5 py-3.5 text-left transition-[transform,background-color] duration-150 ease-ios active:scale-[0.985]",
-              on ? "bg-ball text-ball-ink" : "bg-surface hover:bg-surface-2",
+              on ? "bg-ink text-bg" : "bg-surface hover:bg-surface-2",
             )}
           >
             <span>
-              <span className="block text-[1.0625rem] font-medium">{o.label}</span>
-              {o.hint && <span className={cn("text-sm", on ? "text-ball-muted" : "text-muted")}>{o.hint}</span>}
+              <span className="block text-[1.0625rem] font-medium leading-snug">{o.label}</span>
+              {o.hint && <span className={cn("block text-[0.9375rem] leading-snug", on ? "text-bg/75" : "text-muted")}>{o.hint}</span>}
             </span>
             <span
               className={cn(
                 "grid size-6 shrink-0 place-items-center rounded-full transition-opacity",
-                on ? "bg-ball-ink text-ball" : "opacity-0",
+                on ? "bg-bg text-ink" : "opacity-0",
               )}
             >
-              {on && <Check className="size-3.5" />}
+              {on && <DrawnCheck className="size-3.5" />}
             </span>
           </button>
         );
       })}
     </div>
+  );
+}
+
+/** A check that draws itself when an answer is picked. */
+function DrawnCheck({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className={cn("shrink-0", className)}>
+      <path d="m2.5 8.5 3.6 3.6L13.5 4.3" pathLength={1} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="draw-line" style={{ animationDuration: "0.22s" }} />
+    </svg>
   );
 }
 
@@ -577,13 +589,13 @@ function RacketStep({
                   onClick={() => chooseBagRacket(r)}
                   aria-pressed={on}
                   className={cn(
-                    "flex min-w-[10rem] shrink-0 flex-col items-start rounded-2xl p-4 text-left ring-1 transition-all duration-200 ease-spring active:scale-[0.98]",
-                    on ? "bg-ball text-ball-ink ring-ball" : "bg-surface ring-transparent hover:ring-ink/30",
+                    "flex min-w-[10rem] shrink-0 flex-col items-start rounded-3xl p-4 text-left transition-all duration-200 ease-spring active:scale-[0.98]",
+                    on ? "bg-ink text-bg" : "bg-surface hover:bg-surface-2",
                   )}
                 >
-                  <Briefcase className={cn("mb-3 size-4", on ? "text-ball-ink" : "text-muted")} />
-                  <span className="font-semibold">{r.nickname}</span>
-                  <span className={cn("text-xs", on ? "text-ball-muted" : "text-muted")}>
+                  <Briefcase className={cn("mb-3 size-5", on ? "text-bg" : "text-muted")} />
+                  <span className="text-[1.0625rem] font-semibold leading-snug">{r.nickname}</span>
+                  <span className={cn("text-sm", on ? "text-bg/75" : "text-muted")}>
                     {[r.brand, r.model].filter(Boolean).join(" ") || t("racket.custom")}
                   </span>
                 </button>
@@ -596,23 +608,24 @@ function RacketStep({
       <div>
         {bagRackets.length > 0 && <p className="eyebrow mb-3">{t("racket.orSearch")}</p>}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <Input
+          <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-muted" strokeWidth={1.75} aria-hidden />
+          <ClearInput
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onClear={() => setQuery("")}
             placeholder={t("racket.placeholder")}
-            className="h-14 pl-11 text-base"
+            className="h-14 rounded-2xl bg-surface pl-12"
             aria-label={t("racket.searchLabel")}
             autoFocus={bagRackets.length === 0}
           />
         </div>
         {debounced.trim().length >= 2 && (
-          <div className="mt-2 overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
-            {search.isLoading && <p className="px-4 py-3 text-sm text-muted">{t("racket.searching")}</p>}
+          <div className="grow-down mt-2 overflow-hidden rounded-3xl bg-surface">
+            {search.isLoading && <p className="px-5 py-4 text-[0.9375rem] text-muted">{t("racket.searching")}</p>}
             {!search.isLoading && (search.data?.length ?? 0) === 0 && (
-              <p className="px-4 py-3 text-sm text-muted">{t("racket.noMatch")}</p>
+              <p className="px-5 py-4 text-[0.9375rem] leading-snug text-muted">{t("racket.noMatch")}</p>
             )}
-            <ul className="max-h-72 overflow-y-auto">
+            <ul className="max-h-80 divide-y divide-line overflow-y-auto">
               {search.data?.map((r) => {
                 const on = state.racketId === r.id && !state.savedRacketId;
                 return (
@@ -623,17 +636,17 @@ function RacketStep({
                         setState((s) => ({ ...s, racketId: r.id, racketLabel: `${r.brand} ${r.model}`, savedRacketId: null, unknownRacket: false }));
                         setQuery("");
                       }}
-                      className={cn("flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-surface-2", on && "bg-surface-2")}
+                      className={"flex min-h-[3.75rem] w-full items-center justify-between gap-3 px-5 py-2.5 text-left -outline-offset-2 hover:bg-surface-2/60"}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate font-medium">
+                        <span className="block truncate text-[1.0625rem] font-medium leading-snug">
                           {r.brand} {r.model}
                         </span>
-                        <span className="text-xs text-muted">
+                        <span className="block truncate text-sm text-muted tabular">
                           {[r.headSize && `${r.headSize} in²`, r.stringPattern, r.stiffnessRa && `RA ${r.stiffnessRa}`].filter(Boolean).join(" · ")}
                         </span>
                       </span>
-                      {on && <Check className="size-4 text-grass" />}
+                      {on && <Check className="size-5 shrink-0" />}
                     </button>
                   </li>
                 );
@@ -644,9 +657,9 @@ function RacketStep({
       </div>
 
       {selectedLabel && (
-        <div className="flex items-center gap-3 rounded-2xl bg-grass-soft px-4 py-3 text-grass">
-          <Check className="size-5 shrink-0" />
-          <span className="text-sm">
+        <div className="reveal flex items-center gap-2.5 text-[1.0625rem]">
+          <Check className="size-5 shrink-0" strokeWidth={1.75} />
+          <span className="min-w-0">
             <Trans t={t} i18nKey="racket.stringing" values={{ name: selectedLabel }} components={{ b: <strong className="font-semibold" /> }} />
           </span>
         </div>
@@ -657,19 +670,19 @@ function RacketStep({
         onClick={() => setState((s) => ({ ...s, unknownRacket: true, racketId: null, savedRacketId: null, racketLabel: "" }))}
         aria-pressed={state.unknownRacket}
         className={cn(
-          "flex w-full items-center gap-3 rounded-2xl px-5 py-4 text-left ring-1 transition-colors",
-          state.unknownRacket ? "bg-ball text-ball-ink ring-ball" : "bg-surface ring-transparent hover:ring-ink/30",
+          "flex w-full items-center gap-3 rounded-3xl px-5 py-4 text-left transition-colors",
+          state.unknownRacket ? "bg-ink text-bg" : "bg-surface hover:bg-surface-2",
         )}
       >
-        <HelpCircle className="size-5 shrink-0" />
+        <HelpCircle className="size-5 shrink-0" strokeWidth={1.75} />
         <span>
           <span className="block text-[1.0625rem] font-medium">{t("racket.unknown")}</span>
-          <span className={cn("text-sm", state.unknownRacket ? "text-ball-muted" : "text-muted")}>{t("racket.unknownHint")}</span>
+          <span className={cn("text-[0.9375rem]", state.unknownRacket ? "text-bg/75" : "text-muted")}>{t("racket.unknownHint")}</span>
         </span>
       </button>
 
       {!signedIn && (
-        <p className="text-sm text-muted">
+        <p className="text-[0.9375rem] leading-snug text-muted">
           <Trans t={t} i18nKey="racket.create" components={{ link: <Link href="/signup" className="font-medium text-ink underline underline-offset-4" /> }} />
         </p>
       )}
@@ -688,23 +701,20 @@ function Thinking({ label }: { label: string }) {
   return (
     <Page narrow className="grid min-h-[70dvh] place-items-center text-center">
       <div aria-live="polite" aria-busy="true">
-        <div className="relative mx-auto mb-10 h-24 w-16">
-          <span className="absolute left-1/2 top-0 block size-12 -translate-x-1/2 animate-ball-bounce rounded-full bg-ball shadow-[inset_-5px_-5px_0_rgb(0_0_0/0.12)]">
-            <span className="absolute inset-1 rounded-full border-2 border-white/70 [clip-path:inset(0_50%_0_0)]" />
-          </span>
-          <span className="absolute bottom-0 left-1/2 h-2 w-10 -translate-x-1/2 rounded-full bg-ink/10 blur-[2px]" />
-        </div>
-        <p className="eyebrow mb-3">{t("thinking.eyebrow")}</p>
-        <h1 className="display text-4xl">{label ? t("thinking.dialling", { label }) : t("thinking.building")}</h1>
+        <DotRing days={null} loading dot={6} className="mx-auto mb-10 w-48">
+          <RacketDrawing className="h-[68%]" />
+        </DotRing>
+        <p className="mb-1 text-[1.0625rem] text-muted">{t("thinking.eyebrow")}</p>
+        <h1 className="display text-[2.125rem] leading-[1.1]">{label ? t("thinking.dialling", { label }) : t("thinking.building")}</h1>
         <AnimatePresence mode="wait">
           <motion.p
             key={i}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="mt-4 text-muted"
+            className="mt-4 text-[1.0625rem]"
           >
-            {lines[i]}
+            <ShimmerText>{lines[i]}</ShimmerText>
           </motion.p>
         </AnimatePresence>
       </div>

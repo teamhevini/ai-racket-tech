@@ -3,7 +3,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { ChevronLeft, ChevronRight, Download, KeyRound, MailX, Search } from "lucide-react";
 import { TrendChart } from "../charts";
 import { CC, ago, fmt, useCc, useCcHref, useRange, type Metric, type RangeInfo, type Token } from "../lib";
-import { ErrorNote, LoadingGrid, Panel, Pill, ScoreCard, ScoreGrid, Scoreboard, SectionHeader, Table, type Column } from "../ui";
+import { ErrorNote, LoadingGrid, Panel, Pill, ScoreCard, ScoreGrid, Scoreboard, SectionHeader, Table, segItem, segTrack, type Column } from "../ui";
 import { cn } from "@/lib/utils";
 
 export interface CustomerRow {
@@ -68,8 +68,7 @@ export const sourceLabel = (r: { signupSource: string | null; signupMedium: stri
   r.signupSource || r.signupMedium || r.signupCampaign ? [r.signupSource ?? "?", r.signupMedium ?? "?", r.signupCampaign ?? "?"].join(" / ") : null;
 
 export const TYPE_SHORT: Record<string, string> = { player: "Player", stringer: "Stringer", string_brand: "String brand", racket_brand: "Racket brand", retailer: "Retailer" };
-export const TYPE_TONE: Record<string, "grass" | "hard" | "clay" | "brand" | "ball"> = { player: "grass", stringer: "hard", string_brand: "clay", racket_brand: "brand", retailer: "ball" };
-const TYPE_COLOR: Record<string, Token> = { player: "grass", stringer: "hard", string_brand: "clay", racket_brand: "brand", retailer: "ball" };
+const TYPE_COLOR: Record<string, Token> = { player: "c1", stringer: "c2", string_brand: "c3", racket_brand: "c4", retailer: "c5" };
 const TYPE_OPTIONS = [
   { v: "", label: "All" },
   { v: "player", label: "Players" },
@@ -159,14 +158,14 @@ export default function Customers() {
       key: "type",
       header: "Type",
       cell: (r) => (
-        <div className="flex flex-nowrap items-center gap-1">
-          <Pill tone={TYPE_TONE[r.accountType]}>{TYPE_SHORT[r.accountType] ?? r.accountType}</Pill>
+        <div className="flex flex-nowrap items-center gap-1.5">
+          <span className="whitespace-nowrap">{TYPE_SHORT[r.accountType] ?? r.accountType}</span>
           {r.demo && <Pill>Demo</Pill>}
           {r.isAdmin && <Pill tone="board">Admin</Pill>}
         </div>
       ),
     },
-    { key: "plan", header: "Plan", cell: (r) => <Pill tone={r.paid ? "grass" : "neutral"}>{r.planLabel}</Pill> },
+    { key: "plan", header: "Plan", cell: (r) => <span className={cn("whitespace-nowrap", r.paid ? "font-semibold" : "text-muted")}>{r.planLabel}</span> },
     { key: "business", header: "Business", cell: (r) => <span className="block max-w-[12rem] truncate text-muted">{r.businessName ?? "—"}</span>, hideSm: true },
     {
       key: "home",
@@ -174,7 +173,7 @@ export default function Customers() {
       cell: (r) => (
         <span className="whitespace-nowrap text-muted">
           {place(r) || "—"}
-          {r.locationSource && <span className="ml-1 text-[0.625rem] uppercase tracking-wider text-faint">{r.locationSource}</span>}
+          {r.locationSource && <span className="ml-1.5 text-xs text-muted">{r.locationSource}</span>}
         </span>
       ),
     },
@@ -184,7 +183,7 @@ export default function Customers() {
       hideSm: true,
       cell: (r) => (
         <span className="block max-w-[10rem] truncate text-xs text-muted" title={sourceLabel(r) ?? "Direct / unknown"}>
-          {r.signupSource ?? <span className="text-faint">—</span>}
+          {r.signupSource ?? <span className="text-muted">—</span>}
         </span>
       ),
     },
@@ -197,9 +196,9 @@ export default function Customers() {
       key: "flags",
       header: <span className="sr-only">Flags</span>,
       cell: (r) => (
-        <span className="flex items-center gap-1 text-faint">
+        <span className="flex items-center gap-1 text-muted">
           {!r.hasPassword && <KeyRound className="size-3.5" aria-label="No password set" />}
-          {r.unsubscribed && <MailX className="size-3.5 text-brand" aria-label="Unsubscribed" />}
+          {r.unsubscribed && <MailX className="size-3.5" aria-label="Unsubscribed" />}
         </span>
       ),
     },
@@ -216,7 +215,7 @@ export default function Customers() {
           <a
             href={csvHref}
             download
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-surface-2 px-3 text-xs font-semibold text-ink ring-1 ring-line/70 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold hover:bg-line"
           >
             <Download className="size-3.5" aria-hidden /> Export CSV
           </a>
@@ -235,9 +234,9 @@ export default function Customers() {
       />
 
       <ScoreGrid className="lg:grid-cols-3 xl:grid-cols-6">
-        <ScoreCard m={d.all} href={hrefWith({ type: null })} className={cn(!filters.type && "ring-2 ring-ink/30")} />
+        <ScoreCard m={d.all} href={hrefWith({ type: null })} className={cn(!filters.type && "ring-2 ring-ink")} />
         {d.types.map((t) => (
-          <ScoreCard key={t.type} m={{ ...t.metric, label: t.label }} href={typeHref(t.type)} className={cn(filters.type === t.type && "ring-2 ring-ink/30")} />
+          <ScoreCard key={t.type} m={{ ...t.metric, label: t.label }} href={typeHref(t.type)} className={cn(filters.type === t.type && "ring-2 ring-ink")} />
         ))}
       </ScoreGrid>
 
@@ -261,17 +260,14 @@ export default function Customers() {
         title="Signups by source"
         subtitle={`First-touch UTM · signups and activated, ${d.range.label.toLowerCase()} and all time · ${fmt(d.totals.withSource)} of ${fmt(d.totals.all)} accounts have a source`}
         action={
-          <div role="radiogroup" aria-label="Group by" className="flex gap-0.5 rounded-lg bg-surface-2 p-0.5 ring-1 ring-line/70">
+          <div role="radiogroup" aria-label="Group by" className={segTrack}>
             {(["source", "campaign"] as const).map((k) => (
               <button
                 key={k}
                 role="radio"
                 aria-checked={sourceBy === k}
                 onClick={() => setSourceBy(k)}
-                className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
-                  sourceBy === k ? "bg-board text-board-ink shadow-sm" : "text-muted hover:text-ink",
-                )}
+                className={segItem(sourceBy === k)}
               >
                 {k === "source" ? "Source" : "Campaign"}
               </button>
@@ -296,7 +292,7 @@ export default function Customers() {
             },
             { key: "in", header: "Signups", align: "right", cell: (x) => fmt(x.inRange) },
             { key: "act", header: "Activated", align: "right", cell: (x) => fmt(x.activatedInRange) },
-            { key: "rate", header: "Rate", align: "right", cell: (x) => (x.inRange ? fmt((x.activatedInRange / x.inRange) * 100, "pct") : <span className="text-faint">—</span>) },
+            { key: "rate", header: "Rate", align: "right", cell: (x) => (x.inRange ? fmt((x.activatedInRange / x.inRange) * 100, "pct") : <span className="text-muted">—</span>) },
             { key: "all", header: "All time", align: "right", hideSm: true, cell: (x) => fmt(x.total) },
             { key: "allAct", header: "Activated, all time", align: "right", hideSm: true, cell: (x) => fmt(x.activatedTotal) },
           ]}
@@ -304,18 +300,18 @@ export default function Customers() {
         <p className="mt-3 text-xs text-muted">Activated = saved a racket and has reminders on. Click a row to filter the list below.</p>
       </Panel>
 
-      <Panel bodyClassName="p-0">
-        <div className="space-y-2.5 border-b border-line/70 p-3 sm:p-4">
+      <Panel bodyClassName="p-0 sm:p-0">
+        <div className="space-y-3 border-b border-line p-4 sm:p-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <label className="relative min-w-0 flex-1">
               <span className="sr-only">Search customers</span>
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden />
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
               <input
                 type="search"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Search name, email, city or business"
-                className="h-9 w-full rounded-lg bg-surface-2 pl-8 pr-3 text-sm text-ink ring-1 ring-line/70 placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-brand/50"
+                className="h-11 w-full rounded-xl bg-surface-2 pl-10 pr-3 text-ink placeholder:text-muted"
               />
             </label>
             <div className="grid grid-cols-2 gap-2 sm:flex">
@@ -324,7 +320,7 @@ export default function Customers() {
                 <select
                   value={filters.plan}
                   onChange={(e) => set({ plan: e.target.value || null })}
-                  className="h-9 w-full rounded-lg bg-surface-2 px-2 text-sm text-ink ring-1 ring-line/70 focus:outline-none focus:ring-2 focus:ring-brand/50"
+                  className="h-11 w-full rounded-xl bg-surface-2 px-3 text-sm text-ink"
                 >
                   <option value="">Any plan</option>
                   <option value="free">Free</option>
@@ -341,7 +337,7 @@ export default function Customers() {
                 <select
                   value={filters.sort || "newest"}
                   onChange={(e) => set({ sort: e.target.value === "newest" ? null : e.target.value })}
-                  className="h-9 w-full rounded-lg bg-surface-2 px-2 text-sm text-ink ring-1 ring-line/70 focus:outline-none focus:ring-2 focus:ring-brand/50"
+                  className="h-11 w-full rounded-xl bg-surface-2 px-3 text-sm text-ink"
                 >
                   {SORT_OPTIONS.map((o) => (
                     <option key={o.v} value={o.v}>
@@ -353,28 +349,25 @@ export default function Customers() {
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div role="radiogroup" aria-label="Account type" className="flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-surface-2 p-0.5 ring-1 ring-line/70 scrollbar-none">
+            <div role="radiogroup" aria-label="Account type" className={segTrack}>
               {TYPE_OPTIONS.map((o) => (
                 <button
                   key={o.v}
                   role="radio"
                   aria-checked={filters.type === o.v}
                   onClick={() => set({ type: o.v || null })}
-                  className={cn(
-                    "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
-                    filters.type === o.v ? "bg-board text-board-ink shadow-sm" : "text-muted hover:text-ink",
-                  )}
+                  className={segItem(filters.type === o.v)}
                 >
                   {o.label}
                 </button>
               ))}
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-muted">
+            <label className="inline-flex cursor-pointer items-center min-h-11 gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={filters.inRange === "1"}
                 onChange={(e) => set({ inRange: e.target.checked ? "1" : null })}
-                className="size-4 rounded accent-brand"
+                className="size-4 rounded accent-ink"
               />
               New in range only
             </label>
@@ -383,40 +376,39 @@ export default function Customers() {
             <button
               type="button"
               onClick={() => set({ source: null })}
-              className="inline-flex items-center gap-1 rounded-md bg-board px-2 py-1 text-xs font-semibold text-board-ink"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-ink px-4 text-sm font-medium text-bg"
               aria-label="Clear source filter"
             >
               Source: {filters.source === "none" ? "direct / unknown" : filters.source} ×
             </button>
           )}
-          <p className="score text-[0.6875rem] text-faint" aria-live="polite">
+          <p className="text-sm tabular text-muted" aria-live="polite">
             {fmt(d.matched)} {d.matched === 1 ? "account" : "accounts"}
             {q.isFetching && " · updating…"}
           </p>
         </div>
 
         {/* Desktop: dense table. */}
-        <div className="hidden px-4 sm:block">
+        <div className="hidden px-5 sm:block">
           <Table rows={d.rows} columns={columns} rowKey={(r) => r.id} onRowClick={(r) => open(r.id)} empty="No accounts match these filters." />
         </div>
 
         {/* Phones: compact cards. */}
-        <ul className="divide-y divide-line/60 sm:hidden">
+        <ul className="divide-y divide-line sm:hidden">
           {d.rows.map((r) => (
             <li key={r.id}>
-              <Link href={href(`${CC}/customers/${r.id}`)} className="flex items-center gap-3 px-3 py-2.5 hover:bg-surface-2">
-                <Avatar name={r.name} />
+              <Link href={href(`${CC}/customers/${r.id}`)} className="flex items-start gap-3 px-4 py-3 hover:bg-surface-2">
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
-                    <span className="truncate text-sm font-medium">{r.name}</span>
-                    {r.demo && <Pill className="px-1 py-0 text-[0.5625rem]">Demo</Pill>}
+                    <span className="truncate text-[0.9375rem] font-medium">{r.name}</span>
+                    {r.demo && <Pill>Demo</Pill>}
                   </span>
-                  <span className="block truncate text-xs text-muted">{r.businessName ?? r.email}</span>
-                  <span className="block truncate text-[0.6875rem] text-faint">{place(r) || "No home area"} · active {ago(r.lastActiveAt)}</span>
+                  <span className="block truncate text-sm text-muted">{r.businessName ?? r.email}</span>
+                  <span className="block truncate text-sm text-muted">{place(r) || "No home area"} · active {ago(r.lastActiveAt)}</span>
                 </span>
-                <span className="flex shrink-0 flex-col items-end gap-1">
-                  <Pill tone={TYPE_TONE[r.accountType]}>{TYPE_SHORT[r.accountType]}</Pill>
-                  <span className={cn("text-[0.6875rem] font-semibold", r.paid ? "text-grass" : "text-faint")}>{r.planLabel}</span>
+                <span className="flex shrink-0 flex-col items-end text-sm">
+                  <span>{TYPE_SHORT[r.accountType]}</span>
+                  <span className={r.paid ? "font-semibold" : "text-muted"}>{r.planLabel}</span>
                 </span>
               </Link>
             </li>
@@ -425,11 +417,11 @@ export default function Customers() {
         </ul>
 
         {d.pages > 1 && (
-          <nav aria-label="Pages" className="flex items-center justify-between gap-2 border-t border-line/70 px-3 py-2.5 sm:px-4">
+          <nav aria-label="Pages" className="flex items-center justify-between gap-2 border-t border-line px-4 py-3 sm:px-5">
             <PageLink to={d.page > 1 ? hrefWith({ page: String(d.page - 1) }) : null} label="Previous page">
               <ChevronLeft className="size-4" aria-hidden /> Prev
             </PageLink>
-            <span className="score text-xs text-muted">
+            <span className="text-sm tabular text-muted">
               Page {d.page} of {d.pages}
             </span>
             <PageLink to={d.page < d.pages ? hrefWith({ page: String(d.page + 1) }) : null} label="Next page">
@@ -443,15 +435,15 @@ export default function Customers() {
 }
 
 function PageLink({ to, label, children }: { to: string | null; label: string; children: React.ReactNode }) {
-  const cls = "inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold ring-1 ring-line/70";
+  const cls = "inline-flex h-11 items-center gap-1 rounded-full bg-surface-2 px-4 text-sm font-medium";
   if (!to)
     return (
-      <span className={cn(cls, "text-faint opacity-60")} aria-disabled="true">
+      <span className={cn(cls, "text-muted")} aria-disabled="true">
         {children}
       </span>
     );
   return (
-    <Link href={to} aria-label={label} className={cn(cls, "bg-surface-2 text-ink hover:bg-surface")}>
+    <Link href={to} aria-label={label} className={cn(cls, "hover:bg-line")}>
       {children}
     </Link>
   );
@@ -462,7 +454,7 @@ export function Avatar({ name, size = "sm" }: { name: string; size?: "sm" | "lg"
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full bg-board font-semibold text-board-ink",
+        "grid shrink-0 place-items-center rounded-full bg-surface-2 font-semibold text-ink",
         size === "lg" ? "size-12 text-lg sm:size-14 sm:text-xl" : "size-8 text-xs",
       )}
     >

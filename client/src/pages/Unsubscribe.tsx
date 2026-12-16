@@ -3,6 +3,8 @@ import { Link, useSearch } from "wouter";
 import { Check, MailX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { Rows } from "@/components/ui/rows";
+import { WaitDots } from "@/components/DotRing";
 import { AuthShell } from "./Login";
 
 type Category = "marketing" | "reminders" | "all";
@@ -66,14 +68,14 @@ export default function Unsubscribe() {
         status?.hasAccount ? (
           <>
             Signed in?{" "}
-            <Link href="/account?tab=notifications" className="font-semibold text-ink underline-offset-4 hover:underline">
+            <Link href="/account?tab=notifications" className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
               Manage email in your account
             </Link>
           </>
         ) : (
           <>
             Questions?{" "}
-            <Link href="/privacy" className="font-semibold text-ink underline-offset-4 hover:underline">
+            <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
               Privacy Policy
             </Link>
           </>
@@ -81,20 +83,20 @@ export default function Unsubscribe() {
       }
     >
       {error && (
-        <p className="mb-4 rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
+        <p className="mb-4 text-[1.0625rem] leading-snug text-danger" role="alert">
           {error}
         </p>
       )}
       {!status && !error && (
         <div className="grid min-h-24 place-items-center" aria-busy="true" aria-label="Loading">
-          <span className="size-5 animate-ball-bounce rounded-full bg-ball" />
+          <WaitDots />
         </div>
       )}
       {status && (
         <div className="space-y-4">
           {done && (
-            <div className="flex items-start gap-3 rounded-xl bg-grass-soft px-4 py-3 text-sm text-grass" role="status" aria-live="polite">
-              {done.subscribed ? <Check className="mt-0.5 size-4 shrink-0" aria-hidden /> : <MailX className="mt-0.5 size-4 shrink-0" aria-hidden />}
+            <div className="reveal flex items-start gap-3 text-[0.9375rem] leading-snug" role="status" aria-live="polite">
+              {done.subscribed ? <Check className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> : <MailX className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />}
               <span>
                 {done.subscribed
                   ? `You're subscribed to ${LABEL[done.category].toLowerCase()} again.`
@@ -105,19 +107,19 @@ export default function Unsubscribe() {
             </div>
           )}
 
-          <ul className="divide-y divide-line rounded-xl ring-1 ring-line">
+          <Rows>
             {rows.map((c) => {
               const on = status.categories[c];
               return (
                 <li key={c} className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">{LABEL[c]}</p>
-                    <p className="text-xs leading-relaxed text-muted">{on ? DESC[c] : "You're not getting these."}</p>
+                    <p className="text-[1.0625rem] font-medium leading-snug">{LABEL[c]}</p>
+                    <p className="text-sm leading-snug text-muted">{on ? DESC[c] : "You're not getting these."}</p>
                   </div>
                   <Button
                     type="button"
-                    size="sm"
-                    variant={on ? "outline" : "secondary"}
+                    className="shrink-0 px-4 text-sm"
+                    variant="secondary"
                     loading={busy === `${c}:${!on}`}
                     disabled={!!busy}
                     onClick={() => change(c, !on)}
@@ -128,7 +130,7 @@ export default function Unsubscribe() {
                 </li>
               );
             })}
-          </ul>
+          </Rows>
 
           {status.unsubscribedAll ? (
             <p className="text-center text-sm text-muted">You've unsubscribed from all 10IS email.</p>

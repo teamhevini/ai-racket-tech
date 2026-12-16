@@ -1,12 +1,14 @@
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, BadgeCheck, CalendarCheck, Gift, Star } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarCheck, Gift, Star } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
+import { Rows } from "@/components/ui/rows";
+import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { SpecBar } from "@/features/market/bits";
 import { AffiliateDisclosure, OfferList } from "@/features/market/Offers";
 import { bookingQuery, cents, type StringDetailResponse } from "@/features/market/types";
+import { LinkRow } from "@/pages/Tools";
 import { useTranslation } from "react-i18next";
 
 /** Labels live in market.json under spec.<key>. */
@@ -23,7 +25,7 @@ export default function StringDetail() {
       <Page narrow>
         <Skeleton className="mb-6 h-6 w-24" />
         <Skeleton className="h-56 rounded-3xl" />
-        <Skeleton className="mt-4 h-48 rounded-2xl" />
+        <Skeleton className="mt-4 h-48 rounded-3xl" />
       </Page>
     );
   }
@@ -44,110 +46,101 @@ export default function StringDetail() {
   }
 
   const s = q.data;
-  const accent = s.brand?.accent ?? null;
   const specs = SPECS.filter((k) => s[k] != null);
   const bookHref = `/shops?${bookingQuery({ stringId: s.id, affiliateCode: ref })}`;
 
   return (
     <Page narrow className="pb-16">
-      <Button variant="ghost" size="sm" className="-ml-3 hidden md:inline-flex mb-4" onClick={() => history.back()}>
+      <Button variant="ghost" size="sm" className="-ml-3 mb-4 hidden md:inline-flex" onClick={() => history.back()}>
         <ArrowLeft /> {t("common.back")}
       </Button>
 
-      <section className="relative overflow-hidden rounded-3xl bg-surface p-6 sm:p-8">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: accent ?? "rgb(var(--brand))" }} />
-        <div className="flex flex-wrap items-center gap-2">
-          {s.brand ? (
-            <Link href={`/brands/${s.brand.slug}`} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
-              {s.brand.name}
-              {s.brand.verified && <BadgeCheck className="size-4 text-grass" aria-label={t("common.verifiedBrand")} />}
-            </Link>
-          ) : (
-            <span className="text-sm font-semibold">{s.brandName}</span>
-          )}
-          <Badge className="capitalize">{s.family}</Badge>
-        </div>
-        <h1 className="display mt-3 text-[2.75rem] leading-[0.98] sm:text-6xl">{s.model}</h1>
-        {s.description && <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted">{s.description}</p>}
-
-        <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-line pt-5">
-          <div>
-            <dt className="text-xs text-muted">{t("string.gauges")}</dt>
-            <dd className="mt-1 font-mono text-sm font-semibold tabular">{s.gauges ?? "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">{t("string.stiffness")}</dt>
-            <dd className="mt-1 font-mono text-sm font-semibold tabular">{s.stiffness ? `${s.stiffness} lb/in` : "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">{t("string.setPrice")}</dt>
-            <dd className="mt-1 font-mono text-sm font-semibold tabular">{cents(s.setPriceCents)}</dd>
-          </div>
-        </dl>
-
-        {s.rating && (
-          <div className="mt-5 flex items-center gap-2 rounded-2xl bg-surface-2/60 px-4 py-3 text-sm">
-            <Star className="size-4 fill-current text-clay" aria-hidden />
-            <span className="font-semibold tabular">{s.rating.avg.toFixed(1)}</span>
-            <span className="text-muted">{t("string.ratingFrom", { count: s.rating.players })}</span>
-          </div>
-        )}
-
-        <Button asChild size="lg" className="mt-6 w-full">
-          <Link href={bookHref}>
-            <CalendarCheck /> {t("string.bookStrung")}
+      <header>
+        {s.brand ? (
+          <Link href={`/brands/${s.brand.slug}`} className="inline-flex min-h-11 items-center gap-1.5 text-[1.0625rem] text-muted hover:text-ink">
+            {s.brand.name}
+            {s.brand.verified && <BadgeCheck className="size-[1.125rem] text-grass" aria-label={t("common.verifiedBrand")} />}
           </Link>
-        </Button>
-      </section>
+        ) : (
+          <p className="text-[1.0625rem] text-muted">{s.brandName}</p>
+        )}
+        <h1 className="display text-[2.75rem] leading-[1.02] tracking-[-0.035em] sm:text-6xl">{s.model}</h1>
+        {s.description && <p className="mt-3 text-[1.0625rem] leading-snug text-muted">{s.description}</p>}
+        {s.rating && (
+          <p className="mt-4 flex items-start gap-2 text-[0.9375rem] leading-snug">
+            <Star className="mt-px size-[1.125rem] shrink-0 fill-current" aria-hidden />
+            <span>
+              <span className="font-semibold tabular">{s.rating.avg.toFixed(1)}</span> <span className="text-muted">{t("string.ratingFrom", { count: s.rating.players })}</span>
+            </span>
+          </p>
+        )}
+      </header>
 
-      <section className="mt-8" aria-labelledby="specs">
-        <h2 id="specs" className="eyebrow mb-3">
+      <Button asChild size="lg" className="mt-6 w-full sm:w-auto">
+        <Link href={bookHref}>
+          <CalendarCheck /> {t("string.bookStrung")}
+        </Link>
+      </Button>
+
+      <section className="mt-12" aria-labelledby="specs">
+        <h2 id="specs" className="display mb-4  text-[1.375rem] leading-tight sm:text-3xl">
           {t("string.profile")}
         </h2>
-        <Card className="p-5">
+        <Card className="px-4 py-5 sm:px-5">
+          <dl className="mb-5 grid grid-cols-3 gap-3 border-b border-line pb-5">
+            {[
+              [t("string.gauges"), s.gauges ?? "—"],
+              [t("string.stiffness"), s.stiffness ? `${s.stiffness} lb/in` : "—"],
+              [t("string.setPrice"), cents(s.setPriceCents)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd className="mt-0.5 text-[1.0625rem] font-semibold tabular">{value}</dd>
+              </div>
+            ))}
+          </dl>
           {specs.length ? (
             <div className="space-y-4">
               {specs.map((k) => (
-                <SpecBar key={k} label={t(`spec.${k}`)} value={s[k]!} accent={accent} />
+                <SpecBar key={k} label={t(`spec.${k}`)} value={s[k]!} />
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted">{t("string.specsPending")}</p>
+            <p className="text-[0.9375rem] text-muted">{t("string.specsPending")}</p>
           )}
-          <p className="mt-4 text-2xs text-faint">{t("string.specsNote")}</p>
+          <p className="mt-5 text-xs leading-snug text-muted">{t("string.specsNote")}</p>
         </Card>
       </section>
 
       {s.sampleShops.length > 0 && (
-        <section className="mt-8" aria-labelledby="samples">
-          <h2 id="samples" className="eyebrow mb-3">
+        <section className="mt-12" aria-labelledby="samples">
+          <h2 id="samples" className="display mb-4  text-[1.375rem] leading-tight sm:text-3xl">
             {t("string.freeSampleAt")}
           </h2>
-          <ul className="space-y-2">
+          <Rows>
             {s.sampleShops.map((p) => (
-              <li key={`${p.programId}-${p.shopSlug}`}>
-                <Link href={`/shops/${p.shopSlug}`} className="group flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5">
-                  <Gift className="size-4 shrink-0 text-muted" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{p.shopName}</span>
-                    <span className="block truncate text-xs text-muted">
-                      {p.title}
-                      {p.city ? ` · ${p.city}` : ""} · {t("string.brandFunded")}
-                    </span>
-                  </span>
-                  <ArrowRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </li>
+              <LinkRow
+                key={`${p.programId}-${p.shopSlug}`}
+                href={`/shops/${p.shopSlug}`}
+                icon={<Gift strokeWidth={1.75} />}
+                title={p.shopName}
+                note={
+                  <>
+                    {p.title}
+                    {p.city ? ` · ${p.city}` : ""} · {t("string.brandFunded")}
+                  </>
+                }
+              />
             ))}
-          </ul>
+          </Rows>
         </section>
       )}
 
-      <section className="mt-8" aria-labelledby="buy">
-        <h2 id="buy" className="eyebrow mb-3">
+      <section className="mt-12" aria-labelledby="buy">
+        <h2 id="buy" className="display mb-4  text-[1.375rem] leading-tight sm:text-3xl">
           {t("string.buy")}
         </h2>
-        <Card className="px-5 py-2">
+        <Card className="px-4 py-2 sm:px-5 [&>p]:py-2 [&>p]:text-[0.9375rem]">
           <OfferList offers={s.offers} src="string-page" />
         </Card>
         {s.offers.length > 0 && <AffiliateDisclosure className="mt-3" />}

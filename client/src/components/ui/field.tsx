@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-xl border border-transparent bg-surface-2 px-4 text-ink placeholder:text-faint transition-[background-color,border-color,box-shadow] duration-150 focus:border-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "w-full rounded-xl border border-transparent bg-surface-2 px-4 text-ink placeholder:text-faint transition-[background-color,border-color,box-shadow] duration-150 focus:border-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink focus:ring-offset-0 disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => <input ref={ref} className={cn(control, "h-[3.125rem]", className)} {...props} />,
@@ -174,7 +174,7 @@ export function Switch({
         disabled={disabled}
         onClick={() => onCheckedChange(!checked)}
         className={cn(
-          "relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors duration-200 disabled:opacity-50",
+          "relative mt-0.5 h-7 w-12 shrink-0 rounded-full before:absolute before:-inset-2 before:content-[''] transition-colors duration-200 disabled:opacity-50",
           checked ? "bg-ok" : "bg-line dark:bg-ink/25",
         )}
       >

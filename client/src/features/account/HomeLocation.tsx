@@ -33,9 +33,9 @@ export function CountryAndLanguage() {
   const { country, setCountry } = useCountry();
   const [busy, setBusy] = React.useState(false);
   return (
-    <Card className="mt-4 p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">{t("place.title")}</h2>
-      <p className="mt-1 text-sm leading-relaxed text-muted">{t("place.body")}</p>
+    <Card className="mt-3 p-5 sm:p-6">
+      <h2 className="text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em]">{t("place.title")}</h2>
+      <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{t("place.body")}</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <Field label={t("lang.country")}>
           <CountrySelect
@@ -99,15 +99,15 @@ export function HomeLocation() {
   const current = d?.homeCity ? `${d.homeCity}${d.homeState ? `, ${d.homeState}` : ""}${d.homeZip ? ` ${d.homeZip}` : ""}` : null;
 
   return (
-    <Card className="mt-4 p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">{t("place.home")}</h2>
-      <p className="mt-1 text-sm leading-relaxed text-muted">{t("place.homeBody")}</p>
+    <Card className="mt-3 p-5 sm:p-6">
+      <h2 className="text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em]">{t("place.home")}</h2>
+      <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{t("place.homeBody")}</p>
       <div className="mt-5 space-y-4">
         {q.isLoading ? (
           <Skeleton className="h-6 w-48" />
         ) : (
-          <p className="flex items-center gap-2 text-sm">
-            <MapPin className="size-4 shrink-0 text-muted" aria-hidden />
+          <p className="flex items-center gap-2 text-[1.0625rem]">
+            <MapPin className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
             {current ? (
               <span>
                 <span className="font-medium">{current}</span>
@@ -143,7 +143,7 @@ export function HomeLocation() {
             />
           </Field>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" loading={save.isPending}>
+            <Button type="submit" variant="ink" loading={save.isPending}>
               {t("place.save")}
             </Button>
             {current && (

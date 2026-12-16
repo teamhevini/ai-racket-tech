@@ -34,7 +34,7 @@ export function JoinedStringers({ className }: { className?: string }) {
           <p className="flex-1 text-[0.9375rem] leading-snug">
             <Trans t={t} i18nKey="joined.body" values={{ shop: j.shop.name }} components={{ b: <span className="font-semibold" /> }} />
           </p>
-          <Button asChild size="sm" variant="ink" className="self-start sm:self-auto">
+          <Button asChild variant="ink" className="self-start sm:self-auto">
             <Link href={`/shops/${j.shop.slug}?book=1`} onClick={() => seen.mutate(j.id)}>
               <CalendarCheck /> {t("joined.bookNow")}
             </Link>
@@ -43,7 +43,7 @@ export function JoinedStringers({ className }: { className?: string }) {
             type="button"
             onClick={() => seen.mutate(j.id)}
             aria-label={t("joined.dismiss", { shop: j.shop.name })}
-            className="absolute right-2 top-2 grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2"
+            className="absolute right-1.5 top-1.5 grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2"
           >
             <X className="size-4" />
           </button>

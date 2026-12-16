@@ -1,9 +1,11 @@
+import * as React from "react";
 import { InstallApp } from "@/components/InstallApp";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Redirect, useParams } from "wouter";
-import { BellRing, Store } from "lucide-react";
+import { CirclePause, Store } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
+import { OpenArrow } from "@/components/motion";
 import { Badge, EmptyState, Skeleton } from "@/components/ui/surface";
 import { useMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
@@ -39,14 +41,11 @@ export default function ShopConsole() {
   if (loading || (me.shop && q.isLoading)) {
     return (
       <Page>
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="mt-3 h-12 w-64" />
-        <div className="mt-8 grid grid-cols-4 gap-3">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-20 rounded-2xl" />
-          ))}
-        </div>
-        <Skeleton className="mt-6 h-72 rounded-2xl" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="mt-3 h-10 w-52" />
+        <Skeleton className="mt-6 h-11 w-full max-w-md rounded-full" />
+        <Skeleton className="mt-8 h-14 w-full max-w-lg" />
+        <Skeleton className="mt-8 h-72 rounded-3xl" />
       </Page>
     );
   }
@@ -83,58 +82,68 @@ export default function ShopConsole() {
 
   return (
     <Page>
-      <header className="mb-5 sm:mb-7">
+      <header className="mb-4 sm:mb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="eyebrow">{shop.name}</p>
+          <p className="text-[0.9375rem] text-muted">{shop.name}</p>
           {pro ? <Badge tone="ball">Shop Pro</Badge> : <Badge>Shop</Badge>}
-          {!shop.acceptingBookings && (
-            <Link href="/shop/settings">
-              <Badge tone="clay">{t("console.paused")}</Badge>
-            </Link>
-          )}
         </div>
-        <h1 className="display mt-2 text-[2.5rem] leading-[1.02] sm:text-5xl">{t(`tabs.${tab.key}.title`)}</h1>
+        <h1 className="display mt-1 text-[2.125rem] leading-[1.1] sm:text-5xl">{t(`tabs.${tab.key}.title`)}</h1>
+        {!shop.acceptingBookings && (
+          <Link href="/shop/settings" className="mt-1 inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium">
+            <CirclePause className="size-5" strokeWidth={1.75} aria-hidden /> {t("console.paused")} <OpenArrow />
+          </Link>
+        )}
       </header>
 
-      {tab.key === "queue" && <InstallApp dismissible className="mb-5" />}
+      <Tabs current={tabKey} label={t("console.sections")} requested={counts?.requested ?? 0} />
 
-      <nav aria-label={t("console.sections")} className="mb-6">
-        <ul className="flex flex-wrap gap-2">
-          {TABS.map((tb) => {
-            const active = tb.key === tabKey;
-            const badge = tb.key === "queue" && counts?.requested ? counts.requested : null;
-            return (
-              <li key={tb.key}>
-                <Link
-                  href={tb.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-200 ease-spring active:scale-[0.97]",
-                    active ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-ink/30",
-                  )}
-                >
-                  {t(`tabs.${tb.key}.label`)}
-                  {badge != null && (
-                    <span className="grid min-w-5 place-items-center rounded-full bg-brand px-1.5 text-2xs font-bold leading-5 text-brand-ink">{badge}</span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {tab.key === "queue" && q.data.growth && <Growth {...q.data.growth} />}
+      {tab.key === "queue" && <InstallApp dismissible className="mb-6" />}
 
       {/* No transform on the queue wrapper: it would trap the fixed walk-in button. */}
-      <div key={tabKey} className={tabKey === "queue" ? undefined : "animate-fade-up"}>
+      <div key={tabKey} className={tabKey === "queue" ? "pb-20 md:pb-0" : "reveal"}>
         {tabKey === "queue" && <Queue />}
         {tabKey === "customers" && <Customers />}
         {tabKey === "insights" && <Insights />}
         {tabKey === "settings" && <Settings key={shop.id} shop={shop} />}
         {tabKey === "billing" && <Billing data={q.data} />}
+        {tabKey === "queue" && q.data.growth && <Growth {...q.data.growth} />}
       </div>
     </Page>
+  );
+}
+
+/** One row of tabs. On a phone it scrolls sideways and keeps the open tab in view. */
+function Tabs({ current, label, requested }: { current: TabKey; label: string; requested: number }) {
+  const { t } = useTranslation("console");
+  const row = React.useRef<HTMLUListElement>(null);
+  React.useEffect(() => {
+    const el = row.current;
+    const on = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+  }, [current]);
+  return (
+    <nav aria-label={label} className="-mx-4 mb-6 sm:mx-0 sm:mb-8">
+      <ul ref={row} className="no-scrollbar relative flex gap-1 overflow-x-auto px-4 sm:-mx-4">
+        {TABS.map((tb) => {
+          const active = tb.key === current;
+          return (
+            <li key={tb.key} className="shrink-0">
+              <Link
+                href={tb.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-medium transition-colors duration-200 active:scale-[0.97]",
+                  active ? "bg-ink text-bg" : "text-muted hover:text-ink",
+                )}
+              >
+                {t(`tabs.${tb.key}.label`)}
+                {tb.key === "queue" && requested > 0 && <span className={cn("tabular", active ? "text-bg/70" : "text-ink")}>{requested}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -147,24 +156,17 @@ function Growth({ linkedCustomers, remindersThisMonth, notLinked }: NonNullable<
     [linkedCustomers, t("growth.linked", { count: linkedCustomers })],
   ];
   return (
-    <section aria-label={t("growth.aria")} className="mb-5 rounded-2xl bg-grass/10 p-4 ring-1 ring-grass/25">
-      <p className="flex items-center gap-1.5 text-sm font-semibold">
-        <BellRing className="size-4 text-grass" /> {t("growth.title")}
-      </p>
-      <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+    <section aria-label={t("growth.aria")} className="mt-14">
+      <h2 className="display text-[1.375rem] leading-tight">{t("growth.title")}</h2>
+      <dl className="mt-3 divide-y divide-line rounded-3xl bg-surface px-4 sm:px-5">
         {items.map(([n, label]) => (
-          <div key={label} className="flex items-baseline gap-1.5">
-            <dt className="sr-only">{label}</dt>
-            <dd className="font-mono text-2xl font-bold tabular">{n}</dd>
-            <span className="text-sm text-muted">{label}</span>
+          <div key={label} className="flex min-h-14 items-center gap-4 py-2">
+            <dt className="order-2 text-[0.9375rem] leading-snug text-muted">{label}</dt>
+            <dd className="min-w-8 text-2xl font-bold tabular">{n}</dd>
           </div>
         ))}
       </dl>
-      {notLinked > 0 && (
-        <p className="mt-2 text-sm text-muted">
-          {t("growth.notLinked", { count: notLinked })}
-        </p>
-      )}
+      {notLinked > 0 && <p className="mt-3 text-sm leading-relaxed text-muted">{t("growth.notLinked", { count: notLinked })}</p>}
     </section>
   );
 }

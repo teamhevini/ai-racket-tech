@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { statusText } from "@/components/FreshnessRing";
 import { DotRing } from "@/components/DotRing";
 import { RacketDrawing } from "@/components/RacketDrawing";
+import { PopNumber } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { BookRestringButton } from "@/features/market/BookRestring";
 import { racketName, setupLabel, tensionLabel } from "@/lib/format";
@@ -28,15 +29,15 @@ export function RacketCard({ racket: r, lead, onLog, className }: { racket: BagR
               {r.nickname}
             </Link>
           </h2>
-          {racketName(r) && <p className={"truncate text-[0.9375rem] text-muted"}>{racketName(r)}</p>}
-          {setup && <p className={"line-clamp-2 text-[0.9375rem] text-muted"}>{setup}</p>}
-          {tension && <p className={"text-[0.9375rem] tabular text-muted"}>{tension}</p>}
+          {racketName(r) && <p className="truncate text-[0.9375rem] text-muted">{racketName(r)}</p>}
+          {setup && <p className="line-clamp-2 text-[0.9375rem] text-muted">{setup}</p>}
+          {tension && <p className="text-[0.9375rem] tabular text-muted">{tension}</p>}
         </div>
         <div className="w-[4.75rem] shrink-0 text-center">
           <DotRing days={days} dot={3.5} className="w-full">
-            <span className={cn("text-2xl font-bold tracking-tight tabular", days !== null && days < 0 && "text-mark")}>{days === null ? "–" : Math.abs(days)}</span>
+            <span className={cn("text-2xl font-bold tracking-tight tabular", days !== null && days < 0 && "text-mark")}>{days === null ? "–" : <PopNumber value={Math.abs(days)} />}</span>
           </DotRing>
-          <p className={"mt-1 text-xs leading-tight text-muted"}>
+          <p className="mt-1 text-xs leading-tight text-muted">
             <span aria-hidden>{!r.reminderEnabled ? t("card.remindersOff") : days === null ? t("card.noDate") : t(days < 0 ? "card.late" : "card.left", { count: Math.abs(days) })}</span>
             <span className="sr-only">{r.reminderEnabled ? statusText(r.reminder) : t("card.remindersOff")}</span>
           </p>

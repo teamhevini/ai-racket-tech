@@ -1,16 +1,19 @@
 import * as React from "react";
 import { Link, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ExternalLink, MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Card, Skeleton } from "@/components/ui/surface";
+import { RacketDrawing } from "@/components/RacketDrawing";
+import { Rows } from "@/components/ui/rows";
+import { Skeleton } from "@/components/ui/surface";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import type { CatalogRacket } from "@/lib/types";
 import { leadingId } from "@shared/seo-paths";
 import { racketFaq, racketSpecs } from "@shared/racket-faq";
 import { stringGuidance } from "@shared/string-guidance";
 import { StiffnessBar } from "@/pages/Rackets";
+import { Faq, LinkRow } from "@/pages/Tools";
 import NotFound from "@/pages/not-found";
 import { PlayProfile } from "@/features/PlayProfile";
 
@@ -31,9 +34,9 @@ function RacketIn3D({ r }: { r: CatalogRacket }) {
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} className="mt-8 h-[20rem] sm:h-[24rem]">
+    <div ref={ref} className="h-[23rem] sm:h-[30rem] lg:sticky lg:top-24 lg:h-[min(42rem,calc(100dvh-8rem))]">
       {near && (
-        <React.Suspense fallback={null}>
+        <React.Suspense fallback={<div className="grid h-full place-items-center"><RacketDrawing className="h-[80%] text-ink/30" /></div>}>
           <HoloRacket
             compact
             showLabels={false}
@@ -63,8 +66,13 @@ export default function RacketPage() {
   if (!id || q.isError) return <NotFound />;
   if (!r) {
     return (
-      <Page narrow>
-        <Skeleton className="h-64 rounded-3xl" />
+      <Page className="lg:grid lg:grid-cols-2 lg:gap-16">
+        <Skeleton className="h-[23rem] rounded-3xl sm:h-[30rem] lg:h-[36rem]" />
+        <div className="mt-6 space-y-4 lg:mt-16">
+          <Skeleton className="h-12 w-2/3" />
+          <Skeleton className="h-[3.25rem] rounded-full" />
+          <Skeleton className="h-80 rounded-3xl" />
+        </div>
       </Page>
     );
   }
@@ -74,99 +82,87 @@ export default function RacketPage() {
   const guidance = stringGuidance(r.stiffnessRa, r.headSize);
 
   return (
-    <Page narrow>
-      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-        <Link href="/rackets" className="hover:text-ink">
+    <Page>
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
+        <Link href="/rackets" className="inline-flex min-h-11 items-center hover:text-ink">
           Rackets
         </Link>{" "}
         / <span className="text-ink">{name}</span>
       </nav>
-      <header className="mb-6">
-        <p className="eyebrow mb-2">{r.brand}</p>
-        <h1 className="display text-[2.5rem] leading-[1] sm:text-6xl">{r.model}</h1>
-        <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">Specs and string tension for the {name}, and what to string it with.</p>
-      </header>
 
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {specs.map(([label, value]) => (
-          <div key={label} className="rounded-xl bg-surface px-3.5 py-3">
-            <dt className="text-xs text-muted">{label}</dt>
-            <dd className="mt-0.5 font-mono text-sm font-semibold tabular">{value}</dd>
+      {/* The racket first. On a wide screen it stays in view while the facts scroll past. */}
+      <div className="lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div>
+          <RacketIn3D key={r.id} r={r} />
+        </div>
+
+        <div className="min-w-0 lg:pt-10">
+          <header className="mt-4">
+            <p className="text-[1.0625rem] text-muted">{r.brand}</p>
+            <h1 className="display text-[2.75rem] leading-[1.02] tracking-[-0.035em] sm:text-6xl">{r.model}</h1>
+            <p className="mt-3 text-[1.0625rem] leading-snug text-muted">Specs and string tension for the {name}, and what to string it with.</p>
+          </header>
+
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg">
+              <Link href={`/setup?racketId=${r.id}`}>
+                Get a free string setup for it <ArrowRight />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/stringers">
+                <MapPin /> Find a stringer near me
+              </Link>
+            </Button>
           </div>
-        ))}
-      </dl>
-      <div className="mt-4">
-        <StiffnessBar ra={r.stiffnessRa} />
-      </div>
-      {r.recTensionMin && r.recTensionMax ? (
-        <Link
-          href={`/tools/string-tension?min=${r.recTensionMin}&max=${r.recTensionMax}`}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
-        >
-          Work out your exact tension for it <ArrowRight className="size-4" />
-        </Link>
-      ) : null}
 
-      <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-        <Button asChild size="lg">
-          <Link href={`/setup?racketId=${r.id}`}>
-            Get a free string setup for it <ArrowRight />
-          </Link>
-        </Button>
-        <Button asChild size="lg" variant="secondary">
-          <Link href="/stringers">
-            <MapPin /> Find a stringer near me
-          </Link>
-        </Button>
-      </div>
-
-      <RacketIn3D key={r.id} r={r} />
-
-      <PlayProfile key={`p${r.id}`} racket={r} />
-
-      {guidance.length > 0 && (
-        <section className="mt-10">
-          <h2 className="eyebrow mb-3">What to string it with</h2>
-          <ul className="space-y-2">
-            {guidance.map((g) => (
-              <li key={g.type} className="rounded-xl border border-line p-3.5">
-                <p className="text-sm font-semibold">{g.type}</p>
-                <p className="mt-0.5 text-sm leading-relaxed text-muted">{g.reason}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {qa.length > 0 && (
-        <section aria-labelledby="racket-faq" className="mt-10">
-          <h2 id="racket-faq" className="display text-3xl">
-            Questions
-          </h2>
-          <dl className="mt-4 space-y-5">
-            {qa.map((x) => (
-              <div key={x.q}>
-                <dt className="font-semibold">{x.q}</dt>
-                <dd className="mt-1 text-[0.9375rem] leading-relaxed text-muted">{x.a}</dd>
+          <div className="mt-10 divide-y divide-line overflow-hidden rounded-3xl bg-surface">
+            <dl className="divide-y divide-line">
+              {specs
+                .filter(([label]) => label !== "Stiffness")
+                .map(([label, value]) => (
+                  <div key={label} className="flex min-h-[3.25rem] items-center justify-between gap-4 px-4 py-2.5 sm:px-5">
+                    <dt className="text-[0.9375rem] text-muted">{label}</dt>
+                    <dd className="text-right text-[1.0625rem] font-semibold tabular">{value}</dd>
+                  </div>
+                ))}
+            </dl>
+            {r.stiffnessRa != null && (
+              <div className="px-4 py-4 sm:px-5">
+                <StiffnessBar ra={r.stiffnessRa} />
               </div>
-            ))}
-          </dl>
-        </section>
-      )}
+            )}
+            {r.recTensionMin && r.recTensionMax ? (
+              <ul>
+                <LinkRow href={`/tools/string-tension?min=${r.recTensionMin}&max=${r.recTensionMax}`} title="Work out your exact tension for it" />
+              </ul>
+            ) : null}
+          </div>
 
-      <Card className="mt-10 flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
-        <p className="flex-1 text-sm text-muted">Compare it with 140+ frames by stiffness, weight and head size in the full catalog.</p>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/rackets">
-            All rackets <ArrowRight />
-          </Link>
-        </Button>
-      </Card>
-      {r.sourceUrl && (
-        <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
-          <ExternalLink className="size-3.5" /> Manufacturer details
-        </a>
-      )}
+          <PlayProfile key={`p${r.id}`} racket={r} />
+
+          {guidance.length > 0 && (
+            <section className="mt-12">
+              <h2 className="display mb-4  text-[1.375rem] leading-tight sm:text-3xl">What to string it with</h2>
+              <ul className="divide-y divide-line rounded-3xl bg-surface">
+                {guidance.map((g) => (
+                  <li key={g.type} className="px-4 py-4 sm:px-5">
+                    <p className="text-[1.0625rem] font-semibold">{g.type}</p>
+                    <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">{g.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {qa.length > 0 && <Faq id="racket-faq" items={qa} />}
+
+          <Rows className="mt-12">
+            <LinkRow href="/rackets" title="All rackets" note="Compare it with 140+ frames by stiffness, weight and head size in the full catalog." />
+            {r.sourceUrl && <LinkRow external href={r.sourceUrl} title="Manufacturer details" />}
+          </Rows>
+        </div>
+      </div>
     </Page>
   );
 }

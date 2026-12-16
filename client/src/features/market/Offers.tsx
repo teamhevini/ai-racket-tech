@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 export function AffiliateDisclosure({ className }: { className?: string }) {
   const { t } = useTranslation("market");
   return (
-    <p className={cn("flex gap-2 text-xs leading-relaxed text-muted", className)}>
+    <p className={cn("flex gap-2 text-sm leading-snug text-muted", className)}>
       <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       <span>
         {t("offers.disclosure")}{" "}
@@ -28,7 +28,7 @@ export function OfferList({ offers, src, runId }: { offers: Offer[]; src: "recom
   return (
     <>
     {offers.some((o) => o.ownShop) && (
-      <p className="mb-1 text-xs text-muted">{t("offers.ownShopNote")}</p>
+      <p className="mb-1 text-sm text-muted">{t("offers.ownShopNote")}</p>
     )}
     <ul className="divide-y divide-line">
       {offers.map((o, i) => {
@@ -45,17 +45,17 @@ export function OfferList({ offers, src, runId }: { offers: Offer[]; src: "recom
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="truncate font-medium group-hover:underline">{o.retailer}</span>
                   {o.ownShop && (
-                    <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand" title={t("offers.ownShopTitle")}>
+                    <span className="shrink-0 rounded-md bg-ink px-1.5 py-1 text-xs font-semibold leading-none text-bg" title={t("offers.ownShopTitle")}>
                       {t("offers.ownShop")}
                     </span>
                   )}
                 </span>
-                <span className={cn("text-xs", o.inStock ? "text-grass" : "text-faint")}>
+                <span className={cn("text-sm", o.inStock ? "text-muted" : "text-faint")}>
                   {o.inStock ? (i === 0 ? t("offers.inStockLowest") : t("offers.inStock")) : t("offers.outOfStock")}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
-                <span className="font-mono font-semibold tabular">{cents(o.priceCents)}</span>
+                <span className="text-[1.0625rem] font-semibold tabular">{cents(o.priceCents)}</span>
                 <ExternalLink className="size-4 text-muted" aria-hidden />
                 <span className="sr-only">{t("offers.opensRetailer")}</span>
               </span>
@@ -72,12 +72,12 @@ export function OfferList({ offers, src, runId }: { offers: Offer[]; src: "recom
 export function WhereToBuy({ runId }: { runId: number }) {
   const { t } = useTranslation("market");
   const q = useQuery<WhereToBuyResponse>({ queryKey: [`/api/recommendation-runs/${runId}/where-to-buy`] });
-  if (q.isLoading) return <Skeleton className="mb-10 h-40 w-full rounded-2xl" />;
+  if (q.isLoading) return <Skeleton className="mb-12 h-40 w-full rounded-3xl" />;
   const list = q.data?.strings ?? [];
   if (!list.length) return null;
   return (
-    <section className="mb-10" aria-labelledby="where-to-buy">
-      <p id="where-to-buy" className="eyebrow mb-3">
+    <section className="mb-12" aria-labelledby="where-to-buy">
+      <p id="where-to-buy" className="display mb-4 text-[1.375rem] leading-tight">
         {t("offers.whereToBuy")}
       </p>
       <div className="space-y-3">
@@ -85,10 +85,10 @@ export function WhereToBuy({ runId }: { runId: number }) {
           <Card key={s.id} className="p-5">
             <div className="mb-1 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <Link href={`/strings/${s.id}`} className="font-semibold hover:underline">
+                <Link href={`/strings/${s.id}`} className="text-[1.0625rem] font-semibold hover:underline">
                   {stringName(s)}
                 </Link>
-                <p className="text-xs capitalize text-muted">{s.family}</p>
+                <p className="text-sm capitalize text-muted">{s.family}</p>
               </div>
             </div>
             <OfferList offers={s.offers} src="recommendation" runId={runId} />

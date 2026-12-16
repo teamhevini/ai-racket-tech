@@ -4,9 +4,7 @@ import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  ArrowRight,
   Bookmark,
-  BookmarkCheck,
   CalendarCheck,
   Check,
   Clock,
@@ -28,8 +26,8 @@ import {
 } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
-import { Badge, Card, EmptyState, Segmented, Skeleton } from "@/components/ui/surface";
+import { ClearInput } from "@/components/ui/field";
+import { Card, EmptyState, Segmented, Skeleton } from "@/components/ui/surface";
 import { ConfirmSheet } from "@/components/ui/sheet";
 import { UpgradeCard } from "@/components/UpgradeCard";
 import { StringerForm } from "@/features/StringerForm";
@@ -37,7 +35,7 @@ import { useMe } from "@/hooks/use-me";
 import { InviteStringerButton, InviteStringerSheet, locallyInvited } from "@/features/market/InviteStringer";
 import { JoinedStringers } from "@/features/market/JoinedStringers";
 import { OpenYourShopCard } from "@/features/market/OpenYourShop";
-import { DemoBadge, RatingInline, RunBy10isBadge } from "@/features/market/bits";
+import { DemoNote, Facts, GoCard, Rank, RatingInline, RunBy10is } from "@/features/market/bits";
 import { ACTIVE_STATUSES, bookingQuery, cents, prefillFromSearch, type PlayerBooking } from "@/features/market/types";
 import {
   DEFAULT_RADIUS,
@@ -116,23 +114,18 @@ export default function Stringers() {
     <Page className="pt-2 sm:pt-6">
       <header className="mb-4 sm:mb-6">
         <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">
-          <Trans t={t} i18nKey="title" components={{ em: <em className="text-brand" /> }} />
+          <Trans t={t} i18nKey="title" components={{ em: <em /> }} />
         </h1>
         <p className="mt-1.5 max-w-xl text-[0.9375rem] leading-relaxed text-muted">{carry ? t("subCarry") : t("sub")}</p>
       </header>
 
       {past.length > 0 && (
-        <Link href="/bookings" className="group mb-5 block">
-          <div className="flex items-center justify-between gap-4 rounded-2xl bg-panel px-5 py-4 text-panel-ink transition-transform duration-300 ease-spring group-active:scale-[0.99]">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-ball">{t("yourRestrings")}</p>
-              <p className="mt-0.5 truncate font-medium">
-                {active.length ? t("inProgress", { count: active.length, shop: active[0].shop.name }) : t("pastBookings", { count: past.length })}
-              </p>
-            </div>
-            <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
-          </div>
-        </Link>
+        <GoCard
+          href="/bookings"
+          className="mb-5"
+          label={t("yourRestrings")}
+          title={active.length ? t("inProgress", { count: active.length, shop: active[0].shop.name }) : t("pastBookings", { count: past.length })}
+        />
       )}
 
       <JoinedStringers className="mb-5" />
@@ -149,7 +142,7 @@ export default function Stringers() {
             label: (
               <span className="inline-flex items-center gap-1.5">
                 {t("tabMine")}
-                {savedCount > 0 && <span className="rounded-full bg-surface-2 px-1.5 text-2xs tabular text-muted">{savedCount}</span>}
+                {savedCount > 0 && <span className="tabular text-muted">{savedCount}</span>}
               </span>
             ),
           },
@@ -161,18 +154,7 @@ export default function Stringers() {
       <CityLinks />
 
       <div className="mt-12 grid gap-3 sm:grid-cols-2">
-        <Link href="/stringers/all" className="group">
-          <Card className="flex h-full items-center gap-4 p-4 transition-all duration-300 ease-spring group-hover:shadow-lift">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-muted">
-              <Store className="size-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold">{t("everyShop")}</p>
-              <p className="text-sm text-muted">{t("everyShopBody")}</p>
-            </div>
-            <ArrowRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
-          </Card>
-        </Link>
+        <GoCard href="/stringers/all" icon={<Store />} title={t("everyShop")} body={t("everyShopBody")} />
         <OpenYourShopCard />
       </div>
     </Page>
@@ -186,10 +168,10 @@ function CityLinks() {
   if (!cities.data?.length) return null;
   return (
     <section className="mt-12">
-      <h2 className="eyebrow mb-3">{t("byCity")}</h2>
+      <h2 className="display mb-4 text-[1.375rem] leading-tight">{t("byCity")}</h2>
       <div className="flex flex-wrap gap-2">
         {cities.data.map((c) => (
-          <Link key={c.path} href={c.path} className="rounded-full bg-surface px-4 py-2 text-sm font-medium hover:ring-ink/20">
+          <Link key={c.path} href={c.path} className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-[0.9375rem] font-medium transition-colors hover:bg-surface-2">
             {c.city}, {c.country && !isUS(c.country) ? countryName(c.country, i18n.language) : c.state}
           </Link>
         ))}
@@ -303,6 +285,8 @@ function NearMe({ carry }: { carry: string }) {
   }
 
   const shops = (data?.results ?? []).filter((r): r is NearbyShopResult => r.kind === "shop");
+  // The accent goes to the nearest shop that can be booked, and to nothing else in the list.
+  const firstBookable = shops.find((s) => s.shop.acceptingBookings)?.key;
 
   return (
     <div className="space-y-4">
@@ -315,15 +299,15 @@ function NearMe({ carry }: { carry: string }) {
 
       {offerHome && data?.origin.saveAs && (
         <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-          <MapPin className="hidden size-5 shrink-0 text-grass sm:block" aria-hidden />
-          <p className="flex-1 text-sm leading-relaxed">
+          <MapPin className="hidden size-5 shrink-0 sm:block" aria-hidden />
+          <p className="flex-1 text-[0.9375rem] leading-snug">
             <span className="font-semibold">{t("saveHome.q", { place: data.origin.saveAs })}</span> <span className="text-muted">{t("saveHome.body")}</span>
           </p>
           <div className="flex gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setDismissedSave(data.origin.saveAs)}>
+            <Button variant="ghost" onClick={() => setDismissedSave(data.origin.saveAs)}>
               {t("saveHome.notNow")}
             </Button>
-            <Button size="sm" variant="ink" loading={saveHome.isPending} onClick={() => saveHome.mutate(data.origin.saveAs!)}>
+            <Button variant="ink" loading={saveHome.isPending} onClick={() => saveHome.mutate(data.origin.saveAs!)}>
               <Check /> {t("saveHome.save")}
             </Button>
           </div>
@@ -337,10 +321,10 @@ function NearMe({ carry }: { carry: string }) {
             <p className="mt-0.5 text-sm text-muted">{t("nudge.body")}</p>
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="ghost">
               <Link href="/login?next=/stringers">{t("nudge.logIn")}</Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild variant="ink">
               <Link href="/signup?next=/stringers">{t("nudge.join")}</Link>
             </Button>
           </div>
@@ -356,7 +340,7 @@ function NearMe({ carry }: { carry: string }) {
           body={err instanceof ApiError && err.message ? err.message : t("error.restingBody")}
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button variant="ink" onClick={() => setEditing(true)}>
+              <Button onClick={() => setEditing(true)}>
                 <Search /> {t("error.another")}
               </Button>
               {!(err instanceof ApiError && err.status === 404) && (
@@ -370,7 +354,7 @@ function NearMe({ carry }: { carry: string }) {
       )}
 
       {data && data.places !== "ok" && data.results.length > 0 && (
-        <p className="flex items-start gap-2 rounded-2xl bg-surface-2/70 px-4 py-3 text-sm text-muted">
+        <p className="flex items-start gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             {t("onlyShops")} {data.places === "error" ? t("placesDown") : t("placesOff")}
@@ -393,7 +377,7 @@ function NearMe({ carry }: { carry: string }) {
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
               {radius < WIDE_RADIUS && (
-                <Button variant="ink" onClick={() => setRadius(WIDE_RADIUS)}>
+                <Button onClick={() => setRadius(WIDE_RADIUS)}>
                   {t("empty.wider", { radius: r(WIDE_RADIUS) })}
                 </Button>
               )}
@@ -414,24 +398,24 @@ function NearMe({ carry }: { carry: string }) {
 
       {data && data.results.length > 0 && (
         <>
-          <p className="text-sm text-muted">
+          <p className="text-[0.9375rem] leading-snug text-muted">
             <Trans t={t} i18nKey="summary" count={data.total} values={{ radius: r(data.radiusMiles) }} components={{ b: <span className="font-semibold text-ink tabular" /> }} />
             {shops.length > 0 && (
               <>
                 {" "}
-                · <span className="font-semibold text-grass">{t("onTenis", { count: shops.length })}</span>
+                · <span className="font-semibold text-ink">{t("onTenis", { count: shops.length })}</span>
               </>
             )}
             .{" "}
-            <Link href="/how-we-rank" className="underline underline-offset-2">
+            <Link href="/how-we-rank" className="inline-block py-1 underline underline-offset-2">
               {t("howWeRank")}
             </Link>
           </p>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="reveal grid gap-3 md:grid-cols-2">
             {data.results.map((r, i) => (
-              <li key={r.key} className="min-w-0 animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+              <li key={r.key} className="min-w-0">
                 {r.kind === "shop" ? (
-                  <ShopResultCard n={i + 1} result={r} carry={carry} unit={unit} />
+                  <ShopResultCard n={i + 1} result={r} carry={carry} unit={unit} primary={r.key === firstBookable} />
                 ) : (
                   <PlaceResultCard
                     n={i + 1}
@@ -453,7 +437,7 @@ function NearMe({ carry }: { carry: string }) {
             />
           )}
           {radius < WIDE_RADIUS && data.results.length < 4 && (
-            <button type="button" onClick={() => setRadius(WIDE_RADIUS)} className="text-sm font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
+            <button type="button" onClick={() => setRadius(WIDE_RADIUS)} className="min-h-11 text-[0.9375rem] font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
               {t("widerLink", { radius: r(WIDE_RADIUS) })}
             </button>
           )}
@@ -524,11 +508,9 @@ function LocationPrimer({
 
   return (
     <Card className="p-5 sm:p-7">
-      <span className="grid size-12 place-items-center rounded-full bg-ball text-ball-ink">
-        <MapPin className="size-5" />
-      </span>
-      <h2 className="display mt-4 text-3xl leading-tight">{t("primer.title")}</h2>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{t("primer.body")}</p>
+      <MapPin className="size-7" strokeWidth={1.75} aria-hidden />
+      <h2 className="display mt-3 text-[1.75rem] leading-[1.1]">{t("primer.title")}</h2>
+      <p className="mt-2 max-w-md text-[0.9375rem] leading-normal text-muted">{t("primer.body")}</p>
 
       {!blocked && (
         <Button size="lg" className="mt-5 w-full sm:w-auto" onClick={onLocate} loading={state === "locating"}>
@@ -537,7 +519,7 @@ function LocationPrimer({
       )}
 
       {blocked && (
-        <p role="alert" className="mt-5 rounded-2xl bg-clay/10 px-4 py-3 text-sm leading-relaxed text-ink">
+        <p role="alert" className="reveal mt-5 rounded-2xl bg-surface-2 px-4 py-3 text-[0.9375rem] leading-normal text-ink">
           {state === "denied" ? t(us ? "primer.deniedUS" : "primer.denied") : t(us ? "primer.unavailableUS" : "primer.unavailable")}
         </p>
       )}
@@ -554,20 +536,21 @@ function LocationPrimer({
         </label>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <Input
+            <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <ClearInput
               id="near-q"
               ref={input}
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              onClear={() => setQ("")}
               placeholder={us ? t("primer.placeholderUS") : t("primer.placeholder", { example })}
-              className="pl-11"
+              className={cn("pl-10", !q && "pr-3")}
               enterKeyHint="search"
               autoComplete="postal-code"
               maxLength={120}
             />
           </div>
-          <Button type="submit" variant="ink" disabled={q.trim().length < 2} className="shrink-0">
+          <Button type="submit" variant="ink" disabled={q.trim().length < 2} className="h-[3.125rem] shrink-0">
             {t("primer.search")}
           </Button>
         </div>
@@ -575,12 +558,12 @@ function LocationPrimer({
           <label htmlFor="near-country" className="shrink-0 text-sm text-muted">
             {t("primer.country")}
           </label>
-          <CountrySelect id="near-country" value={country} onChange={onCountry} className="h-10 max-w-[16rem] text-sm" />
+          <CountrySelect id="near-country" value={country} onChange={onCountry} className="h-11 max-w-[16rem]" />
         </div>
       </form>
 
       {onCancel && (
-        <Button variant="ghost" size="sm" className="-ml-3 mt-3" onClick={onCancel}>
+        <Button variant="ghost" className="-ml-5 mt-2" onClick={onCancel}>
           {t("primer.cancel")}
         </Button>
       )}
@@ -591,14 +574,14 @@ function LocationPrimer({
 function OriginBar({ label, source, radius, onChange }: { label: string; source: "gps" | "search" | "home"; radius: string; onChange: () => void }) {
   const { t } = useTranslation("stringers");
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-2.5">
-      {source === "gps" ? <Navigation className="size-4 shrink-0 text-grass" aria-hidden /> : <MapPin className="size-4 shrink-0 text-grass" aria-hidden />}
-      <p className="min-w-0 flex-1 truncate text-sm">
+    <div className="flex items-center gap-3 rounded-3xl bg-surface px-4 py-1.5 sm:px-5">
+      {source === "gps" ? <Navigation className="size-5 shrink-0" strokeWidth={1.75} aria-hidden /> : <MapPin className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />}
+      <p className="min-w-0 flex-1 truncate text-[1.0625rem]">
         <span className="text-muted">{source === "home" ? t("origin.nearHome") : t("origin.near")}</span>
         <span className="font-semibold">{label}</span>
         <span className="hidden text-muted sm:inline">{t("origin.within", { radius })}</span>
       </p>
-      <Button variant="ghost" size="sm" className="-mr-2 shrink-0" onClick={onChange}>
+      <Button variant="ghost" className="-mr-3 shrink-0 px-3" onClick={onChange}>
         {t("origin.change")}
       </Button>
     </div>
@@ -610,16 +593,10 @@ function Distance({ d, unit = "mi" }: { d: number | null; unit?: DistanceUnit })
   // Shops are placed by postcode or town, so very short distances are only roughly right.
   const label = d == null ? null : (unit === "km" ? d * 1.609344 : d) < 1 ? t("card.underOne", { unit }) : formatDistance(d, unit);
   if (!label) return null;
-  return <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold tabular text-ink">{label}</span>;
+  return <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[0.8125rem] font-medium tabular text-ink">{label}</span>;
 }
 
-/** Its place in the list. Nearest first is the only order; nobody can pay to move up. */
-function Rank({ n, shop }: { n?: number; shop?: boolean }) {
-  if (!n) return null;
-  return <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-full text-[0.9375rem] font-medium tabular", shop ? "bg-ball text-ball-ink" : "bg-surface-2")}>{n}</span>;
-}
-
-export function ShopResultCard({ n, result, carry, unit = "mi" }: { n?: number; result: NearbyShopResult; carry: string; unit?: DistanceUnit }) {
+export function ShopResultCard({ n, result, carry, unit = "mi", primary }: { n?: number; result: NearbyShopResult; carry: string; unit?: DistanceUnit; primary?: boolean }) {
   const { t } = useTranslation("stringers");
   const s = result.shop;
   const profile = `/shops/${s.slug}`;
@@ -627,30 +604,26 @@ export function ShopResultCard({ n, result, carry, unit = "mi" }: { n?: number; 
   return (
     <Card className="flex h-full flex-col p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <Rank n={n} shop />
-        <Link href={profile} className="min-w-0 flex-1 pt-1.5 hover:underline">
-          <h3 className="text-lg font-medium leading-tight">{s.name}</h3>
+        <Rank n={n} />
+        <Link href={profile} className="min-w-0 flex-1 pt-0.5 hover:underline">
+          <h3 className="text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em]">{s.name}</h3>
         </Link>
         <Distance d={result.distanceMiles} unit={unit} />
       </div>
-      <p className="mt-1 truncate text-sm text-muted">{[s.address, s.city].filter(Boolean).join(", ") || s.tagline || t("card.shop")}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <Badge tone="grass">
-          <CalendarCheck className="size-3" /> {t("card.onTenis")}
-        </Badge>
-        {!s.acceptingBookings && <Badge>{t("card.notTaking")}</Badge>}
-        {result.saved && (
-          <Badge>
-            <BookmarkCheck className="size-3" /> {t("card.yours")}
-          </Badge>
-        )}
-        {s.isDemo && <DemoBadge />}
-        {s.affiliatedWith10is && <RunBy10isBadge />}
-        <RatingInline rating={s.rating} />
-      </div>
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+      <p className="mt-1.5 truncate text-[0.9375rem] text-muted">{[s.address, s.city].filter(Boolean).join(", ") || s.tagline || t("card.shop")}</p>
+      <Facts className="mt-1">
+        <span>{t("card.onTenis")}</span>
+        {!s.acceptingBookings && <span className="font-medium text-ink">{t("card.notTaking")}</span>}
+        {result.saved && <span>{t("card.yours")}</span>}
+        {s.isDemo && <DemoNote />}
+        {s.affiliatedWith10is && <RunBy10is />}
+        <span>
+          <RatingInline rating={s.rating} className="text-ink" />
+        </span>
+      </Facts>
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.9375rem] text-muted">
         <span className="inline-flex items-center gap-1">
-          <Wrench className="size-3.5" aria-hidden /> {t("card.from")} <span className="font-mono font-semibold tabular text-ink">{cents(s.labourCents, s.currency)}</span>
+          <Wrench className="size-3.5" aria-hidden /> {t("card.from")} <span className="font-semibold tabular text-ink">{cents(s.labourCents, s.currency)}</span>
         </span>
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3.5" aria-hidden /> {turnaroundText(t, s.turnaroundHours)}
@@ -658,7 +631,7 @@ export function ShopResultCard({ n, result, carry, unit = "mi" }: { n?: number; 
       </p>
       <div className="mt-auto flex gap-2 pt-4">
         {s.acceptingBookings ? (
-          <Button asChild size="md" variant="ink" className="flex-1">
+          <Button asChild size="md" variant={primary ? "primary" : "secondary"} className="flex-1">
             <Link href={book}>
               <CalendarCheck /> {t("card.book")}
             </Link>
@@ -668,7 +641,7 @@ export function ShopResultCard({ n, result, carry, unit = "mi" }: { n?: number; 
             <Link href={profile}>{t("card.viewShop")}</Link>
           </Button>
         )}
-        <Button asChild size="md" variant="outline" aria-label={t("card.directions", { name: s.name })}>
+        <Button asChild size="md" variant="secondary" aria-label={t("card.directions", { name: s.name })}>
           <a href={directionsUrl(s.name, [s.address, s.city].filter(Boolean).join(", "))} target="_blank" rel="noopener noreferrer">
             <Navigation />
           </a>
@@ -701,32 +674,29 @@ function PlaceResultCard({
     <Card className="flex h-full flex-col p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <Rank n={n} />
-        <h3 className="min-w-0 flex-1 pt-1.5 text-lg font-medium leading-tight">{p.name}</h3>
+        <h3 className="min-w-0 flex-1 pt-0.5 text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em]">{p.name}</h3>
         <Distance d={result.distanceMiles} unit={unit} />
       </div>
-      <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
+      <p className="mt-1.5 flex items-start gap-1.5 text-[0.9375rem] leading-snug text-muted">
         <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         <span className="min-w-0 break-words">{p.address}</span>
       </p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <Facts className="mt-1">
         {p.rating != null && (
-          <Badge tone="ball">
-            <Star className="size-3 fill-current" /> {p.rating.toFixed(1)}
-            {p.ratingCount != null && <span className="font-normal opacity-70">({p.ratingCount})</span>}
-          </Badge>
+          <span className="text-ink">
+            <Star className="-mt-0.5 mr-1 inline size-3.5 fill-current" aria-hidden />
+            <span className="font-semibold tabular">{p.rating.toFixed(1)}</span>
+            {p.ratingCount != null && <span className="ml-1 text-muted">({p.ratingCount})</span>}
+          </span>
         )}
-        {p.openNow === true && <Badge tone="grass">{t("card.openNow")}</Badge>}
-        {p.openNow === false && <Badge>{t("card.closedNow")}</Badge>}
-        {saved && (
-          <Badge>
-            <BookmarkCheck className="size-3" /> {t("card.saved")}
-          </Badge>
-        )}
-        <span className="text-xs text-muted">{t("card.notYet")}</span>
-      </div>
+        {p.openNow === true && <span>{t("card.openNow")}</span>}
+        {p.openNow === false && <span>{t("card.closedNow")}</span>}
+        {saved && <span>{t("card.saved")}</span>}
+        <span>{t("card.notYet")}</span>
+      </Facts>
       <div className="mt-auto flex gap-2 pt-4">
         {invited ? (
-          <Button size="md" variant="secondary" className="flex-1 text-grass" onClick={onInvite} aria-label={t("card.invitedAgain", { name: p.name })}>
+          <Button size="md" variant="secondary" className="flex-1" onClick={onInvite} aria-label={t("card.invitedAgain", { name: p.name })}>
             <Check /> {t("card.invited")}
           </Button>
         ) : (
@@ -734,13 +704,13 @@ function PlaceResultCard({
             <Send /> {t("card.invite")}
           </Button>
         )}
-        <Button asChild size="md" variant="outline" aria-label={t("card.directions", { name: p.name })}>
+        <Button asChild size="md" variant="secondary" aria-label={t("card.directions", { name: p.name })}>
           <a href={directionsUrl(p.name, p.address, p.placeId)} target="_blank" rel="noopener noreferrer">
             <Navigation />
           </a>
         </Button>
         {!saved && (
-          <Button size="md" variant="outline" onClick={onSave} aria-label={t("card.save", { name: p.name })}>
+          <Button size="md" variant="secondary" onClick={onSave} aria-label={t("card.save", { name: p.name })}>
             <Bookmark />
           </Button>
         )}
@@ -773,11 +743,9 @@ function InviteYourStringer({ country }: { country: string }) {
   }
   return (
     <Card className="p-5 sm:p-6">
-      <span className="grid size-10 place-items-center rounded-full bg-ball text-ball-ink">
-        <Send className="size-4" />
-      </span>
-      <h3 className="display mt-3 text-2xl leading-tight">{t("invite.title")}</h3>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{t("invite.body")}</p>
+      <Send className="size-6" strokeWidth={1.75} aria-hidden />
+      <h3 className="display mt-3 text-[1.375rem] leading-tight">{t("invite.title")}</h3>
+      <p className="mt-2 max-w-xl text-[0.9375rem] leading-normal text-muted">{t("invite.body")}</p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <Button variant="ink" onClick={share}>
           <Send /> {t("invite.share")}
@@ -808,6 +776,7 @@ function MyStringers() {
   }
 
   const stringers = list.data ?? [];
+  const firstBookable = stringers.find((s) => s.shopSlug)?.id;
 
   return (
     <div className="space-y-5">
@@ -824,10 +793,10 @@ function MyStringers() {
         />
       ) : (
         <>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {stringers.map((s, i) => (
-              <li key={s.id} className="animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-                <MyStringerCard stringer={s} onEdit={() => setEditing(s)} onDelete={() => setRemoving(s)} />
+          <ul className="reveal grid gap-3 md:grid-cols-2">
+            {stringers.map((s) => (
+              <li key={s.id}>
+                <MyStringerCard stringer={s} primary={s.id === firstBookable} onEdit={() => setEditing(s)} onDelete={() => setRemoving(s)} />
               </li>
             ))}
           </ul>
@@ -865,32 +834,32 @@ function MyStringers() {
   );
 }
 
-function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringer; onEdit: () => void; onDelete: () => void }) {
+function MyStringerCard({ stringer: s, primary, onEdit, onDelete }: { stringer: MyStringer; primary?: boolean; onEdit: () => void; onDelete: () => void }) {
   const { t } = useTranslation("market");
   const first = s.stringerName.split(/\s+/)[0];
   return (
     <Card className="flex h-full flex-col p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="display text-2xl leading-tight">{s.stringerName}</h3>
+          <h3 className="display text-[1.375rem] leading-tight">{s.stringerName}</h3>
           {s.stringerAddress && (
-            <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
+            <p className="mt-1 flex items-start gap-1.5 text-[0.9375rem] leading-snug text-muted">
               <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>{s.stringerAddress}</span>
             </p>
           )}
         </div>
-        <div className="-mr-2 -mt-1 flex shrink-0">
-          <Button variant="ghost" size="icon-sm" onClick={onEdit} aria-label={t("mine.edit", { name: s.stringerName })}>
+        <div className="-mr-3 -mt-2 flex shrink-0">
+          <Button variant="ghost" size="icon" onClick={onEdit} aria-label={t("mine.edit", { name: s.stringerName })}>
             <Pencil />
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={onDelete} aria-label={t("mine.removeName", { name: s.stringerName })} className="hover:text-brand">
+          <Button variant="ghost" size="icon" onClick={onDelete} aria-label={t("mine.removeName", { name: s.stringerName })} className="-ml-1 hover:text-danger">
             <Trash2 />
           </Button>
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-muted">
+      <p className="mt-2 text-[0.9375rem] text-muted">
         {s.jobCount > 0 ? (
           <>
             <Trans t={t} i18nKey="mine.jobs" count={s.jobCount} values={{ count: s.jobCount }} components={{ b: <span className="font-semibold text-ink tabular" /> }} />
@@ -901,30 +870,30 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
         )}
       </p>
 
-      {s.notes && <p className="mt-3 whitespace-pre-line rounded-xl bg-surface-2/70 px-3.5 py-2.5 text-sm leading-relaxed">{s.notes}</p>}
+      {s.notes && <p className="mt-3 whitespace-pre-line text-[0.9375rem] leading-normal">{s.notes}</p>}
 
       {s.shopSlug ? (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-grass-soft px-4 py-3">
-          <p className="text-sm font-medium text-grass">{t("mine.takesBookings")}</p>
-          <Button asChild size="sm">
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+          <p className="text-[0.9375rem] font-medium">{t("mine.takesBookings")}</p>
+          <Button asChild variant={primary ? "primary" : "secondary"}>
             <Link href={`/shops/${s.shopSlug}?book=1`}>
               <CalendarCheck /> {t("mine.book")}
             </Link>
           </Button>
         </div>
       ) : (
-        <div className="mt-4 rounded-2xl border border-dashed border-line px-4 py-3">
+        <div className="mt-4 border-t border-line pt-4">
           {s.invited ? (
             <p className="flex items-start gap-2 text-sm text-muted">
-              <Check className="mt-0.5 size-4 shrink-0 text-grass" aria-hidden />
+              <Check className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
-                <Trans t={t} i18nKey="mine.invited" values={{ name: first }} components={{ b: <span className="font-semibold text-grass" /> }} />
+                <Trans t={t} i18nKey="mine.invited" values={{ name: first }} components={{ b: <span className="font-semibold text-ink" /> }} />
               </span>
             </p>
           ) : (
             <p className="text-sm text-muted">{t("mine.inviteNudge", { name: first })}</p>
           )}
-          <InviteStringerButton savedStringerId={s.id} name={s.stringerName} size="sm" variant="secondary" className="mt-3">
+          <InviteStringerButton savedStringerId={s.id} name={s.stringerName} variant="secondary" className="mt-3">
             {s.invited ? (
               <>
                 <Send /> {t("mine.shareAgain")}
@@ -936,28 +905,28 @@ function MyStringerCard({ stringer: s, onEdit, onDelete }: { stringer: MyStringe
 
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         {s.phone && (
-          <Button asChild size="sm" variant="ink">
+          <Button asChild variant="secondary">
             <a href={`tel:${s.phone.replace(/[^\d+]/g, "")}`}>
               <Phone /> {t("mine.call")}
             </a>
           </Button>
         )}
         {s.email && (
-          <Button asChild size="sm" variant="outline">
+          <Button asChild variant="secondary">
             <a href={`mailto:${s.email}`}>
               <Mail /> {t("common.email")}
             </a>
           </Button>
         )}
         {s.website && (
-          <Button asChild size="sm" variant="outline">
+          <Button asChild variant="secondary">
             <a href={normaliseWebsite(s.website) ?? undefined} target="_blank" rel="noopener noreferrer">
               <Globe /> {t("common.website")}
             </a>
           </Button>
         )}
         {(s.stringerAddress || s.stringerPlaceId) && (
-          <Button asChild size="sm" variant="outline">
+          <Button asChild variant="secondary">
             <a href={directionsUrl(s.stringerName, s.stringerAddress, s.stringerPlaceId)} target="_blank" rel="noopener noreferrer">
               <Navigation /> {t("common.directions")}
             </a>
@@ -994,7 +963,7 @@ function ListSkeleton() {
   return (
     <div className="grid gap-3 md:grid-cols-2" aria-busy="true" aria-label={t("common.loading")}>
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-40 rounded-2xl" />
+        <Skeleton key={i} className="h-44 rounded-3xl" />
       ))}
     </div>
   );

@@ -2,15 +2,15 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Columns3, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge, Card } from "@/components/ui/surface";
+import { Card } from "@/components/ui/surface";
 import type { CatalogRacket } from "@/lib/types";
 import type { Coverage, RacketProfile } from "@shared/racket-profile";
 import { cn } from "@/lib/utils";
 
-const COVERAGE: Record<Coverage, { label: string; tone: "grass" | "hard" | "neutral" }> = {
-  full: { label: "Full play profile", tone: "grass" },
-  partial: { label: "Partial play profile", tone: "hard" },
-  limited: { label: "Little outside data yet", tone: "neutral" },
+const COVERAGE: Record<Coverage, { label: string }> = {
+  full: { label: "Full play profile" },
+  partial: { label: "Partial play profile" },
+  limited: { label: "Little outside data yet" },
 };
 
 /**
@@ -23,25 +23,25 @@ export function PlayProfile({ racket }: { racket: CatalogRacket }) {
   if (!p) return null;
   const c = COVERAGE[p.coverage];
   return (
-    <section aria-labelledby="plays" className="mt-10">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="plays" className="display text-3xl">
+    <section aria-labelledby="plays" className="mt-12">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="plays" className="display text-[1.375rem] leading-tight">
           How it plays
         </h2>
-        <Badge tone={c.tone}>{c.label}</Badge>
+        <span className="text-[0.9375rem] text-muted">{c.label}</span>
       </div>
       <Card className="p-5">
-        <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {p.scores.map((s) => (
             <li key={s.key}>
-              <div className="flex items-baseline justify-between text-sm">
+              <div className="flex items-baseline justify-between text-[0.9375rem]">
                 <span>{s.label}</span>
-                <span className="font-mono font-semibold tabular">
+                <span className="font-semibold tabular">
                   {s.score.toFixed(1)}
-                  {s.confidence === "estimate" && <span className="ml-1 font-sans text-[0.625rem] font-normal text-faint">est.</span>}
+                  {s.confidence === "estimate" && <span className="ml-1 text-2xs font-normal text-faint">est.</span>}
                 </span>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
                 <div
                   className={cn("h-full rounded-full", s.confidence === "estimate" ? "border border-dashed border-muted bg-transparent" : "bg-ink")}
                   style={{ width: `${((s.score - 1) / 9) * 100}%` }}
@@ -50,7 +50,7 @@ export function PlayProfile({ racket }: { racket: CatalogRacket }) {
             </li>
           ))}
         </ul>
-        <dl className="mt-5 space-y-3 border-t border-line pt-4">
+        <dl className="mt-6 space-y-4 border-t border-line pt-5">
           {(
             [
               ["Contact", p.plays.contact],
@@ -58,13 +58,13 @@ export function PlayProfile({ racket }: { racket: CatalogRacket }) {
             ] as const
           ).map(([label, line]) => (
             <div key={label}>
-              <dt className="text-xs font-medium text-muted">{label}</dt>
-              <dd className="mt-0.5 text-sm leading-relaxed">
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="mt-0.5 text-[0.9375rem] leading-normal">
                 {line.text}{" "}
                 {line.estimated ? (
-                  <span className="text-[0.6875rem] text-faint">(estimated from specs)</span>
+                  <span className="text-xs text-faint">(estimated from specs)</span>
                 ) : (
-                  <Link href={`/rackets/compare?ids=${racket.id}`} className="text-[0.6875rem] text-muted underline underline-offset-2 hover:text-ink">
+                  <Link href={`/rackets/compare?ids=${racket.id}`} className="text-xs text-muted underline underline-offset-2 hover:text-ink">
                     ({line.sources.length} source{line.sources.length === 1 ? "" : "s"})
                   </Link>
                 )}

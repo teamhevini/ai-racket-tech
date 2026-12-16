@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Link2, Link2Off, Minus, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Switch } from "@/components/ui/field";
+import { ClearInput, Field, Input, Switch } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { api, ApiError } from "@/lib/api";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -14,42 +14,42 @@ import { useTranslation } from "react-i18next";
 import { useShopCurrency } from "./JobSheet";
 import { errMsg, invalidateShop } from "./util";
 
-function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+/** Two round keys and one big number. `half` stacks them when mains and crosses sit side by side. */
+function Stepper({ label, value, onChange, half }: { label: string; value: number; onChange: (v: number) => void; half?: boolean }) {
   const clamp = (n: number) => Math.min(90, Math.max(20, Math.round(n * 2) / 2));
   const { t } = useTranslation("console");
+  const step = (d: number, name: string, Icon: typeof Minus, className: string) => (
+    <button
+      type="button"
+      aria-label={name}
+      onClick={() => onChange(clamp(value + d))}
+      className={cn("grid size-14 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)] transition-transform active:scale-95 dark:bg-ink/15", className)}
+    >
+      <Icon className="size-5" aria-hidden />
+    </button>
+  );
   return (
-    <div className="rounded-2xl bg-surface-2 p-3">
-      <p className="eyebrow text-center">{label}</p>
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          aria-label={t("walkIn.lower", { label, lower: label.toLowerCase() })}
-          onClick={() => onChange(clamp(value - 1))}
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-surface text-ink transition active:scale-95"
-        >
-          <Minus className="size-5" />
-        </button>
-        <input
-          aria-label={t("walkIn.tensionAria", { label })}
-          inputMode="decimal"
-          value={value}
-          onChange={(e) => {
-            const n = parseFloat(e.target.value);
-            if (Number.isFinite(n)) onChange(Math.min(90, Math.max(0, n)));
-          }}
-          onBlur={() => onChange(clamp(value))}
-          className="w-full min-w-0 bg-transparent text-center font-mono text-4xl font-bold tabular text-ink focus:outline-none"
-        />
-        <button
-          type="button"
-          aria-label={t("walkIn.raise", { label, lower: label.toLowerCase() })}
-          onClick={() => onChange(clamp(value + 1))}
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-surface text-ink transition active:scale-95"
-        >
-          <Plus className="size-5" />
-        </button>
+    <div className="rounded-3xl bg-surface-2 px-3 py-4">
+      <p className="text-center text-sm text-muted">{label}</p>
+      <div className={cn("mt-1 grid items-center justify-items-center gap-x-2 gap-y-3", half ? "grid-cols-2" : "grid-cols-[auto_1fr_auto]")}>
+        {step(-1, t("walkIn.lower", { label, lower: label.toLowerCase() }), Minus, half ? "order-2" : "")}
+        <span className={cn("flex w-full items-baseline justify-center gap-1", half && "order-1 col-span-2")}>
+          <input
+            aria-label={t("walkIn.tensionAria", { label })}
+            inputMode="decimal"
+            value={value}
+            onChange={(e) => {
+              const n = parseFloat(e.target.value);
+              if (Number.isFinite(n)) onChange(Math.min(90, Math.max(0, n)));
+            }}
+            onBlur={() => onChange(clamp(value))}
+            style={{ width: `${Math.max(2, String(value).length) * 0.64}em` }}
+            className="display min-w-0 rounded-lg bg-transparent text-center text-[3.5rem] leading-none tabular text-ink"
+          />
+          <span className="text-sm text-muted">lbs</span>
+        </span>
+        {step(1, t("walkIn.raise", { label, lower: label.toLowerCase() }), Plus, half ? "order-3" : "")}
       </div>
-      <p className="mt-1 text-center text-xs text-muted">lbs</p>
     </div>
   );
 }
@@ -64,17 +64,17 @@ function StringPicker({ value, onChange }: { value: CatalogString | null; onChan
 
   if (value) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-ink bg-surface px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 py-1.5 pl-4 pr-1.5">
         <div className="min-w-0">
           <p className="truncate font-medium">
             {value.brandName} {value.model}
           </p>
-          <p className="text-xs capitalize text-muted">
+          <p className="text-sm capitalize text-muted">
             {t(`family.${value.family}`, { defaultValue: value.family })}
             {value.setPriceCents != null && dollars ? ` · ${t("walkIn.setPrice", { price: cents(value.setPriceCents) })}` : ""}
           </p>
         </div>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("walkIn.changeString")} onClick={() => onChange(null)}>
+        <Button type="button" variant="ghost" size="icon" aria-label={t("walkIn.changeString")} onClick={() => onChange(null)}>
           <X />
         </Button>
       </div>
@@ -84,11 +84,11 @@ function StringPicker({ value, onChange }: { value: CatalogString | null; onChan
   return (
     <div>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("walkIn.searchPlaceholder")} className="pl-11" aria-label={t("walkIn.searchAria")} />
+        <ClearInput value={q} onClear={() => setQ("")} onChange={(e) => setQ(e.target.value)} placeholder={t("walkIn.searchPlaceholder")} className="pl-11" aria-label={t("walkIn.searchAria")} />
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
       </div>
       {dq.length >= 2 && (
-        <ul className="mt-2 divide-y divide-line overflow-hidden rounded-xl ring-1 ring-line">
+        <ul className="grow-down mt-2 divide-y divide-line overflow-hidden rounded-xl bg-surface-2">
           {res.isLoading ? (
             <li className="px-4 py-3 text-sm text-muted">{t("walkIn.searching")}</li>
           ) : list.length === 0 ? (
@@ -99,13 +99,13 @@ function StringPicker({ value, onChange }: { value: CatalogString | null; onChan
                 <button
                   type="button"
                   onClick={() => (onChange(s), setQ(""))}
-                  className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2 active:bg-surface-2"
+                  className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-line active:bg-line"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">
+                    <span className="block truncate text-[0.9375rem] font-medium">
                       {s.brandName} {s.model}
                     </span>
-                    <span className="block text-xs capitalize text-muted">{t(`family.${s.family}`, { defaultValue: s.family })}</span>
+                    <span className="block text-sm capitalize text-muted">{t(`family.${s.family}`, { defaultValue: s.family })}</span>
                   </span>
                   {s.setPriceCents != null && dollars && <span className="shrink-0 text-sm tabular text-muted">{cents(s.setPriceCents)}</span>}
                 </button>
@@ -188,7 +188,7 @@ export function WalkInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
       }
     >
       <form
-        className="space-y-5"
+        className="space-y-7"
         onSubmit={(e) => {
           e.preventDefault();
           if (ready) create.mutate();
@@ -237,12 +237,13 @@ export function WalkInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
             <Stepper
               label={linked ? t("walkIn.mainsCrosses") : t("job.mains")}
               value={mains}
+              half={!linked}
               onChange={(v) => {
                 setMains(v);
                 if (linked) setCrosses(v);
               }}
             />
-            {!linked && <Stepper label={t("job.crosses")} value={crosses} onChange={setCrosses} />}
+            {!linked && <Stepper label={t("job.crosses")} value={crosses} onChange={setCrosses} half />}
           </div>
         </div>
 
@@ -253,7 +254,7 @@ export function WalkInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
         </Field>
 
         {error && !(error instanceof ApiError && error.field) && (
-          <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
+          <p className="text-[0.9375rem] text-danger" role="alert">
             {errMsg(error)}
           </p>
         )}

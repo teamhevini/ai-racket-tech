@@ -19,8 +19,8 @@ import {
 import { fmt, SERIES, tickLabel, useTokens, type Format, type RangeInfo, type Token } from "./lib";
 
 /**
- * Recharts wrappers styled as a broadcast graphic: hairline grid, mono ticks,
- * court colours resolved from the current day/night theme.
+ * Recharts wrappers: hairline grid, small plain ticks, ink for the line that matters
+ * and quiet tints for the rest, resolved from the current day/night theme.
  */
 
 export interface SeriesDef {
@@ -36,13 +36,13 @@ type Row = Record<string, number | string | null>;
 function ChartTooltip({ active, payload, label, format, bucket }: { active?: boolean; payload?: Array<{ name: string; value: number; color: string; dataKey: string }>; label?: string; format: Format; bucket?: RangeInfo["bucket"] }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg bg-board px-3 py-2 text-board-ink shadow-lift ring-1 ring-board-line">
-      {label && <p className="mb-1 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-board-muted">{/^\d{4}-\d{2}-\d{2}$/.test(label) ? tickLabel(label, bucket) : label}</p>}
+    <div className="rounded-xl bg-panel px-3 py-2 text-panel-ink">
+      {label && <p className="mb-1 text-xs text-panel-muted">{/^\d{4}-\d{2}-\d{2}$/.test(label) ? tickLabel(label, bucket) : label}</p>}
       {payload.map((p) => (
-        <p key={p.dataKey} className="flex items-center gap-2 text-xs">
-          <span className="size-2 rounded-full" style={{ background: p.color }} />
-          <span className="text-board-muted">{p.name}</span>
-          <span className="score ml-auto pl-3 font-semibold">{fmt(p.value, format)}</span>
+        <p key={p.dataKey} className="flex items-center gap-2 text-[0.8125rem]">
+          <span className="size-2 rounded-full ring-1 ring-panel-muted" style={{ background: p.color }} />
+          <span className="text-panel-muted">{p.name}</span>
+          <span className="ml-auto pl-3 tabular font-semibold">{fmt(p.value, format)}</span>
         </p>
       ))}
     </div>
@@ -50,20 +50,20 @@ function ChartTooltip({ active, payload, label, format, bucket }: { active?: boo
 }
 
 function axes(tokens: Record<Token, string>, format: Format, bucket?: RangeInfo["bucket"], categorical = false) {
-  const tick = { fill: tokens.muted, fontSize: 10, fontFamily: '"JetBrains Mono", monospace' };
+  const tick = { fill: tokens.muted, fontSize: 12 };
   return (
     <>
-      <CartesianGrid stroke={tokens.line} strokeDasharray="2 4" vertical={false} />
+      <CartesianGrid stroke={tokens.line} vertical={false} />
       <XAxis
         dataKey="t"
         tick={tick}
         tickLine={false}
         axisLine={{ stroke: tokens.line }}
         tickFormatter={categorical ? undefined : (v: string) => tickLabel(v, bucket)}
-        minTickGap={18}
+        minTickGap={28}
         interval="preserveStartEnd"
       />
-      <YAxis tick={tick} tickLine={false} axisLine={false} width={format === "cents" ? 60 : 44} tickFormatter={(v: number) => fmt(v, format, { compact: true })} allowDecimals={format !== "int"} />
+      <YAxis tick={tick} tickLine={false} axisLine={false} width={format === "cents" ? 60 : 48} tickFormatter={(v: number) => fmt(v, format, { compact: true })} allowDecimals={format !== "int"} />
     </>
   );
 }
@@ -94,7 +94,7 @@ export function TrendChart({
   const tokens = useTokens();
   const color = (s: SeriesDef, i: number) => tokens[s.color ?? SERIES[i % SERIES.length]];
   const tooltip = <Tooltip content={<ChartTooltip format={format} bucket={bucket} />} cursor={{ stroke: tokens.faint, strokeDasharray: "3 3", fill: tokens["surface-2"] }} />;
-  const legendEl = legend ? <Legend iconType="circle" iconSize={7} wrapperStyle={{ fontSize: 11, color: tokens.muted }} /> : null;
+  const legendEl = legend ? <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 13, paddingTop: 8 }} formatter={(v: string) => <span style={{ color: tokens.muted }}>{v}</span>} /> : null;
   return (
     <div style={{ height }} className="w-full min-w-0">
       <ResponsiveContainer width="100%" height="100%">
@@ -118,14 +118,6 @@ export function TrendChart({
           </LineChart>
         ) : (
           <AreaChart data={data} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-            <defs>
-              {series.map((s, i) => (
-                <linearGradient key={s.key} id={`cc-grad-${s.key}`} x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stopColor={color(s, i)} stopOpacity={0.3} />
-                  <stop offset="1" stopColor={color(s, i)} stopOpacity={0} />
-                </linearGradient>
-              ))}
-            </defs>
             {axes(tokens, format, bucket, categorical)}
             {tooltip}
             {legendEl}
@@ -138,7 +130,8 @@ export function TrendChart({
                 stroke={color(s, i)}
                 strokeWidth={2}
                 strokeDasharray={s.dashed ? "4 4" : undefined}
-                fill={s.dashed ? "transparent" : `url(#cc-grad-${s.key})`}
+                fill={s.dashed ? "transparent" : color(s, i)}
+                fillOpacity={0.05}
                 stackId={stacked ? "a" : undefined}
                 dot={false}
                 activeDot={{ r: 3 }}
@@ -168,8 +161,8 @@ export function CompareChart({
   label?: string;
 }) {
   const data = current.map((p, i) => ({ t: p.t, cur: p.v, prev: previous?.[i]?.v ?? null }));
-  const series: SeriesDef[] = [{ key: "cur", label, color: "grass" }];
-  if (previous) series.push({ key: "prev", label: "Previous period", color: "faint" as Token, dashed: true });
+  const series: SeriesDef[] = [{ key: "cur", label, color: "c1" }];
+  if (previous) series.push({ key: "prev", label: "Previous period", color: "faint", dashed: true });
   return <TrendChart data={data} series={series} format={format} bucket={bucket} height={height} />;
 }
 
@@ -204,18 +197,18 @@ export function Donut({
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
           <div>
-            <p className="score text-xl font-semibold leading-none">{fmt(total, format, { compact: true })}</p>
-            {centerLabel && <p className="mt-1 text-[0.625rem] uppercase tracking-[0.14em] text-muted">{centerLabel}</p>}
+            <p className="display text-[1.375rem] leading-none tabular">{fmt(total, format, { compact: true })}</p>
+            {centerLabel && <p className="mt-1 text-[0.8125rem] text-muted">{centerLabel}</p>}
           </div>
         </div>
       </div>
-      <ul className="min-w-[11rem] flex-1 space-y-1.5 text-sm">
+      <ul className="min-w-[11rem] flex-1 space-y-2 text-[0.9375rem]">
         {rows.map((r, i) => (
           <li key={r.key} className="flex items-center gap-2">
-            <span className="size-2.5 shrink-0 rounded-sm" style={{ background: tokens[r.color ?? SERIES[i % SERIES.length]] }} />
+            <span className="size-3 shrink-0 rounded" style={{ background: tokens[r.color ?? SERIES[i % SERIES.length]] }} />
             <span className="min-w-0 flex-1 truncate text-muted">{r.label}</span>
-            <span className="score font-semibold">{fmt(r.value, format, { compact: true })}</span>
-            <span className="score w-10 text-right text-xs text-faint">{total ? Math.round((r.value / total) * 100) : 0}%</span>
+            <span className="font-semibold tabular">{fmt(r.value, format, { compact: true })}</span>
+            <span className="w-10 text-right text-sm tabular text-muted">{total ? Math.round((r.value / total) * 100) : 0}%</span>
           </li>
         ))}
       </ul>
@@ -235,17 +228,19 @@ export function CohortGrid({
   periodLabel?: string;
 }) {
   const tokens = useTokens();
+  /** On a dark card the same strength of ink reads lighter, so it stops earlier. */
+  const deepest = tokens.ink.startsWith("rgb(17") ? 0.42 : 0.26;
   const cols = Math.max(0, ...cohorts.map((c) => c.values.length));
   if (!cohorts.length) return <p className="py-6 text-center text-sm text-muted">Not enough history for cohorts yet.</p>;
   return (
-    <div className="-mx-4 overflow-x-auto px-4">
-      <table className="score w-full border-separate border-spacing-[3px] text-[0.6875rem]">
+    <div className="-mx-4 overflow-x-auto px-4 sm:-mx-5 sm:px-5">
+      <table className="w-full border-separate border-spacing-[3px] text-xs tabular">
         <thead>
           <tr className="text-muted">
-            <th className="sticky left-0 bg-surface pr-2 text-left font-semibold">Cohort</th>
-            <th className="pr-2 text-right font-semibold">Users</th>
+            <th className="sticky left-0 bg-surface pr-2 text-left font-medium">Cohort</th>
+            <th className="pr-2 text-right font-medium">Users</th>
             {Array.from({ length: cols }, (_, i) => (
-              <th key={i} className="min-w-[2.6rem] text-center font-semibold">
+              <th key={i} className="min-w-[2.6rem] text-center font-medium">
                 {periodLabel}
                 {i}
               </th>
@@ -260,12 +255,13 @@ export function CohortGrid({
               {Array.from({ length: cols }, (_, i) => {
                 const v = c.values[i];
                 if (v == null) return <td key={i} />;
-                const a = Math.max(0.06, Math.min(1, v / 100));
+                // Shades stop short of the middle, so ink stays readable on every one of them.
+                const a = 0.04 + Math.max(0, Math.min(1, v / 100)) * deepest;
                 return (
                   <td
                     key={i}
-                    className="rounded-[3px] px-1 py-1.5 text-center font-semibold"
-                    style={{ background: tokens.grass.replace("rgb(", "rgba(").replace(")", `,${a})`), color: a > 0.55 ? tokens.surface : tokens.ink }}
+                    className="rounded-md px-1 py-2 text-center font-semibold text-ink"
+                    style={{ background: tokens.ink.replace("rgb(", "rgba(").replace(")", `,${a})`)}}
                     title={`${c.cohort} · ${periodLabel}${i}: ${v.toFixed(1)}%`}
                   >
                     {Math.round(v)}%

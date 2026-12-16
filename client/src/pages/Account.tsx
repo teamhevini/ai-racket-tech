@@ -28,6 +28,7 @@ import { PLANS, FREE_RACKET_LIMIT } from "@shared/tiers";
 import { PasswordInput } from "./Login";
 import { HeviniCard } from "@/components/HeviniCard";
 import { cn } from "@/lib/utils";
+import { PopNumber } from "@/components/motion";
 
 const TABS = ["profile", "plan", "notifications", "history", "password", "data"] as const;
 type TabId = (typeof TABS)[number];
@@ -38,8 +39,8 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Something went
 function Section({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {description && <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>}
+      <h2 className="text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em]">{title}</h2>
+      {description && <p className="mt-1 text-[0.9375rem] leading-snug text-muted">{description}</p>}
       <div className="mt-5">{children}</div>
     </Card>
   );
@@ -134,7 +135,7 @@ function PasswordTab({ profile }: { profile: Profile }) {
         <Field label="Confirm new password">
           <PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
         </Field>
-        {error && <p className="text-sm text-brand" role="alert">{error}</p>}
+        {error && <p className="reveal text-sm text-danger" role="alert">{error}</p>}
         <Button type="submit" loading={save.isPending}>
           {profile.hasPassword ? "Update password" : "Set password"}
         </Button>
@@ -169,17 +170,17 @@ function PlanTab({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-4">
-      <Card className={cn("overflow-hidden p-6", paid && "bg-ball text-ball-ink")}>
+      <Card className="p-5 sm:p-6">
         <div className="flex items-center justify-between">
-          <p className={cn("eyebrow", paid && "text-ball-muted")}>Current plan</p>
-          {profile.isAdmin && <Badge tone="ball">Admin</Badge>}
+          <p className="text-[0.9375rem] text-muted">Current plan</p>
+          {profile.isAdmin && <Badge>Admin</Badge>}
         </div>
-        <p className="display mt-2 text-5xl">{plan ? plan.name : "Free"}</p>
-        <p className={cn("mt-1 text-sm", paid ? "text-ball-muted" : "text-muted")}>
+        <p className="display mt-1 text-5xl leading-tight">{plan ? plan.name : "Free"}</p>
+        <p className="text-[0.9375rem] text-muted">
           {plan ? `${plan.price} ${plan.cadence}` : `Up to ${FREE_RACKET_LIMIT} rackets, reminders included.`}
         </p>
         {plan && (
-          <ul className="mt-5 space-y-1.5 text-sm">
+          <ul className="mt-5 space-y-1.5 border-t border-line pt-5 text-[0.9375rem]">
             {plan.features.map((f) => (
               <li key={f}>· {f}</li>
             ))}
@@ -187,14 +188,14 @@ function PlanTab({ profile }: { profile: Profile }) {
         )}
         <div className="mt-6 flex flex-wrap gap-2">
           {tier !== "club" && (
-            <Button asChild variant={paid ? "ink" : "primary"}>
+            <Button asChild variant={paid ? "secondary" : "primary"}>
               <Link href="/pricing">
-                <Sparkles /> {tier === "pro" ? "Add Club" : "Upgrade"}
+                {tier === "pro" ? "Add Club" : "Upgrade"}
               </Link>
             </Button>
           )}
           {profile.hasSubscription && (
-            <Button variant={paid ? "secondary" : "secondary"} loading={portal.isPending} onClick={() => portal.mutate()}>
+            <Button variant="secondary" loading={portal.isPending} onClick={() => portal.mutate()}>
               Manage billing <ArrowUpRight />
             </Button>
           )}
@@ -275,21 +276,21 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           description="A few setup tips in your first two weeks, then a weekly email only when a racket is due. Plus the odd member offer."
         />
       </Section>
-      <Card className="divide-y divide-line">
+      <Card className="divide-y divide-line overflow-hidden">
         {[
           { icon: <Bell />, title: "In-app reminders", body: "Due rackets show on your home screen and in your bag." },
           { icon: <CalendarPlus />, title: "Add to your calendar", body: "Open a racket and tap “Add to calendar” for a reminder on the exact day." },
         ].map((r) => (
-          <div key={r.title} className="flex gap-4 p-5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-grass-soft text-grass [&_svg]:size-4">{r.icon}</span>
+          <div key={r.title} className="flex gap-3.5 px-5 py-4">
+            <span className="mt-0.5 shrink-0 [&_svg]:size-[1.375rem] [&_svg]:stroke-[1.75]" aria-hidden>{r.icon}</span>
             <div>
-              <p className="font-medium">{r.title}</p>
-              <p className="text-sm text-muted">{r.body}</p>
+              <p className="text-[1.0625rem] font-medium leading-snug">{r.title}</p>
+              <p className="text-[0.9375rem] leading-snug text-muted">{r.body}</p>
             </div>
           </div>
         ))}
-        <Link href="/bag" className="flex items-center justify-between p-5 text-sm font-medium hover:bg-surface-2/50">
-          Adjust schedules in your bag <ChevronRight className="size-4 text-muted" />
+        <Link href="/bag" className="flex min-h-14 items-center justify-between px-5 py-3 text-[1.0625rem] font-medium hover:bg-surface-2/60">
+          Adjust schedules in your bag <ChevronRight className="size-5 text-muted" aria-hidden />
         </Link>
       </Card>
     </div>
@@ -312,7 +313,7 @@ function HistoryTab() {
   });
 
   if (runs.isLoading) return <Skeleton className="h-48" />;
-  if (runs.isError) return <p className="text-sm text-brand">{errMsg(runs.error)}</p>;
+  if (runs.isError) return <p className="text-sm text-danger">{errMsg(runs.error)}</p>;
   if (!runs.data?.length) {
     return (
       <EmptyState
@@ -330,16 +331,16 @@ function HistoryTab() {
         const mains = r.output?.setup?.mains;
         return (
           <li key={r.id}>
-            <Card className="flex items-center gap-3 p-4">
+            <Card className="flex items-center gap-1 py-4 pl-4 pr-1.5 sm:pl-5">
               <Link href={`/recommendation/${r.id}`} className="min-w-0 flex-1">
-                <p className="truncate font-medium">{mains?.exampleStrings?.[0] ?? mains?.stringFamily ?? "Setup"}</p>
-                <p className="truncate text-xs text-muted">
-                  {mains?.tension && <span className="font-mono tabular text-ink">{mains.tension} lbs · </span>}
+                <p className="truncate text-[1.0625rem] font-semibold leading-snug">{mains?.exampleStrings?.[0] ?? mains?.stringFamily ?? "Setup"}</p>
+                <p className="mt-0.5 truncate text-[0.9375rem] leading-snug text-muted">
+                  {mains?.tension && <span className="font-medium tabular text-ink">{mains.tension} lbs · </span>}
                   {r.racketLabel ?? "Racket not specified"} · {formatDate(r.createdAt)}
                 </p>
               </Link>
-              <Badge tone={r.confidence === "high" ? "grass" : r.confidence === "medium" ? "clay" : "neutral"} className="capitalize">{r.confidence}</Badge>
-              <Button variant="ghost" size="icon-sm" aria-label="Remove from history" onClick={() => del.mutate(r.id)}>
+              <span className="shrink-0 pl-3 text-[0.9375rem] capitalize text-muted">{r.confidence}</span>
+              <Button variant="ghost" size="icon" className="text-muted hover:text-danger" aria-label="Remove from history" onClick={() => del.mutate(r.id)}>
                 <Trash2 />
               </Button>
             </Card>
@@ -420,10 +421,10 @@ const rows = "divide-y divide-line overflow-hidden rounded-3xl bg-surface";
 function Row({ href, icon: Icon, label, value }: { href: string; icon: LucideIcon; label: string; value?: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="flex min-h-14 items-center gap-3.5 px-4 transition-colors hover:bg-surface-2 active:bg-surface-2">
-        <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+      <Link href={href} className="flex min-h-14 items-center gap-3.5 px-4 text-[1.0625rem] transition-colors hover:bg-surface-2/60 active:bg-surface-2 sm:px-5">
+        <Icon className="size-[1.375rem] shrink-0" strokeWidth={1.75} aria-hidden />
         <span className="flex-1 py-2">{label}</span>
-        {value != null && <span className="max-w-[45%] truncate text-[0.9375rem] text-muted">{value}</span>}
+        {value != null && <span className="max-w-[45%] truncate text-muted">{value}</span>}
         <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
       </Link>
     </li>
@@ -455,12 +456,12 @@ function Overview({ p, me }: { p: Profile; me: Me }) {
   return (
     <>
       <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">{t("title")}</h1>
-      <section className="mt-4 flex items-center gap-4 rounded-3xl bg-surface p-4">
-        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-ball text-2xl text-ball-ink">
+      <section className="mt-4 flex items-center gap-3.5 rounded-3xl bg-surface p-4">
+        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-ink text-2xl font-semibold text-bg">
           {(p.firstName?.[0] ?? p.email?.[0] ?? "?").toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-medium leading-tight">{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.email}</h2>
+          <h2 className="truncate text-[1.1875rem] font-semibold leading-snug tracking-[-0.015em]">{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.email}</h2>
           <p className="truncate text-[0.9375rem] text-muted">
             {p.tier === "free" ? t("free") : t("plan", { plan: PLANS[p.tier as "pro" | "club"].name })}
             {p.isAdmin && " · Admin"}
@@ -473,11 +474,11 @@ function Overview({ p, me }: { p: Profile; me: Me }) {
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         {[
-          { n: restrings, label: t("restrings", { count: restrings ?? 0 }), look: "bg-sun text-ball-ink", soft: "" },
-          { n: rackets?.length, label: t("rackets", { count: rackets?.length ?? 0 }), look: "bg-surface", soft: "text-muted" },
+          { n: restrings, label: t("restrings", { count: restrings ?? 0 }), soft: "text-muted" },
+          { n: rackets?.length, label: t("rackets", { count: rackets?.length ?? 0 }), soft: "text-muted" },
         ].map((x, i) => (
-          <Link key={i} href="/bag" className={cn("flex min-h-[7.25rem] flex-col justify-between rounded-3xl p-4 transition-transform duration-150 ease-ios active:scale-[0.98]", x.look)}>
-            <span className="display text-5xl leading-none">{x.n ?? <WaitDots />}</span>
+          <Link key={i} href="/bag" className="lift flex min-h-[7.25rem] flex-col justify-between rounded-3xl bg-surface p-4">
+            <span className="display text-5xl leading-none">{x.n != null ? <PopNumber value={x.n} /> : <WaitDots />}</span>
             <span className={cn("text-[0.9375rem]", x.soft)}>{x.label}</span>
           </Link>
         ))}
@@ -504,12 +505,12 @@ function Overview({ p, me }: { p: Profile; me: Me }) {
       {!me.shop && <OpenYourShopCard className="mt-3" body={t("shopBody")} />}
 
       <div className={cn("mt-3", rows)}>
-        <button type="button" onClick={toggle} className="flex min-h-14 w-full items-center gap-3.5 px-4 text-left hover:bg-surface-2">
-          {theme === "dark" ? <Sun className="size-5" strokeWidth={1.75} aria-hidden /> : <Moon className="size-5" strokeWidth={1.75} aria-hidden />}
+        <button type="button" onClick={toggle} className="flex min-h-14 w-full items-center gap-3.5 px-4 text-left text-[1.0625rem] hover:bg-surface-2/60">
+          {theme === "dark" ? <Sun className="size-[1.375rem]" strokeWidth={1.75} aria-hidden /> : <Moon className="size-[1.375rem]" strokeWidth={1.75} aria-hidden />}
           {theme === "dark" ? t("day") : t("night")}
         </button>
-        <button type="button" onClick={signOut} className="flex min-h-14 w-full items-center gap-3.5 px-4 text-left text-brand hover:bg-surface-2">
-          <LogOut className="size-5" strokeWidth={1.75} aria-hidden /> {t("signOut")}
+        <button type="button" onClick={signOut} className="flex min-h-14 w-full items-center gap-3.5 px-4 text-left text-[1.0625rem] text-danger hover:bg-surface-2/60">
+          <LogOut className="size-[1.375rem]" strokeWidth={1.75} aria-hidden /> {t("signOut")}
         </button>
       </div>
 
@@ -557,15 +558,15 @@ export default function Account() {
           </div>
         </>
       ) : !p ? (
-        <p className="text-brand">{errMsg(profile.error)}</p>
+        <p className="text-danger">{errMsg(profile.error)}</p>
       ) : !tab ? (
         <Overview p={p} me={me} />
       ) : (
         <motion.div key={tab} initial={{ opacity: 0, x: 48 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }}>
-          <Link href="/account" className="-ml-1 inline-flex min-h-11 items-center gap-1 pr-3 text-[0.9375rem] text-muted hover:text-ink">
+          <Link href="/account" className="-ml-1.5 inline-flex min-h-11 items-center gap-0.5 pr-3 text-[1.0625rem] text-muted hover:text-ink">
             <ChevronLeft className="size-5" aria-hidden /> {t("title")}
           </Link>
-          <h1 className="display mb-4 text-[2.125rem] leading-[1.1] sm:text-5xl">{t(SECTION_TITLE[tab])}</h1>
+          <h1 className="display mb-5 text-[2.125rem] leading-[1.1] sm:text-5xl">{t(SECTION_TITLE[tab])}</h1>
           {tab === "profile" && (
             <>
               <ProfileTab profile={p} />

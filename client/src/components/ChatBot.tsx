@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import { ArrowUp, Lock, MessageCircle, RotateCcw, X } from "lucide-react";
 import { Button } from "./ui/button";
+import { WaitDots } from "./DotRing";
 import { Mark } from "./Logo";
 import { useMe } from "@/hooks/use-me";
 import { api } from "@/lib/api";
@@ -116,22 +117,20 @@ export function ChatBot() {
               exit={{ y: 40, opacity: 0 }}
               transition={{ type: "spring", bounce: 0.15, duration: 0.45 }}
               className={cn(
-                "fixed z-50 flex flex-col overflow-hidden bg-surface shadow-lift ring-1 ring-line",
+                "fixed z-50 flex flex-col overflow-hidden bg-surface shadow-lift",
                 "inset-x-0 bottom-0 h-[85dvh] rounded-t-3xl",
                 "md:inset-auto md:bottom-6 md:right-6 md:h-[min(640px,80vh)] md:w-[400px] md:rounded-3xl",
               )}
             >
               <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-full bg-surface-2">
-                    <Mark className="size-6" />
-                  </span>
+                  <Mark className="size-8" />
                   <div>
-                    <p className="font-semibold leading-tight">Racket technician</p>
-                    <p className="text-xs text-muted">{ent.chat ? "AI · replies in seconds" : "Club members only"}</p>
+                    <p className="text-[1.0625rem] font-semibold leading-tight">Racket technician</p>
+                    <p className="text-sm text-muted">{ent.chat ? "AI · replies in seconds" : "Club members only"}</p>
                   </div>
                 </div>
-                <Button variant="ghost" size="icon-sm" onClick={() => setOpen(false)} aria-label="Close chat">
+                <Button variant="ghost" size="icon" className="-mr-2" onClick={() => setOpen(false)} aria-label="Close chat">
                   <X />
                 </Button>
               </header>
@@ -147,10 +146,10 @@ export function ChatBot() {
 function LockedPanel({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div className="safe-bottom flex flex-1 flex-col items-center justify-center px-8 text-center">
-      <span className="grid size-14 place-items-center rounded-full border-[1.5px] border-ink">
+      <span className="relative grid size-[4.5rem] place-items-center rounded-full border-[1.5px] border-ink before:absolute before:inset-1 before:rounded-full before:border before:border-ink/30">
         <Lock className="size-6" strokeWidth={1.75} />
       </span>
-      <h2 className="display mt-5 text-2xl leading-tight">Talk to a technician, any time.</h2>
+      <h2 className="display mt-5 text-[1.375rem] leading-tight">Talk to a technician, any time.</h2>
       <p className="mt-2 text-[0.9375rem] leading-normal text-muted">
         Live chat with our AI racket technician is part of 10IS Club — ask about tension, string swaps, arm pain or a frame you're eyeing.
       </p>
@@ -280,10 +279,8 @@ function ChatPanel({ chat }: { chat: Chat }) {
               )}
             >
               {m.role === "assistant" && !m.content ? (
-                <span className="flex gap-1 py-1" aria-label="Typing">
-                  {[0, 1, 2].map((d) => (
-                    <span key={d} className="size-1.5 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${d * 120}ms` }} />
-                  ))}
+                <span className="flex py-1.5 text-muted" role="img" aria-label="Typing">
+                  <WaitDots className="gap-1.5 [&>span]:size-2" />
                 </span>
               ) : m.role === "assistant" ? (
                 <div className="prose prose-sm max-w-none text-inherit prose-p:my-1.5 prose-p:text-inherit prose-ul:my-1.5 prose-li:my-0.5 prose-li:text-inherit prose-strong:text-inherit">
@@ -301,7 +298,7 @@ function ChatPanel({ chat }: { chat: Chat }) {
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="rounded-full border border-line px-3 py-2 text-sm text-muted transition-colors hover:border-ink/30 hover:text-ink"
+                className="min-h-11 rounded-full bg-surface px-4 text-left text-[0.9375rem] font-medium ring-1 ring-inset ring-line transition-colors hover:ring-ink/30"
               >
                 {s}
               </button>
@@ -338,7 +335,7 @@ function ChatPanel({ chat }: { chat: Chat }) {
             maxLength={4000}
             placeholder="Ask about strings, tension…"
             aria-label="Message"
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-bg px-4 py-2.5 text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-[1.375rem] border border-transparent bg-surface-2 px-4 py-2.5 text-ink placeholder:text-faint focus:border-ink focus:bg-surface focus:outline-none focus:ring-1 focus:ring-ink"
           />
           <Button type="submit" size="icon" disabled={!input.trim()} loading={streaming} aria-label="Send">
             {!streaming && <ArrowUp />}

@@ -95,10 +95,16 @@ async function shoot({ s, mode }) {
     locale: "en-US",
   });
   const errors = [];
-  await ctx.route("**/*", (route) => {
+  await ctx.route("**/*", async (route) => {
     const u = route.request().url();
     if (u.startsWith(BASE) || u.startsWith("data:") || u.startsWith("blob:")) {
       if (s.fail && s.fail.test(u.split("?")[0])) return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "Something went wrong on our side. Please try again." }) });
+      const made = s.mock?.[new URL(u).pathname]; // made-up answer, for screens that need a real email link or payment
+      if (made) {
+        const body = structuredClone(made);
+        if (body.user === "ME") body.user = await (await ctx.request.get(`${BASE}/api/me`)).json();
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      }
       if (s.hold && s.hold.test(u.split("?")[0])) return; // never answers
       return route.continue();
     }
@@ -119,7 +125,7 @@ async function shoot({ s, mode }) {
   try {
     await page.goto(url, { waitUntil: "load" });
     if (!s.hold) await page.waitForLoadState("networkidle", { timeout: 9000 }).catch(() => {});
-    await page.waitForTimeout(s.hold ? 2600 : 900);
+    await page.waitForTimeout(s.hold ? 2600 : s.fail ? 8500 : 900); // a failed request is retried before the error shows
     await page.waitForFunction(() => !document.querySelector('main [aria-label="Loading"]'), null, { timeout: 8000 }).catch(() => {});
     if (s.act) await s.act(page).catch((e) => (failed = `act: ${e.message.split("\n")[0]}`));
     // 3D rackets need a moment on a software renderer.

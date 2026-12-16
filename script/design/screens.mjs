@@ -10,7 +10,8 @@ const click = (sel, opts) => async (p) => {
   await p.waitForTimeout(900);
 };
 const name = (role, re, n = 0) => async (p) => {
-  await p.getByRole(role, { name: re }).nth(n).click({ timeout: 6000 });
+  const el = p.getByRole(role, { name: re }).nth(n);
+  await el.click({ timeout: 3000 }).catch(() => el.click({ timeout: 6000, force: true })); // a live 3D racket keeps the page from ever counting as still
   await p.waitForTimeout(900);
 };
 const seq = (...fs) => async (p, ctx) => {
@@ -18,23 +19,20 @@ const seq = (...fs) => async (p, ctx) => {
 };
 const fill = (label, v) => async (p) => p.getByLabel(label).first().fill(v);
 const chip = (re) => async (p) => {
-  await p.locator("main").getByRole("button", { name: re }).first().click({ timeout: 6000 });
+  await p.locator("main").getByRole("button", { name: re }).first().click({ timeout: 6000, force: true }); // force: a live 3D racket keeps the page from ever counting as still
   await p.waitForTimeout(700);
 };
 const setupTo = (n) => async (p) => {
-  const picks = [/not sure|don.t know/i, /^Intermediate/i, /2.5 years/i, /baseliner|baseline/i, /heavy/i, /^spin/i, /crisp|muted/i, /^medium/i, /^none|no pain|feels fine|^no/i, /3.4/];
+  const picks = [/don.t know/i, /Intermediate/i, /2.5 years/i, /baseliner|baseline/i, /heavy/i, /^\s*spin/i, /crisp/i, /moderate/i, /no pain/i, /3.4/];
   for (let i = 0; i < n; i++) {
-    const main = p.locator("main");
-    const b = main.getByRole("button", { name: picks[i] }).first();
-    if (await b.count()) await b.click({ timeout: 4000 }).catch(() => {});
-    await p.waitForTimeout(500);
-    const next = main.getByRole("button", { name: /^(next|continue|skip)/i }).first();
-    const heading = await main.locator("h1,h2").first().textContent();
-    if ((await next.count()) && (await next.isEnabled())) await next.click({ timeout: 4000 }).catch(() => {});
-    await p.waitForTimeout(550);
-    void heading;
+    await p.locator("main section button").filter({ hasText: picks[i] }).first().click({ timeout: 6000 });
+    if (i === 0 || i === 5) await p.locator("main button").filter({ hasText: /^Next/ }).first().click({ timeout: 6000 });
+    await p.waitForTimeout(900);
   }
 };
+
+const CLAIM = { firstName: "Sam", racketLabel: "Wilson Blade 98", mains: "Solinco Hyper-G", crosses: null, gauge: "17", tensionMains: 51, tensionCrosses: 49, status: "done", strungAt: "2026-12-10T12:00:00Z", shop: { name: "Baseline Stringworks", slug: "baseline-stringworks", city: "Portland" }, claimed: false, mine: false, racketId: null, ownShop: false };
+const PAID = { tier: "pro", user: "ME", perk: { state: "live", member: true, code: "EXAMPLE-CODE-1234", href: "https://hevini.com", unlocksAt: null, ended: false, welcome: null } };
 
 export const GROUPS = [
   ["start", "First visit", "Someone who has never signed in."],
@@ -57,15 +55,17 @@ export const SCREENS = [
   ["front", "start", "guest", "/", "Front page", "One headline, one red button. The racket is the only picture."],
   ["menu", "start", "guest", "/", "Menu", "Everything the five tabs leave out, as one list.", { act: name("button", /^menu$/i), sheet: true }],
   ["courts", "start", "guest", "/courts", "Book a court (preview)", "Still a preview. Nothing here can be booked."],
-  ["claim", "start", "guest", "/r/{claim}", "Link from a stringer", "What a customer sees after a stringer sends them their racket."],
+  ["claim", "start", "guest", "/r/sample", "Link from a stringer", "What a customer sees after a stringer sends them their racket.", { mock: { "/api/claim/sample": CLAIM } }],
 
   // ── Join
   ["login", "join", "guest", "/login", "Log in", "Two fields and one button."],
   ["signup", "join", "guest", "/signup", "Join free", "Player or stringer, then the form."],
   ["signup-stringer", "join", "guest", "/signup?as=stringer", "Join as a stringer", "The same form with the stringer side picked."],
   ["forgot", "join", "guest", "/forgot-password", "Forgot password", "One field."],
+  ["forgot-sent", "join", "guest", "/forgot-password", "Reset link sent", "The stamp-style check from the brief.", { mock: { "/api/auth/forgot": { message: "If that email has an account, a link is on its way." } }, act: async (p) => { await p.locator("input[type=email]").fill("player@example.com"); await p.locator("main form button[type=submit]").click(); await p.waitForTimeout(1500); } }],
   ["reset", "join", "guest", "/reset-password?token=example", "Choose a new password", "Reached from the email link."],
-  ["unsubscribe", "join", "guest", "/unsubscribe?token=example", "Email preferences (bad link)", "Shown when an old unsubscribe link is opened."],
+  ["unsubscribe", "join", "guest", "/unsubscribe?token=example", "Email preferences", "Reached from the link at the bottom of an email.", { mock: { "/api/email/unsubscribe": { email: "player@example.com", hasAccount: true, unsubscribedAll: false, categories: { marketing: false, reminders: true } } } }],
+  ["unsubscribe-bad", "states", "guest", "/unsubscribe?token=example", "Old unsubscribe link", "Shown when the link no longer works."],
 
   // ── Player
   ["home", "player", "player", "/", "Home", "The days left is the one number that matters. Everything else is quiet."],
@@ -83,6 +83,7 @@ export const SCREENS = [
   ["setup-level", "setup", "guest", "/setup", "Question 2: your level", "Big rows that are easy to tap.", { act: setupTo(1) }],
   ["setup-goals", "setup", "guest", "/setup", "A question with several answers", "The picked answer turns solid black.", { act: setupTo(5) }],
   ["setup-arm", "setup", "guest", "/setup", "Arm pain question", "Asked plainly, because it changes the answer.", { act: setupTo(8) }],
+  ["setup-building", "setup", "guest", "/setup", "Working out the answer", "The ring fills and the words shimmer.", { hold: /\/api\/recommend$/, act: async (p) => { await setupTo(10)(p); await p.getByRole("button", { name: /build my setup/i }).click(); await p.waitForTimeout(1500); } }],
   ["result", "setup", "guest", "/recommendation/{run}", "Your setup", "The tension is the hero. The reasons follow."],
   ["result-player", "setup", "player", "/recommendation/{runPlayer}", "Your setup, signed in", "Adds saving and booking."],
   ["feedback", "setup", "player", "/feedback?run={runPlayer}", "How did it play?", "Five taps and an optional note."],
@@ -116,10 +117,15 @@ export const SCREENS = [
   // ── Account
   ["account", "account", "player", "/account", "Account", "A plain settings list."],
   ["account-free", "account", "free", "/account", "Account, free plan", "Adds one quiet upgrade card."],
-  ...["profile", "location", "play", "notifications", "plan", "security", "history", "privacy"].map((t) => [`account-${t}`, "account", "player", `/account?tab=${t}`, `Account: ${t}`, "One settings page.", { optional: true }]),
+  ["account-profile", "account", "player", "/account?tab=profile", "Your details", "Name, location and how you play. One red button: Save."],
+  ["account-plan", "account", "player", "/account?tab=plan", "Your plan", "What you have and when it renews."],
+  ["account-notifications", "account", "player", "/account?tab=notifications", "Notifications", "Switches, with the reason under each."],
+  ["account-history", "account", "player", "/account?tab=history", "Setup history", "Every past recommendation."],
+  ["account-password", "account", "player", "/account?tab=password", "Password", "One form."],
+  ["account-data", "account", "player", "/account?tab=data", "Your data", "Download or delete everything."],
   ["pricing", "account", "guest", "/pricing", "Plans", "Prices are unchanged."],
   ["pricing-player", "account", "player", "/pricing", "Plans, signed in", "Marks the plan you have."],
-  ["paid", "account", "player", "/payment-success", "After paying", "A single check mark."],
+  ["paid", "account", "player", "/payment-success?session_id=example", "After paying", "One check mark that draws itself.", { mock: { "/api/checkout/verify": PAID } }],
 
   // ── Shop
   ["shop-queue", "shop", "stringer", "/shop", "Today's queue", "What to string next, at the top."],
@@ -192,3 +198,15 @@ export const SCREENS = [
   ["not-found", "states", "guest", "/nowhere", "Page not found", "A way home."],
   ["offline", "states", "guest", "/offline.html", "No internet", "Shown by the phone app when it can't connect."],
 ].map(([id, group, who, path, title, note, opts]) => ({ id, group, who, path, title, note, ...opts }));
+
+/**
+ * Screens PR #36 ("New look for 10IS", live since 2026-12-15) already laid out again. The gallery shows
+ * each of these twice, live and new, so the founder can choose. #36 reached the other screens only
+ * through the shared colors, or not at all.
+ */
+export const PR36 = new Set([
+  "front", "menu", "courts", "courts-player", "home", "home-late", "home-left", "home-empty", "home-loading", "home-error",
+  "bag", "bag-empty", "shop-bag", "setup", "setup-level", "setup-goals", "setup-arm", "setup-building",
+  "stringers", "stringers-near", "stringers-mine", "stringers-loading", "stringers-error", "mine-empty",
+  "account", "account-free", "account-profile", "account-plan", "account-notifications", "account-history", "account-password", "account-data", "shop-account", "business", "contact",
+]);

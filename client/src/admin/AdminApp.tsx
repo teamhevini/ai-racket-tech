@@ -1,27 +1,14 @@
 import * as React from "react";
 import { Link, Route, Switch, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Activity,
-  ArrowLeft,
-  DollarSign,
-  LayoutDashboard,
-  LogIn,
-  Mail,
-  MapPinned,
-  Moon,
-  Settings2,
-  ShieldCheck,
-  Sun,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, Moon, ShieldCheck, Sun } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Mark } from "@/components/Logo";
 import { useMe } from "@/hooks/use-me";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 import { CC, useCcHref } from "./lib";
-import { Pill, RangePicker } from "./ui";
+import { RangePicker } from "./ui";
 
 const Home = React.lazy(() => import("./sections/Home"));
 const Customers = React.lazy(() => import("./sections/Customers"));
@@ -36,20 +23,19 @@ const Setup = React.lazy(() => import("./sections/Setup"));
 interface NavItem {
   href: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
   /** Pages with their own fixed window hide the range picker. */
   ranged: boolean;
 }
 
 const NAV: NavItem[] = [
-  { href: CC, label: "Home", icon: LayoutDashboard, ranged: true },
-  { href: `${CC}/customers`, label: "Customers", icon: Users, ranged: true },
-  { href: `${CC}/markets`, label: "Markets", icon: MapPinned, ranged: true },
-  { href: `${CC}/revenue`, label: "Revenue", icon: DollarSign, ranged: true },
-  { href: `${CC}/engagement`, label: "Engagement", icon: Activity, ranged: true },
-  { href: `${CC}/email`, label: "Email", icon: Mail, ranged: true },
-  { href: `${CC}/investors`, label: "Investors", icon: TrendingUp, ranged: false },
-  { href: `${CC}/setup`, label: "Setup", icon: Settings2, ranged: false },
+  { href: CC, label: "Home", ranged: true },
+  { href: `${CC}/customers`, label: "Customers", ranged: true },
+  { href: `${CC}/markets`, label: "Markets", ranged: true },
+  { href: `${CC}/revenue`, label: "Revenue", ranged: true },
+  { href: `${CC}/engagement`, label: "Engagement", ranged: true },
+  { href: `${CC}/email`, label: "Email", ranged: true },
+  { href: `${CC}/investors`, label: "Investors", ranged: false },
+  { href: `${CC}/setup`, label: "Setup", ranged: false },
 ];
 
 const isActive = (href: string, loc: string) => (href === CC ? loc === CC || loc === `${CC}/` : loc === href || loc.startsWith(`${href}/`));
@@ -65,37 +51,57 @@ interface Meta {
 function EnvBadges({ meta, className }: { meta?: Meta; className?: string }) {
   if (!meta) return null;
   return (
-    <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      {meta.environment !== "production" && <Pill tone="ball">{meta.environment === "preview" ? "PREVIEW" : "DEV"}</Pill>}
-      {meta.demoData && <Pill tone="clay">DEMO DATA</Pill>}
-      {meta.stripe !== "live" && <Pill tone="neutral">{meta.stripe === "test" ? "STRIPE TEST" : "STRIPE OFF"}</Pill>}
+    <div className={cn("flex flex-wrap items-center gap-x-4 text-sm text-muted", className)}>
+      {meta.environment !== "production" && <span>{meta.environment === "preview" ? "PREVIEW" : "DEV"}</span>}
+      {meta.demoData && <span>DEMO DATA</span>}
+      {meta.stripe !== "live" && <span>{meta.stripe === "test" ? "STRIPE TEST" : "STRIPE OFF"}</span>}
     </div>
   );
 }
 
-function ThemeButton({ className }: { className?: string }) {
+function ThemeButton() {
   const { theme, toggle } = useTheme();
   return (
-    <button onClick={toggle} aria-label={theme === "dark" ? "Switch to day session" : "Switch to night session"} className={className}>
-      {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-      <span className="lg:inline">{theme === "dark" ? "Day session" : "Night session"}</span>
-    </button>
+    <Button variant="ghost" size="icon" className="text-sm lg:w-auto lg:px-3" onClick={toggle} aria-label={theme === "dark" ? "Switch to day session" : "Switch to night session"}>
+      {theme === "dark" ? <Sun strokeWidth={1.75} /> : <Moon strokeWidth={1.75} />}
+      <span className="hidden lg:inline">{theme === "dark" ? "Day session" : "Night session"}</span>
+    </Button>
   );
 }
 
-function Sidebar({ meta }: { meta?: Meta }) {
+/** One bar on every screen size: where you are, then the sections in a row that scrolls on phones. */
+function TopBar({ meta, showRange }: { meta?: Meta; showRange: boolean }) {
   const [loc] = useLocation();
   const href = useCcHref();
+  const strip = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = strip.current;
+    const on = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+  }, [loc]);
   return (
-    <aside className="cc-noprint fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-board text-board-ink lg:flex">
-      <div className="flex h-14 items-center gap-2.5 border-b border-board-line px-4">
-        <Mark className="size-7" />
-        <div className="leading-none">
-          <p className="text-sm font-semibold tracking-tight">10IS</p>
-          <p className="mt-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-board-muted">Command centre</p>
+    <header className="cc-noprint sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-xl" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-2 pl-1 pr-2 sm:px-3 lg:px-5">
+        <Link href="/" aria-label="Back to 10IS" className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium hover:bg-surface-2 lg:px-3">
+          <ArrowLeft className="size-5" strokeWidth={1.75} />
+          <span className="hidden lg:inline">Back to 10IS</span>
+        </Link>
+        <Mark className="size-7 shrink-0" />
+        <p className="hidden text-[1.0625rem] font-semibold lg:block">10IS</p>
+        <p className="whitespace-nowrap text-[0.9375rem] font-semibold lg:text-[1.0625rem] lg:font-normal lg:text-muted">Command centre</p>
+        <EnvBadges meta={meta} className="ml-3 hidden md:flex" />
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {meta && meta.environment !== "production" && (
+            <span className="whitespace-nowrap text-xs text-muted md:hidden">
+              {meta.environment === "preview" ? "PREVIEW" : "DEV"}
+              {meta.demoData ? " · DEMO" : ""}
+            </span>
+          )}
+          {showRange && <RangePicker className="hidden lg:flex" />}
+          <ThemeButton />
         </div>
       </div>
-      <nav className="flex-1 space-y-0.5 overflow-y-auto p-2" aria-label="Command centre">
+      <nav ref={strip} className="relative mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-3 pb-2 scrollbar-none sm:px-4 lg:px-6" aria-label="Sections">
         {NAV.map((n) => {
           const active = isActive(n.href, loc);
           return (
@@ -104,73 +110,16 @@ function Sidebar({ meta }: { meta?: Meta }) {
               href={n.ranged ? href(n.href) : n.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                active ? "bg-board-2 text-board-ink" : "text-board-muted hover:bg-board-2/60 hover:text-board-ink",
+                "flex min-h-11 shrink-0 items-center rounded-full px-4 text-[0.9375rem] font-medium transition-colors",
+                active ? "bg-ink text-bg" : "text-muted hover:text-ink",
               )}
             >
-              {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-ball" aria-hidden />}
-              <n.icon className="size-4" />
               {n.label}
             </Link>
           );
         })}
       </nav>
-      <div className="space-y-2 border-t border-board-line p-3">
-        <EnvBadges meta={meta} />
-        <ThemeButton className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-board-muted hover:bg-board-2 hover:text-board-ink" />
-        <Link href="/" className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-board-muted hover:bg-board-2 hover:text-board-ink">
-          <ArrowLeft className="size-4" /> Back to 10IS
-        </Link>
-      </div>
-    </aside>
-  );
-}
-
-/** Phones: a slim scoreboard header with the section strip under it. */
-function MobileNav({ meta }: { meta?: Meta }) {
-  const [loc] = useLocation();
-  const href = useCcHref();
-  const strip = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    strip.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [loc]);
-  return (
-    <div className="cc-noprint sticky top-0 z-30 bg-board text-board-ink lg:hidden" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <div className="flex h-12 items-center gap-2 px-3">
-        <Link href="/" aria-label="Back to 10IS" className="grid size-8 place-items-center rounded-lg text-board-muted hover:text-board-ink">
-          <ArrowLeft className="size-4" />
-        </Link>
-        <Mark className="size-6" />
-        <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-board-muted">Command centre</p>
-        {meta && meta.environment !== "production" && (
-          <Pill tone="ball" className="ml-auto shrink-0">
-            {meta.environment === "preview" ? "PREVIEW" : "DEV"}
-            {meta.demoData ? " · DEMO" : ""}
-          </Pill>
-        )}
-        {meta?.environment === "production" && <span className="ml-auto" />}
-        <ThemeButton className="grid size-8 place-items-center rounded-lg text-board-muted hover:text-board-ink [&>span]:sr-only" />
-      </div>
-      <div ref={strip} className="flex gap-1 overflow-x-auto px-2 pb-2 scrollbar-none" role="navigation" aria-label="Sections">
-        {NAV.map((n) => {
-          const active = isActive(n.href, loc);
-          return (
-            <Link
-              key={n.href}
-              href={n.ranged ? href(n.href) : n.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold",
-                active ? "bg-ball text-ball-ink" : "bg-board-2 text-board-muted",
-              )}
-            >
-              <n.icon className="size-3.5" />
-              {n.label}
-            </Link>
-          );
-        })}
-      </div>
-    </div>
+    </header>
   );
 }
 
@@ -179,27 +128,27 @@ function Gate({ children }: { children: React.ReactNode }) {
   if (loading)
     return (
       <div className="grid min-h-dvh place-items-center bg-bg">
-        <span className="size-6 animate-ball-bounce rounded-full bg-ball" />
+        <span className="size-6 animate-ball-bounce rounded-full bg-ink" />
       </div>
     );
   if (!signedIn || !me.isAdmin) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-board px-6 text-board-ink">
+      <div className="grid min-h-dvh place-items-center bg-bg px-6">
         <div className="max-w-sm text-center">
-          <ShieldCheck className="mx-auto size-10 text-ball" />
-          <h1 className="display mt-4 text-4xl">Command centre</h1>
-          <p className="mt-2 text-sm text-board-muted">
+          <ShieldCheck className="mx-auto size-8" strokeWidth={1.75} aria-hidden />
+          <h1 className="display mt-4 text-[2.125rem] leading-[1.1]">Command centre</h1>
+          <p className="mt-2 text-[1.0625rem] leading-snug text-muted">
             {signedIn ? "This area is for the 10IS team. Your account doesn't have access." : "Private to the 10IS team. Log in with your admin account."}
           </p>
           <div className="mt-6 flex justify-center gap-2">
             {!signedIn && (
-              <Link href={`/login?next=${encodeURIComponent("/admin")}`} className="inline-flex items-center gap-2 rounded-full bg-ball px-5 py-2.5 text-sm font-semibold text-ball-ink">
-                <LogIn className="size-4" /> Log in
-              </Link>
+              <Button asChild>
+                <Link href={`/login?next=${encodeURIComponent("/admin")}`}>Log in</Link>
+              </Button>
             )}
-            <Link href="/" className="inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold text-board-muted ring-1 ring-board-line hover:text-board-ink">
-              Back to 10IS
-            </Link>
+            <Button asChild variant="secondary">
+              <Link href="/">Back to 10IS</Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -214,7 +163,7 @@ function Fallback() {
       <div className="skeleton h-10 w-56 rounded-lg" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="skeleton h-28 rounded-xl" />
+          <div key={i} className="skeleton h-[8.5rem] rounded-3xl" />
         ))}
       </div>
     </div>
@@ -236,19 +185,13 @@ export default function AdminApp() {
   return (
     <Gate>
       <div className="min-h-dvh bg-bg">
-        <Sidebar meta={meta.data} />
-        <MobileNav meta={meta.data} />
-        <div className="lg:pl-60">
-          <div className="cc-noprint sticky top-0 z-20 hidden h-14 items-center justify-between gap-3 border-b border-line/70 bg-bg/85 px-6 backdrop-blur-xl lg:flex">
-            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted">{current.label}</p>
-            {showRange && <RangePicker />}
+        <TopBar meta={meta.data} showRange={showRange} />
+        {showRange && (
+          <div className="cc-noprint px-3 pt-4 sm:px-4 lg:hidden">
+            <RangePicker className="justify-between sm:justify-start" />
           </div>
-          {showRange && (
-            <div className="cc-noprint flex justify-end px-3 pt-3 lg:hidden">
-              <RangePicker />
-            </div>
-          )}
-          <main className="cc-print-full mx-auto max-w-[1400px] px-3 pb-16 pt-3 sm:px-4 lg:px-6 lg:pt-5" id="main">
+        )}
+          <main className="cc-print-full mx-auto max-w-[1400px] px-3 pb-20 pt-5 sm:px-4 lg:px-6 lg:pt-8" id="main">
             <React.Suspense fallback={<Fallback />}>
               <Switch>
                 <Route path={CC} component={Home} />
@@ -264,7 +207,6 @@ export default function AdminApp() {
               </Switch>
             </React.Suspense>
           </main>
-        </div>
       </div>
     </Gate>
   );

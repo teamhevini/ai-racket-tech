@@ -1,11 +1,12 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { BellRing, Check, Copy, Gauge, History, Lock, Mail, MessageSquare, MonitorPlay, Phone, Send, ShieldOff, Sparkles, Zap } from "lucide-react";
+import { BellRing, Check, Copy, Lock, Mail, MessageSquare, MonitorPlay, Phone, Send, ShieldOff, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Textarea, UnitInput } from "@/components/ui/field";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
-import { Badge, Skeleton } from "@/components/ui/surface";
+import { SwapText } from "@/components/motion";
+import { Skeleton } from "@/components/ui/surface";
 import { api } from "@/lib/api";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -82,17 +83,17 @@ export function JobSheet({ id, onClose, onMachine }: { id: number | null; onClos
       >
         {q.isLoading || !d || !b ? (
           <div className="space-y-3">
-            <Skeleton className="h-36 rounded-2xl" />
-            <Skeleton className="h-24 rounded-2xl" />
-            <Skeleton className="h-40 rounded-2xl" />
+            <Skeleton className="h-24 w-48" />
+            <Skeleton className="h-24 rounded-3xl" />
+            <Skeleton className="h-40 rounded-3xl" />
           </div>
         ) : (
-          <div className="space-y-6 pb-2">
+          <div className="space-y-9 pb-2">
             <TensionPanel detail={d} />
 
             {d.sample && (
-              <div className="flex items-center gap-3 rounded-2xl bg-ball/20 p-3.5 ring-1 ring-ball/60">
-                <Sparkles className="size-5 shrink-0 text-ink" />
+              <div className="flex items-start gap-3">
+                <Sparkles className="size-5 shrink-0 text-ink" strokeWidth={1.75} aria-hidden />
                 <p className="text-sm">
                   <Trans
                     t={t}
@@ -106,25 +107,25 @@ export function JobSheet({ id, onClose, onMachine }: { id: number | null; onClos
 
             {b.notes && (
               <section>
-                <p className="eyebrow mb-2">{t("job.fromPlayer")}</p>
-                <blockquote className="rounded-2xl bg-surface-2 p-4 text-[0.9375rem] leading-relaxed">{t("common.quoted", { text: b.notes })}</blockquote>
+                <h3 className="mb-2 text-[1.0625rem] font-semibold">{t("job.fromPlayer")}</h3>
+                <blockquote className="text-[1.0625rem] leading-relaxed">{t("common.quoted", { text: b.notes })}</blockquote>
               </section>
             )}
 
             <ShopFields key={b.id} booking={b} />
 
             <section>
-              <p className="eyebrow mb-2">{t("job.customer")}</p>
+              <h3 className="mb-2 text-[1.0625rem] font-semibold">{t("job.customer")}</h3>
               <div className="flex flex-wrap gap-2">
                 {b.customerPhone && (
-                  <Button asChild variant="secondary" className="h-12">
+                  <Button asChild variant="secondary">
                     <a href={`tel:${b.customerPhone.replace(/[^\d+]/g, "")}`}>
                       <Phone /> {b.customerPhone}
                     </a>
                   </Button>
                 )}
                 {b.customerEmail && (
-                  <Button asChild variant="outline" className="h-12">
+                  <Button asChild variant="secondary">
                     <a href={`mailto:${b.customerEmail}`}>
                       <Mail /> {t("job.email")}
                     </a>
@@ -147,8 +148,8 @@ export function JobSheet({ id, onClose, onMachine }: { id: number | null; onClos
             <HistorySection detail={d} />
 
             {(d.next.includes("declined") || d.next.includes("cancelled")) && (
-              <div className="border-t border-line pt-4">
-                <Button variant="danger" size="sm" onClick={() => setConfirm(d.next.includes("declined") ? "declined" : "cancelled")}>
+              <div>
+                <Button variant="danger" className="w-full" onClick={() => setConfirm(d.next.includes("declined") ? "declined" : "cancelled")}>
                   {d.next.includes("declined") ? t("job.declineRequest") : t("job.cancelJob")}
                 </Button>
               </div>
@@ -188,34 +189,32 @@ function TensionPanel({ detail }: { detail: JobDetail }) {
     [t("job.due"), formatDateTime(b.dueAt)],
   ];
   return (
-    <section className="overflow-hidden rounded-3xl bg-panel text-panel-ink">
-      <div className="p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          {b.rush && (
-            <Badge tone="ball">
-              <Zap className="size-3" /> {t("common.rush")}
-            </Badge>
-          )}
-          {active && <span className={cn("text-sm font-semibold", due.overdue ? "text-[rgb(255_112_130)]" : "text-panel-ink/70")}>{due.text}</span>}
-          {b.playerSuppliesString && <span className="text-sm text-panel-ink/70">· {t("common.ownString")}</span>}
-        </div>
-        <div className="mt-3 flex items-end gap-2">
-          <span className="font-mono text-7xl font-bold leading-none tabular">{tension ?? "—"}</span>
-          {tension && <span className="mb-1.5 text-lg text-panel-ink/60">lbs</span>}
-        </div>
-        <p className="mt-3 text-lg font-semibold leading-snug">{notSet(stringText({ ...b, string: detail.string }), t)}</p>
-        {r && (r.brand || r.model) && (
-          <p className="text-sm text-panel-ink/60">
-            {[r.brand, r.model].filter(Boolean).join(" ")}
-            {r.headSize ? ` · ${t("job.headSize", { n: r.headSize })}` : ""}
-          </p>
-        )}
+    <section>
+      <div className="flex items-end gap-2">
+        <span className="display -ml-[0.04em] text-[5.5rem] leading-[0.85] tabular">{tension ?? "—"}</span>
+        {tension && <span className="text-lg text-muted">lbs</span>}
       </div>
-      <dl className="grid grid-cols-2 gap-px bg-panel-ink/10 sm:grid-cols-3">
+      <p className="mt-4 text-xl font-semibold leading-snug">{notSet(stringText({ ...b, string: detail.string }), t)}</p>
+      {r && (r.brand || r.model) && (
+        <p className="text-[0.9375rem] text-muted">
+          {[r.brand, r.model].filter(Boolean).join(" ")}
+          {r.headSize ? ` · ${t("job.headSize", { n: r.headSize })}` : ""}
+        </p>
+      )}
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] empty:hidden">
+        {b.rush && (
+          <span className="inline-flex items-center gap-1 rounded-lg bg-ink px-1.5 py-1 text-xs font-semibold leading-none text-bg">
+            <Zap className="size-3" aria-hidden /> {t("common.rush")}
+          </span>
+        )}
+        {active && <span className={cn("font-semibold tabular", due.overdue ? "text-danger" : "text-ink")}>{due.text}</span>}
+        {b.playerSuppliesString && <span className="text-muted">· {t("common.ownString")}</span>}
+      </div>
+      <dl className="mt-5 divide-y divide-line border-y border-line">
         {rows.map(([k, v]) => (
-          <div key={k} className="bg-panel px-5 py-3">
-            <dt className="text-sm font-medium text-panel-ink/50">{k}</dt>
-            <dd className="mt-0.5 truncate text-sm font-medium">{v}</dd>
+          <div key={k} className="flex min-h-11 items-baseline justify-between gap-4 py-2.5 text-[0.9375rem]">
+            <dt className="shrink-0 text-muted">{k}</dt>
+            <dd className="min-w-0 text-right font-medium tabular">{v}</dd>
           </div>
         ))}
       </dl>
@@ -252,7 +251,7 @@ function ShopFields({ booking }: { booking: Booking }) {
         <Field label={t("job.price")} className="flex-1">
           <UnitInput unit={currency} value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))} placeholder="0.00" />
         </Field>
-        <Button variant="ink" className="h-12" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
+        <Button variant="ink" className="h-[3.125rem]" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
           {t("job.save")}
         </Button>
       </div>
@@ -266,11 +265,11 @@ function Timeline({ booking }: { booking: Booking }) {
   if (!log.length) return null;
   return (
     <section>
-      <p className="eyebrow mb-3">{t("job.timeline")}</p>
+      <h3 className="mb-3 text-[1.0625rem] font-semibold">{t("job.timeline")}</h3>
       <ol className="relative space-y-4 border-l border-line pl-5">
         {log.map((e, i) => (
           <li key={`${e.at}-${i}`} className="relative">
-            <span className={cn("absolute -left-[1.6rem] top-1 size-2.5 rounded-full ring-4 ring-surface", i === 0 ? "bg-grass" : "bg-line")} />
+            <span className={cn("absolute -left-[1.6rem] top-1 size-2.5 rounded-full ring-4 ring-surface", i === 0 ? "bg-ink" : "bg-line")} />
             <p className="text-sm font-medium">{t(`status.${e.status}`)}</p>
             <p className="text-xs text-muted">
               {formatDateTime(e.at)}
@@ -288,26 +287,24 @@ function HistorySection({ detail }: { detail: JobDetail }) {
   const { t } = useTranslation("console");
   return (
     <section className="space-y-4">
-      <p className="eyebrow flex items-center gap-1.5">
-        <History className="size-3.5" /> {t("job.history")}
-      </p>
+      <h3 className="text-[1.0625rem] font-semibold">{t("job.history")}</h3>
 
       <div>
-        <p className="mb-2 text-sm font-medium">{t("job.atYourShop")}</p>
+        <p className="text-sm text-muted">{t("job.atYourShop")}</p>
         {atThisShop.length === 0 ? (
-          <p className="text-sm text-muted">{t("job.firstTime")}</p>
+          <p className="mt-1 text-[0.9375rem]">{t("job.firstTime")}</p>
         ) : (
-          <ul className="divide-y divide-line rounded-2xl ring-1 ring-line">
+          <ul className="divide-y divide-line">
             {atThisShop.map((h) => (
-              <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <li key={h.id} className="flex items-center justify-between gap-4 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{notSet(stringText(h), t)}</p>
-                  <p className="truncate text-xs text-muted">
+                  <p className="truncate text-[0.9375rem] font-medium">{notSet(stringText(h), t)}</p>
+                  <p className="truncate text-sm text-muted">
                     {formatShortDate(h.dropOffAt)}
                     {h.shopNotes ? ` · ${h.shopNotes}` : ""}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-sm font-semibold tabular">{tensionText(h.tensionMains, h.tensionCrosses) ?? "—"}</span>
+                <span className="shrink-0 text-[1.0625rem] font-semibold tabular">{tensionText(h.tensionMains, h.tensionCrosses) ?? "—"}</span>
               </li>
             ))}
           </ul>
@@ -316,23 +313,23 @@ function HistorySection({ detail }: { detail: JobDetail }) {
 
       {historyState === "shared" && fullHistory && (
         <div>
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-            <Gauge className="size-4 text-grass" /> {t("job.fullHistory")} <span className="font-normal text-muted">· {t("job.sharedByPlayer")}</span>
+          <p className="text-sm text-muted">
+            {t("job.fullHistory")} · {t("job.sharedByPlayer")}
           </p>
           {fullHistory.length === 0 ? (
-            <p className="text-sm text-muted">{t("job.noEarlier")}</p>
+            <p className="mt-1 text-[0.9375rem]">{t("job.noEarlier")}</p>
           ) : (
-            <ul className="divide-y divide-line rounded-2xl ring-1 ring-line">
+            <ul className="divide-y divide-line">
               {fullHistory.map((h) => (
-                <li key={h.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                <li key={h.id} className="flex items-center justify-between gap-4 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{[h.mains, h.crosses && h.crosses !== h.mains ? h.crosses : null].filter(Boolean).join(" / ") || t("job.unknownString")}</p>
-                    <p className="truncate text-xs text-muted">
+                    <p className="truncate text-[0.9375rem] font-medium">{[h.mains, h.crosses && h.crosses !== h.mains ? h.crosses : null].filter(Boolean).join(" / ") || t("job.unknownString")}</p>
+                    <p className="truncate text-sm text-muted">
                       {formatShortDate(h.strungAt)} · {h.stringerName ?? t("job.unknownStringer")}
                       {h.rating ? ` · ${t("job.rated", { n: h.rating })}` : ""}
                     </p>
                   </div>
-                  <span className="shrink-0 font-mono text-sm font-semibold tabular">{tensionText(h.tensionMains, h.tensionCrosses) ?? "—"}</span>
+                  <span className="shrink-0 text-[1.0625rem] font-semibold tabular">{tensionText(h.tensionMains, h.tensionCrosses) ?? "—"}</span>
                 </li>
               ))}
             </ul>
@@ -343,13 +340,13 @@ function HistorySection({ detail }: { detail: JobDetail }) {
         <ShopUpgrade compact title={t("job.lockedTitle")} body={t("job.lockedBody")} />
       )}
       {historyState === "not-shared" && (
-        <p className="flex items-center gap-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">
+        <p className="flex items-start gap-2 text-sm text-muted">
           <ShieldOff className="size-4 shrink-0" /> {t("job.private")}
         </p>
       )}
       {historyState === "none" && !atThisShop.length && (
-        <p className="flex items-center gap-2 text-xs text-faint">
-          <Lock className="size-3.5" /> {t("job.historyHint")}
+        <p className="flex items-start gap-2 text-sm text-muted">
+          <Lock className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} /> {t("job.historyHint")}
         </p>
       )}
     </section>
@@ -362,8 +359,8 @@ function ClaimLink({ claim, booking }: { claim: NonNullable<JobDetail["claim"]>;
   const { t } = useTranslation("console");
   if (claim.claimed) {
     return (
-      <p className="flex items-center gap-2 rounded-2xl bg-grass/10 px-4 py-3 text-sm">
-        <BellRing className="size-4 shrink-0 text-grass" /> {t("claim.claimed", { name: booking.customerName.split(" ")[0] })}
+      <p className="flex items-start gap-3 text-[0.9375rem] leading-relaxed">
+        <BellRing className="mt-0.5 size-5 shrink-0" strokeWidth={1.75} aria-hidden /> {t("claim.claimed", { name: booking.customerName.split(" ")[0] })}
       </p>
     );
   }
@@ -380,30 +377,28 @@ function ClaimLink({ claim, booking }: { claim: NonNullable<JobDetail["claim"]>;
     }
   };
   return (
-    <section className="rounded-2xl bg-surface-2/70 p-4">
-      <p className="flex items-center gap-1.5 text-sm font-semibold">
-        <BellRing className="size-4 text-grass" /> {t("claim.title", { name: first })}
-      </p>
-      <p className="mt-1 text-sm leading-relaxed text-muted">
+    <section>
+      <h3 className="text-[1.0625rem] font-semibold">{t("claim.title", { name: first })}</h3>
+      <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
         {t("claim.body", { name: first })}
         {booking.customerEmail ? ` ${t("claim.inEmail")}` : ""}
       </p>
-      <p className="mt-3 select-all whitespace-pre-line rounded-xl bg-surface p-3 text-sm leading-relaxed ring-1 ring-line">{claim.message}</p>
+      <p className="mt-3 select-all whitespace-pre-line rounded-xl bg-surface-2 p-4 text-[0.9375rem] leading-relaxed">{claim.message}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {sms && (
-          <Button asChild className="h-12">
+          <Button asChild variant="ink">
             <a href={sms}>
               <MessageSquare /> {t("claim.text", { name: first })}
             </a>
           </Button>
         )}
         {canShare && (
-          <Button variant={sms ? "outline" : "primary"} className="h-12" onClick={() => navigator.share({ text: claim.message }).catch(() => {})}>
+          <Button variant={sms ? "secondary" : "ink"} onClick={() => navigator.share({ text: claim.message }).catch(() => {})}>
             <Send /> {t("claim.share")}
           </Button>
         )}
-        <Button variant="outline" className="h-12" onClick={copy}>
-          {copied ? <Check /> : <Copy />} {copied ? t("claim.copied") : t("claim.copy")}
+        <Button variant="secondary" onClick={copy}>
+          {copied ? <Check /> : <Copy />} <SwapText>{copied ? t("claim.copied") : t("claim.copy")}</SwapText>
         </Button>
       </div>
     </section>

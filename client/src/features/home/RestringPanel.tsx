@@ -101,8 +101,10 @@ export function RestringPanel({
           {r ? (
             <LiveRacket key={r.id} brand={r.brand} model={r.model} headSize={r.headSize} pattern={r.stringPattern} className="h-[84%] w-[72%]" />
           ) : (
-            <span className="grid h-[84%] w-[72%] place-items-center">
-              <RacketDrawing className="h-[82%]" />
+            <span className="relative h-[84%] w-[72%]">
+              <span className="absolute inset-0 flex items-center justify-center">
+                <RacketDrawing className="h-[82%]" />
+              </span>
             </span>
           )}
         </DotRing>
