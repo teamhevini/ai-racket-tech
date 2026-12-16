@@ -140,7 +140,7 @@ export function Queue() {
       <button
         type="button"
         onClick={() => setWalkIn(true)}
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-ink pl-4 pr-5 text-[1.0625rem] font-semibold text-bg shadow-lift transition-transform active:scale-95 md:hidden"
+        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-[35] inline-flex h-14 items-center gap-2 rounded-full bg-ink pl-4 pr-5 text-[1.0625rem] font-semibold text-bg shadow-lift transition-transform active:scale-95 md:hidden"
       >
         <Plus className="size-5" /> {t("common.walkIn")}
       </button>

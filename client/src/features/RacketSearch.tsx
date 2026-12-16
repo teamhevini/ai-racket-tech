@@ -51,7 +51,7 @@ export function RacketSearch({
             if (e.key !== "Enter" || !onEnter) return;
             e.preventDefault();
             if (debounced === query && search.data?.length === 1) onPick(search.data[0]);
-            else if (!open) onEnter();
+            else onEnter();
           }}
           placeholder={t("racket.placeholder")}
           className={cn("h-14 rounded-2xl bg-surface pl-12 placeholder:text-ellipsis", inputClassName)}
@@ -71,7 +71,12 @@ export function RacketSearch({
       {open && (
         <div className="grow-down mt-2 overflow-hidden rounded-3xl bg-surface">
           {search.isLoading && <p className="px-5 py-4 text-[0.9375rem] text-muted">{t("racket.searching")}</p>}
-          {!search.isLoading && (search.data?.length ?? 0) === 0 && <p className="px-5 py-4 text-[0.9375rem] leading-snug text-muted">{t("racket.noMatch")}</p>}
+          {search.isError && (
+            <p className="px-5 py-4 text-[0.9375rem] leading-snug text-danger" role="alert">
+              {t("racket.searchFailed")}
+            </p>
+          )}
+          {search.isSuccess && (search.data?.length ?? 0) === 0 && <p className="px-5 py-4 text-[0.9375rem] leading-snug text-muted">{t("racket.noMatch")}</p>}
           <ul className="max-h-80 divide-y divide-line overflow-y-auto overscroll-contain">
             {search.data?.map((r) => (
               <li key={r.id}>

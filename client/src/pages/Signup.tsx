@@ -55,7 +55,7 @@ export default function Signup() {
         /* private mode */
       }
       await refreshMe(me);
-      navigate(next);
+      navigate(next, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : t("signup.failed"));
     } finally {

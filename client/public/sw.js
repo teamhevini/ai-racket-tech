@@ -4,7 +4,7 @@
  * - built assets (hashed, immutable): cache first;
  * - the API and anything cross-origin: never cached, always live.
  */
-const VERSION = "10is-v2";
+const VERSION = "10is-v3";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/favicon.svg", "/manifest.webmanifest"];

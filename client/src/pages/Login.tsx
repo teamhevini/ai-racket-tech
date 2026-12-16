@@ -16,6 +16,30 @@ export function safeNext(search: string, fallback = "/") {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : fallback;
 }
 
+const AFTER_RESET = "10is-after-reset";
+
+/** The reset link opens from an email, often in a new tab, so where they were going waits here for an hour. */
+export function rememberNext(search: string) {
+  try {
+    const next = safeNext(search, "");
+    if (next) localStorage.setItem(AFTER_RESET, JSON.stringify({ next, at: Date.now() }));
+    else localStorage.removeItem(AFTER_RESET);
+  } catch {
+    /* private mode */
+  }
+}
+
+export function takeNext(fallback: string) {
+  try {
+    const kept = JSON.parse(localStorage.getItem(AFTER_RESET) ?? "null") as { next?: unknown; at?: unknown } | null;
+    localStorage.removeItem(AFTER_RESET);
+    if (typeof kept?.next !== "string" || typeof kept.at !== "number" || Date.now() - kept.at > 60 * 60_000) return fallback;
+    return safeNext(`?next=${encodeURIComponent(kept.next)}`, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
 export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   const [show, setShow] = React.useState(false);
   const { t } = useTranslation("auth");
@@ -67,7 +91,7 @@ export default function Login() {
     try {
       const me = await api<Me>("POST", "/api/auth/login", { email, password });
       await refreshMe(me);
-      navigate(next);
+      navigate(next, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : t("login.failed"));
     } finally {
@@ -97,7 +121,7 @@ export default function Login() {
             <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </Field>
           <p className="!-mb-1 !mt-0 text-right text-[0.9375rem]">
-            <Link href="/forgot-password" className="inline-flex min-h-11 items-center font-medium text-ink underline-offset-4 hover:underline">
+            <Link href={`/forgot-password${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="inline-flex min-h-11 items-center font-medium text-ink underline-offset-4 hover:underline">
               {t("login.forgot")}
             </Link>
           </p>

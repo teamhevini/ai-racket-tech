@@ -249,7 +249,7 @@ export function Settings({ shop }: { shop: ShopRecord }) {
             {errMsg(error)}
           </p>
         )}
-        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 md:bottom-4">
+        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[35] md:bottom-4">
           <Button type="submit" size="lg" className="w-full sm:w-auto" loading={save.isPending}>
             {t("settings.save")}
           </Button>

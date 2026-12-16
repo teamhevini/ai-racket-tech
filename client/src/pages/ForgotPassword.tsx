@@ -1,12 +1,13 @@
 import * as React from "react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { api } from "@/lib/api";
 import { Shake, SuccessCheck } from "@/components/motion";
-import { AuthShell } from "./Login";
+import { AuthShell, rememberNext } from "./Login";
 
 export default function ForgotPassword() {
+  const search = useSearch();
   const [email, setEmail] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -19,6 +20,7 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       const res = await api<{ message: string }>("POST", "/api/auth/forgot", { email });
+      rememberNext(search);
       setSent(res.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't send the link.");
@@ -34,7 +36,7 @@ export default function ForgotPassword() {
       footer={
         <>
           Remembered it?{" "}
-          <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
+          <Link href={`/login${search ? `?${search}` : ""}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
             Log in
           </Link>
         </>

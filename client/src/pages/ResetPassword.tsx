@@ -8,7 +8,7 @@ import type { Me } from "@/lib/types";
 import { useRefreshMe } from "@/hooks/use-me";
 import { cn } from "@/lib/utils";
 import { Shake } from "@/components/motion";
-import { AuthShell, PasswordInput } from "./Login";
+import { AuthShell, PasswordInput, takeNext } from "./Login";
 
 export default function ResetPassword() {
   const search = useSearch();
@@ -30,7 +30,7 @@ export default function ResetPassword() {
     try {
       const me = await api<Me>("POST", "/api/auth/reset", { token, password });
       await refreshMe(me);
-      navigate("/bag");
+      navigate(takeNext("/bag"), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't reset your password.");
     } finally {

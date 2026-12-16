@@ -343,7 +343,7 @@ export default function ShopNew() {
                   )}
 
                   {/* Stays under the thumb on a phone, above the tab bar. */}
-                  <div className="sticky bottom-[calc(4.3rem+env(safe-area-inset-bottom))] z-10 -mx-5 bg-surface px-5 pb-3 pt-3 backdrop-blur sm:-mx-8 sm:px-8 md:static md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+                  <div className="sticky bottom-[calc(4.3rem+env(safe-area-inset-bottom))] z-[35] -mx-5 bg-surface px-5 pb-3 pt-3 backdrop-blur sm:-mx-8 sm:px-8 md:static md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
                     <Button type="submit" size="lg" className="w-full" loading={create.isPending} disabled={name.trim().length < 2 || (!us && !city.trim())}>
                       {t("new.submit")} <ArrowRight />
                     </Button>

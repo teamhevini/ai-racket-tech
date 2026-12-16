@@ -7,8 +7,12 @@ const root = document.documentElement;
 
 const current = (): Theme => (root.dataset.theme === "dark" ? "dark" : "light");
 
+/** Set while a full-screen view is open (useEdgeColor), so a day/night change doesn't paint over it. */
+let held: string | null = null;
+
 /** Phones paint the strips above and below the page in this color, so it has to match the page. */
-function setEdge(color = `rgb(${getComputedStyle(root).getPropertyValue("--bg").trim().split(/\s+/).join(", ")})`) {
+function setEdge() {
+  const color = held ?? `rgb(${getComputedStyle(root).getPropertyValue("--bg").trim().split(/\s+/).join(", ")})`;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
 }
 
@@ -55,7 +59,11 @@ export function useTheme() {
 /** For full-screen views that are always one color, whatever the theme. Goes back when they close. */
 export function useEdgeColor(color: string) {
   useEffect(() => {
-    setEdge(color);
-    return () => setEdge();
+    held = color;
+    setEdge();
+    return () => {
+      held = null;
+      setEdge();
+    };
   }, [color]);
 }

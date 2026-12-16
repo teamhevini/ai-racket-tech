@@ -188,6 +188,7 @@
     "searchLabel": "Search racket catalog",
     "searching": "Searching…",
     "noMatch": "No match. Choose “I don't know” below and we'll estimate.",
+    "searchFailed": "The search didn't load. Check your connection and try again.",
     "stringing": "Stringing <b>{{name}}</b>",
     "unknown": "I don't know my racket",
     "unknownHint": "We'll give you an estimated setup.",

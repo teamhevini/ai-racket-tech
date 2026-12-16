@@ -188,6 +188,7 @@
     "searchLabel": "Schlägerkatalog durchsuchen",
     "searching": "Suche…",
     "noMatch": "Kein Treffer. Wähle unten „Ich kenne meinen Schläger nicht“, dann schätzen wir.",
+    "searchFailed": "Die Suche konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.",
     "stringing": "Bespannung für <b>{{name}}</b>",
     "unknown": "Ich kenne meinen Schläger nicht",
     "unknownHint": "Wir geben dir ein geschätztes Setup.",

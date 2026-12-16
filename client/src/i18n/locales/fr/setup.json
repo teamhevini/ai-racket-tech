@@ -188,6 +188,7 @@
     "searchLabel": "Rechercher dans le catalogue de raquettes",
     "searching": "Recherche…",
     "noMatch": "Aucun résultat. Choisissez « Je ne connais pas ma raquette » ci-dessous et nous estimerons.",
+    "searchFailed": "La recherche n'a pas pu se charger. Vérifiez votre connexion et réessayez.",
     "stringing": "Cordage de <b>{{name}}</b>",
     "unknown": "Je ne connais pas ma raquette",
     "unknownHint": "Nous vous donnerons un réglage estimé.",

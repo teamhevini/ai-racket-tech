@@ -188,6 +188,7 @@
     "searchLabel": "Buscar en el catálogo de raquetas",
     "searching": "Buscando…",
     "noMatch": "Sin resultados. Elige «No sé cuál es mi raqueta» abajo y lo estimaremos.",
+    "searchFailed": "No se pudo cargar la búsqueda. Comprueba tu conexión e inténtalo de nuevo.",
     "stringing": "Encordando <b>{{name}}</b>",
     "unknown": "No sé cuál es mi raqueta",
     "unknownHint": "Te daremos un ajuste estimado.",

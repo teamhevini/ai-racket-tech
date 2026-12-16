@@ -68,7 +68,7 @@ export function MachineMode({ id, onClose }: { id: number; onClose: () => void }
       role="dialog"
       aria-modal="true"
       aria-label={t("machine.title")}
-      className="pointer-events-auto fixed inset-0 z-[70] flex flex-col bg-[rgb(10_11_10)] text-white animate-in fade-in-0 duration-300"
+      className="pointer-events-auto fixed inset-0 z-[70] flex flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-[rgb(10_11_10)] text-white animate-in fade-in-0 duration-300"
     >
       <div className="flex items-start justify-between gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="min-w-0">

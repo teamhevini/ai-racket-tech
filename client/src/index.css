@@ -123,6 +123,17 @@
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* Links to a section, and keyboard focus, stop clear of the bars at the top and bottom. */
+    scroll-padding-top: calc(var(--header) + 1rem);
+    scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
+  html:has(.edge-under) {
+    scroll-padding-top: calc(var(--header) + 9.5rem);
+  }
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
   }
 
   /* Grid items may shrink below their longest line, so a long name truncates or wraps
@@ -138,7 +149,10 @@
     overscroll-behavior-x: none;
   }
 
+  /* Sideways on a phone, keep clear of the camera. */
   body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     @apply bg-bg font-sans text-ink antialiased;
     text-rendering: optimizeLegibility;
   }

@@ -12,7 +12,7 @@ const prefersReduced = () => typeof window !== "undefined" && window.matchMedia(
 export function PopNumber({ value, className }: { value: string | number; className?: string }) {
   const text = String(value);
   return (
-    <span className={cn("tabular", className)}>
+    <span className={cn("tabular whitespace-nowrap", className)}>
       <span className="sr-only">{text}</span>
       <span aria-hidden key={text}>
         {[...text].map((c, i) => (

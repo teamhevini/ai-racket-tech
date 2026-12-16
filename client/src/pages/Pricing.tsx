@@ -29,6 +29,7 @@ import { WaitDots } from "@/components/DotRing";
 import { ShimmerText } from "@/components/motion";
 import { Segmented } from "@/components/ui/surface";
 import { cn } from "@/lib/utils";
+import { usePageRestored } from "@/hooks/use-page-restored";
 
 type PlanId = "free" | "pro" | "club";
 
@@ -57,13 +58,26 @@ export default function Pricing() {
   const hevini = useQuery<{ open: boolean }>({ queryKey: ["/api/hevini"] });
   const heviniClosed = hevini.data?.open === false;
 
+  const here = React.useRef(true);
+  React.useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
+  usePageRestored(() => {
+    setLoading(null);
+    setBuying(false);
+  });
+
   async function checkout(plan: Buyable) {
     if (!signedIn) return navigate(`/signup?next=${encodeURIComponent(buyPath(plan, interval))}`);
     setLoading(plan);
     try {
       const { url } = await api<{ url: string }>("POST", `/api/checkout/${plan}${plan === "lifetime" ? "" : `?interval=${interval}`}`);
-      window.location.href = url;
+      if (here.current) window.location.href = url; // they may have moved on while it loaded
     } catch (err) {
+      if (!here.current) return;
       toast.error(err instanceof Error ? err.message : t("page.checkoutError"));
       setLoading(null);
       setBuying(false);
@@ -250,7 +264,7 @@ function HeviniPerk({ closed }: { closed: boolean }) {
   const ord = (c: number) => t("common.ordinal", { count: c, ordinal: true });
   const unlock = t("perk.unlock", { amount: m.amount, pro: ord(perkPaymentsNeeded("pro")), club: ord(perkPaymentsNeeded("club")) });
   return (
-    <section id="hevini-perk" aria-labelledby="hevini-perk-title" className="mt-6 scroll-mt-24 rounded-3xl bg-surface">
+    <section id="hevini-perk" aria-labelledby="hevini-perk-title" className="mt-6 rounded-3xl bg-surface">
       <div className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-[0.9375rem] text-muted">{t("hevini.eyebrow")}</p>

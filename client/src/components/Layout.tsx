@@ -15,7 +15,8 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { LanguagePicker } from "./intl/LanguagePicker";
 
-type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; match?: (p: string) => boolean };
+/** `wide`: only fits the top bar on a computer. Tablets find it in the menu. */
+type NavItem = { wide?: boolean; href: string; label: string; icon: React.ComponentType<{ className?: string }>; match?: (p: string) => boolean };
 
 function useNav(signedIn: boolean, me: ReturnType<typeof useMe>["me"], t: TFunction): NavItem[] {
   // Stringers get their queue where "Home" was; brands get their portal. Both keep their player tabs.
@@ -118,14 +119,13 @@ function useStep(location: string): { step: Step; first: boolean } {
 
 /** Pages opened since this tab loaded, so our Back button never leaves 10IS. Going back counts down again. */
 let opened = 0;
-if (typeof window !== "undefined") window.addEventListener("popstate", () => (opened -= 2));
+if (typeof window !== "undefined") {
+  // wouter announces pushState. Replacing a page (after signing up, say) adds nothing to go back to.
+  window.addEventListener("pushState", () => opened++);
+  window.addEventListener("popstate", () => (opened = Math.max(0, opened - 1)));
+}
 function useBack(location: string) {
   const [, navigate] = useLocation();
-  const last = React.useRef(location);
-  if (last.current !== location) {
-    last.current = location;
-    opened++;
-  }
   if (depthOf(location) === 0) return null;
   return () => {
     if (opened > 0) window.history.back();
@@ -147,14 +147,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0 });
   }, [location]);
 
-  const desktopLinks = signedIn
+  const desktopLinks: NavItem[] = signedIn
     ? nav
     : [
         { href: "/setup", label: t("nav.getSetup"), icon: Sparkles, match: (p: string) => p.startsWith("/setup") },
         { href: "/stringers", label: t("nav.stringers"), icon: MapPin, match: (p: string) => p.startsWith("/stringers") || p.startsWith("/shops") },
         { href: "/rackets", label: t("nav.rackets"), icon: Library, match: (p: string) => p.startsWith("/rackets") },
-        { href: "/pricing", label: t("nav.pricing"), icon: Library, match: (p: string) => p.startsWith("/pricing") },
-        { href: "/business", label: t("nav.forBusiness"), icon: Library, match: (p: string) => p.startsWith("/business") },
+        { href: "/pricing", label: t("nav.pricing"), icon: Library, wide: true, match: (p: string) => p.startsWith("/pricing") },
+        { href: "/business", label: t("nav.forBusiness"), icon: Library, wide: true, match: (p: string) => p.startsWith("/business") },
       ];
 
   return (
@@ -187,7 +187,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   href={n.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-10 items-center rounded-full px-3 text-sm font-medium transition-colors active:scale-[0.97] lg:px-4",
+                    "relative min-h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors active:scale-[0.97] xl:px-4",
+                    n.wide ? "hidden lg:flex" : "flex",
                     active ? "text-bg" : "text-ink hover:bg-surface-2",
                   )}
                 >
@@ -216,11 +217,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm" className="hidden h-10 md:inline-flex">
+                <Button asChild variant="ghost" size="sm" className="hidden h-10 lg:inline-flex">
                   <Link href="/login">{t("nav.logIn")}</Link>
                 </Button>
                 <Button asChild size="sm" variant="ink" className={cn("mr-1", back && "hidden md:inline-flex")}>
-                  <Link href="/signup">{t("nav.joinFree")}</Link>
+                  <Link href="/signup">{t("nav.joinShort")}</Link>
                 </Button>
                 <MoreMenu signedIn={false} hasShop={false} />
               </>
@@ -302,7 +303,7 @@ function MoreMenu({ signedIn, hasShop }: { signedIn: boolean; hasShop: boolean }
   ];
   return (
     <>
-      <Button variant="secondary" size="icon" className={cn("size-11 bg-transparent hover:bg-surface-2", !signedIn && "md:hidden")} onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
+      <Button variant="secondary" size="icon" className={cn("size-11 bg-transparent hover:bg-surface-2", !signedIn && "lg:hidden")} onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
         <Draw>
           <Menu />
         </Draw>

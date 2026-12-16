@@ -155,6 +155,8 @@ export default function Setup() {
   // The front page already asked which racket, so it sends people straight to the second question.
   const [step, setStep] = React.useState(() => (new URLSearchParams(window.location.search).get("start") === "2" && (state.racketId || state.unknownRacket) ? 1 : 0));
   const [dir, setDir] = React.useState(1);
+  const latest = React.useRef(state);
+  latest.current = state;
   const [error, setError] = React.useState<string | null>(null);
 
   // Preselect a catalog racket from ?racketId=<id> (Rackets page, v1 /onboarding links).
@@ -166,10 +168,11 @@ export default function Setup() {
       .then((r) => {
         if (!cancelled) setState((s) => (s.racketId === id ? { ...s, racketLabel: `${r.brand} ${r.model}` } : s));
       })
-      .catch(() => {
+      .catch((err) => {
         // Unknown id: drop it so the player picks again instead of sending a dead reference.
-        if (cancelled) return;
-        setState((s) => (s.racketId === id ? { ...s, racketId: null, racketLabel: "" } : s));
+        // Any other failure (no signal) keeps it: the racket is real, only its name is missing.
+        if (cancelled || !(err instanceof ApiError && err.status === 404) || latest.current.racketId !== id) return;
+        setState((s) => ({ ...s, racketId: null, racketLabel: "" }));
         setStep(0);
       });
     return () => {
@@ -336,7 +339,7 @@ export default function Setup() {
       )}
 
       {/* Sticky, thumb-height controls (sit above the mobile tab bar) */}
-      <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 mt-8 md:bottom-6">
+      <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[35] mt-8 md:bottom-6">
         <div className="flex items-center gap-3 rounded-full bg-bg/80 p-1.5 backdrop-blur-xl">
           <Button variant="secondary" size="icon" onClick={() => go(-1)} disabled={step === 0} aria-label={t("progress.prev")}>
             <ArrowLeft />
@@ -612,6 +615,7 @@ function RacketStep({
           onPick={(r) => {
             setState((s) => ({ ...s, racketId: r.id, racketLabel: `${r.brand} ${r.model}`, savedRacketId: null, unknownRacket: false }));
             setQuery("");
+            window.history.replaceState(null, "", window.location.pathname); // or ?q= would fill the box again on the way back
           }}
         />
       </div>

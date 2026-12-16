@@ -52,15 +52,17 @@ export default function RecommendationPage() {
   const [adding, setAdding] = React.useState(false);
 
   // Back from "Save it to my bag": the setup is in their account now, so offer to save the racket too.
+  // If someone else made this setup (a shared link), it stays theirs, but the racket can still go in the bag.
   const saving = React.useRef(new URLSearchParams(window.location.search).get("save") === "1");
   React.useEffect(() => {
-    if (!saving.current || !signedIn || !q.data?.isOwner || !bag.data) return;
+    if (!saving.current || !signedIn || !q.data || q.isFetching || !bag.data || bag.isFetching) return;
     saving.current = false;
     window.history.replaceState(null, "", window.location.pathname);
-    toast.success(t("rec.saved"), { description: t("rec.savedBody") });
+    if (q.data.isOwner) toast.success(t("rec.saved"), { description: t("rec.savedBody") });
     const r = q.data.racket;
-    if (r && !bag.data.rackets.some((x) => x.model === r.model)) setAdding(true);
-  }, [signedIn, q.data, bag.data, t]);
+    const full = bag.data.limit !== null && bag.data.rackets.length >= bag.data.limit;
+    if (r && !full && !bag.data.rackets.some((x) => x.model === r.model)) setAdding(true);
+  }, [signedIn, q.data, q.isFetching, bag.data, bag.isFetching, t]);
 
   if (q.isLoading) {
     return (
