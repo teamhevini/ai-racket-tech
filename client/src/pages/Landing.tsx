@@ -5,13 +5,12 @@ import { CalendarClock, Gauge, Layers, MapPin, Search } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { DotRing } from "@/components/DotRing";
-import { RacketDrawing } from "@/components/RacketDrawing";
 import { OpenArrow } from "@/components/motion";
+import { SolutionOneStill } from "@/components/solution-one/SolutionOne";
+import { SolutionHero } from "@/features/SolutionHero";
 import { ProOffer } from "@/features/ProOffer";
 import { RacketSearch } from "@/features/RacketSearch";
 
-const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
-const SPECS = { headSize: 97, pattern: "16x19" };
 const BRANDS = ["Wilson", "Babolat", "Head", "Yonex"] as const;
 
 const TOOLS = [
@@ -23,12 +22,14 @@ const TOOLS = [
   { k: "court", href: "/courts", icon: CourtIcon },
 ] as const;
 
-/** The front page for someone who isn't signed in: start the string setup right here, then everything else 10IS does. */
+/** The front page for someone who isn't signed in: our own racket to play with, the string setup right under it, then everything else 10IS does. */
 export default function Landing() {
   const { t } = useTranslation("home");
   return (
     <Page className="pt-2 sm:pt-6">
-      <section className="mx-auto max-w-2xl pt-4 sm:pt-10 sm:text-center">
+      <SolutionHero />
+
+      <section className="mx-auto mt-14 max-w-2xl sm:mt-24 sm:text-center">
         <h1 className="display text-balance px-1 text-[2.75rem] leading-[1.03] tracking-[-0.035em] max-[359px]:text-[2.25rem] sm:text-7xl">{t("landing.title")}</h1>
         <p className="mt-3 text-balance px-1 text-[1.1875rem] leading-snug text-muted max-[359px]:text-[1.0625rem] sm:text-xl">{t("landing.heroBody")}</p>
         <StartSetup />
@@ -66,9 +67,7 @@ export default function Landing() {
         </div>
         <div className="relative mx-auto w-full max-w-[21rem] lg:max-w-[24rem]">
           <DotRing days={4} dot={7} className="w-full">
-            <React.Suspense fallback={<RacketDrawing className="h-[74%]" />}>
-              <HoloRacket compact showLabels={false} showHint={false} className="h-[92%] w-[80%]" specs={SPECS} />
-            </React.Suspense>
+            <SolutionOneStill className="absolute inset-[12%] h-[76%] w-[76%]" />
           </DotRing>
           <p className="absolute bottom-0 right-0 rounded-2xl bg-bg px-4 py-3">
             <span className="block text-sm text-muted">{t("next.label")}</span>

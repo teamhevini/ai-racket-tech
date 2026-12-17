@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { statusText } from "@/components/FreshnessRing";
 import { DotRing } from "@/components/DotRing";
 import { RacketDrawing } from "@/components/RacketDrawing";
+import { isSolutionOne } from "@/components/solution-one/art";
+import { SolutionOneStill } from "@/components/solution-one/SolutionOne";
 import { PopNumber } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { BookRestringButton } from "@/features/market/BookRestring";
@@ -20,7 +22,11 @@ export function RacketCard({ racket: r, lead, onLog, className }: { racket: BagR
   const due = r.reminderEnabled && (r.reminder.status === "overdue" || r.reminder.status === "due-soon");
   return (
     <article className={cn("lift relative isolate flex min-h-[11rem] flex-col justify-between overflow-hidden rounded-3xl bg-surface p-4 lg:p-5", className)}>
-      <RacketDrawing className="pointer-events-none absolute -top-3 right-[7.5rem] -z-10 h-[12.5rem] rotate-[18deg] text-ink/10 sm:right-[8.5rem]" accent="rgb(var(--line))" strings={0} />
+      {isSolutionOne(r) ? (
+        <SolutionOneStill className="pointer-events-none absolute -top-3 right-[7.5rem] -z-10 h-[12.5rem] rotate-[18deg] sm:right-[8.5rem]" />
+      ) : (
+        <RacketDrawing className="pointer-events-none absolute -top-3 right-[7.5rem] -z-10 h-[12.5rem] rotate-[18deg] text-ink/10 sm:right-[8.5rem]" accent="rgb(var(--line))" strings={0} />
+      )}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 max-w-[52%]">
           <h2 className="truncate text-xl font-semibold leading-tight">

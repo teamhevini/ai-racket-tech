@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { RacketDrawing } from "./RacketDrawing";
+import { isSolutionOne } from "./solution-one/art";
+import { SolutionOne } from "./solution-one/SolutionOne";
 
 const load = () => import("@/components/holo/HoloRacket");
 const HoloRacket = React.lazy(load);
@@ -25,24 +27,32 @@ class KeepDrawing extends React.Component<{ children: React.ReactNode }, { faile
   }
 }
 
-/**
- * The player's own racket in 3D. The page's words come first: the 3D code loads once the
- * browser is idle, and the line drawing holds the place until then. It stays if the phone
- * can't do 3D, is saving data, or we don't know the frame.
- */
-export function LiveRacket({
-  brand,
-  model,
-  headSize,
-  pattern,
-  className,
-}: {
+interface LiveRacketProps {
   brand?: string | null;
   model?: string | null;
   headSize?: string | number | null;
   pattern?: string | null;
   className?: string;
-}) {
+}
+
+/** The player's own racket in 3D. A Solution 1 is the real model; any other is drawn from its specs. */
+export function LiveRacket(props: LiveRacketProps) {
+  if (isSolutionOne(props)) return <SolutionOne className={cn("relative", props.className)} />;
+  return <DrawnLive {...props} />;
+}
+
+/**
+ * The page's words come first: the 3D code loads once the
+ * browser is idle, and the line drawing holds the place until then. It stays if the phone
+ * can't do 3D, is saving data, or we don't know the frame.
+ */
+function DrawnLive({
+  brand,
+  model,
+  headSize,
+  pattern,
+  className,
+}: LiveRacketProps) {
   const known = !!(brand || model);
   const [start, setStart] = React.useState(false);
   const [ready, setReady] = React.useState(false);

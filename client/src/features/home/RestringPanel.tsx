@@ -6,7 +6,7 @@ import { PopNumber, SwapText } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { DotRing, WaitDots } from "@/components/DotRing";
 import { LiveRacket } from "@/components/LiveRacket";
-import { RacketDrawing } from "@/components/RacketDrawing";
+import { SolutionOneStill } from "@/components/solution-one/SolutionOne";
 import { BookRestringButton } from "@/features/market/BookRestring";
 import { currentLocale } from "@/i18n";
 import type { BagRacket } from "@/lib/types";
@@ -103,7 +103,7 @@ export function RestringPanel({
           ) : (
             <span className="relative h-[84%] w-[72%]">
               <span className="absolute inset-0 flex items-center justify-center">
-                <RacketDrawing className="h-[82%]" />
+                <SolutionOneStill className="h-[88%]" />
               </span>
             </span>
           )}
@@ -145,7 +145,7 @@ export function StartPanel({ onAdd, className }: { onAdd: () => void; className?
   const { t } = useTranslation("home");
   return (
     <section className={cn("relative flex flex-col justify-between overflow-hidden rounded-3xl bg-surface p-5 sm:p-8", className)}>
-      <RacketDrawing className="pointer-events-none absolute -right-6 -top-4 h-[15.5rem] rotate-[24deg] sm:right-8 sm:h-[26rem]" />
+      <SolutionOneStill className="pointer-events-none absolute -right-6 -top-4 h-[15.5rem] rotate-[24deg] sm:right-8 sm:h-[26rem]" />
       <div className="relative max-w-[12rem] sm:max-w-sm">
         <h2 className="display text-[2rem] leading-[1.06] sm:text-6xl">{t("start.title")}</h2>
         <p className="mt-3 text-[1.0625rem] leading-snug text-muted sm:text-lg">{t("start.body")}</p>

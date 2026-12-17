@@ -38,6 +38,22 @@
     "days_other": "{{count}} days",
     "aboutNav": "About 10IS"
   },
+  "solution": {
+    "name": "Solution 1",
+    "by": "Our own racket, by Hevini",
+    "lead": "Turn it. Pinch to zoom. Tap the strings.",
+    "leadMouse": "Drag to turn it. Click the strings.",
+    "choose": "Choose a grip",
+    "white": "White overgrip",
+    "leather": "Leather grip",
+    "preorder": "Pre-orders open early 2027",
+    "newTab": "opens hevini.com",
+    "aria": "Hevini Solution 1 tennis racket in 3D, {{grip}}. Use the arrow keys to turn it, plus and minus to zoom.",
+    "ariaStill": "Hevini Solution 1 tennis racket, {{grip}}",
+    "zoomIn": "Look closer",
+    "zoomOut": "Show the whole racket",
+    "hint": "Drag to spin · tap the strings"
+  },
   "loadError": "We couldn't load your rackets",
   "next": {
     "aria": "Your next restring",

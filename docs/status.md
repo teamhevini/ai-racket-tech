@@ -13,12 +13,20 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
+- **Real 3D Solution 1 (draft PR on `claude/solution-one-3d-9d25cf`, not merged):** opens the front page and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/`. Waits for the founder's yes.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-16 · Real 3D Solution 1 (draft PR, not merged)
+- The front page now opens with the founder's Blender model of the Solution 1: spin, zoom, tap the strings, switch between white overgrip and leather. One button, "Pre-orders open early 2027", goes to hevini.com. The string finder is right below. Every page that drew the Solution 1 uses the model or a still of it; other brands are unchanged (7 checked, pixel for pixel).
+- Code: `client/src/components/solution-one/`. Rebuild the files with `script/solution-one/build.sh`, pictures with `shoot.mjs`, film with `record.mjs`. Model plus textures is about 760 KB. The live security policy blocks `blob:` and WebAssembly, so textures are separate files and the unpacker is plain JavaScript; the policy was not changed.
+- No change to `shared/`, `server/`, prices, emails, or how rackets are ranked.
+- Found, not fixed: 10is.app sends its JavaScript uncompressed. Turning compression on would load every page faster. The shop has no Solution 1 page yet, so the button goes to the home page.
+- Not checked: a physical iPhone, native speakers for the new de/es/fr lines. Next: founder looks at the pictures, then says yes or asks for changes.
 
 ### 2026-12-16 · New headline in search results and shared links
 - Founder said yes. The site title (browser tab, Google, installed app name, link previews) is now "10IS: Find the right strings for your tennis racket"; "tennis" is added because the title is read without the page around it. `server/seo/pages.ts` is what Google sees, `client/index.html` is the fallback.
