@@ -26,7 +26,8 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - Code: `client/src/components/solution-one/`. Rebuild the files with `script/solution-one/build.sh`, pictures with `shoot.mjs`, film with `record.mjs`. Model plus textures is about 760 KB. The live security policy blocks `blob:` and WebAssembly, so textures are separate files and the unpacker is plain JavaScript; the policy was not changed.
 - No change to `shared/`, `server/`, prices, emails, or how rackets are ranked.
 - Found, not fixed: 10is.app sends its JavaScript uncompressed. Turning compression on would load every page faster. The shop has no Solution 1 page yet, so the button goes to the home page.
-- Not checked: a physical iPhone, native speakers for the new de/es/fr lines. Next: founder looks at the pictures, then says yes or asks for changes.
+- Dec 17: checked with #42 (smaller downloads) merged in, in Safari on the iPhone simulator: grip switch right after loading, spin, pinch, scroll, "Find my strings", racket search, night. All fine, and every compressed file unpacks to the exact original. #41 and #42 conflict only in this file.
+- Not checked: a physical iPhone, the complete built server (`npm start`) with #42, native speakers for the new de/es/fr lines. Next: founder says yes or asks for changes.
 
 ### 2026-12-16 · New headline in search results and shared links
 - Founder said yes. The site title (browser tab, Google, installed app name, link previews) is now "10IS: Find the right strings for your tennis racket"; "tennis" is added because the title is read without the page around it. `server/seo/pages.ts` is what Google sees, `client/index.html` is the fallback.
