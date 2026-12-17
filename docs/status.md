@@ -9,7 +9,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to the new site title and share picture (Dec 16, after #38). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
+- **Open PRs:** Smaller downloads (branch `claude/compress-responses`, draft, ready for the founder to merge). #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
@@ -19,6 +19,13 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-16 · Smaller downloads (draft PR from `claude/compress-responses`, not merged)
+- The server now sends text files compressed. The build writes `.br` and `.gz` copies of JS, CSS, SVG and `.glb` files (`server/compress.ts`, called from `script/build.ts`); pages and API answers are compressed as they are sent. Pictures, fonts and the AI chat stream are left alone. New package: `compression`.
+- Front page at phone width, local production build, own files only: 1,554 kB before, 426 kB after. Most of what is left is the 3D racket (119 kB) and the main script (88 kB).
+- `tests/compression.test.ts` covers the built files, the chat arriving piece by piece, and the Stripe webhook signature. No schema, price or email change.
+- Not checked: the full built server (`npm start`) was not started locally, only its page-serving code and the app under test.
+- Next: founder merges. Then check that a live `/assets/*.js` file answers with `content-encoding: br`.
 
 ### 2026-12-16 · New headline in search results and shared links
 - Founder said yes. The site title (browser tab, Google, installed app name, link previews) is now "10IS: Find the right strings for your tennis racket"; "tennis" is added because the title is read without the page around it. `server/seo/pages.ts` is what Google sees, `client/index.html` is the fallback.
