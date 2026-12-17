@@ -3,6 +3,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Info, Plus, Search, X } from "lucide-react";
 import { Page } from "@/components/Layout";
+import { Racket3D } from "@/components/Racket3D";
 import { OpenArrow } from "@/components/motion";
 import { ClearInput } from "@/components/ui/field";
 import { MoreRow, Rows } from "@/components/ui/rows";
@@ -398,8 +399,6 @@ function SuitsYou({ items }: { items: ProfiledRacket[] }) {
 
 // ─── Specs ──────────────────────────────────────────────────────────────────
 
-const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
-
 /** Every frame in 3D, side by side. three.js only downloads once this scrolls near the screen. */
 function InThreeD({ items }: { items: ProfiledRacket[] }) {
   const ref = React.useRef<HTMLElement>(null);
@@ -426,9 +425,7 @@ function InThreeD({ items }: { items: ProfiledRacket[] }) {
             </p>
             <div className={cn("sm:h-[22rem]", items.length === 3 ? "h-[12rem]" : "h-[15rem]")}>
               {near && (
-                <React.Suspense fallback={null}>
-                  <Holo r={x.racket} />
-                </React.Suspense>
+                <Holo r={x.racket} />
               )}
             </div>
           </div>
@@ -442,7 +439,7 @@ function Holo({ r }: { r: CatalogRacket }) {
   // Stable props, so a refetch doesn't rebuild the 3D scene.
   const racket = React.useMemo(() => ({ brand: r.brand, model: r.model, beamWidth: r.beamWidth }), [r.brand, r.model, r.beamWidth]);
   const specs = React.useMemo(() => ({ headSize: r.headSize, pattern: r.stringPattern }), [r.headSize, r.stringPattern]);
-  return <HoloRacket compact showLabels={false} showHint={false} className="h-full" racket={racket} specs={specs} />;
+  return <Racket3D upright compact showLabels={false} showHint={false} className="h-full" racket={racket} specs={specs} />;
 }
 
 function SpecsTable({ items }: { items: ProfiledRacket[] }) {

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, MapPin } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
+import { Racket3D } from "@/components/Racket3D";
 import { RacketDrawing } from "@/components/RacketDrawing";
 import { Rows } from "@/components/ui/rows";
 import { Skeleton } from "@/components/ui/surface";
@@ -16,8 +17,6 @@ import { StiffnessBar } from "@/pages/Rackets";
 import { Faq, LinkRow } from "@/pages/Tools";
 import NotFound from "@/pages/not-found";
 import { PlayProfile } from "@/features/PlayProfile";
-
-const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
 
 /** The 3D frame, loaded only when it scrolls near the screen (three.js is a big download on 4G). */
 function RacketIn3D({ r }: { r: CatalogRacket }) {
@@ -36,15 +35,14 @@ function RacketIn3D({ r }: { r: CatalogRacket }) {
   return (
     <div ref={ref} className="h-[23rem] sm:h-[30rem] lg:sticky lg:top-24 lg:h-[min(42rem,calc(100dvh-8rem))]">
       {near && (
-        <React.Suspense fallback={<div className="grid h-full place-items-center"><RacketDrawing className="h-[80%] text-ink/30" /></div>}>
-          <HoloRacket
-            compact
-            showLabels={false}
-            className="h-full"
-            racket={racket}
-            specs={specs}
-          />
-        </React.Suspense>
+        <Racket3D
+          compact
+          showLabels={false}
+          className="h-full"
+          racket={racket}
+          specs={specs}
+          fallback={<div className="grid h-full place-items-center"><RacketDrawing className="h-[80%] text-ink/30" /></div>}
+        />
       )}
     </div>
   );

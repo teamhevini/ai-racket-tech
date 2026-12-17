@@ -38,6 +38,21 @@
     "days_other": "{{count}} Tagen",
     "aboutNav": "Über 10IS"
   },
+  "solution": {
+    "label": "Solution 1 von Hevini",
+    "leadMouse": "Zum Drehen ziehen. Auf die Saiten klicken.",
+    "choose": "Griff wählen",
+    "white": "Weißes Overgrip",
+    "leather": "Ledergriff",
+    "preorder": "Solution 1 vorbestellen",
+    "preorderNote": "Vorbestellung ab Anfang 2027",
+    "newTab": "öffnet hevini.com",
+    "aria": "Tennisschläger Hevini Solution 1 in 3D, {{grip}}. Mit den Pfeiltasten drehen, mit Plus und Minus zoomen.",
+    "ariaStill": "Tennisschläger Hevini Solution 1, {{grip}}",
+    "zoomIn": "Näher ansehen",
+    "zoomOut": "Ganzen Schläger zeigen",
+    "hint": "Zum Drehen ziehen · Saiten antippen"
+  },
   "loadError": "Deine Schläger konnten nicht geladen werden",
   "next": {
     "aria": "Deine nächste Neubespannung",

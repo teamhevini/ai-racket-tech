@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/surface";
 import { Field, Input, UnitInput } from "@/components/ui/field";
 import { DotRing } from "@/components/DotRing";
-import { RacketDrawing } from "@/components/RacketDrawing";
+import { SolutionOneStill } from "@/components/solution-one/SolutionOne";
 import { RacketSearch } from "@/features/RacketSearch";
 import { ShimmerText } from "@/components/motion";
 import { api, ApiError } from "@/lib/api";
@@ -672,7 +672,7 @@ function Thinking({ label }: { label: string }) {
     <Page narrow className="grid min-h-[70dvh] place-items-center text-center">
       <div aria-live="polite" aria-busy="true">
         <DotRing days={null} loading dot={6} className="mx-auto mb-10 w-48">
-          <RacketDrawing className="h-[68%]" />
+          <SolutionOneStill className="absolute inset-[13%] h-[74%] w-[74%]" />
         </DotRing>
         <p className="mb-1 text-[1.0625rem] text-muted">{t("thinking.eyebrow")}</p>
         <h1 className="display text-[2.125rem] leading-[1.1]">{label ? t("thinking.dialling", { label }) : t("thinking.building")}</h1>

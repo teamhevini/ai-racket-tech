@@ -71,3 +71,5 @@ All of it stops when the phone asks for reduced motion. Motion never delays anyo
 
 ## Not to change
 Words, prices, features, links, form fields, `shared/schema.ts`, emails. The 3D rackets (`components/holo`) stay as they are.
+One exception since: our own Solution 1 now uses the real Blender model (`client/src/components/solution-one/`, see
+`docs/goals/solution-one-3d.md`). Every other racket keeps its drawing.

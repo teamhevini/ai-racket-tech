@@ -38,6 +38,21 @@
     "days_other": "{{count}} jours",
     "aboutNav": "À propos de 10IS"
   },
+  "solution": {
+    "label": "Solution 1 par Hevini",
+    "leadMouse": "Glissez pour la faire tourner. Cliquez sur les cordes.",
+    "choose": "Choisir un grip",
+    "white": "Surgrip blanc",
+    "leather": "Grip en cuir",
+    "preorder": "Précommander la Solution 1",
+    "preorderNote": "Précommandes début 2027",
+    "newTab": "ouvre hevini.com",
+    "aria": "Raquette de tennis Hevini Solution 1 en 3D, {{grip}}. Utilisez les flèches pour la faire tourner, plus et moins pour zoomer.",
+    "ariaStill": "Raquette de tennis Hevini Solution 1, {{grip}}",
+    "zoomIn": "Voir de plus près",
+    "zoomOut": "Voir toute la raquette",
+    "hint": "Glissez pour tourner · touchez les cordes"
+  },
   "loadError": "Impossible de charger vos raquettes",
   "next": {
     "aria": "Votre prochain recordage",

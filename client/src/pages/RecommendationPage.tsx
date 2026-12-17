@@ -7,6 +7,7 @@ import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
 import { Rows } from "@/components/ui/rows";
+import { Racket3D } from "@/components/Racket3D";
 import { OpenArrow, PopNumber } from "@/components/motion";
 import { Sheet } from "@/components/ui/sheet";
 import { UpgradeCard } from "@/components/UpgradeCard";
@@ -25,8 +26,6 @@ import { cn } from "@/lib/utils";
 import { useTranslation, Trans } from "react-i18next";
 
 type Setup = RecommendationOutput["setup"]["mains"];
-
-const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
 
 const CONFIDENCE = ["high", "medium", "estimated"];
 
@@ -159,24 +158,23 @@ export default function RecommendationPage() {
       )}
 
       {/* Your frame, in 3D, with the setup pinned to it */}
-      <React.Suspense fallback={<div className="mb-4 h-[22rem]" />}>
-        <HoloRacket
-          compact
-          className="mb-4 h-[22rem] sm:h-[26rem]"
-          // The player's own frame; a typed-in racket is matched by the brand in its name.
-          racket={data.racket ?? { brand: null, model: data.racketLabel ?? null }}
-          specs={{
-            headSize: data.racket?.headSize ?? null,
-            pattern: data.racket?.stringPattern ?? null,
-            stiffness: data.racket?.stiffnessRa ?? null,
-            weight: data.racket?.weightUnstrung ?? null,
-            balance: data.racket?.balance ?? null,
-            beam: data.racket?.beamWidth ?? null,
-            tension: { mains: numericTension(mains.tension), crosses: crosses ? numericTension(crosses.tension) : null },
-            stringName: mains.exampleStrings[0] ?? mains.stringFamily,
-          }}
-        />
-      </React.Suspense>
+      <Racket3D
+        compact
+        className="mb-4 h-[22rem] sm:h-[26rem]"
+        // The player's own frame; a typed-in racket is matched by the brand in its name.
+        racket={data.racket ?? { brand: null, model: data.racketLabel ?? null }}
+        specs={{
+          headSize: data.racket?.headSize ?? null,
+          pattern: data.racket?.stringPattern ?? null,
+          stiffness: data.racket?.stiffnessRa ?? null,
+          weight: data.racket?.weightUnstrung ?? null,
+          balance: data.racket?.balance ?? null,
+          beam: data.racket?.beamWidth ?? null,
+          tension: { mains: numericTension(mains.tension), crosses: crosses ? numericTension(crosses.tension) : null },
+          stringName: mains.exampleStrings[0] ?? mains.stringFamily,
+        }}
+        fallback={<div className="mb-4 h-[22rem] sm:h-[26rem]" />}
+      />
 
       {/* The tension is the answer, so it is the biggest thing on the page */}
       <Card className={cn("mb-3 grid", isHybrid && "grid-cols-2 divide-x divide-line")}>
