@@ -3,6 +3,7 @@ import session from "express-session";
 import ConnectPgSimple from "connect-pg-simple";
 import { initDb, pool } from "./db";
 import { seedAdmin, seedCatalog } from "./seed";
+import { compressResponses } from "./compress";
 import { log } from "./log";
 import { accountRouter } from "./routes/account";
 import { passwordResetRouter } from "./routes/password-reset";
@@ -52,6 +53,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.disable("x-powered-by");
   // Trust Railway's reverse proxy so secure cookies and req.ip work over HTTPS.
   app.set("trust proxy", 1);
+  app.use(compressResponses());
 
   app.use(
     express.json({
