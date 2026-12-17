@@ -35,14 +35,14 @@ if (!bag.rackets.length) {
 const run = await json(await member.request.post(`${BASE}/api/recommend`, { data: { racketId: ours, level: "intermediate", playstyle: "baseliner", goals: ["spin"], swingSpeed: "medium", injuryRisk: "none", frequency: "3-4", experience: "5-10", spin: "heavy", feel: "muted", preferredType: "hybrid" } }));
 const state = await member.storageState();
 
-const leather = (p) => p.getByRole("radio", { name: "Leather grip" }).click();
+const leather = (p) => p.getByRole("radio", { name: "Leather grip" }).evaluate((e) => e.click()); // a real click would scroll the page first
 const to = (sel) => (p) => p.locator(sel).first().evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 110 }));
 const SCREENS = [
   { id: "front-1-white-overgrip", path: "/" },
   { id: "front-2-leather-grip", path: "/", go: leather },
   { id: "front-3-up-close", path: "/", go: (p) => p.getByRole("button", { name: "Look closer" }).click() },
   { id: "front-4-short-scroll", path: "/", go: (p) => p.evaluate(() => window.scrollTo({ top: innerHeight * 0.45 })) },
-  { id: "front-5-restring-tool", path: "/", go: to("h1") },
+  { id: "front-5-restring-tool", path: "/", go: (p) => p.locator("#front-title ~ div button").filter({ hasText: "Find my strings" }).click() },
   { id: "front-6-reminders", path: "/", go: to("h2:has-text(\"We'll tell you\")") },
   { id: "racket-page", path: `/rackets/${ours}-hevini-solution-1` },
   { id: "compare", path: `/rackets/compare?ids=${ours},${blade}`, go: to("#in3d") },

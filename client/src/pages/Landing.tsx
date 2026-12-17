@@ -22,16 +22,25 @@ const TOOLS = [
   { k: "court", href: "/courts", icon: CourtIcon },
 ] as const;
 
-/** The front page for someone who isn't signed in: our own racket to play with, the string setup right under it, then everything else 10IS does. */
+/** The front page for someone who isn't signed in: what 10IS does and our own racket to play with, the string setup right under it, then everything else. */
 export default function Landing() {
   const { t } = useTranslation("home");
+  const finder = React.useRef<HTMLElement>(null);
+  const find = () => {
+    finder.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    // With a mouse there is a keyboard too, so people can type right away. On a phone the keyboard would cover the choices.
+    const next = window.matchMedia("(hover: hover)").matches ? "input" : "h2";
+    finder.current?.querySelector<HTMLElement>(next)?.focus({ preventScroll: true });
+  };
   return (
-    <Page className="pt-2 sm:pt-6">
-      <SolutionHero />
+    <Page className="pt-3 sm:pt-6">
+      <SolutionHero onFind={find} />
 
-      <section className="mx-auto mt-14 max-w-2xl sm:mt-24 sm:text-center">
-        <h1 className="display text-balance px-1 text-[2.75rem] leading-[1.03] tracking-[-0.035em] max-[359px]:text-[2.25rem] sm:text-7xl">{t("landing.title")}</h1>
-        <p className="mt-3 text-balance px-1 text-[1.1875rem] leading-snug text-muted max-[359px]:text-[1.0625rem] sm:text-xl">{t("landing.heroBody")}</p>
+      <section ref={finder} aria-labelledby="finder-title" className="mx-auto mt-14 max-w-2xl scroll-mt-[calc(var(--header)+1.5rem)] sm:mt-24 sm:text-center">
+        <h2 id="finder-title" tabIndex={-1} className="display text-balance px-1 text-[2rem] leading-[1.05] tracking-[-0.03em] outline-none max-[359px]:text-[1.75rem] sm:text-5xl">
+          {t("landing.ask")}
+        </h2>
+        <p className="mt-3 text-balance px-1 text-[1.1875rem] leading-snug text-muted max-[359px]:text-[1.0625rem] sm:text-xl lg:hidden">{t("landing.heroBody")}</p>
         <StartSetup />
       </section>
 
@@ -106,8 +115,7 @@ function StartSetup() {
   const [query, setQuery] = React.useState("");
   const start = () => navigate(query.trim() ? `/setup?q=${encodeURIComponent(query.trim())}` : "/setup");
   return (
-    <div className="mt-7 rounded-3xl bg-surface p-4 text-left sm:mt-10 sm:p-6">
-      <p className="mb-3 px-1 text-[1.0625rem] font-semibold">{t("landing.ask")}</p>
+    <div className="mt-5 rounded-3xl bg-surface p-4 text-left sm:mt-8 sm:p-6">
       <RacketSearch query={query} onQuery={setQuery} brands={BRANDS} inputClassName="bg-surface-2" onEnter={start} onPick={(r) => navigate(`/setup?racketId=${r.id}&start=2`)} />
       <Button size="lg" className="mt-4 w-full" onClick={start}>
         {t("landing.cta")}

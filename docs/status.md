@@ -13,7 +13,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
-- **Real 3D Solution 1 (draft PR on `claude/solution-one-3d-9d25cf`, not merged):** opens the front page and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/`. Waits for the founder's yes.
+- **Real 3D Solution 1 (draft PR #41, not merged):** sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/`. Waits for the founder's yes.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
@@ -22,7 +22,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Log
 
 ### 2026-12-16 · Real 3D Solution 1 (draft PR, not merged)
-- The front page now opens with the founder's Blender model of the Solution 1: spin, zoom, tap the strings, switch between white overgrip and leather. One button, "Pre-orders open early 2027", goes to hevini.com. The string finder is right below. Every page that drew the Solution 1 uses the model or a still of it; other brands are unchanged (7 checked, pixel for pixel).
+- The front page leads with the string finder: headline, the founder's Blender model of the Solution 1 to catch the eye (spin, zoom, tap the strings, two grips; labeled "Solution 1 by Hevini · Concept"), then the one red button, "Find my strings", which scrolls to the racket question. "Pre-order the Solution 1" is the quiet second button to hevini.com. The founder asked for this order: 10IS is a tool first. Every page that drew the Solution 1 uses the model or a still of it; other brands are unchanged (7 checked, pixel for pixel).
 - Code: `client/src/components/solution-one/`. Rebuild the files with `script/solution-one/build.sh`, pictures with `shoot.mjs`, film with `record.mjs`. Model plus textures is about 760 KB. The live security policy blocks `blob:` and WebAssembly, so textures are separate files and the unpacker is plain JavaScript; the policy was not changed.
 - No change to `shared/`, `server/`, prices, emails, or how rackets are ranked.
 - Found, not fixed: 10is.app sends its JavaScript uncompressed. Turning compression on would load every page faster. The shop has no Solution 1 page yet, so the button goes to the home page.
