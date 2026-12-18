@@ -9,7 +9,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to the 3D Solution 1 front page (#41) and smaller downloads (#42), Dec 17. #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
+- **Open PRs:** #43 plainer wording across the whole site (DRAFT, waiting for the founder's OK; review table in `docs/copy/unslop-review.md`). #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
@@ -20,6 +20,11 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-18 · Plainer wording across the whole site (draft #43, branch `claude/unslop-site`)
+- About 40 wording edits: en locale files, copy typed into pages/components, the app listing (`manifest.webmanifest`) and the emails. Em dashes, "genuinely/really/actually", slogan endings and repeated "two taps" removed. No prices, plan names, legal text, keys or placeholders touched. Before/after table: `docs/copy/unslop-review.md`.
+- es/fr/de changed only where the English meaning changed; the review doc lists the reworded lines a native speaker should check. Check and all 416 tests pass; main pages checked at 390px. Shop console and brand portal not clicked through.
+- Next: the founder reviews the table, then merge. Later: the racket review summaries in `shared/racket-evidence.ts` and the AI instructions still have the patterns found in the Dec 9 check.
 
 ### 2026-12-17 · Real 3D Solution 1 and smaller downloads, approved and put live (#41, #42)
 - The front page leads with the string finder: headline, the founder's Blender model of the Solution 1 to catch the eye (spin, zoom, tap the strings, two grips; labeled "Solution 1 by Hevini"), then the one red button, "Find my strings", which scrolls to the racket question. "Pre-order the Solution 1" is the quiet second button to hevini.com. The founder asked for this order: 10IS is a tool first. Every page that drew the Solution 1 uses the model or a still of it; other brands are unchanged (7 checked, pixel for pixel).
