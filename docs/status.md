@@ -23,7 +23,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ### 2026-12-18 · Plainer wording across the whole site (draft #43, branch `claude/unslop-site`)
 - About 40 wording edits: en locale files, copy typed into pages/components, the app listing (`manifest.webmanifest`) and the emails. Em dashes, "genuinely/really/actually", slogan endings and repeated "two taps" removed. No prices, plan names, legal text, keys or placeholders touched. Before/after table: `docs/copy/unslop-review.md`.
-- es/fr/de changed only where the English meaning changed; the review doc lists the reworded lines a native speaker should check. Check and all 416 tests pass; main pages checked at 390px. Shop console and brand portal not clicked through.
+- es/fr/de changed only where the English meaning changed; the review doc lists the reworded lines a native speaker should check. Check and all 416 tests pass; main pages and the shop console checked at 390px. Brand portal not clicked through.
 - Next: the founder reviews the table, then merge. Later: the racket review summaries in `shared/racket-evidence.ts` and the AI instructions still have the patterns found in the Dec 9 check.
 
 ### 2026-12-17 · Real 3D Solution 1 and smaller downloads, approved and put live (#41, #42)
