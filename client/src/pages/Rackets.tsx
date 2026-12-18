@@ -85,7 +85,7 @@ export default function Rackets() {
             {data.length > 0 ? data.length : "140+"} frames, <em>decoded</em>
           </>
         }
-        description="Head size, pattern, stiffness and tension range for every current frame — and what to string it with."
+        description="Head size, pattern, stiffness and tension range for every current frame, and what to string it with."
         action={
           <Button asChild variant="secondary">
             <Link href="/rackets/compare">

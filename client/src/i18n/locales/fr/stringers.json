@@ -55,7 +55,7 @@
   },
   "error": {
     "notFound": "Lieu introuvable",
-    "resting": "La recherche fait une pause",
+    "resting": "La recherche est en panne",
     "restingBody": "La recherche de cordeurs est indisponible pour le moment. Réessayez dans un instant.",
     "another": "Essayer un autre lieu",
     "again": "Réessayer"

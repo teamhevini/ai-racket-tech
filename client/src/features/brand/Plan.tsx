@@ -34,7 +34,7 @@ export function useVerifyCheckout(sessionId: string | null) {
     done.current = true;
     api<{ brand: BrandJson }>("POST", "/api/brand/checkout/verify", { session_id: sessionId })
       .then(({ brand }) => {
-        toast.success(`You're on ${BRAND_PLANS[brand.plan].name}. Welcome aboard.`);
+        toast.success(`You're on ${BRAND_PLANS[brand.plan].name}.`);
         qc.invalidateQueries({ queryKey: brandMeKey });
         return refreshMe();
       })
@@ -56,7 +56,7 @@ export function PlanTab({ brand }: { brand: BrandJson }) {
         <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
           {brand.kind === "retailer"
             ? "Retail listings are free. Players see every in-stock offer for a string, cheapest first, and your commission rate never changes that order."
-            : "Every plan keeps the same rules for players: the AI's pick is never for sale, and sponsored placements only reach players your string genuinely fits."}
+            : "Every plan keeps the same rules for players: the AI's pick is never for sale, and sponsored placements only reach players your string fits."}
         </p>
       </div>
 

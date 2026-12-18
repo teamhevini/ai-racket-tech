@@ -88,7 +88,7 @@ export default function StringsGuide() {
 
       <Rows className="mt-12 max-w-3xl">
         <LinkRow href="/tools/string-tension" title="What tension should I use?" note="Free calculator: mains and crosses for your racket and game." />
-        <LinkRow href="/setup" title="Not sure which string?" note="Get a free setup for your racket, swing and arm in 60 seconds." />
+        <LinkRow href="/setup" title="Not sure which string?" note="Answer 11 quick questions and get a free setup for your racket, swing and arm." />
       </Rows>
     </Page>
   );

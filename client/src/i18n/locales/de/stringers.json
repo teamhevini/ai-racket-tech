@@ -55,7 +55,7 @@
   },
   "error": {
     "notFound": "Diesen Ort haben wir nicht gefunden",
-    "resting": "Die Suche macht Pause",
+    "resting": "Die Suche ist ausgefallen",
     "restingBody": "Die Bespanner-Suche ist gerade nicht verfügbar. Versuch es gleich noch einmal.",
     "another": "Anderen Ort versuchen",
     "again": "Erneut versuchen"

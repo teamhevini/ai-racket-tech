@@ -20,7 +20,7 @@
     },
     "experience": {
       "title": "Wie lange spielst du schon?",
-      "sub": "Reines Polyester ist hart für Spieler, deren Technik sich noch entwickelt. Deshalb fragen wir."
+      "sub": "Reines Polyester ist hart für Spieler, deren Technik sich noch entwickelt."
     },
     "playstyle": {
       "title": "Wie spielst du gern?"
@@ -215,11 +215,11 @@
       },
       "medium": {
         "label": "Gute Sicherheit",
-        "body": "Auf deinen Rahmen und dein Spiel abgestimmt. Nenn uns beim nächsten Mal deine aktuellen Saiten, dann wird es noch genauer."
+        "body": "Auf deinen Rahmen und dein Spiel abgestimmt. Nenn uns beim nächsten Mal deine aktuellen Saiten, dann passt es genauer."
       },
       "estimated": {
         "label": "Geschätzt",
-        "body": "Uns fehlten die Daten deines Schlägers, deshalb ist das eine gut begründete Schätzung."
+        "body": "Uns fehlten die Daten deines Schlägers, deshalb ist dieses Setup eine Schätzung."
       }
     },
     "notFound": {
@@ -250,7 +250,7 @@
     "note": "Notiz des Technikers",
     "warnings": "Hinweise",
     "alsoTry": "Auch einen Versuch wert",
-    "alsoTryNote": "Saiten sind Geschmackssache, sieh das also als Startpunkt, nicht als letztes Wort. Ein, zwei Wochen nach dem Bespannen sagst du uns in deiner Tasche, wie es sich anfühlt, und das nächste Setup passt sich an.",
+    "alsoTryNote": "Saiten sind Geschmackssache, sieh das also als Startpunkt. Ein, zwei Wochen nach dem Bespannen sagst du uns in deiner Tasche, wie es sich anfühlt, und das nächste Setup passt sich an.",
     "lbsGauge": "lbs · {{gauge}}",
     "newSetup": "Neues Setup starten",
     "whichRacket": "Welcher Schläger?",

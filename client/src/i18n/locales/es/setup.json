@@ -20,7 +20,7 @@
     },
     "experience": {
       "title": "¿Cuánto tiempo llevas jugando?",
-      "sub": "El poliéster puro castiga a quien aún está puliendo sus golpes, por eso lo preguntamos."
+      "sub": "El poliéster puro castiga a quien aún está puliendo sus golpes."
     },
     "playstyle": {
       "title": "¿Cómo te gusta jugar?"
@@ -215,11 +215,11 @@
       },
       "medium": {
         "label": "Buena confianza",
-        "body": "Adaptado a tu marco y tu juego. Cuéntanos tu cordaje actual la próxima vez para un resultado aún más preciso."
+        "body": "Adaptado a tu marco y tu juego. Añade tu cordaje actual la próxima vez para un ajuste más fino."
       },
       "estimated": {
         "label": "Estimado",
-        "body": "No teníamos las especificaciones de tu raqueta, así que esto es una estimación bien razonada."
+        "body": "No teníamos las especificaciones de tu raqueta, así que este ajuste es una estimación."
       }
     },
     "notFound": {
@@ -250,7 +250,7 @@
     "note": "Nota del técnico",
     "warnings": "Avisos",
     "alsoTry": "También vale la pena probar",
-    "alsoTryNote": "El cordaje es algo personal, así que tómalo como punto de partida, no como la última palabra. Una o dos semanas después de encordar, cuéntanos en tu bolsa qué tal va y el siguiente ajuste se adaptará.",
+    "alsoTryNote": "El cordaje es algo personal, así que tómalo como punto de partida. Una o dos semanas después de encordar, cuéntanos en tu bolsa qué tal va y el siguiente ajuste se adaptará.",
     "lbsGauge": "lbs · {{gauge}}",
     "newSetup": "Empezar un ajuste nuevo",
     "whichRacket": "¿Qué raqueta?",

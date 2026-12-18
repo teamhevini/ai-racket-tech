@@ -20,7 +20,7 @@
     },
     "experience": {
       "title": "Depuis combien de temps jouez-vous ?",
-      "sub": "Le polyester pur est exigeant pour une technique encore en construction, d'où cette question."
+      "sub": "Le polyester pur est exigeant pour une technique encore en construction."
     },
     "playstyle": {
       "title": "Comment aimez-vous jouer ?"
@@ -215,11 +215,11 @@
       },
       "medium": {
         "label": "Bonne confiance",
-        "body": "Adapté à votre cadre et à votre jeu. Indiquez-nous votre cordage actuel la prochaine fois pour un résultat encore plus précis."
+        "body": "Adapté à votre cadre et à votre jeu. Indiquez votre cordage actuel la prochaine fois pour un réglage plus juste."
       },
       "estimated": {
         "label": "Estimé",
-        "body": "Nous n'avions pas les caractéristiques de votre raquette, donc il s'agit d'une estimation bien réfléchie."
+        "body": "Nous n'avions pas les caractéristiques de votre raquette, donc ce réglage est une estimation."
       }
     },
     "notFound": {
@@ -250,7 +250,7 @@
     "note": "Note du technicien",
     "warnings": "Avertissements",
     "alsoTry": "À essayer aussi",
-    "alsoTryNote": "Le cordage est personnel : voyez ceci comme un point de départ, pas comme le dernier mot. Une ou deux semaines après le recordage, dites-nous dans votre sac ce que vous en pensez et le prochain réglage s'ajustera.",
+    "alsoTryNote": "Le cordage est personnel : voyez ceci comme un point de départ. Une ou deux semaines après le recordage, dites-nous dans votre sac ce que vous en pensez et le prochain réglage s'ajustera.",
     "lbsGauge": "lbs · {{gauge}}",
     "newSetup": "Commencer un nouveau réglage",
     "whichRacket": "Quelle raquette ?",

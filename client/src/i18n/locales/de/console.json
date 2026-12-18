@@ -124,9 +124,9 @@
     "due_one": "{{count}} Stammkunde ist fällig für eine neue Bespannung",
     "due_other": "{{count}} Stammkunden sind fällig für eine neue Bespannung",
     "noneDue": "Gerade ist niemand fällig",
-    "dueBody": "Wenn die Saiten eines App-Spielers durch sind, zeigt ihm seine 10IS-App „Wieder bei dir buchen“, mit einem Fingertipp erledigt. Keine SMS, keine E-Mails, kein Aufwand für dich: Er kommt wieder, wenn es wirklich Zeit ist.",
+    "dueBody": "Wenn die Saiten eines App-Spielers fällig sind, zeigt ihm seine 10IS-App „Wieder bei dir buchen“, mit einem Fingertipp erledigt. Du musst ihm keine SMS und keine E-Mail schreiben.",
     "upgradeTitle": "Erkenne, wer fällig ist, bevor sie es merken",
-    "upgradeBody": "Shop Pro erkennt Stammkunden, deren Saiten nachlassen, und bietet ihnen in der App an, mit einem Fingertipp wieder bei dir zu buchen. Kein Spam, nur der richtige Anstoß.",
+    "upgradeBody": "Shop Pro erkennt Stammkunden, deren Saiten fällig sind, und bietet ihnen in der App an, mit einem Fingertipp wieder bei dir zu buchen.",
     "searchPlaceholder": "Name, Telefon oder Schläger",
     "searchAria": "Kunden suchen",
     "emptyTitle": "Hier landen deine Stammkunden",
@@ -142,7 +142,7 @@
     "daysLeft": "({{n}} Tg.)"
   },
   "insights": {
-    "upgradeTitle": "Sieh, wie es deinem Shop wirklich geht",
+    "upgradeTitle": "Sieh, wie es deinem Shop geht",
     "upgradeBody": "Shop Pro zeigt monatliche Aufträge und Umsatz, deine Top-Saiten mit Spielerbewertungen, die Wiederkehrquote und Muster-Auszahlungen.",
     "loadError": "Zahlen konnten nicht geladen werden",
     "customers": "Kunden",
@@ -235,7 +235,7 @@
     "copiedBody": "Füg es in eine SMS oder WhatsApp an {{name}} ein.",
     "copyError": "Kopieren ging nicht. Markier die Nachricht und kopier sie selbst.",
     "title": "Hol {{name}} rechtzeitig zurück",
-    "body": "Schick {{name}} den Link zum Schläger. Er bekommt eine Erinnerung, wenn diese Saiten nachlassen, und kann dich mit einem Fingertipp wieder buchen.",
+    "body": "Schick {{name}} den Link zum Schläger. Er bekommt eine Erinnerung, wenn diese Saiten fällig sind, und kann dich mit einem Fingertipp wieder buchen.",
     "inEmail": "Er steht auch in der „Fertig“-E-Mail.",
     "text": "SMS an {{name}}",
     "share": "Teilen",
@@ -378,7 +378,7 @@
     "inProgress": "Der Schläger von {{name}} ist auf der Maschine",
     "ready": "Abholbereit – ruf {{name}} an",
     "readyApp": "Fertig – {{name}} sieht es in der 10IS-App",
-    "collected": "{{name}} hat abgeholt – gute Arbeit",
+    "collected": "{{name}} hat abgeholt",
     "declined": "Anfrage von {{name}} abgelehnt",
     "cancelled": "Auftrag storniert",
     "error": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal."

@@ -541,7 +541,7 @@ export function memberCodeEmail(d: MemberCodeData): Rendered {
       { title: "Always in your account", body: "Account → Plan & billing shows your code and whether it's active." },
     ])
     .button(`${d.appUrl}/account?tab=plan`, "See it in my account", { outline: true })
-    .p("One promise: Hevini never gets special treatment inside 10IS. Your string pick and the where-to-buy list never favour Hevini, and if Hevini ever appears there it says “our own shop”.", { muted: true, small: true });
+    .p("Hevini never gets special treatment inside 10IS: your string pick and the where-to-buy list never favor Hevini, and if Hevini appears there it says “our own shop”.", { muted: true, small: true });
   return doc.signoff().render(d, {
     subject: d.renewal ? "Your new Hevini member code" : `Your Hevini member code: $${M.amount} off every order of $${M.minOrder}+`,
     preheader: `${d.member.code}: $${M.amount} off every hevini.com order of $${M.minOrder}+, for as long as you're a member.`,
