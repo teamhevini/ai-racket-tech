@@ -157,7 +157,8 @@ The rest were only cut short (a final sentence or a word like "really" removed),
 - `npm run check` passes and all 416 tests in `npm test` pass.
 - At 390px wide, these pages have nothing wider than the screen: Home, Setup, Stringers, Rackets, Compare, Strings guide, Pricing, Business, How we rank and the 404 page. The chat panel shows the new text.
 - All 18 email previews render (`npx tsx script/render-email-previews.ts`) with the new lines.
-- Not clicked through: the shop console and brand portal (they need a signed-in shop or brand). Every change there makes a line shorter, so nothing new can overflow.
+- Shop console at 390px, signed in as the two demo shops (`SEED_DEMO=1`): Queue, Customers, Insights, Settings, Billing, a walk-in job sheet and the "picked it up" toast. The Shop Pro view shows the new "due" note and the racket-link text, and the free view shows both upsells. Nothing is wider than the screen.
+- Not clicked through: the brand portal. Every change there makes a line shorter, so nothing new can overflow.
 
 ## Found but not changed (for later)
 
