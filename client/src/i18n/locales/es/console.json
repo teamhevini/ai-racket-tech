@@ -124,9 +124,9 @@
     "due_one": "{{count}} habitual necesita un encordado",
     "due_other": "{{count}} habituales necesitan un encordado",
     "noneDue": "Nadie lo necesita ahora mismo",
-    "dueBody": "Cuando el cordaje de un jugador de la app pierde vida, recibe en su app de 10IS un botón para «Volver a reservar contigo». Sin mensajes, sin emails, sin que tengas que hacer nada: vuelven cuando de verdad toca.",
+    "dueBody": "Cuando a un jugador de la app le toca encordar, recibe en su app de 10IS un botón para «Volver a reservar contigo», así no tienes que escribirle mensajes ni emails.",
     "upgradeTitle": "Descubre quién necesita encordar antes que ellos",
-    "upgradeBody": "Shop Pro detecta a los habituales con el cordaje gastado y les pone en la app un botón para volver a reservar contigo. Sin spam, solo el aviso justo.",
+    "upgradeBody": "Shop Pro detecta a los habituales a los que les toca encordar y les pone en la app un botón para volver a reservar contigo.",
     "searchPlaceholder": "Busca nombre, teléfono o raqueta",
     "searchAria": "Buscar clientes",
     "emptyTitle": "Aquí estarán tus habituales",
@@ -142,7 +142,7 @@
     "daysLeft": "({{n}} d)"
   },
   "insights": {
-    "upgradeTitle": "Mira cómo le va de verdad a tu taller",
+    "upgradeTitle": "Mira cómo le va a tu taller",
     "upgradeBody": "Shop Pro añade trabajos e ingresos mensuales, tus cordajes más usados con valoraciones de los jugadores, la tasa de clientes que repiten y los pagos por muestras.",
     "loadError": "No se pudieron cargar los datos",
     "customers": "Clientes",
@@ -235,7 +235,7 @@
     "copiedBody": "Pégalo en un SMS o WhatsApp para {{name}}.",
     "copyError": "No se pudo copiar. Selecciona el mensaje y cópialo tú.",
     "title": "Haz que {{name}} vuelva a tiempo",
-    "body": "Envía a {{name}} el enlace de su raqueta. Recibirá un recordatorio cuando este cordaje esté gastado, con un toque para volver a reservar contigo.",
+    "body": "Envía a {{name}} el enlace de su raqueta. Recibirá un recordatorio cuando le toque cambiar este cordaje, con un toque para volver a reservar contigo.",
     "inEmail": "También va en su email de «lista».",
     "text": "SMS a {{name}}",
     "share": "Compartir",
@@ -378,7 +378,7 @@
     "inProgress": "La raqueta de {{name}} está en la máquina",
     "ready": "Lista para recoger: llama a {{name}}",
     "readyApp": "Lista: {{name}} lo ve en la app de 10IS",
-    "collected": "{{name}} la ha recogido. ¡Buen trabajo!",
+    "collected": "{{name}} la ha recogido",
     "declined": "Solicitud de {{name}} rechazada",
     "cancelled": "Trabajo cancelado",
     "error": "Algo ha fallado. Inténtalo de nuevo."

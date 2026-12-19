@@ -124,9 +124,9 @@
     "due_one": "{{count}} regular is due for a restring",
     "due_other": "{{count}} regulars are due for a restring",
     "noneDue": "No one's due right now",
-    "dueBody": "When an app player's strings go dead, they get a one-tap “Rebook with you” in their 10IS app. No texts, no emails, no outreach from you. They come back when it's genuinely time.",
+    "dueBody": "When an app player's strings are due, they get a one-tap “Rebook with you” in their 10IS app, so you don't have to text or email them.",
     "upgradeTitle": "Know who's due before they do",
-    "upgradeBody": "Shop Pro flags regulars whose strings are past their best and puts a one-tap rebook with you in their app. No spam, just the right nudge.",
+    "upgradeBody": "Shop Pro flags regulars whose strings are due and puts a one-tap rebook with you in their app.",
     "searchPlaceholder": "Search name, phone or racket",
     "searchAria": "Search customers",
     "emptyTitle": "Your regulars will live here",
@@ -142,7 +142,7 @@
     "daysLeft": "({{n}}d)"
   },
   "insights": {
-    "upgradeTitle": "See what your shop is really doing",
+    "upgradeTitle": "See how your shop is doing",
     "upgradeBody": "Shop Pro adds monthly jobs and revenue, your top strings with player ratings, repeat-customer rate and sample payouts.",
     "loadError": "Couldn't load insights",
     "customers": "Customers",
@@ -235,7 +235,7 @@
     "copiedBody": "Paste it into a text or WhatsApp to {{name}}.",
     "copyError": "Couldn't copy. Select the message and copy it yourself.",
     "title": "Bring {{name}} back on time",
-    "body": "Send {{name}} their racket link. They get a reminder when these strings are past their best, with one tap to book you again.",
+    "body": "Send {{name}} their racket link. They get a reminder when these strings are due, with one tap to book you again.",
     "inEmail": "It's also in their “ready” email.",
     "text": "Text {{name}}",
     "share": "Share",
@@ -378,7 +378,7 @@
     "inProgress": "{{name}}'s racket is on the machine",
     "ready": "Ready for pickup. Give {{name}} a call",
     "readyApp": "Ready. {{name}} sees it in the 10IS app",
-    "collected": "{{name}} picked it up. Nice work",
+    "collected": "{{name}} picked it up",
     "declined": "Declined {{name}}'s request",
     "cancelled": "Job canceled",
     "error": "Something went wrong. Please try again."

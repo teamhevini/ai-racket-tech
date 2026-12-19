@@ -55,7 +55,7 @@
   },
   "error": {
     "notFound": "We couldn't find that place",
-    "resting": "Search is resting",
+    "resting": "Search is down",
     "restingBody": "Stringer search is unavailable right now. Try again in a moment.",
     "another": "Try another place",
     "again": "Try again"

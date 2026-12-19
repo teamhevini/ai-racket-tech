@@ -18,7 +18,7 @@ interface ChatMessage {
 
 const GREETING: ChatMessage = {
   role: "assistant",
-  content: "Hi! I'm your AI racket technician. Ask me anything about strings, tension, setups or racket specs.",
+  content: "I'm the 10IS AI racket technician. Ask about strings, tension, setups or racket specs.",
 };
 
 const SUGGESTIONS = ["Is 52 lbs too tight for poly?", "Best string for tennis elbow?", "How often should I restring?"];
@@ -151,7 +151,7 @@ function LockedPanel({ onNavigate }: { onNavigate: () => void }) {
       </span>
       <h2 className="display mt-5 text-[1.375rem] leading-tight">Talk to a technician, any time.</h2>
       <p className="mt-2 text-[0.9375rem] leading-normal text-muted">
-        Live chat with our AI racket technician is part of 10IS Club — ask about tension, string swaps, arm pain or a frame you're eyeing.
+        Live chat with our AI racket technician is part of 10IS Club. Ask about tension, string swaps, arm pain or a frame you're eyeing.
       </p>
       <Button asChild className="mt-6" onClick={onNavigate}>
         <Link href="/pricing">See Club</Link>
@@ -218,7 +218,7 @@ function useChat() {
         }
       }
       // A dropped connection or empty reply must not leave typing dots forever.
-      if (!got) throw new Error("No reply came through — please try again.");
+      if (!got) throw new Error("No reply came through. Please try again.");
     } catch (err) {
       if (controller.signal.aborted) return;
       patchLast((m) => ({

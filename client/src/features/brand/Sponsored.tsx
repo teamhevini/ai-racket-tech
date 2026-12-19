@@ -73,7 +73,7 @@ export function SponsoredTab({ brand, strings }: { brand: BrandJson; strings: Br
 function RulesCard() {
   const rules = [
     { icon: Sparkles, text: "Shown only after the AI's pick, clearly labeled Sponsored." },
-    { icon: ShieldCheck, text: `Only to players your string genuinely fits: same safety rules as the technician, fit score of ${FIT_THRESHOLD} or more.` },
+    { icon: ShieldCheck, text: `Only to players your string fits: same safety rules as the technician, fit score of ${FIT_THRESHOLD} or more.` },
     { icon: Ban, text: "Never replaces or reorders the pick. Money only breaks ties between strings that already fit." },
     { icon: UserX, text: "Paid players never see sponsored placements." },
     { icon: MousePointerClick, text: "Impressions are free. You pay per click, capped by your monthly budget." },
@@ -236,7 +236,7 @@ export function FitReach({ stringId }: { stringId: number | null }) {
               </ul>
             </div>
           )}
-          <Note className="mt-3">A bigger budget or higher bid can't change this number. Only players the string genuinely fits ever see it.</Note>
+          <Note className="mt-3">A bigger budget or higher bid can't change this number. Only players the string fits ever see it.</Note>
         </>
       )}
     </div>

@@ -94,7 +94,7 @@ export default function RacketCompare() {
 
   const [picking, setPicking] = React.useState(false);
   const names = items.map((x) => `${x.racket.brand} ${x.racket.model}`);
-  useDocumentTitle(names.length >= 2 ? `${names.join(" vs ")}: how they play | 10IS` : "Compare tennis rackets: how they actually play | 10IS");
+  useDocumentTitle(names.length >= 2 ? `${names.join(" vs ")}: how they play | 10IS` : "Compare tennis rackets: how they play | 10IS");
 
   const byKey = React.useMemo(() => new Map((catalog.data ?? []).map((r) => [keyOf(r), r])), [catalog.data]);
   const starters = STARTERS.map(([a, b]) => [byKey.get(a), byKey.get(b)] as const).filter((p): p is readonly [CatalogRacket, CatalogRacket] => !!p[0] && !!p[1]);
@@ -111,7 +111,7 @@ export default function RacketCompare() {
         eyebrow="Compare rackets"
         title={
           <>
-            How they <em>actually</em> play
+            How they <em>play</em>
           </>
         }
         description="Put two or three frames side by side: power, control, spin, comfort, feel, how they swing and how forgiving they are. Scores come from player reviews and measured specs, with every source listed."

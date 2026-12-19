@@ -78,7 +78,7 @@ export default function BrandPortal() {
           className="mt-6"
           icon={<BarChart3 />}
           title="10IS for Business"
-          body="String companies, racket brands and retailers: manage your catalog, reach players your products genuinely fit, and see honest, aggregated demand."
+          body="String companies, racket brands and retailers: manage your catalog, reach players your products fit, and see aggregated demand."
           action={
             <Button asChild size="lg">
               <Link href="/brand/new">Set up your brand</Link>

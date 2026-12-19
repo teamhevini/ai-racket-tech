@@ -88,7 +88,7 @@ function LockedInsights({ brand }: { brand: BrandJson }) {
           </ul>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <Button size="lg" loading={checkout.isPending} onClick={() => checkout.mutate("insights")}>
-              Unlock Insights
+              Get Insights
             </Button>
             <p className="text-[0.9375rem] text-muted">
               <span className="font-semibold text-ink tabular">{plan.price}</span> {plan.cadence}

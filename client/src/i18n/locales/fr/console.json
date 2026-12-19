@@ -124,9 +124,9 @@
     "due_one": "{{count}} habitué doit faire recorder sa raquette",
     "due_other": "{{count}} habitués doivent faire recorder leur raquette",
     "noneDue": "Personne pour l'instant",
-    "dueBody": "Quand le cordage d'un joueur de l'app est mort, il reçoit dans son app 10IS un bouton « Réserver à nouveau chez vous ». Pas de SMS, pas d'e-mails, rien à faire de votre côté : ils reviennent quand c'est vraiment le moment.",
+    "dueBody": "Quand le cordage d'un joueur de l'app arrive à échéance, il reçoit dans son app 10IS un bouton « Réserver à nouveau chez vous ». Vous n'avez pas besoin de lui envoyer de SMS ni d'e-mail.",
     "upgradeTitle": "Sachez avant eux qui doit recorder",
-    "upgradeBody": "Shop Pro repère les habitués dont le cordage est fatigué et leur propose dans l'app de réserver à nouveau chez vous en un geste. Pas de spam, juste le bon rappel.",
+    "upgradeBody": "Shop Pro repère les habitués dont le cordage arrive à échéance et leur propose dans l'app de réserver à nouveau chez vous en un geste.",
     "searchPlaceholder": "Nom, téléphone ou raquette",
     "searchAria": "Rechercher des clients",
     "emptyTitle": "Vos habitués apparaîtront ici",
@@ -142,7 +142,7 @@
     "daysLeft": "({{n}} j)"
   },
   "insights": {
-    "upgradeTitle": "Voyez ce que fait vraiment votre atelier",
+    "upgradeTitle": "Voyez comment se porte votre atelier",
     "upgradeBody": "Shop Pro ajoute les travaux et le chiffre d'affaires mensuels, vos cordages les plus posés avec les notes des joueurs, le taux de clients fidèles et les paiements d'échantillons.",
     "loadError": "Impossible de charger les statistiques",
     "customers": "Clients",
@@ -235,7 +235,7 @@
     "copiedBody": "Collez-le dans un SMS ou WhatsApp pour {{name}}.",
     "copyError": "Copie impossible. Sélectionnez le message et copiez-le vous-même.",
     "title": "Faites revenir {{name}} au bon moment",
-    "body": "Envoyez à {{name}} le lien de sa raquette. Il recevra un rappel quand ce cordage sera fatigué, avec un bouton pour réserver à nouveau chez vous.",
+    "body": "Envoyez à {{name}} le lien de sa raquette. Il recevra un rappel quand ce cordage arrivera à échéance, avec un bouton pour réserver à nouveau chez vous.",
     "inEmail": "Le lien figure aussi dans son e-mail « prête ».",
     "text": "SMS à {{name}}",
     "share": "Partager",
@@ -378,7 +378,7 @@
     "inProgress": "La raquette de {{name}} est sur la machine",
     "ready": "Prête : appelez {{name}}",
     "readyApp": "Prête : {{name}} le voit dans l'appli 10IS",
-    "collected": "{{name}} l'a récupérée, beau travail",
+    "collected": "{{name}} l'a récupérée",
     "declined": "Demande de {{name}} refusée",
     "cancelled": "Travail annulé",
     "error": "Un problème est survenu. Veuillez réessayer."

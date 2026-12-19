@@ -55,7 +55,7 @@
   },
   "error": {
     "notFound": "No encontramos ese lugar",
-    "resting": "La búsqueda está en pausa",
+    "resting": "La búsqueda no funciona",
     "restingBody": "La búsqueda de encordadores no está disponible ahora. Inténtalo de nuevo en un momento.",
     "another": "Probar otro lugar",
     "again": "Reintentar"

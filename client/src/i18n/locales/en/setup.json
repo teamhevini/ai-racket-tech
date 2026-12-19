@@ -20,7 +20,7 @@
     },
     "experience": {
       "title": "How long have you played?",
-      "sub": "Full polyester is hard on developing strokes, so this matters."
+      "sub": "Full polyester is hard on developing strokes."
     },
     "playstyle": {
       "title": "How do you like to play?"
@@ -215,11 +215,11 @@
       },
       "medium": {
         "label": "Good confidence",
-        "body": "Tuned to your frame and game. Tell us your current strings next time for an even sharper result."
+        "body": "Tuned to your frame and game. Add your current strings next time for a closer match."
       },
       "estimated": {
         "label": "Estimated",
-        "body": "We didn't have your racket's specs, so this is a well-reasoned estimate."
+        "body": "We didn't have your racket's specs, so this setup is an estimate."
       }
     },
     "notFound": {
@@ -250,7 +250,7 @@
     "note": "Technician's note",
     "warnings": "Warnings",
     "alsoTry": "Also worth trying",
-    "alsoTryNote": "Strings are personal, so treat this as where to start, not the final word. A week or two after it's strung, tell us how it feels in your bag and the next setup adjusts.",
+    "alsoTryNote": "Strings are personal, so treat this as a starting point. A week or two after it's strung, tell us how it feels in your bag and the next setup adjusts.",
     "lbsGauge": "lbs · {{gauge}}",
     "newSetup": "Start a new setup",
     "whichRacket": "Which racket?",

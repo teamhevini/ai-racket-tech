@@ -42,7 +42,7 @@ export default function Feedback() {
         comments: comments.trim() || null,
       }),
     onSuccess: () => {
-      toast.success("Thanks — that helps us tune the next setup.");
+      toast.success("Thanks. That helps us tune your next setup.");
       navigate(`/recommendation/${runId}`);
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Couldn't send feedback."),
