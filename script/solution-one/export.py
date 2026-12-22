@@ -93,7 +93,7 @@ def decal(name, attr, img):
     l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', uv[used][inv.ravel()].ravel()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(n[used].tolist())
     print(name, len(t), 'tris'); return print_mat(obj(name, me), img)
 def web(im, q): im.file_format = 'WEBP'; im.save(filepath=os.path.join(OUT, im.name+'.webp'), quality=q)
-INK = {'hevini': ((8, 8, 9), 1024), 'solution_one': ((20, 171, 26), 1024), 'spec': ((44, 44, 45), 2048), 'mark': ((8, 8, 9), 512)}     # sRGB; green is PMS 355 C
+INK = {'hevini': ((8, 8, 9), 1024), 'solution_one': ((20, 171, 26), 1024), 'spec': ((44, 44, 45), 2048), 'mark': ((200, 16, 46), 512)}     # sRGB; green is PMS 355 C, red is the logo's #C8102E
 def ink(img):                      # solid ink with the artwork as its opacity, so edges never fringe
     if 'ink_'+img in D.images: return D.images['ink_'+img]
     src = D.images.load(os.path.join(DEC, img+'.png')); src.colorspace_settings.name = 'Non-Color'; w, h = src.size; a = np.empty(w*h*4, np.float32); src.pixels.foreach_get(a); a = a.reshape(h, w, 4)
@@ -103,12 +103,13 @@ def print_mat(o, img):
     ink(img); m, *_ = simple(o.name, (1, 1, 1), .46); o.data.materials.clear(); o.data.materials.append(m); return o
 prints = [decal('print_hevini', 'd_hevini', 'hevini'), decal('print_solution', 'd_solution', 'solution_one'), decal('print_spec', 'd_spec', 'spec')]
 # The throat mark sits on a flat face with too few points left, so it gets its own small patch on each side
-bvh = BVHTree.FromPolygons(V.tolist(), T.tolist()); MZ, G = (1266-980)*68.58/997*.01, 12; mv, mn, mu, mf = [], [], [], []
+bvh = BVHTree.FromPolygons(V.tolist(), T.tolist()); MZ, MW, G = ((1266-980)*68.58/997+.5)*.01, .02, 12     # same height and 2 cm canvas as MY and d_mark in build_racket.py
+mv, mn, mu, mf = [], [], [], []
 for s in (-1, 1):
     b0 = len(mv)
     for i in range(G+1):
         for j in range(G+1):
-            u, v_ = j/G, i/G; co, no, k, _ = bvh.ray_cast(((u-.5)*.015*-s, s*.05, MZ+(v_-.5)*.015), (0, -s, 0)); mv.append(np.array(co)+[0, s*.00004, 0]); mn.append(n[T[k]].mean(0)); mu.append((u, v_))
+            u, v_ = j/G, i/G; co, no, k, _ = bvh.ray_cast(((u-.5)*MW*-s, s*.05, MZ+(v_-.5)*MW), (0, -s, 0)); mv.append(np.array(co)+[0, s*.00004, 0]); mn.append(n[T[k]].mean(0)); mu.append((u, v_))
     for i in range(G):
         for j in range(G): q = [b0+i*(G+1)+j, b0+i*(G+1)+j+1, b0+(i+1)*(G+1)+j+1, b0+(i+1)*(G+1)+j]; mf.append(q)
 me = D.meshes.new('print_mark'); me.from_pydata([tuple(x) for x in mv], [], mf); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(mu)[np.array(mf).ravel()].ravel()); me.shade_smooth(); me.normals_split_custom_set_from_vertices([tuple(x/np.linalg.norm(x)) for x in mn])

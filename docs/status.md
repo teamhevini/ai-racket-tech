@@ -13,13 +13,19 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
-- **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/`.
+- **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/` (they show the old logo; the model has had the current one since Dec 22).
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-22 · Current logo on the 3D Solution 1 (branch `claude/solution-one-new-logo`)
+- The model and its four still pictures now carry the red bird and the bold HEVINI from hevini.com, replacing the old round mark. Rebuilt from the updated Blender files; `script/solution-one/export.py` has the new color, size and position, and `stage.ts` keeps the red from turning pink.
+- No change to `shared/`, `server/`, prices, emails or rankings. Check and all 416 tests pass; front page, racket page and bag looked at on phone and computer, day and night.
+- Half-done: the pictures and film in `docs/design/solution-one-3d/` still show the old logo. "SOLUTION ONE" keeps its lettering, as it is the model name.
+- The founder saw the screenshots and said to put it live on Dec 22. Not checked: a physical iPhone. Next: replace the old logo in the factory artwork for the Solution 1.
 
 ### 2026-12-18 · Plainer wording across the whole site (draft #43, branch `claude/unslop-site`)
 - About 40 wording edits: en locale files, copy typed into pages/components, the app listing (`manifest.webmanifest`) and the emails. Em dashes, "genuinely/really/actually", slogan endings and repeated "two taps" removed. No prices, plan names, legal text, keys or placeholders touched. Before/after table: `docs/copy/unslop-review.md`.

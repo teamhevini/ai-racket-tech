@@ -204,6 +204,11 @@ export function createStage(host: HTMLElement, opts: StageOptions): Stage {
       if (/plastic|print|tape_leather/.test(`${mat.name} ${m.name}`)) mat.envMapIntensity = 0.45;
       // The film-like response below pales strong colors; this brings the printed green back to PMS 355 C.
       if (m.name === "print_solution") mat.color.setRGB(0.12, 0.6, 0.12);
+      // The logo's red skips that response, or it turns pink instead of #C8102E.
+      if (/^print_(mark|cap)$/.test(m.name)) {
+        mat.toneMapped = false;
+        mat.color.setScalar(1.3);
+      }
       each?.(m, mat);
     });
     return g;
