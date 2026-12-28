@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getApp, request, signUp, storage } from "./helpers";
+import { ROUGH_DATE_NOTE } from "../shared/reminders";
 import { FREE_HISTORY_LIMIT, FREE_RACKET_LIMIT } from "../shared/tiers";
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
@@ -247,5 +248,85 @@ describe("restring reminders", () => {
     await runReminderJob({ send });
     expect(sent.filter((e) => e.to === email)).toHaveLength(2);
     void user;
+  });
+});
+
+describe("reminder emails when a racket is saved", () => {
+  const due = async (email: string) => {
+    const { runReminderJob } = await import("../server/reminder-mailer");
+    const sent: string[] = [];
+    await runReminderJob({ send: async (e) => void sent.push(e.to) });
+    return sent.filter((to) => to === email).length;
+  };
+
+  it("turns the account's emails on only when the form says so", async () => {
+    const { agent, user } = await signUp();
+    await addRacket(agent, { reminderEnabled: true });
+    expect((await storage.getUserById(user.id))!.reminderEnabled).toBe(false);
+    await addRacket(agent, { nickname: "Off", reminderEnabled: false, emailReminders: true });
+    expect((await storage.getUserById(user.id))!.reminderEnabled).toBe(false);
+  });
+
+  it("records the rough date as a guess, with no made-up strings, and emails once when it's due", async () => {
+    const { agent, user, email } = await signUp();
+    const racket = await addRacket(agent, { hoursPerWeek: 3, emailReminders: true, lastRestrung: "longer" });
+    expect((await storage.getUserById(user.id))!.reminderEnabled).toBe(true);
+    expect(racket.jobCount).toBe(1);
+    expect(racket.reminder.status).toBe("overdue");
+    expect(racket.latestJob).toMatchObject({ notes: ROUGH_DATE_NOTE, mains: null, tensionMains: null, price: null });
+    expect((await agent.get("/api/bag")).body).toMatchObject({ emailReminders: true, emailOptOut: null });
+    expect(await due(email)).toBe(1);
+    expect(await due(email)).toBe(0);
+  });
+
+  it("doesn't email about a recent restring, or when the player isn't sure", async () => {
+    const { agent, email } = await signUp();
+    const recent = await addRacket(agent, { hoursPerWeek: 3, emailReminders: true, lastRestrung: "this_month" });
+    expect(recent.reminder.status).toBe("fresh");
+    const unsure = await addRacket(agent, { nickname: "Unsure", emailReminders: true, lastRestrung: null });
+    expect(unsure.jobCount).toBe(0);
+    expect(unsure.reminder.status).toBe("never");
+    expect(await due(email)).toBe(0);
+  });
+
+  it("rejects an answer that isn't on the list", async () => {
+    const { agent } = await signUp();
+    expect((await agent.post("/api/bag/rackets").send({ nickname: "X", lastRestrung: "yesterday" })).status).toBe(400);
+  });
+
+  it("never lifts an unsubscribe from everything", async () => {
+    const { agent, user, email } = await signUp();
+    await storage.updateUser(user.id, { unsubscribedAt: new Date(), reminderEnabled: false });
+    const racket = await addRacket(agent, { emailReminders: true, lastRestrung: "longer" });
+    expect((await agent.post(`/api/bag/rackets/${racket.id}/email-reminders`).send({})).status).toBe(409);
+    const after = (await storage.getUserById(user.id))!;
+    expect(after.unsubscribedAt).not.toBeNull();
+    expect(after.reminderEnabled).toBe(false);
+    expect((await agent.get("/api/bag")).body).toMatchObject({ emailReminders: false, emailOptOut: "all" });
+    expect(await due(email)).toBe(0);
+  });
+
+  it("remembers that a player switched reminder emails off", async () => {
+    const { agent } = await signUp();
+    expect((await agent.get("/api/bag")).body.emailOptOut).toBeNull();
+    await agent.patch("/api/account/notifications").send({ reminderEnabled: true });
+    await agent.patch("/api/account/notifications").send({ reminderEnabled: false });
+    expect((await agent.get("/api/bag")).body.emailOptOut).toBe("reminders");
+    await agent.patch("/api/account/notifications").send({ reminderEnabled: true });
+    expect((await agent.get("/api/bag")).body.emailOptOut).toBeNull();
+  });
+
+  it("lets an existing player turn them on from the bag, once, without touching logged restrings", async () => {
+    const { agent, user } = await signUp();
+    const racket = await addRacket(agent);
+    const url = `/api/bag/rackets/${racket.id}/email-reminders`;
+    expect((await agent.post(url).send({})).status).toBe(400);
+    expect((await storage.getUserById(user.id))!.reminderEnabled).toBe(false);
+    expect((await agent.post(url).send({ lastRestrung: "one_to_three_months" })).body.jobCount).toBe(1);
+    expect((await agent.post(url).send({ lastRestrung: "longer" })).body.jobCount).toBe(1);
+    expect((await storage.getUserById(user.id))!.reminderEnabled).toBe(true);
+
+    const other = await signUp();
+    expect((await other.agent.post(url).send({ lastRestrung: "longer" })).status).toBe(404);
   });
 });

@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/surface";
 import { UpgradeCard } from "@/components/UpgradeCard";
 import { RacketCard } from "@/features/RacketCard";
 import { RacketForm } from "@/features/RacketForm";
+import { ReminderCard } from "@/features/ReminderCard";
 import { JobForm } from "@/features/JobForm";
 import { StartPanel } from "@/features/home/RestringPanel";
 import { DotRing } from "@/components/DotRing";
@@ -65,11 +66,14 @@ export default function Bag() {
       ) : rackets.length === 0 ? (
         <StartPanel onAdd={() => setAdding(true)} className="min-h-[20rem]" />
       ) : (
-        <div className="reveal grid gap-3 md:grid-cols-2">
-          {rackets.map((r) => (
-            <RacketCard key={r.id} racket={r} lead={r.id === (next ?? rackets[0]).id} onLog={setLogFor} />
-          ))}
-        </div>
+        <>
+          {bag.data && <ReminderCard bag={bag.data} className="mb-3" />}
+          <div className="reveal grid gap-3 md:grid-cols-2">
+            {rackets.map((r) => (
+              <RacketCard key={r.id} racket={r} lead={r.id === (next ?? rackets[0]).id} onLog={setLogFor} />
+            ))}
+          </div>
+        </>
       )}
 
       {full && <UpgradeCard className="mt-6" title={t("bag.fullTitle", { limit })} body={t("bag.fullBody")} />}

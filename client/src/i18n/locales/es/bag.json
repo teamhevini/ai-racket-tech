@@ -57,7 +57,14 @@
     "days_other": "{{count}} días",
     "notes": "Notas",
     "notesPh": "Plomo en 3 y 9, overgrip…",
-    "bagFull": "Tu bolsa está llena"
+    "bagFull": "Tu bolsa está llena",
+    "emailMe": "Avísame por email cuando toque encordar",
+    "emailMeDesc": "Un email por encordado.",
+    "unsubscribed": "Cancelaste los emails de 10IS. <lnk>Cámbialo en tu cuenta</lnk>.",
+    "savedOn": "Guardada. Te escribiremos cuando toque.",
+    "savedDue": "Guardada. Parece que ya toca encordar, así que pronto recibirás un email.",
+    "savedUnsure": "Guardada. Anota tu próximo encordado y empezaremos a contar.",
+    "savedOff": "Guardada. Los emails de recordatorio están desactivados."
   },
   "jobForm": {
     "editTitle": "Editar encordado",
@@ -174,5 +181,25 @@
     "tomorrow": "Toca mañana",
     "in_one": "Toca en {{count}} día",
     "in_other": "Toca en {{count}} días"
+  },
+  "rough": {
+    "q": "¿Cuándo la encordaste por última vez?",
+    "hint": "Vale una fecha aproximada.",
+    "pickOne": "Elige una opción. Vale una fecha aproximada.",
+    "thisMonth": "Este mes",
+    "oneToThree": "Hace 1 a 3 meses",
+    "longer": "Hace más tiempo",
+    "unsure": "No lo sé",
+    "note": "Fecha aproximada que nos diste"
+  },
+  "remindCard": {
+    "title": "Tus emails de recordatorio están desactivados",
+    "bodyDate": "Dinos cuándo encordaste {{name}} por última vez y te escribiremos cuando toque.",
+    "body": "Podemos escribirte cuando toque encordar {{name}}. Un email por encordado.",
+    "button": "Avísame cuando toque",
+    "pickFirst": "Elige primero una fecha aproximada.",
+    "on": "Los emails de recordatorio están activados.",
+    "onDue": "Parece que ya toca encordar, así que pronto recibirás un email.",
+    "notNow": "Ahora no"
   }
 }

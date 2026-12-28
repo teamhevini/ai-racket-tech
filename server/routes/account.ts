@@ -277,6 +277,9 @@ accountRouter.patch(
     if (data.emailMarketing !== undefined && data.emailMarketing !== (user.emailMarketing && !user.unsubscribedAt)) {
       await recordEmailEvent({ email: user.email, userId: user.id, kind: data.emailMarketing ? "subscribe" : "unsubscribe", category: "marketing", source: "account" });
     }
+    if (data.reminderEnabled !== undefined && data.reminderEnabled !== (user.reminderEnabled && !user.unsubscribedAt)) {
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: data.reminderEnabled ? "subscribe" : "unsubscribe", category: "reminders", source: "account" });
+    }
     res.json({ success: true, reminderEnabled: updated.reminderEnabled, emailMarketing: updated.emailMarketing && !updated.unsubscribedAt });
   }),
 );

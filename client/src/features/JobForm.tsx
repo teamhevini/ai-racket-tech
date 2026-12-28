@@ -9,6 +9,7 @@ import { Chip, Segmented } from "@/components/ui/surface";
 import { ApiError } from "@/lib/api";
 import { useMyStringers, useSaveJob } from "@/hooks/use-bag";
 import { fromDateInput, toDateInput } from "@/lib/format";
+import { ROUGH_DATE_NOTE } from "@shared/reminders";
 import type { BagRacket, StringJobJson } from "@/lib/types";
 import { StringerForm } from "./StringerForm";
 import { Burst, Shake } from "@/components/motion";
@@ -94,7 +95,8 @@ export function JobForm({
         stringerId: source.stringerId ? String(source.stringerId) : "",
         price: source.price != null ? String(source.price) : "",
         rating: source.rating ?? null,
-        notes: source.notes ?? "",
+        // Saving the entry replaces the guess, so the "rough date" note goes.
+        notes: source.notes === ROUGH_DATE_NOTE ? "" : source.notes ?? "",
       });
       setHybrid(source.crosses && source.crosses !== source.mains ? "hybrid" : "full");
     } else {

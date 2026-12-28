@@ -55,6 +55,8 @@ export interface BagResponse {
   rackets: BagRacket[];
   limit: number | null;
   emailReminders: boolean;
+  /** "all": unsubscribed from every 10IS email. "reminders": switched reminder emails off themselves. */
+  emailOptOut: "all" | "reminders" | null;
 }
 
 export interface RacketDetail {

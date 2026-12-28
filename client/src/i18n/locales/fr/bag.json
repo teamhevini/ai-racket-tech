@@ -59,7 +59,14 @@
     "days_other": "{{count}} jours",
     "notes": "Notes",
     "notesPh": "Plomb à 3 h et 9 h, surgrip…",
-    "bagFull": "Votre sac est plein"
+    "bagFull": "Votre sac est plein",
+    "emailMe": "M'envoyer un e-mail quand il faut recorder",
+    "emailMeDesc": "Un e-mail par cordage.",
+    "unsubscribed": "Vous vous êtes désabonné des e-mails de 10IS. <lnk>Modifier dans le compte</lnk>.",
+    "savedOn": "Enregistrée. Nous vous écrirons le moment venu.",
+    "savedDue": "Enregistrée. Ce cordage semble déjà à changer, vous recevrez bientôt un e-mail.",
+    "savedUnsure": "Enregistrée. Notez votre prochain recordage et nous commencerons à compter.",
+    "savedOff": "Enregistrée. Les e-mails de rappel sont désactivés."
   },
   "jobForm": {
     "editTitle": "Modifier le recordage",
@@ -179,5 +186,25 @@
     "tomorrow": "À faire demain",
     "in_one": "À faire dans {{count}} jour",
     "in_other": "À faire dans {{count}} jours"
+  },
+  "rough": {
+    "q": "Quand l'avez-vous fait recorder pour la dernière fois ?",
+    "hint": "Une date approximative suffit.",
+    "pickOne": "Choisissez une réponse. Une date approximative suffit.",
+    "thisMonth": "Ce mois-ci",
+    "oneToThree": "Il y a 1 à 3 mois",
+    "longer": "Il y a plus longtemps",
+    "unsure": "Je ne sais pas",
+    "note": "Date approximative que vous avez indiquée"
+  },
+  "remindCard": {
+    "title": "Vos e-mails de rappel sont désactivés",
+    "bodyDate": "Dites-nous quand {{name}} a été recordée pour la dernière fois et nous vous écrirons le moment venu.",
+    "body": "Nous pouvons vous écrire quand {{name}} sera à recorder. Un e-mail par cordage.",
+    "button": "M'écrire le moment venu",
+    "pickFirst": "Choisissez d'abord une date approximative.",
+    "on": "Les e-mails de rappel sont activés.",
+    "onDue": "Ce cordage semble déjà à changer, vous recevrez bientôt un e-mail.",
+    "notNow": "Pas maintenant"
   }
 }

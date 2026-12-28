@@ -57,7 +57,14 @@
     "days_other": "{{count}} Tage",
     "notes": "Notizen",
     "notesPh": "Blei bei 3 und 9 Uhr, Overgrip…",
-    "bagFull": "Deine Tasche ist voll"
+    "bagFull": "Deine Tasche ist voll",
+    "emailMe": "Schick mir eine E-Mail, wenn neu bespannt werden sollte",
+    "emailMeDesc": "Eine E-Mail pro Bespannung.",
+    "unsubscribed": "Du hast die E-Mails von 10IS abbestellt. <lnk>Im Konto ändern</lnk>.",
+    "savedOn": "Gespeichert. Wir schreiben dir, wenn es so weit ist.",
+    "savedDue": "Gespeichert. Diese Saiten sind wohl schon fällig, du bekommst bald eine E-Mail.",
+    "savedUnsure": "Gespeichert. Trag deine nächste Bespannung ein, dann zählen wir mit.",
+    "savedOff": "Gespeichert. Erinnerungs-E-Mails sind aus."
   },
   "jobForm": {
     "editTitle": "Neubespannung bearbeiten",
@@ -174,5 +181,25 @@
     "tomorrow": "Morgen fällig",
     "in_one": "Fällig in {{count}} Tag",
     "in_other": "Fällig in {{count}} Tagen"
+  },
+  "rough": {
+    "q": "Wann wurde er zuletzt bespannt?",
+    "hint": "Ungefähr reicht.",
+    "pickOne": "Wähle eine Antwort. Ungefähr reicht.",
+    "thisMonth": "Diesen Monat",
+    "oneToThree": "Vor 1 bis 3 Monaten",
+    "longer": "Länger her",
+    "unsure": "Weiß nicht",
+    "note": "Ungefähres Datum nach deiner Angabe"
+  },
+  "remindCard": {
+    "title": "Deine Erinnerungs-E-Mails sind aus",
+    "bodyDate": "Sag uns, wann {{name}} zuletzt bespannt wurde, und wir schreiben dir, wenn es wieder so weit ist.",
+    "body": "Wir können dir schreiben, wenn {{name}} fällig ist. Eine E-Mail pro Bespannung.",
+    "button": "E-Mail schicken, wenn fällig",
+    "pickFirst": "Wähle zuerst ein ungefähres Datum.",
+    "on": "Erinnerungs-E-Mails sind an.",
+    "onDue": "Diese Saiten sind wohl schon fällig, du bekommst bald eine E-Mail.",
+    "notNow": "Nicht jetzt"
   }
 }
