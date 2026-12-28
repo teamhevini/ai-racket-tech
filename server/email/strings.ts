@@ -325,6 +325,16 @@ const en = {
     reason: "You're getting this because restring reminders are on. One email per set of strings.",
     unsub: "Turn off reminder emails",
   },
+  remindersOn: {
+    eyebrow: "Restring reminders",
+    // "My racket" reads as "your racket", anything else as "your Pure Aero".
+    subject: (racket: string) => `When did you last restring your ${racket.replace(/^(my|the)\s+/i, "")}?`,
+    pre: "Pick the closest answer and we'll email you when it's due.",
+    lead: (hi: string, racket: string) =>
+      `${hi} you saved your ${racket.replace(/^(my|the)\s+/i, "")} in 10IS, but your reminder emails are still off. That was our mistake: we never asked for this date when you saved it.`,
+    body: "Open your bag, pick the closest answer (a guess is fine) and tap “Email me when it's due”. We'll work out the day from how much you play, and send one email per set of strings.",
+    reason: "You're getting this because you joined 10IS and asked to hear from us.",
+  },
   booking: {
     reason: "You're getting this because of a restring booked through 10IS.",
     status: {
@@ -631,6 +641,14 @@ const es: EmailStrings = {
     reason: "Te llega porque tienes activados los recordatorios de encordado. Un email por encordado.",
     unsub: "Desactivar los emails de recordatorio",
   },
+  remindersOn: {
+    eyebrow: "Recordatorios de encordado",
+    subject: (racket) => `¿Cuándo encordaste ${racket} por última vez?`,
+    pre: "Elige la respuesta más cercana y te escribiremos cuando toque.",
+    lead: (hi, racket) => `${hi} guardaste ${racket} en 10IS, pero tus emails de recordatorio siguen desactivados. Fue un fallo nuestro: nunca te pedimos esta fecha al guardarla.`,
+    body: "Abre tu bolsa, elige la respuesta más cercana (vale una aproximada) y pulsa «Avísame cuando toque». Calcularemos el día según cuánto juegas y te enviaremos un email por encordado.",
+    reason: "Te llega porque te uniste a 10IS y aceptaste recibir noticias nuestras.",
+  },
   booking: {
     reason: "Te llega por un encordado reservado a través de 10IS.",
     status: {
@@ -934,6 +952,14 @@ const fr: EmailStrings = {
     reason: "Vous recevez cet e-mail parce que les rappels de recordage sont activés. Un e-mail par cordage.",
     unsub: "Désactiver les e-mails de rappel",
   },
+  remindersOn: {
+    eyebrow: "Rappels de recordage",
+    subject: (racket) => `Quand avez-vous recordé ${racket} pour la dernière fois ?`,
+    pre: "Choisissez la réponse la plus proche et nous vous écrirons le moment venu.",
+    lead: (hi, racket) => `${hi} vous avez enregistré ${racket} dans 10IS, mais vos e-mails de rappel sont toujours désactivés. C'est notre erreur : nous ne vous avons jamais demandé cette date à l'enregistrement.`,
+    body: "Ouvrez votre sac, choisissez la réponse la plus proche (une estimation suffit) et touchez « M'écrire le moment venu ». Nous calculerons le jour selon votre temps de jeu et vous enverrons un e-mail par cordage.",
+    reason: "Vous recevez cet e-mail parce que vous avez rejoint 10IS et accepté d'avoir de nos nouvelles.",
+  },
   booking: {
     reason: "Vous recevez cet e-mail suite à un recordage réservé via 10IS.",
     status: {
@@ -1236,6 +1262,14 @@ const de: EmailStrings = {
     button: "Meine Tasche öffnen",
     reason: "Du bekommst diese E-Mail, weil deine Bespannungs-Erinnerungen eingeschaltet sind. Eine E-Mail pro Bespannung.",
     unsub: "Erinnerungsmails ausschalten",
+  },
+  remindersOn: {
+    eyebrow: "Bespannungs-Erinnerungen",
+    subject: (racket) => `Wann wurde ${racket} zuletzt bespannt?`,
+    pre: "Wähle die Antwort, die am besten passt, und wir schreiben dir, wenn es wieder so weit ist.",
+    lead: (hi, racket) => `${hi} du hast ${racket} in 10IS gespeichert, aber deine Erinnerungs-E-Mails sind noch aus. Das war unser Fehler: Wir haben dich beim Speichern nie nach diesem Datum gefragt.`,
+    body: "Öffne deine Tasche, wähle die Antwort, die am besten passt (geschätzt reicht), und tippe auf „E-Mail schicken, wenn fällig“. Den Tag berechnen wir danach, wie viel du spielst. Du bekommst eine E-Mail pro Bespannung.",
+    reason: "Du bekommst diese E-Mail, weil du bei 10IS bist und von uns hören wolltest.",
   },
   booking: {
     reason: "Du bekommst diese E-Mail wegen einer Bespannung, die über 10IS gebucht wurde.",

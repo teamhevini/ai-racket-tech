@@ -15,13 +15,20 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
 - **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/` (they show the old logo; the model has had the current one since Dec 22).
 - **Reminder emails (#45):** live since Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
-- **Email redesign (branch `claude/email-redesign`):** the founder saw the before-and-after page and said to put it live on Dec 28. Before-and-after page: `docs/design/emails/index.html`. Nothing was sent.
+- **Email redesign (#46):** live since Dec 28. Before-and-after page: `docs/design/emails/index.html`.
+- **"Your reminders are off" email (branch `claude/reminders-on-email`):** built, waiting for the founder. It has gone to nobody. Only the founder sends it, from Admin → Email, after seeing the number.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-28 · One-off email to players whose reminders are off (branch `claude/reminders-on-email`)
+- `server/email/reminders-on.ts`: asks opted-in players with a racket saved before #45, no restring logged and reminders off when they last restrung it. One button to the bag. Four languages; de/es/fr need a native check.
+- Nothing sends it on a schedule. Admin → Email shows the number and needs two presses; the server refuses if the number has changed. Dry run without a sender, one per player (ledger key `reminders-on/<user id>`), opt-in checked again before each send, one marketing email a day.
+- Also fixed: the bird logo was blocked in Admin's email previews, and logging in from `/bag?…` lost the rest of the address.
+- Next: founder's OK to put it live, then the founder presses send. Goal: about 12 players with reminders on within two weeks, before any ads.
 
 ### 2026-12-28 · Every email redesigned to match the site (branch `claude/email-redesign`)
 - New look in `server/email/layout.ts`: white cards on gray, the phone's own font, bird logo with live text, one red button, real dark mode. No serif, lime, green or cream left.
