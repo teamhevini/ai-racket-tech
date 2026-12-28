@@ -115,7 +115,7 @@ export async function ledgerFor(userIds: number[], kinds: string[]) {
     .orderBy(desc(emailSends.createdAt));
 }
 
-/** Users who got any marketing email (welcome series or weekly) since `since`. Keeps us to one a day. */
+/** Users who got any marketing email (welcome series, weekly or "reminders are off") since `since`. Keeps us to one a day. */
 export async function recentlyMailed(userIds: number[], since: Date): Promise<Set<number>> {
   if (!userIds.length) return new Set();
   const rows = await db
@@ -124,7 +124,7 @@ export async function recentlyMailed(userIds: number[], since: Date): Promise<Se
     .where(
       and(
         inArray(emailSends.userId, userIds),
-        inArray(emailSends.kind, ["welcome", "weekly"]),
+        inArray(emailSends.kind, ["welcome", "weekly", "reminders-on"]),
         inArray(emailSends.status, ["sent", "sending"]),
         gte(emailSends.updatedAt, since),
       ),

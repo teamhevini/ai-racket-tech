@@ -13,6 +13,7 @@ Every email 10IS sends comes from **10IS by Hevini &lt;contact@hevini.com&gt;**,
 | Player follow-ups: add your racket → log your last restring + reminders → book your stringer | Players who ticked the box | Days 2, 5 and 11 | Tips & weekly |
 | Stringer follow-ups: share your booking link (or set up your shop) → log walk-ins → your own bag | Stringers who ticked the box | Days 2, 5 and 11 | Tips & weekly |
 | Weekly string check: each racket's string health, what's due; for stringers, the shop's week. Members get a reminder of their member code; free members a line about it | People who ticked the box from 3 Dec 2026 on, **only if something is due or the shop was busy** | Thursdays from 8am New York time | Tips & weekly |
+| Your reminders are off (once) | Players who ticked the box, saved a racket before 28 Dec 2026, never logged a restring and have reminders off | Only when you press send in **/admin → Email** | Tips & weekly |
 | Restring reminder | Players with reminders on | The day strings are due | Reminders |
 | Booking updates | Players and walk-ins | Accepted / ready / declined | (transactional) |
 
@@ -27,7 +28,7 @@ Rules the programme follows on its own:
 
 **The look** follows the app (`docs/design/redesign/DESIGN.md`) and lives in `server/email/layout.ts`: light gray page, white cards, the phone's own font, the red bird with "10IS" as real text, and one red button per email. It has its own dark mode and reads the same with images blocked. The bird is `client/public/email/mark.png`; emails already in inboxes load it from 10is.app, so never move or delete that file.
 
-See every email with sample data: sign in as admin and open `/api/admin/emails/preview/player-welcome` (also `player-welcome-member`, `player-add-racket`, `player-reminders`, `player-stringer`, `stringer-welcome`, `stringer-share-link`, `stringer-walk-ins`, `stringer-own-bag`, `player-weekly`, `player-weekly-member`, `stringer-weekly`, `member-code`, `reminder`, `booking-accepted`, `booking-ready`, `booking-declined`, `walk-in-ready`, `password-reset`, `contact-request`). `/api/admin/emails` shows how many of each have been sent or skipped, and how many codes of each kind are live.
+See every email with sample data: sign in as admin and open `/api/admin/emails/preview/player-welcome` (also `player-welcome-member`, `player-add-racket`, `player-reminders`, `player-stringer`, `stringer-welcome`, `stringer-share-link`, `stringer-walk-ins`, `stringer-own-bag`, `player-weekly`, `player-weekly-member`, `stringer-weekly`, `member-code`, `reminder`, `booking-accepted`, `booking-ready`, `booking-declined`, `walk-in-ready`, `password-reset`, `contact-request`, `reminders-on`). `/api/admin/emails` shows how many of each have been sent or skipped, and how many codes of each kind are live.
 
 ---
 

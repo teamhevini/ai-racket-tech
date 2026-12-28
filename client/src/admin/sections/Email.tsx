@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "wouter";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { api } from "@/lib/api";
 import { TrendChart } from "../charts";
@@ -122,6 +122,94 @@ function SendTests() {
   );
 }
 
+interface NudgeStatus {
+  ready: number;
+  waiting: number;
+  sent: number;
+  turnedOn: number;
+  blocked: "paused" | "no-address" | "no-sender" | null;
+}
+const NUDGE = "/api/admin/emails/reminders-on";
+const BLOCKED: Record<NonNullable<NudgeStatus["blocked"]>, string> = {
+  paused: "Marketing emails are paused (EMAIL_PROGRAM_PAUSED), so this can't be sent.",
+  "no-address": "COMPANY_POSTAL_ADDRESS isn't set, so this can't be sent.",
+  "no-sender": "Email isn't set up here, so this can't be sent.",
+};
+const players = (n: number) => `${n} ${n === 1 ? "player" : "players"}`;
+
+/** The one-off "your reminders are off" email. Two presses, and the second names the number. */
+function RemindersOn() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: [NUDGE], queryFn: () => api<NudgeStatus>("GET", NUDGE) });
+  const [confirming, setConfirming] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  if (q.error) return <p className="text-sm text-danger">Couldn't load the number. {(q.error as Error).message}</p>;
+  if (!q.data) return <p className="text-sm text-muted">Counting…</p>;
+  const d = q.data;
+  async function go() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<{ sent: number; failed: number; skipped: number }>("POST", NUDGE, { expect: d.ready });
+      setMsg({ ok: r.failed === 0, text: `Sent to ${players(r.sent)}.${r.failed ? ` ${r.failed} failed. Try again in 10 minutes.` : ""}` });
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Couldn't send." });
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+      qc.invalidateQueries({ queryKey: [NUDGE] });
+    }
+  }
+  const quiet = "h-11 rounded-full bg-surface-2 px-5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:text-muted";
+  return (
+    <div className="space-y-3">
+      <p className="text-sm leading-relaxed text-muted">
+        Asks players who saved a racket when they last restrung it, with one button to their bag. It goes only to players who opted in to emails, have reminders off and never logged a restring. Each player gets it once.
+      </p>
+      <p>
+        <span className="tabular text-3xl font-bold tracking-tight">{fmt(d.ready)}</span> <span className="text-sm text-muted">would get it now</span>
+      </p>
+      {d.waiting > 0 && <p className="text-sm text-muted">{players(d.waiting)} got another email from us in the last day. Come back tomorrow for them.</p>}
+      {d.sent > 0 && (
+        <p className="text-sm">
+          Sent to {players(d.sent)} so far. {fmt(d.turnedOn)} {d.turnedOn === 1 ? "has" : "have"} reminders on now.
+        </p>
+      )}
+      {d.blocked && <p className="text-sm text-danger">{BLOCKED[d.blocked]}</p>}
+      <div className="flex flex-wrap gap-2">
+        {confirming ? (
+          <>
+            <button type="button" onClick={go} disabled={busy} className="h-11 rounded-full bg-brand px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+              {busy ? "Sending…" : `Yes, email ${players(d.ready)}`}
+            </button>
+            <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={quiet}>
+              Don't send
+            </button>
+          </>
+        ) : (
+          <>
+            <a href="/api/admin/emails/preview/reminders-on" target="_blank" rel="noreferrer" className={`${quiet} inline-flex items-center`}>
+              See the email
+            </a>
+            {d.ready > 0 && !d.blocked && (
+              <button type="button" onClick={() => (setMsg(null), setConfirming(true))} className={quiet}>
+                Send to {players(d.ready)}…
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      {confirming && <p className="text-sm text-muted">These are real players, and a sent email can't be taken back.</p>}
+      {msg && (
+        <p className={msg.ok ? "text-sm text-grass" : "text-sm text-danger"} role={msg.ok ? "status" : "alert"}>
+          {msg.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Email() {
   const q = useCc<EmailData>("/api/admin/cc/email");
   const href = useCcHref();
@@ -184,9 +272,14 @@ export default function Email() {
         </Panel>
       </div>
 
-      <Panel title="Test emails">
-        <SendTests />
-      </Panel>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Panel title="Players with reminders off">
+          <RemindersOn />
+        </Panel>
+        <Panel title="Test emails">
+          <SendTests />
+        </Panel>
+      </div>
 
       <Panel title="Recent unsubscribes" subtitle="Newest first, in range">
         <Table

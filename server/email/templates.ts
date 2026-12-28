@@ -608,6 +608,22 @@ export function reminderEmail(d: ReminderData, subject?: string): Rendered {
     });
 }
 
+// ─── "Your reminders are off" (marketing, sent once from Admin) ─────────────
+
+/** To players who saved a racket before saving one asked when it was last strung. `racket` is their name for it. */
+export function remindersOnEmail(d: Common & { racket: string }): Rendered {
+  const doc = new Doc(d.locale);
+  const s = doc.s.remindersOn;
+  return doc
+    .eyebrow(s.eyebrow)
+    .headline(s.subject(d.racket))
+    .p(s.lead(doc.s.hi(d.firstName), d.racket))
+    .p(s.body)
+    .button(`${d.appUrl}/bag?utm_source=email&utm_medium=email&utm_campaign=reminders-on`, doc.s.reminder.button)
+    .signoff()
+    .render(d, { subject: s.subject(d.racket), preheader: s.pre, reason: s.reason });
+}
+
 // ─── Booking updates (transactional) ────────────────────────────────────────
 
 /** A booking email from finished words. The footer and sign-off follow `d.locale`. */

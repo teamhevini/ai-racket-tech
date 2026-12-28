@@ -91,6 +91,7 @@ export function previewEmails(locale?: string): Array<{ id: string; name: string
         heviniOpen: true,
       }),
     },
+    { id: "reminders-on", name: "Player: reminders are off (sent once, from Admin)", email: T.remindersOnEmail({ ...base, unsubscribe: unsub("marketing"), racket: "Pure Aero" }) },
     {
       id: "reminder",
       name: "Restring reminder",

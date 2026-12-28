@@ -26,7 +26,7 @@ export default function Bag() {
   const [adding, setAdding] = React.useState(() => new URLSearchParams(window.location.search).get("add") === "1");
   const [logFor, setLogFor] = React.useState<BagRacket | null>(null);
 
-  if (!loading && !signedIn) return <Redirect to="/login?next=/bag" />;
+  if (!loading && !signedIn) return <Redirect to={`/login?next=${encodeURIComponent(`/bag${window.location.search}`)}`} />;
 
   const rackets = [...(bag.data?.rackets ?? [])].sort(
     (a, b) => Number(b.reminderEnabled) - Number(a.reminderEnabled) || order[a.reminder.status] - order[b.reminder.status] || (a.reminder.daysLeft ?? 0) - (b.reminder.daysLeft ?? 0),

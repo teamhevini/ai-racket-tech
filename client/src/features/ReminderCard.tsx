@@ -13,7 +13,11 @@ import { cn } from "@/lib/utils";
 const DISMISS_KEY = "10is-reminder-card-dismissed";
 const DISMISS_DAYS = 30;
 
+/** They tapped our "your reminders are off" email, so an earlier "not now" shouldn't hide what it sent them to. */
+const fromEmail = () => new URLSearchParams(window.location.search).get("utm_campaign") === "reminders-on";
+
 function dismissedRecently() {
+  if (fromEmail()) return false;
   try {
     const t = Number(localStorage.getItem(DISMISS_KEY));
     return !!t && Date.now() - t < DISMISS_DAYS * 86_400_000;
