@@ -57,7 +57,14 @@
     "days_other": "{{count}} days",
     "notes": "Notes",
     "notesPh": "Lead tape at 3 & 9, overgrip…",
-    "bagFull": "Your bag is full"
+    "bagFull": "Your bag is full",
+    "emailMe": "Email me when it's time to restring",
+    "emailMeDesc": "One email per set of strings.",
+    "unsubscribed": "You unsubscribed from 10IS emails. <lnk>Change that in Account</lnk>.",
+    "savedOn": "Saved. We'll email you when it's due.",
+    "savedDue": "Saved. These strings look due already, so expect an email soon.",
+    "savedUnsure": "Saved. Log your next restring and we'll start counting.",
+    "savedOff": "Saved. Reminder emails are off."
   },
   "jobForm": {
     "editTitle": "Edit restring",
@@ -174,5 +181,25 @@
     "tomorrow": "Due tomorrow",
     "in_one": "Due in {{count}} day",
     "in_other": "Due in {{count}} days"
+  },
+  "rough": {
+    "q": "When did you last restring it?",
+    "hint": "A rough guess is fine.",
+    "pickOne": "Pick one. A rough guess is fine.",
+    "thisMonth": "This month",
+    "oneToThree": "1 to 3 months ago",
+    "longer": "Longer ago",
+    "unsure": "Not sure",
+    "note": "Rough date you gave us"
+  },
+  "remindCard": {
+    "title": "Your reminder emails are off",
+    "bodyDate": "Tell us when you last restrung {{name}} and we'll email you when it's due.",
+    "body": "We can email you when {{name}} is due. One email per set of strings.",
+    "button": "Email me when it's due",
+    "pickFirst": "Pick a rough date first.",
+    "on": "Reminder emails are on.",
+    "onDue": "These strings look due already, so expect an email soon.",
+    "notNow": "Not now"
   }
 }

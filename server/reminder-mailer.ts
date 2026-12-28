@@ -1,4 +1,4 @@
-import { reminderState, describeDaysLeft } from "@shared/reminders";
+import { reminderIsDue, reminderState, describeDaysLeft } from "@shared/reminders";
 import { emailConfig, scopedKey } from "./email/config";
 import { reminderEmail, reminderSubject } from "./email/templates";
 import { storage } from "./storage";
@@ -49,7 +49,7 @@ export async function runReminderJob(opts: { send?: MailSender; now?: Date } = {
         return { racket: r, state, job };
       })
       .filter(({ racket, state, job }) => {
-        if (state.status !== "overdue" && !(state.status === "due-soon" && (state.daysLeft ?? 99) <= 1)) return false;
+        if (!reminderIsDue(state)) return false;
         // Already reminded about this set of strings.
         return !(racket.lastReminderSentAt && job && racket.lastReminderSentAt > job.strungAt);
       });

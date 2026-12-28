@@ -14,12 +14,20 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
 - **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/` (they show the old logo; the model has had the current one since Dec 22).
+- **Reminder emails (branch `claude/reminder-emails-on-save`):** the founder saw the screens and said to put it live on Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-28 · Saving a racket turns reminder emails on (branch `claude/reminder-emails-on-save`)
+- Why: account reminder emails are off by default, saving a racket never turned them on, and nobody was asked for a restring date, so no reminder could go out.
+- "Add a racket" now asks "When did you last restring it?" (must be answered, "Not sure" counts) and has the switch "Email me when it's time to restring". The bag shows a card to players with a racket and emails off. A rough answer becomes a history entry with no strings, tension or price, noted "Rough date you gave us" (14, 60 or 91 days ago, `shared/reminders.ts`).
+- Rules: nobody is switched on without tapping; an "unsubscribe from all" is never lifted here; the switch starts off for UK, EU and Swiss accounts and for anyone who turned reminder emails off. Account now records reminder on/off in `email_events`. Tapping the switch off also pauses that racket's countdown, as before.
+- No schema change. One line in Privacy updated to match. New de/es/fr lines need a native check.
+- The founder approved it and said to put it live on Dec 28. Next: draft one email to opted-in players with a racket (not to be sent without a yes).
 
 ### 2026-12-22 · Current logo on the 3D Solution 1 (branch `claude/solution-one-new-logo`)
 - The model and its four still pictures now carry the red bird and the bold HEVINI from hevini.com, replacing the old round mark. Rebuilt from the updated Blender files; `script/solution-one/export.py` has the new color, size and position, and `stage.ts` keeps the red from turning pink.

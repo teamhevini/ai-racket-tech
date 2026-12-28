@@ -30,6 +30,7 @@ import { formatDate, money, racketName, setupLabel, tensionLabel } from "@/lib/f
 import type { RacketDetail as Detail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { JobFeel } from "@shared/schema";
+import { ROUGH_DATE_NOTE } from "@shared/reminders";
 
 type HistoryEntry = Detail["history"][number];
 
@@ -381,7 +382,7 @@ function HistoryCard({ entry, onEdit, onDelete }: { entry: HistoryEntry; onEdit:
           </Link>
         )}
       </div>
-      {entry.notes && <p className="mt-2 text-[0.9375rem] leading-snug text-muted">{entry.notes}</p>}
+      {entry.notes && <p className="mt-2 text-[0.9375rem] leading-snug text-muted">{entry.notes === ROUGH_DATE_NOTE ? t("rough.note") : entry.notes}</p>}
     </div>
   );
 }

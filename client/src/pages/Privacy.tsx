@@ -77,7 +77,7 @@ export default function Privacy() {
         <ul>
           <li>To generate your AI-powered string recommendations.</li>
           <li>To keep your racket history and calculate when each racket is due a restring.</li>
-          <li>To email you restring reminders — only if you turn reminder emails on. In-app reminders and calendar files need no email.</li>
+          <li>To email you restring reminders — only if the reminder email switch is on when you save a racket, or you turn it on later. In-app reminders and calendar files need no email.</li>
           <li>To manage your account and plan (Free, Pro or Club).</li>
           <li>To improve the recommendation engine and overall service.</li>
           <li>To process payments securely through Stripe.</li>
