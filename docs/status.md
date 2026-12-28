@@ -15,7 +15,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
 - **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/` (they show the old logo; the model has had the current one since Dec 22).
 - **Reminder emails (#45):** live since Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
-- **Email redesign (branch `claude/email-redesign`):** done, waiting for the founder's yes before it is merged. Before-and-after page: `docs/design/emails/index.html`. Nothing was sent.
+- **Email redesign (branch `claude/email-redesign`):** the founder saw the before-and-after page and said to put it live on Dec 28. Before-and-after page: `docs/design/emails/index.html`. Nothing was sent.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
@@ -27,7 +27,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - New look in `server/email/layout.ts`: white cards on gray, the phone's own font, bird logo with live text, one red button, real dark mode. No serif, lime, green or cream left.
 - Password reset, booking updates and our own contact-form note now use it too, and are in the previews (24 in all, `script/render-email-previews.ts [dir] [en|es|fr|de]`).
 - Words, links, prices, unsubscribe and sending rules are unchanged. Checked by script at 320, 390 and 700 px in four languages, light and dark. Not checked in real Gmail or Outlook: no test was sent.
-- Next: founder's yes, merge, then a test send to contact@hevini.com. Then draft the email to players who saved a racket.
+- The founder said to put it live on Dec 28. Next: a test send to contact@hevini.com. Then draft the email to players who saved a racket.
 
 ### 2026-12-28 · Saving a racket turns reminder emails on (branch `claude/reminder-emails-on-save`)
 - Why: account reminder emails are off by default, saving a racket never turned them on, and nobody was asked for a restring date, so no reminder could go out.
