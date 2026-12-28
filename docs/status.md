@@ -16,13 +16,21 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/` (they show the old logo; the model has had the current one since Dec 22).
 - **Reminder emails (#45):** live since Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
 - **Email redesign (#46):** live since Dec 28. Before-and-after page: `docs/design/emails/index.html`.
-- **"Your reminders are off" email (branch `claude/reminders-on-email`):** built, waiting for the founder. It has gone to nobody. Only the founder sends it, from Admin → Email, after seeing the number.
+- **"Your reminders are off" email (#47):** live, and sent by the founder to 18 players on Dec 28. Check Admin → Email on Jan 11: 5 or more with reminders on means run the $140 ad test, 2 to 4 means ask players why first, 0 or 1 means hold the ads.
+- **Agents (branch `claude/agents-watchman`):** built, nothing switched on. How they work and how to turn them on: `docs/agents.md`.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-28 · Agents that watch 10IS: Watchman, Analyst, Alarm (branch `claude/agents-watchman`)
+- `GET /api/ops/status` (needs `OPS_READ_TOKEN`; 404 until it's set): times and counts only. `agents/watchman.mjs` judges it every morning, `agents/analyst.mjs` every Monday, and a GitHub workflow runs the Watchman every 3 hours and fails when something is broken.
+- `OPS_EMAIL_CHECK=1` emails ADMIN_EMAIL once on days when no other email went out, so a quiet day can't hide an outage like Dec 6–12. Off by default.
+- Tried on a local copy: every email failing, email timer stopped, wrong token, site down. Each was caught. Not tried: a real cloud run, and whether GitHub's alert reaches the founder's phone (fire drill in `docs/agents.md`).
+- No schema change. The Ads Assistant is a plan only (`docs/ads-assistant-plan.md`).
+- Next: the founder's OK to merge, then the setup steps in `docs/agents.md`.
 
 ### 2026-12-28 · One-off email to players whose reminders are off (branch `claude/reminders-on-email`)
 - `server/email/reminders-on.ts`: asks opted-in players with a racket saved before #45, no restring logged and reminders off when they last restrung it. One button to the bag. Four languages; de/es/fr need a native check.

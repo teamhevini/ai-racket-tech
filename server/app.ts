@@ -24,6 +24,7 @@ import { seedStrings, seedDemo } from "./b2b-seed";
 import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
+import { opsRouter } from "./routes/ops";
 import { interestRouter } from "./routes/interest";
 import { registerSeoFiles } from "./seo/render";
 import { runPickupReminders } from "./email/pickup";
@@ -116,6 +117,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     res.setHeader("X-Robots-Tag", "noindex");
     next();
   });
+  app.use(opsRouter);
   app.use(emailRouter);
   app.use(accountRouter);
   app.use(passwordResetRouter);

@@ -1,3 +1,5 @@
+import { runEmailCheck } from "../ops/email-check";
+import { track } from "../ops/pulse";
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { db } from "../db";
 import { discountCodes, savedStringers, shops, users, type DiscountCode, type User } from "@shared/schema";
@@ -623,7 +625,10 @@ async function runAll(opts: RunOpts) {
 const TICK = 5 * 60_000;
 
 export function startEmailSchedule() {
-  const tick = () => runEmailProgram().catch((err) => console.error("[email] programme run failed:", err));
+  const tick = async () => {
+    await track("emails", () => runEmailProgram()).catch((err) => console.error("[email] programme run failed:", err));
+    await runEmailCheck().catch((err) => console.error("[ops] email check failed:", err));
+  };
   setTimeout(tick, 90_000).unref();
   setInterval(tick, TICK).unref();
 }
