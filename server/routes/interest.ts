@@ -1,3 +1,4 @@
+import { contactRequestEmail } from "../email/templates";
 import { Router } from "express";
 import { and, eq, isNull } from "drizzle-orm";
 import { contactRequests, courtWaitlist, type ContactRequest } from "@shared/schema";
@@ -84,12 +85,10 @@ export async function notifyTeam(r: ContactRequest, opts: { send?: MailSender | 
     `Reply to: ${r.email}`,
     ...(r.note ? ["", r.note] : []),
   ];
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const email = contactRequestEmail({ subject: `Contact form: ${adminLabel(r.need)} (${adminLabel(r.businessType)})`, lines });
   await send({
     to: SUPPORT_EMAIL,
-    subject: `Contact form: ${adminLabel(r.need)} (${adminLabel(r.businessType)})`,
-    text: lines.join("\n"),
-    html: `<p>${lines.map(esc).join("<br>").replace(/\n/g, "<br>")}</p>`,
+    ...email,
     idempotencyKey: scopedKey(`contact-request-${r.id}`),
     tags: [{ name: "type", value: "contact-request" }],
   });

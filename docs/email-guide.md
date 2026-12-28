@@ -25,7 +25,9 @@ Rules the programme follows on its own:
 - Brand managers and demo accounts get none of the marketing emails.
 - Every email except booking updates has Gmail/Yahoo/Apple Mail's **one-click unsubscribe** (it stops all 10IS email) and an "Unsubscribe" link at the bottom that opens the preferences page, no login needed. Members can also switch "Tips and weekly string check" and reminders on or off in **Account → Reminders**. Every send and unsubscribe shows up in **/admin → Email**.
 
-See every email with sample data: sign in as admin and open `/api/admin/emails/preview/player-welcome` (also `player-welcome-member`, `player-add-racket`, `player-reminders`, `player-stringer`, `stringer-welcome`, `stringer-share-link`, `stringer-walk-ins`, `stringer-own-bag`, `player-weekly`, `player-weekly-member`, `stringer-weekly`, `member-code`, `reminder`). `/api/admin/emails` shows how many of each have been sent or skipped, and how many codes of each kind are live.
+**The look** follows the app (`docs/design/redesign/DESIGN.md`) and lives in `server/email/layout.ts`: light gray page, white cards, the phone's own font, the red bird with "10IS" as real text, and one red button per email. It has its own dark mode and reads the same with images blocked. The bird is `client/public/email/mark.png`; emails already in inboxes load it from 10is.app, so never move or delete that file.
+
+See every email with sample data: sign in as admin and open `/api/admin/emails/preview/player-welcome` (also `player-welcome-member`, `player-add-racket`, `player-reminders`, `player-stringer`, `stringer-welcome`, `stringer-share-link`, `stringer-walk-ins`, `stringer-own-bag`, `player-weekly`, `player-weekly-member`, `stringer-weekly`, `member-code`, `reminder`, `booking-accepted`, `booking-ready`, `booking-declined`, `walk-in-ready`, `password-reset`, `contact-request`). `/api/admin/emails` shows how many of each have been sent or skipped, and how many codes of each kind are live.
 
 ---
 

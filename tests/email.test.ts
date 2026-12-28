@@ -503,8 +503,24 @@ describe("sending", () => {
         expect(s, id).not.toMatch(/undefined|\bnull\b|NaN|\[object/);
       }
       expect(email.html, id).toContain("hevini.com");
-      expect(email.text, id).toContain("Email settings:");
+      // No settings link for someone who can't log in, or in the note to our own inbox.
+      if (id !== "password-reset" && id !== "contact-request") expect(email.text, id).toContain("Email settings:");
       expect(email.html.length, id).toBeLessThan(90_000); // Gmail clips messages over ~102KB
+    }
+  });
+
+  it("every email has the site's look: live-text logo, no serif, dark mode, one main button", () => {
+    for (const locale of ["en", "es", "fr", "de"]) {
+      for (const { id, email } of previewEmails(locale)) {
+        const at = `${id} ${locale}`;
+        expect(email.html, at).toContain('10<span class="t-mark"');
+        expect(email.html, at).not.toMatch(/Instrument|Georgia|fonts\.googleapis|#D6F04A|#1F5E3D/i);
+        expect(email.html, at).toContain("prefers-color-scheme:dark");
+        // The note to our own inbox has nothing to press.
+        expect(email.html.match(/<a [^>]*class="k-primary"/g)?.length ?? 0, at).toBe(id === "contact-request" ? 0 : 1);
+        // Images are often blocked, so the only one is the bird beside the name.
+        expect(email.html.match(/<img /g)?.length, at).toBe(1);
+      }
     }
   });
 
