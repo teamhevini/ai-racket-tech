@@ -1,4 +1,5 @@
 import { emailConfig } from "./config";
+import { mailFailed, mailWorked } from "../ops/pulse";
 
 /**
  * One way out for every email: Resend, from hello@10is.app, replies to hello@10is.app.
@@ -21,7 +22,19 @@ export interface OutgoingEmail {
 
 export type Sender = (email: OutgoingEmail) => Promise<{ id?: string } | void>;
 
+/** Notes whether each send worked, so a broken key shows up in the morning report. */
 export const resendSender: Sender = async (email) => {
+  try {
+    const result = await post(email);
+    mailWorked();
+    return result;
+  } catch (err) {
+    mailFailed();
+    throw err;
+  }
+};
+
+const post = async (email: OutgoingEmail) => {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
     "Content-Type": "application/json",
