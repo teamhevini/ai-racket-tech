@@ -30,7 +30,9 @@ export interface Common {
 }
 
 class Doc {
-  html: string[] = [];
+  /** One list of blocks per white card. */
+  private cards: string[][] = [[]];
+  private bye = "";
   text: string[] = [];
   readonly locale: Locale;
   readonly s: EmailStrings;
@@ -38,8 +40,16 @@ class Doc {
     this.locale = emailLocale(locale);
     this.s = tr(this.locale);
   }
-  eyebrow(t: string, color?: string) {
-    this.html.push(L.eyebrow(t, color));
+  private get html() {
+    return this.cards[this.cards.length - 1];
+  }
+  /** Start a new card, unless this one is still empty. */
+  card() {
+    if (this.html.length) this.cards.push([]);
+    return this;
+  }
+  eyebrow(t: string) {
+    this.html.push(L.eyebrow(t));
     return this;
   }
   headline(t: string) {
@@ -58,38 +68,48 @@ class Doc {
     return this;
   }
   /** A paragraph with one link inside it, written as "before [label] after". */
-  pLink(before: string, href: string, label: string, after = "") {
-    this.html.push(L.p(`${L.esc(before)}${L.link(href, label)}${L.esc(after)}`, { raw: true }));
+  pLink(before: string, href: string, label: string, after = "", opts: { muted?: boolean; small?: boolean } = {}) {
+    // A code stays on one line.
+    const lead = L.esc(before).replace(/10IS-[A-Z0-9-]+/g, (c) => `<span style="white-space:nowrap">${c}</span>`);
+    this.html.push(L.p(`${lead}${L.link(href, label)}${L.esc(after)}`, { ...opts, raw: true }));
     this.text.push(`${before}${label} (${href})${after}`, "");
     return this;
   }
-  button(href: string, label: string, opts?: Parameters<typeof L.button>[2]) {
-    this.html.push(L.button(href, label, opts));
+  button(href: string, label: string, kind?: L.ButtonKind) {
+    this.html.push(L.button(href, label, kind));
     this.text.push(`${label}: ${href}`, "");
     return this;
   }
-  steps(items: Array<{ title: string; body: string; done?: boolean }>) {
-    this.html.push(L.steps(items));
-    items.forEach((it, i) => this.text.push(`${it.done ? "✓" : `${i + 1}.`} ${it.title}: ${it.body}`));
+  /** Air between a button and the words under it. */
+  after() {
+    this.html.push(L.gap());
+    return this;
+  }
+  /** Numbered steps, or `numbered: false` for points with no order. */
+  steps(items: Array<{ title: string; body: string; done?: boolean }>, numbered = true) {
+    this.html.push(L.steps(items, numbered));
+    items.forEach((it, i) => this.text.push(`${it.done ? "✓" : numbered ? `${i + 1}.` : "•"} ${it.title}: ${it.body}`));
     this.text.push("");
     return this;
   }
-  note(t: string, tone?: "grass" | "red" | "soft", label?: string) {
-    this.html.push(L.note(`${label ? `<strong>${L.esc(label)}</strong> ` : ""}${L.esc(t)}`, tone));
+  note(t: string, label?: string) {
+    this.html.push(L.note(t, label));
     this.text.push(`${label ? `${label} ` : ""}${t}`, "");
     return this;
   }
-  discount(o: { eyebrow: string; title: string; code: string; href: string; lead: string; fine: string }) {
+  /** A hevini.com code on its own card. `main` when the code is what the email is about. */
+  discount(o: { eyebrow: string; title: string; code: string; href: string; lead: string; fine: string; main?: boolean }) {
     const d = this.s.discount;
-    this.html.push(L.discountBlock({ ...o, button: d.button }));
+    this.card().html.push(L.discountBlock({ ...o, button: d.button }));
     this.text.push(`${o.eyebrow.toUpperCase()}: ${o.title.toUpperCase()}`, o.lead, `${d.yourCode}: ${o.code}`, `${d.shopWithIt}: ${o.href}`, o.fine, "");
     return this;
   }
-  rackets(rows: RacketHealth[]) {
+  rackets(rows: RacketHealth[], last = false) {
     const label = (r: RacketHealth) => racketLabel(r, this.locale);
     this.html.push(
       L.racketTable(
         rows.map((r) => L.racketRow({ name: r.name, detail: r.detail, freshness: r.freshness, status: r.status, label: label(r) })),
+        last,
       ),
     );
     rows.forEach((r) => this.text.push(`• ${r.name}${r.detail ? ` (${r.detail})` : ""}: ${label(r)}`));
@@ -102,13 +122,9 @@ class Doc {
     this.text.push("");
     return this;
   }
-  divider() {
-    this.html.push(L.divider());
-    return this;
-  }
   signoff(t?: string) {
     const s = this.s.signoff;
-    this.html.push(L.signoff(t ?? s.default, s.team, s.reply));
+    this.bye = L.signoff(t ?? s.default, s.team, s.reply);
     this.text.push("", t ?? s.default, s.team, `Hevini Sporting · ${s.reply}`);
     return this;
   }
@@ -119,7 +135,8 @@ class Doc {
     const html = L.layout({
       preheader: o.preheader,
       tag: o.tag,
-      body: this.html.join("\n"),
+      cards: this.cards.filter((c) => c.length).map((c) => c.join("\n")),
+      signoff: this.bye,
       reason: o.reason,
       unsubscribe,
       settingsUrl,
@@ -156,6 +173,9 @@ export interface WelcomeData extends Common, HeviniData {
   joined: string;
 }
 
+/** Lines that support the email but aren't what it asks for. */
+const quiet = { small: true, muted: true };
+
 const M = HEVINI_PERK.member;
 const W = HEVINI_PERK.welcome;
 /** The member code's fine print, in English (the member code email stays English: hevini.com is a US store). */
@@ -165,10 +185,10 @@ export const MEMBER_FINE = `Every order of $${M.minOrder} or more, for as long a
 const amounts = (locale: Locale) => ({ mOff: usd(M.amount, locale), mMin: usd(M.minOrder, locale), wOff: usd(W.amount, locale), wMin: usd(W.minOrder, locale) });
 
 /** The member code block. */
-function memberBlock(doc: Doc, member: CodeLink, lead: string) {
+function memberBlock(doc: Doc, member: CodeLink, lead: string, main = false) {
   const h = doc.s.hevini;
   const a = amounts(doc.locale);
-  return doc.discount({ eyebrow: h.memberEyebrow, title: h.memberTitle(a.mOff, a.mMin), code: member.code, href: member.href, lead, fine: doc.locale === "en" ? MEMBER_FINE : h.memberFine(a.mMin) });
+  return doc.discount({ eyebrow: h.memberEyebrow, title: h.memberTitle(a.mOff, a.mMin), code: member.code, href: member.href, lead, main, fine: doc.locale === "en" ? MEMBER_FINE : h.memberFine(a.mMin) });
 }
 
 /** The day-0 Hevini block: the member code for members; for everyone else, the welcome code plus what Pro gets them. */
@@ -187,9 +207,9 @@ function heviniWelcome(doc: Doc, d: HeviniData & { appUrl: string }, who: "playe
       fine: h.welcomeFine(a.wMin),
     });
   } else if (d.codeComing) {
-    doc.note(h.codeComing(us, a.wOff, a.wMin), "soft", h.codeComingLabel);
+    doc.card().note(h.codeComing(us, a.wOff, a.wMin), h.codeComingLabel);
   }
-  if (d.heviniOpen) memberUpsell(doc, d.appUrl);
+  if (d.heviniOpen) memberUpsell(doc.after(), d.appUrl);
   return doc;
 }
 
@@ -197,16 +217,16 @@ function heviniWelcome(doc: Doc, d: HeviniData & { appUrl: string }, who: "playe
 function memberUpsell(doc: Doc, appUrl: string) {
   const h = doc.s.hevini;
   const a = amounts(doc.locale);
-  return doc.pLink(h.upsell(h.perkLine(a.mOff, a.mMin)), `${appUrl}/pricing`, h.seePro, ".");
+  return doc.pLink(h.upsell(h.perkLine(a.mOff, a.mMin)), `${appUrl}/pricing`, h.seePro, ".", quiet);
 }
 
 /** The last welcome email's reminder of the code they have. */
 function heviniReminder(doc: Doc, d: HeviniData & { appUrl: string }) {
   const h = doc.s.hevini;
   const a = amounts(doc.locale);
-  if (d.member) return doc.divider().pLink(h.remindMember(d.member.code, a.mOff, a.mMin), d.member.href, "hevini.com", ".");
+  if (d.member) return doc.card().pLink(h.remindMember(d.member.code, a.mOff, a.mMin), d.member.href, "hevini.com", ".", quiet);
   if (d.code) {
-    doc.divider().pLink(h.remindWelcome(d.code.code, a.wOff, a.wMin), d.code.href, "hevini.com", ".");
+    doc.card().pLink(h.remindWelcome(d.code.code, a.wOff, a.wMin), d.code.href, "hevini.com", ".", quiet);
     if (d.heviniOpen) memberUpsell(doc, d.appUrl);
   }
   return doc;
@@ -256,7 +276,7 @@ export function playerAddRacket(d: WelcomeData): Rendered {
     .headline(s.headline)
     .p(s.lead(doc.s.hi(d.firstName)))
     .p(s.body)
-    .note(s.note, "grass", s.noteLabel)
+    .note(s.note, s.noteLabel)
     .button(`${d.appUrl}/bag`, s.button)
     .signoff()
     .render(d, { subject: s.subject, preheader: s.pre, ...welcomeRender(doc, d, 2) });
@@ -274,6 +294,7 @@ export function playerReminders(d: WelcomeData & { facts: PlayerFacts }): Render
     .p(s.lead(doc.s.hi(d.firstName)))
     .steps(s.steps.map((st, i) => ({ ...st, done: done[i] })))
     .button(target, f.racketCount === 0 ? s.addRacket : f.hasJob ? s.turnOn : s.logRestring)
+    .after()
     .p(s.calendar, { muted: true, small: true })
     .signoff()
     .render(d, { subject: s.subject, preheader: s.pre, ...welcomeRender(doc, d, 3) });
@@ -355,7 +376,7 @@ export function stringerWalkIns(d: StringerWelcomeData): Rendered {
     .headline(s.headline)
     .p(s.lead(doc.s.hi(d.firstName)))
     .steps(s.steps)
-    .note(s.note, "grass")
+    .note(s.note)
     .button(`${d.appUrl}/shop`, d.shop ? s.log : s.setUp)
     .signoff()
     .render(d, { subject: s.subject, preheader: s.pre, ...welcomeRender(doc, d, 3) });
@@ -393,7 +414,7 @@ function heviniWeekly(doc: Doc, d: Pick<HeviniData, "member" | "heviniOpen"> & {
   const h = doc.s.hevini;
   const a = amounts(doc.locale);
   if (d.member) {
-    doc.pLink(h.weeklyMember(d.member.code, a.mOff, a.mMin), d.member.href, h.weeklyShop, ".");
+    doc.pLink(h.weeklyMember(d.member.code, a.mOff, a.mMin), d.member.href, h.weeklyShop, ".", quiet);
   } else if (d.heviniOpen) {
     doc.p(h.weeklyUpsell(h.perkLine(a.mOff, a.mMin)), { muted: true, small: true });
   }
@@ -414,13 +435,15 @@ export function playerWeekly(d: PlayerWeeklyData): Rendered {
   const anyOverdue = d.due.some((r) => r.status === "overdue");
   const book = d.stringer?.slug ? { href: `${d.appUrl}/shops/${d.stringer.slug}`, label: s.bookShop(d.stringer.name) } : { href: `${d.appUrl}/bag`, label: s.book };
   doc
-    .eyebrow(s.eyebrow, anyOverdue ? L.C.red : L.C.grass)
+    .eyebrow(s.eyebrow)
     .headline(anyOverdue ? s.headlineOverdue : s.headlineSoon)
     .p(s.status(doc.s.hi(d.firstName), d.due, anyOverdue))
     .rackets(d.rackets)
     .button(book.href, book.label)
-    .note(tipFor(d.weekKey, doc.locale), "grass", doc.s.weekly.tipLabel)
-    .pLink(s.strungBefore, `${d.appUrl}/bag`, s.strungLink, s.strungAfter);
+    .after()
+    .pLink(s.strungBefore, `${d.appUrl}/bag`, s.strungLink, s.strungAfter, quiet)
+    .card()
+    .note(tipFor(d.weekKey, doc.locale), doc.s.weekly.tipLabel);
   heviniWeekly(doc, d);
   return doc.signoff().render(d, {
     subject: s.subject(d.due),
@@ -455,11 +478,12 @@ export function stringerWeekly(d: StringerWeeklyData): Rendered {
       { value: revenue, label: s.statRevenue },
       { value: String(w.inQueue), label: s.statQueue },
     ]);
-  if (w.customersDue > 0) doc.note(s.customersDue(w.customersDue), "grass", s.customersDueLabel);
+  if (w.customersDue > 0) doc.note(s.customersDue(w.customersDue), s.customersDueLabel);
   doc.button(`${d.appUrl}/shop`, w.waiting ? s.review : s.openQueue);
   if (d.own.due.length) {
-    doc.h2(s.ownRackets).rackets(d.own.rackets);
+    doc.card().h2(s.ownRackets).rackets(d.own.rackets, true);
   }
+  doc.card();
   heviniWeekly(doc, d);
   if (w.walkIns === 0) doc.p(s.walkInTip, { muted: true, small: true });
   const subject =
@@ -490,7 +514,7 @@ export function welcomeCodeEmail(d: WelcomeCodeData): Rendered {
   const doc = new Doc("en");
   const hi = doc.s.hi(d.firstName);
   doc
-    .eyebrow("hevini.com is open", L.C.red)
+    .eyebrow("hevini.com is open")
     .headline("Your $10 is ready.")
     .p(
       `${hi} you joined 10IS before Hevini's shop opened, and we promised you a code for the day it did. Today's the day: tennis clothing and rackets from the team behind 10IS.`,
@@ -500,10 +524,11 @@ export function welcomeCodeEmail(d: WelcomeCodeData): Rendered {
     title: `$${W.amount} off your first order`,
     code: d.code.code,
     href: d.code.href,
+    main: true,
     lead: "It's yours alone. Tap the button and it's applied at checkout.",
     fine: `One use, on an order of $${W.minOrder} or more.`,
   });
-  memberUpsell(doc, d.appUrl);
+  memberUpsell(doc.after(), d.appUrl);
   return doc.signoff().render(d, {
     subject: `hevini.com is open: here's your $${W.amount}`,
     preheader: `${d.code.code} takes $${W.amount} off your first hevini.com order of $${W.minOrder}+.`,
@@ -526,21 +551,23 @@ export function memberCodeEmail(d: MemberCodeData): Rendered {
   const doc = new Doc("en");
   const hi = doc.s.hi(d.firstName);
   doc
-    .eyebrow(`10IS ${d.plan} · Hevini member price`, L.C.red)
+    .eyebrow(`10IS ${d.plan} · Hevini member price`)
     .headline(d.renewal ? "Your new Hevini member code." : "Member pricing at Hevini, switched on.")
     .p(
       d.renewal
         ? `${hi} member codes are refreshed once a year, so here's your new one. The old code has stopped working.`
         : `${hi} thanks for being a 10IS ${d.plan} member. It comes with member pricing at hevini.com, Hevini's own shop for tennis clothing and rackets.`,
     );
-  memberBlock(doc, d.member, "Tennis clothing and rackets at hevini.com. Tap the button and the code is applied at checkout.");
+  memberBlock(doc, d.member, "Tennis clothing and rackets at hevini.com. Tap the button and the code is applied at checkout.", true);
   doc
+    .card()
     .steps([
       { title: "Every order, not just the first", body: `Use it on any order of $${M.minOrder} or more. Up to ${M.usesPerCode} orders a year.` },
       { title: "Only while you're a member", body: "If your plan ends, the code stops working. Come back and you get a new one." },
       { title: "Always in your account", body: "Account → Plan & billing shows your code and whether it's active." },
-    ])
-    .button(`${d.appUrl}/account?tab=plan`, "See it in my account", { outline: true })
+    ], false)
+    .button(`${d.appUrl}/account?tab=plan`, "See it in my account", "secondary")
+    .after()
     .p("Hevini never gets special treatment inside 10IS: your string pick and the where-to-buy list never favor Hevini, and if Hevini appears there it says “our own shop”.", { muted: true, small: true });
   return doc.signoff().render(d, {
     subject: d.renewal ? "Your new Hevini member code" : `Your Hevini member code: $${M.amount} off every order of $${M.minOrder}+`,
@@ -566,7 +593,7 @@ export function reminderEmail(d: ReminderData, subject?: string): Rendered {
   const doc = new Doc(d.locale);
   const s = doc.s.reminder;
   return doc
-    .eyebrow(s.eyebrow, L.C.red)
+    .eyebrow(s.eyebrow)
     .headline(d.due.length === 1 ? s.headlineOne(d.due[0].name) : s.headlineMany)
     .p(s.lead(doc.s.hi(d.firstName)))
     .rackets(d.due)
@@ -663,6 +690,7 @@ export function stringerJoined(d: Common & { shop: { name: string; slug: string;
     .headline(s.headline(d.shop.name))
     .p(s.body(d.shop.city))
     .button(book, s.book(d.shop.name))
+    .after()
     .p(s.thanks, { muted: true, small: true })
     .signoff()
     .render(d, {
@@ -674,20 +702,35 @@ export function stringerJoined(d: Common & { shop: { name: string; slug: string;
 
 // ─── Password reset (transactional) ─────────────────────────────────────────
 
-/** The password reset / set-a-password email: same plain look as before, in the reader's language. */
+/** The password reset / set-a-password email, in the reader's language. The plain-text version keeps its own shorter words. */
 export function passwordResetEmail(d: { firstName: string | null; link: string; hasPassword: boolean; locale?: unknown }) {
   const s = tr(d.locale);
   const p = s.password;
   const hi = s.hi(d.firstName);
   const action = d.hasPassword ? p.actionReset : p.actionSet;
-  // Our own words only need <, > and & escaped (apostrophes stay as typed, as they always were).
-  const t = (v: string) => v.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+  const subject = d.hasPassword ? p.subjectReset : p.subjectSet;
   return {
-    subject: d.hasPassword ? p.subjectReset : p.subjectSet,
+    subject,
     text: `${hi}\n\n${p.textLine(action)}\n${d.link}\n\n${p.ignore}`,
-    html: `<div lang="${L.esc(emailLocale(d.locale))}" style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0E1411">
-<p>${L.esc(hi)}</p><p>${t(p.htmlLine(action))}</p>
-<p><a href="${d.link}" style="display:inline-block;background:#C8102E;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">${t(p.button)}</a></p>
-<p style="color:#5E665F;font-size:12px">${t(p.ignore)}</p></div>`,
+    html: L.layout({
+      preheader: p.htmlLine(action),
+      cards: [[L.headline(subject), L.p(hi), L.p(p.htmlLine(action)), L.button(d.link, p.button), L.gap(), L.p(p.ignore, { muted: true, small: true })].join("\n")],
+      postalAddress: emailConfig.postalAddress,
+      appUrl: emailConfig.appUrl,
+      lang: emailLocale(d.locale),
+      madeBy: s.layout.madeBy,
+    }),
+  };
+}
+
+// ─── Contact form (to our own inbox) ────────────────────────────────────────
+
+/** What someone wrote in the contact form, for the team. English: only we read it. */
+export function contactRequestEmail(d: { subject: string; lines: string[] }) {
+  const words = d.lines.map((l) => L.esc(l).replace(/\n/g, "<br>")).join("<br>");
+  return {
+    subject: d.subject,
+    text: d.lines.join("\n"),
+    html: L.layout({ preheader: d.lines[0] ?? d.subject, cards: [`${L.h2(d.subject)}\n${L.p(words, { raw: true })}`], appUrl: emailConfig.appUrl }),
   };
 }

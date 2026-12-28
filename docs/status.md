@@ -9,18 +9,25 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to the 3D Solution 1 front page (#41) and smaller downloads (#42), Dec 17. #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs:** #43 plainer wording across the whole site (DRAFT, waiting for the founder's OK; review table in `docs/copy/unslop-review.md`). #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
+- **Open PRs:** #5 command-centre polish (idle since Dec 1). #10 Plans vs Stripe revenue check (idle since Dec 3). #1 a Railway-made PR (left alone).
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
 - **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/` (they show the old logo; the model has had the current one since Dec 22).
-- **Reminder emails (branch `claude/reminder-emails-on-save`):** the founder saw the screens and said to put it live on Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
+- **Reminder emails (#45):** live since Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
+- **Email redesign (branch `claude/email-redesign`):** done, waiting for the founder's yes before it is merged. Before-and-after page: `docs/design/emails/index.html`. Nothing was sent.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-28 · Every email redesigned to match the site (branch `claude/email-redesign`)
+- New look in `server/email/layout.ts`: white cards on gray, the phone's own font, bird logo with live text, one red button, real dark mode. No serif, lime, green or cream left.
+- Password reset, booking updates and our own contact-form note now use it too, and are in the previews (24 in all, `script/render-email-previews.ts [dir] [en|es|fr|de]`).
+- Words, links, prices, unsubscribe and sending rules are unchanged. Checked by script at 320, 390 and 700 px in four languages, light and dark. Not checked in real Gmail or Outlook: no test was sent.
+- Next: founder's yes, merge, then a test send to contact@hevini.com. Then draft the email to players who saved a racket.
 
 ### 2026-12-28 · Saving a racket turns reminder emails on (branch `claude/reminder-emails-on-save`)
 - Why: account reminder emails are off by default, saving a racket never turned them on, and nobody was asked for a restring date, so no reminder could go out.
