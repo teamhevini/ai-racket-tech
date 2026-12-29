@@ -4,7 +4,7 @@
 |---|---|---|
 | **Watchman** | Every day, 7:30am | Is the site up, are emails going out, did anything stop? |
 | **Analyst** | Mondays, 7:45am | What changed, what's too small to mean anything, and one thing to do this week |
-| **Alarm** | Every 3 hours | Nothing, unless something is broken. Then GitHub emails you |
+| **Alarm** | Meant to be every 3 hours. GitHub skips some: 11 hours apart on its first night | Nothing, unless something is broken. Then GitHub emails you |
 | **Ads Assistant** | Not built | Plan in `docs/ads-assistant-plan.md` |
 
 The Watchman and Analyst are Claude cloud tasks, so they run with your Mac off. The Alarm runs on GitHub. It uses
