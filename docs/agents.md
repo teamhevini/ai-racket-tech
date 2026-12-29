@@ -11,6 +11,7 @@ The Watchman and Analyst are Claude cloud tasks, so they run with your Mac off. 
 neither Claude nor our own email, so it can still reach you when one of them is down.
 
 **The Watchman reports every day, even when all is well. No report by 8am means the Watchman broke.**
+Alerts only reach a phone signed in to the Claude account that owns the tasks, so check that first.
 
 ## Who decides what
 

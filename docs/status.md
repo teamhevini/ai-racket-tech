@@ -17,7 +17,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Reminder emails (#45):** live since Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
 - **Email redesign (#46):** live since Dec 28. Before-and-after page: `docs/design/emails/index.html`.
 - **"Your reminders are off" email (#47):** live, and sent by the founder to 18 players on Dec 28. Check Admin → Email on Jan 11: 5 or more with reminders on means run the $140 ad test, 2 to 4 means ask players why first, 0 or 1 means hold the ads.
-- **Agents (branch `claude/agents-watchman`):** live (#48). The Alarm is on since Dec 28 and the Watchman since Dec 29. The Analyst isn't created yet. How they work and how to turn them on: `docs/agents.md`.
+- **Agents (branch `claude/agents-watchman`):** live (#48). The Alarm is on since Dec 28 and the Watchman since Dec 29. The Analyst is on too, Mondays 7:45am, first regular report Jan 4. How they work and how to turn them on: `docs/agents.md`.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Unpushed local work:** `claude/pricing-model-14552f` has 7 code-review fixes from another session that were never pushed. The pricing plan and switched-off Stripe test model are on hold.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
@@ -25,10 +25,10 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
-### 2026-12-29 · Watchman switched on (branch `claude/watchman-on`)
+### 2026-12-29 · Watchman and Analyst switched on (branch `claude/watchman-on`)
 - The founder set the token on Railway, GitHub and the "10is Agents" cloud environment. The fire drill email arrived.
 - First cloud run: "refused the token". Node's fetch skips the cloud proxy that adds the token, so the prompt now runs the script with `NODE_USE_ENV_PROXY=1`. Second run: All good.
-- The Watchman now asks for one phone notification a day, good news included.
+- Both send one phone notification per report, good news included. The Watchman's reached the founder's phone. They only reach a phone signed in to the Claude account that owns the tasks.
 - GitHub started only 2 of the Alarm's scheduled runs in its first 22 hours, so treat it as a check about twice a day.
 
 ### 2026-12-28 · Agents that watch 10IS: Watchman, Analyst, Alarm (branch `claude/agents-watchman`)
