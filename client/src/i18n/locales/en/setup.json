@@ -4,7 +4,8 @@
     "prev": "Previous question",
     "build": "Build my setup",
     "of": "{{n}} of {{total}}",
-    "nextIs": "Next: {{step}}"
+    "next": "Next",
+    "skip": "Skip"
   },
   "errors": {
     "rate": "You've asked for a lot of setups in a short time. Take a breather and try again in a few minutes.",
@@ -20,7 +21,7 @@
     },
     "experience": {
       "title": "How long have you played?",
-      "sub": "Full polyester is hard on developing strokes."
+      "sub": "Newer players do better with softer strings."
     },
     "playstyle": {
       "title": "How do you like to play?"
@@ -31,7 +32,7 @@
     },
     "goals": {
       "title": "What do you want more of?",
-      "sub": "Pick up to three."
+      "sub": "Pick up to three, or skip."
     },
     "feel": {
       "title": "How do you like strings to feel?"
@@ -104,7 +105,7 @@
     },
     "lively": {
       "label": "Lively and powerful",
-      "hint": "Pocketing, easy depth"
+      "hint": "The ball jumps off, easy depth"
     },
     "unsure": {
       "label": "Not sure",
@@ -177,8 +178,7 @@
     "typeLabel": "String type you prefer",
     "currentString": "Current string",
     "stringPlaceholder": "e.g. Luxilon ALU Power 125",
-    "currentTension": "Current tension",
-    "unit": "lbs"
+    "currentTension": "Current tension"
   },
   "racket": {
     "fromBag": "From my bag",
@@ -187,14 +187,14 @@
     "placeholder": "Brand or model, e.g. Pure Aero",
     "searchLabel": "Search racket catalog",
     "searching": "Searching…",
-    "noMatch": "No match. Choose “I don't know” below and we'll estimate.",
+    "noMatch": "Not in our catalog yet. Check the spelling, or carry on with the name and we'll estimate.",
     "searchFailed": "The search didn't load. Check your connection and try again.",
     "stringing": "Stringing <b>{{name}}</b>",
     "unknown": "I don't know my racket",
-    "unknownHint": "We'll give you an estimated setup.",
-    "create": "<lnk>Create a free account</lnk> to save your setups and get restring reminders.",
+    "unknownHint": "The name is usually printed on the side of the frame. Can't find it? Tap here and we'll estimate.",
     "byBrand": "Search by brand",
-    "more": "Keep typing to see more rackets."
+    "more": "Keep typing to see more rackets.",
+    "useTyped": "Use “{{name}}”"
   },
   "thinking": {
     "lines": [
@@ -239,13 +239,17 @@
     "mains": "Mains",
     "fullBed": "Full bed",
     "crosses": "Crosses",
-    "logToRacket": "Log this setup to a racket",
-    "saveToBag": "Save it to my bag, free",
+    "logToRacket": "It's strung like this now, log it",
     "findStringer": "Find a stringer",
     "rate": "Rate this setup",
     "getStrung": "Get it strung",
-    "getStrungBody": "Book a 10IS stringer with this setup already filled in.",
-    "book": "Book this setup",
+    "getStrungBody": "Your stringer needs the string and the tension. Find one near you with both filled in.",
+    "saveRemind": "Save it and get restring reminders",
+    "saveNote": "Free account. We can email you when your strings are due.",
+    "saveNoteIn": "We can email you when your strings are due.",
+    "inBag": "{{name}} is in your bag",
+    "nextRestring": "Next restring: {{date}}",
+    "rerunning": "Working on it. This takes a few seconds.",
     "why": "Why this setup",
     "note": "Technician's note",
     "warnings": "Warnings",
@@ -267,18 +271,5 @@
     "notYoursBody": "It was made by someone else or on another device. Your racket can still go in your bag.",
     "saved": "Setup saved",
     "savedBody": "Find it any time in your account."
-  },
-  "short": {
-    "racket": "your racket",
-    "level": "your level",
-    "experience": "years playing",
-    "playstyle": "how you play",
-    "spin": "your spin",
-    "goals": "what you want",
-    "feel": "string feel",
-    "swing": "your swing",
-    "injury": "your arm",
-    "frequency": "how often you play",
-    "history": "your strings now"
   }
 }

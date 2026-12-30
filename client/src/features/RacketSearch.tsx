@@ -2,11 +2,15 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Check, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ClearInput } from "@/components/ui/field";
 import { Chip } from "@/components/ui/surface";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { CatalogRacket } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/** The brands most players look for, as buttons under the search box. */
+export const BRANDS = ["Wilson", "Babolat", "Head", "Yonex"] as const;
 
 /** Type a brand or model, tap the racket. Used on the front page and as the first setup question. */
 export function RacketSearch({
@@ -18,6 +22,7 @@ export function RacketSearch({
   autoFocus,
   inputClassName,
   onEnter,
+  onUseTyped,
 }: {
   query: string;
   onQuery: (q: string) => void;
@@ -29,6 +34,8 @@ export function RacketSearch({
   inputClassName?: string;
   /** Enter with one match picks it; anything else goes here. */
   onEnter?: () => void;
+  /** Not in the catalog: carry on with the name they typed. */
+  onUseTyped?: (name: string) => void;
 }) {
   const { t } = useTranslation("setup");
   const debounced = useDebounce(query, 250);
@@ -76,7 +83,16 @@ export function RacketSearch({
               {t("racket.searchFailed")}
             </p>
           )}
-          {search.isSuccess && (search.data?.length ?? 0) === 0 && <p className="px-5 py-4 text-[0.9375rem] leading-snug text-muted">{t("racket.noMatch")}</p>}
+          {search.isSuccess && (search.data?.length ?? 0) === 0 && (
+            <div className="px-5 py-4 text-[0.9375rem] leading-snug text-muted">
+              <p>{t("racket.noMatch")}</p>
+              {onUseTyped && (
+                <Button type="button" variant="ink" className="mt-3 max-w-full" onClick={() => onUseTyped(query.trim().slice(0, 80))}>
+                  <span className="truncate">{t("racket.useTyped", { name: query.trim() })}</span>
+                </Button>
+              )}
+            </div>
+          )}
           <ul className="max-h-80 divide-y divide-line overflow-y-auto overscroll-contain">
             {search.data?.map((r) => (
               <li key={r.id}>

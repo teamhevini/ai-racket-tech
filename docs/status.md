@@ -8,9 +8,9 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Now
 
-- **Live on 10is.app:** everything on `main` up to #49 (agents, Dec 29). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs (Dec 30):** billing, booking and unsubscribe fixes plus package updates (`claude/billing-email-fixes`). #10 Plans vs Stripe and #5 command centre polish, both brought up to date. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
-- **Revenue shown is probably too high:** the in-app "3 paying, $38.97 a month" counts three old v1 accounts at today's list price. On Dec 3 Stripe billed $1.99 in total. #10 adds the check and the fix button (Admin → Setup).
+- **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
+- **Open PRs (Dec 30):** #51 shorter setup questions, #53 say when reminder emails are off. They merge in any order and wait for the founder's yes. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
+- **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
@@ -20,18 +20,25 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **"Your reminders are off" email (#47):** live, and sent by the founder to 18 players on Dec 28. Check Admin → Email on Jan 11: 5 or more with reminders on means run the $140 ad test, 2 to 4 means ask players why first, 0 or 1 means hold the ads.
 - **Agents:** live (#48, #49). The Alarm is on since Dec 28 and the Watchman since Dec 29. The Analyst is on too, Mondays 7:45am, first regular report Jan 4. How they work and how to turn them on: `docs/agents.md`.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
-- **Pricing plan** and the switched-off Stripe test model (`claude/pricing-model-14552f`) are on hold. Its 7 review fixes are in the billing PR above.
+- **Pricing plan** and the switched-off Stripe test model (`claude/pricing-model-14552f`) are on hold. Its 7 review fixes went live in #50.
 - **Home tabs:** player Home is rewritten in the new-look PR (`client/src/features/home/`). Admin Home is unchanged.
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). The Railway `RESEND_API_KEY` must be allowed to send from 10is.app: the old key wasn't, and every email failed Dec 6 to 12. Check the key's domain before changing a sender address. Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
 
-### 2026-12-30 · Billing, booking and unsubscribe fixes, package updates (branch `claude/billing-email-fixes`, not merged)
+### 2026-12-30 · From first visit to first reminder (#52 live, #51 and #53 not merged)
+- Walked the phone flow as five kinds of player and found 13 problems. Ranked list and before-and-after pictures: `docs/design/first-reminder/index.html`. All were seen on screen; the ranking is a guess.
+- Biggest: the save-a-racket form hid the reminder, players who don't know their racket were never asked to save one, and "Not sure" meant no reminder ever. All in #52.
+- No schema change. Reminder defaults are unchanged (off for UK, EU, Swiss accounts). #53 puts the "emails are off" card on Home, so it also reaches the 18 players counted on Jan 11.
+- Not checked: a real iPhone or Instagram browser, an AI-written result, a delivered reminder. de/es/fr lines need a native check. Seen, not fixed: dates and part of Account → Notifications are still English in other languages.
+- #52 merged on the founder's yes on Dec 30. The deploy succeeded and the public pages answer. Next: #51, then #53.
+
+### 2026-12-30 · Billing, booking and unsubscribe fixes, package updates (#50, #10, #5, live)
 - The 7 fixes from Dec 11 (4273b62) were never pushed and all 7 bugs were still live. Now on current `main`, with tests.
 - A second review found more, also fixed: Lifetime Pro and a subscription no longer cancel each other out, a failed Stripe cancellation is retried, a failed "Ready" can be tapped again, and the unsubscribe link alone can no longer turn mail on (only the page that just turned it off can, for an hour).
 - New column `recommendation_runs.fallback` (default false): the "our AI technician was busy" notice now shows. Packages updated, incl. drizzle-orm 0.39 to 0.45. Left: zod 4 (3 type errors, may change error texts) and vitest (tests only).
 - #10 and #5 merged with `main`. In #10 a Stripe timeout no longer counts as "not billing". Old notes in #34, #35 and #37 are covered here.
-- Next: founder's OK to merge, one at a time. Then Admin → Setup → "Check with Stripe". Not tried: a real Stripe checkout.
+- The founder said to merge all three on Dec 30. Each deploy succeeded and the public pages answer. The founder then fixed the revenue log and says it matches Stripe. Not tried: a real Stripe checkout.
 
 ### 2026-12-29 · Watchman and Analyst switched on (branch `claude/watchman-on`)
 - The founder set the token on Railway, GitHub and the "10is Agents" cloud environment. The fire drill email arrived.

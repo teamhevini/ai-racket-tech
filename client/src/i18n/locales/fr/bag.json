@@ -22,15 +22,15 @@
   "racketForm": {
     "editTitle": "Modifier la raquette",
     "addTitle": "Ajouter une raquette",
-    "addDesc": "Choisissez-la dans notre catalogue ou saisissez-la.",
+    "addDesc": "Cherchez-la, ou passez si vous ne connaissez pas le modèle.",
     "saveChanges": "Enregistrer",
-    "addToBag": "Ajouter à mon sac",
+    "addToBag": "Enregistrer ma raquette",
     "updated": "Raquette mise à jour",
     "added": "{{name}} ajoutée à votre sac",
     "searchPlaceholder": "Plus de 140 raquettes, p. ex. Blade 98",
     "searchLabel": "Rechercher dans le catalogue de raquettes",
     "searching": "Recherche…",
-    "noMatch": "Aucun résultat : remplissez les infos ci-dessous.",
+    "noMatch": "Pas encore dans notre catalogue.",
     "nickname": "Surnom",
     "nicknameHint": "Pour distinguer vos raquettes : « Match n° 1 », « La remplaçante ».",
     "nicknamePh": "Raquette de match",
@@ -63,10 +63,14 @@
     "emailMe": "M'envoyer un e-mail quand il faut recorder",
     "emailMeDesc": "Un e-mail par cordage.",
     "unsubscribed": "Vous vous êtes désabonné des e-mails de 10IS. <lnk>Modifier dans le compte</lnk>.",
-    "savedOn": "Enregistrée. Nous vous écrirons le moment venu.",
+    "savedOn": "Enregistré. Nous vous écrirons vers le {{date}}.",
     "savedDue": "Enregistrée. Ce cordage semble déjà à changer, vous recevrez bientôt un e-mail.",
     "savedUnsure": "Enregistrée. Notez votre prochain recordage et nous commencerons à compter.",
-    "savedOff": "Enregistrée. Les e-mails de rappel sont désactivés."
+    "savedOff": "Enregistrée. Les e-mails de rappel sont désactivés.",
+    "change": "Changer",
+    "myRacket": "Ma raquette",
+    "more": "Surnom, caractéristiques et notes",
+    "useTyped": "Utiliser « {{name}} »"
   },
   "jobForm": {
     "editTitle": "Modifier le recordage",
@@ -197,7 +201,9 @@
     "oneToThree": "Il y a 1 à 3 mois",
     "longer": "Il y a plus longtemps",
     "unsure": "Je ne sais pas",
-    "note": "Date approximative que vous avez indiquée"
+    "note": "Date approximative que vous avez indiquée",
+    "gotQ": "Depuis quand avez-vous cette raquette ?",
+    "gotHint": "Si elle n'a jamais été recordée, le cordage a le même âge que la raquette."
   },
   "remindCard": {
     "title": "Vos e-mails de rappel sont désactivés",

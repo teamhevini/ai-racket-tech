@@ -52,7 +52,8 @@ accountRouter.post(
         email: emailSchema,
         password: passwordSchema,
         firstName: z.string().trim().min(1, "First name is required").max(60),
-        lastName: z.string().trim().min(1, "Last name is required").max(60),
+        // Players are only asked for a first name; shops give both.
+        lastName: z.string().trim().max(60).optional().transform((v) => v || undefined),
         // Welcome series + weekly string check opt-in from the signup form. Off unless ticked.
         emailMarketing: z.boolean().optional().default(false),
         // Where they came from (e.g. "list your shop"), so they get the right welcome emails.

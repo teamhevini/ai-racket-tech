@@ -22,15 +22,15 @@
   "racketForm": {
     "editTitle": "Editar raqueta",
     "addTitle": "Añadir una raqueta",
-    "addDesc": "Elígela de nuestro catálogo o escríbela tú.",
+    "addDesc": "Búscala, o sáltate esto si no sabes el modelo.",
     "saveChanges": "Guardar cambios",
-    "addToBag": "Añadir a mi bolsa",
+    "addToBag": "Guardar mi raqueta",
     "updated": "Raqueta actualizada",
     "added": "{{name}} se añadió a tu bolsa",
     "searchPlaceholder": "Busca entre más de 140 raquetas, p. ej. Blade 98",
     "searchLabel": "Buscar en el catálogo de raquetas",
     "searching": "Buscando…",
-    "noMatch": "Sin resultados: rellena los datos abajo.",
+    "noMatch": "Aún no está en nuestro catálogo.",
     "nickname": "Apodo",
     "nicknameHint": "Cómo distingues tus raquetas: «Partido 1», «La de repuesto».",
     "nicknamePh": "Raqueta de partido",
@@ -61,10 +61,14 @@
     "emailMe": "Avísame por email cuando toque encordar",
     "emailMeDesc": "Un email por encordado.",
     "unsubscribed": "Cancelaste los emails de 10IS. <lnk>Cámbialo en tu cuenta</lnk>.",
-    "savedOn": "Guardada. Te escribiremos cuando toque.",
+    "savedOn": "Guardado. Te escribiremos hacia el {{date}}.",
     "savedDue": "Guardada. Parece que ya toca encordar, así que pronto recibirás un email.",
     "savedUnsure": "Guardada. Anota tu próximo encordado y empezaremos a contar.",
-    "savedOff": "Guardada. Los emails de recordatorio están desactivados."
+    "savedOff": "Guardada. Los emails de recordatorio están desactivados.",
+    "change": "Cambiar",
+    "myRacket": "Mi raqueta",
+    "more": "Apodo, especificaciones y notas",
+    "useTyped": "Usar «{{name}}»"
   },
   "jobForm": {
     "editTitle": "Editar encordado",
@@ -192,7 +196,9 @@
     "oneToThree": "Hace 1 a 3 meses",
     "longer": "Hace más tiempo",
     "unsure": "No lo sé",
-    "note": "Fecha aproximada que nos diste"
+    "note": "Fecha aproximada que nos diste",
+    "gotQ": "¿Cuándo conseguiste la raqueta?",
+    "gotHint": "Si nunca se ha vuelto a encordar, el cordaje tiene la misma edad que la raqueta."
   },
   "remindCard": {
     "title": "Tus emails de recordatorio están desactivados",

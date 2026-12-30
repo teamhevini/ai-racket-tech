@@ -28,13 +28,15 @@ export function SolutionHero({ onFind }: { onFind: () => void }) {
         {t("landing.title")}
       </h1>
 
+      <p className="mt-2 text-[1.0625rem] leading-snug text-muted lg:hidden">{t("landing.heroShort")}</p>
+
       <div className="mt-3 sm:mt-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:text-center">
         <p className="text-[0.8125rem] font-medium text-muted sm:text-[0.9375rem]">{t("solution.label")}</p>
         <SolutionOne
           grip={grip}
           zoomButton
           eager
-          className="-mx-4 mt-2 h-[clamp(12.5rem,calc(100svh-32rem),34rem)] max-sm:[@media(max-height:600px)]:h-40 sm:mx-0 sm:h-[clamp(22rem,calc(100svh-34rem),40rem)] lg:h-[clamp(24rem,calc(100svh-14.5rem),46rem)]"
+          className="-mx-4 mt-2 h-[clamp(12.5rem,calc(100svh-34rem),34rem)] max-sm:[@media(max-height:600px)]:h-28 sm:mx-0 sm:h-[clamp(22rem,calc(100svh-34rem),40rem)] lg:h-[clamp(24rem,calc(100svh-14.5rem),46rem)]"
         />
         <Segmented<Grip>
           className="mx-auto mt-2 w-fit"

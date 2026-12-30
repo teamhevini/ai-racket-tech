@@ -22,15 +22,15 @@
   "racketForm": {
     "editTitle": "Edit racket",
     "addTitle": "Add a racket",
-    "addDesc": "Pick it from our catalog or type it in.",
+    "addDesc": "Search for it, or skip this if you don't know the model.",
     "saveChanges": "Save changes",
-    "addToBag": "Add to my bag",
+    "addToBag": "Save my racket",
     "updated": "Racket updated",
     "added": "{{name}} added to your bag",
     "searchPlaceholder": "Search 140+ rackets, e.g. Blade 98",
     "searchLabel": "Search racket catalog",
     "searching": "Searching…",
-    "noMatch": "No match. Just fill in the details below.",
+    "noMatch": "Not in our catalog yet.",
     "nickname": "Nickname",
     "nicknameHint": "How you tell your rackets apart: “Match #1”, “The backup”.",
     "nicknamePh": "Match racket",
@@ -61,10 +61,14 @@
     "emailMe": "Email me when it's time to restring",
     "emailMeDesc": "One email per set of strings.",
     "unsubscribed": "You unsubscribed from 10IS emails. <lnk>Change that in Account</lnk>.",
-    "savedOn": "Saved. We'll email you when it's due.",
+    "savedOn": "Saved. We'll email you around {{date}}.",
     "savedDue": "Saved. These strings look due already, so expect an email soon.",
     "savedUnsure": "Saved. Log your next restring and we'll start counting.",
-    "savedOff": "Saved. Reminder emails are off."
+    "savedOff": "Saved. Reminder emails are off.",
+    "change": "Change",
+    "myRacket": "My racket",
+    "more": "Nickname, specs and notes",
+    "useTyped": "Use “{{name}}”"
   },
   "jobForm": {
     "editTitle": "Edit restring",
@@ -192,7 +196,9 @@
     "oneToThree": "1 to 3 months ago",
     "longer": "Longer ago",
     "unsure": "Not sure",
-    "note": "Rough date you gave us"
+    "note": "Rough date you gave us",
+    "gotQ": "When did you get the racket?",
+    "gotHint": "If it was never restrung, the strings are as old as the racket."
   },
   "remindCard": {
     "title": "Your reminder emails are off",

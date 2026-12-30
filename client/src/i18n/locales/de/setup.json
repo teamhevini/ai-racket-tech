@@ -4,7 +4,8 @@
     "prev": "Vorherige Frage",
     "build": "Mein Setup erstellen",
     "of": "{{n}} von {{total}}",
-    "nextIs": "Weiter: {{step}}"
+    "next": "Weiter",
+    "skip": "Überspringen"
   },
   "errors": {
     "rate": "Du hast in kurzer Zeit viele Setups angefragt. Mach kurz Pause und versuch es in ein paar Minuten noch einmal.",
@@ -20,7 +21,7 @@
     },
     "experience": {
       "title": "Wie lange spielst du schon?",
-      "sub": "Reines Polyester ist hart für Spieler, deren Technik sich noch entwickelt."
+      "sub": "Wer noch nicht lange spielt, kommt mit weicheren Saiten besser zurecht."
     },
     "playstyle": {
       "title": "Wie spielst du gern?"
@@ -31,7 +32,7 @@
     },
     "goals": {
       "title": "Wovon willst du mehr?",
-      "sub": "Wähle bis zu drei."
+      "sub": "Wähle bis zu drei oder überspringe die Frage."
     },
     "feel": {
       "title": "Wie sollen sich die Saiten anfühlen?"
@@ -104,7 +105,7 @@
     },
     "lively": {
       "label": "Lebendig und kraftvoll",
-      "hint": "Der Ball taucht tief ins Saitenbett, mühelose Länge"
+      "hint": "Der Ball springt förmlich ab, mühelose Länge"
     },
     "unsure": {
       "label": "Nicht sicher",
@@ -177,8 +178,7 @@
     "typeLabel": "Bevorzugte Saitenart",
     "currentString": "Aktuelle Saite",
     "stringPlaceholder": "z. B. Luxilon ALU Power 125",
-    "currentTension": "Aktuelle Spannung",
-    "unit": "lbs"
+    "currentTension": "Aktuelle Spannung"
   },
   "racket": {
     "fromBag": "Aus meiner Tasche",
@@ -187,14 +187,14 @@
     "placeholder": "Marke oder Modell, z. B. Pure Aero",
     "searchLabel": "Schlägerkatalog durchsuchen",
     "searching": "Suche…",
-    "noMatch": "Kein Treffer. Wähle unten „Ich kenne meinen Schläger nicht“, dann schätzen wir.",
+    "noMatch": "Noch nicht in unserem Katalog. Prüfe die Schreibweise oder mach mit diesem Namen weiter, dann schätzen wir.",
     "searchFailed": "Die Suche konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.",
     "stringing": "Bespannung für <b>{{name}}</b>",
     "unknown": "Ich kenne meinen Schläger nicht",
-    "unknownHint": "Wir geben dir ein geschätztes Setup.",
-    "create": "<lnk>Erstelle ein kostenloses Konto</lnk>, um deine Setups zu speichern und Erinnerungen zur Neubespannung zu bekommen.",
+    "unknownHint": "Der Name steht meist seitlich auf dem Rahmen. Nicht zu finden? Tippe hier, dann schätzen wir.",
     "byBrand": "Nach Marke suchen",
-    "more": "Tippe weiter, um mehr Schläger zu sehen."
+    "more": "Tippe weiter, um mehr Schläger zu sehen.",
+    "useTyped": "Weiter mit „{{name}}“"
   },
   "thinking": {
     "lines": [
@@ -239,13 +239,17 @@
     "mains": "Längssaiten",
     "fullBed": "Komplette Bespannung",
     "crosses": "Quersaiten",
-    "logToRacket": "Dieses Setup bei einem Schläger eintragen",
-    "saveToBag": "In meiner Tasche speichern: kostenlos registrieren",
+    "logToRacket": "So ist er jetzt bespannt, eintragen",
     "findStringer": "Bespanner finden",
     "rate": "Dieses Setup bewerten",
     "getStrung": "Neu bespannen lassen",
-    "getStrungBody": "Buche einen 10IS-Bespanner, das Setup ist schon eingetragen.",
-    "book": "Dieses Setup buchen",
+    "getStrungBody": "Dein Bespanner braucht Saite und Spannung. Finde einen in deiner Nähe, beides ist schon eingetragen.",
+    "saveRemind": "Speichern und erinnern lassen",
+    "saveNote": "Kostenloses Konto. Wir können dir schreiben, wenn neue Saiten fällig sind.",
+    "saveNoteIn": "Wir können dir schreiben, wenn neue Saiten fällig sind.",
+    "inBag": "{{name}} ist in deiner Tasche",
+    "nextRestring": "Nächste Bespannung: {{date}}",
+    "rerunning": "Läuft. Das dauert ein paar Sekunden.",
     "why": "Warum dieses Setup",
     "note": "Notiz des Technikers",
     "warnings": "Hinweise",
@@ -267,18 +271,5 @@
     "notYoursBody": "Jemand anderes hat es erstellt, oder es entstand auf einem anderen Gerät. Deinen Schläger kannst du trotzdem in deine Tasche legen.",
     "saved": "Setup gespeichert",
     "savedBody": "Du findest es jederzeit in deinem Konto."
-  },
-  "short": {
-    "racket": "dein Schläger",
-    "level": "dein Niveau",
-    "experience": "Spieljahre",
-    "playstyle": "deine Spielweise",
-    "spin": "dein Spin",
-    "goals": "deine Wünsche",
-    "feel": "Saitengefühl",
-    "swing": "dein Schwung",
-    "injury": "dein Arm",
-    "frequency": "wie oft du spielst",
-    "history": "deine Saiten jetzt"
   }
 }

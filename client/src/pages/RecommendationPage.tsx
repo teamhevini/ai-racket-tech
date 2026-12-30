@@ -1,8 +1,8 @@
 import * as React from "react";
-import { Link, useParams } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { Link, useLocation, useParams } from "wouter";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowLeft, Briefcase, CalendarCheck, Info, MapPin, RotateCcw, Share2, Star } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bell, Briefcase, Check, Info, MapPin, RotateCcw, Share2, Star } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
@@ -19,8 +19,10 @@ import { WhereToBuy } from "@/features/market/Offers";
 import { SponsoredSlot } from "@/features/market/SponsoredSlot";
 import { useMe } from "@/hooks/use-me";
 import { useBag } from "@/hooks/use-bag";
+import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import type { BagRacket, CatalogRacket, RecommendationRunResponse } from "@/lib/types";
+import { kgOf, useFormat } from "@/lib/intl";
+import type { BagRacket, BagResponse, CatalogRacket, RecommendationRunResponse } from "@/lib/types";
 import type { RecommendationOutput } from "@shared/schema";
 import { cn } from "@/lib/utils";
 import { useTranslation, Trans } from "react-i18next";
@@ -28,6 +30,9 @@ import { useTranslation, Trans } from "react-i18next";
 type Setup = RecommendationOutput["setup"]["mains"];
 
 const CONFIDENCE = ["high", "medium", "estimated"];
+
+/** Their answer to "How much do you play each week?", as the racket form's own choices. */
+const HOURS: Record<string, string> = { "1-2": "1.5", "3-4": "3", "5+": "6" };
 
 /** First number in "52", "52 lbs", "52-54" or "50/52" — never glue the digits together. */
 const numericTension = (t: string | undefined) => {
@@ -40,6 +45,7 @@ export default function RecommendationPage() {
   const { runId } = useParams<{ runId: string }>();
   const id = Number(runId);
   const { signedIn, ent } = useMe();
+  const [, navigate] = useLocation();
   const q = useQuery<RecommendationRunResponse>({ queryKey: [`/api/recommendation-runs/${id}`], enabled: Number.isFinite(id) });
   const bag = useBag(signedIn);
   const [picking, setPicking] = React.useState(false);
@@ -49,6 +55,12 @@ export default function RecommendationPage() {
   const prefill = React.useMemo(() => (q.data ? prefillFrom(q.data) : undefined), [q.data]);
 
   const [adding, setAdding] = React.useState(false);
+  // "Run it again" sends the same answers. It used to open an empty form with all the questions in it.
+  const rerun = useMutation({
+    mutationFn: () => api<RecommendationRunResponse>("POST", "/api/recommend", q.data!.inputs),
+    onSuccess: (r) => navigate(`/recommendation/${r.runId}`),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("errors.generic")),
+  });
 
   // Back from "Save it to my bag": the setup is in their account now, so offer to save the racket too.
   // If someone else made this setup (a shared link), it stays theirs, but the racket can still go in the bag.
@@ -59,9 +71,7 @@ export default function RecommendationPage() {
     window.history.replaceState(null, "", window.location.pathname);
     if (q.data.isOwner) toast.success(t("rec.saved"), { description: t("rec.savedBody") });
     else toast(t("rec.notYours"), { description: t("rec.notYoursBody") });
-    const r = q.data.racket;
-    const full = bag.data.limit !== null && bag.data.rackets.length >= bag.data.limit;
-    if (r && !full && !bag.data.rackets.some((x) => x.model === r.model)) setAdding(true);
+    if (canAdd(q.data, bag.data)) setAdding(true);
   }, [signedIn, q.data, q.isFetching, bag.data, bag.isFetching, t]);
 
   if (q.isLoading) {
@@ -97,6 +107,9 @@ export default function RecommendationPage() {
   const confKey = CONFIDENCE.includes(data.confidence) ? data.confidence : "estimated";
   const { mains, crosses } = rec.setup;
   const isHybrid = !!crosses && (crosses.stringFamily !== mains.stringFamily || crosses.exampleStrings[0] !== mains.exampleStrings[0]);
+
+  const mine = signedIn ? inBag(data, bag.data?.rackets ?? []) : undefined;
+  const offerSave = !signedIn || (!!bag.data && canAdd(data, bag.data));
 
   async function share() {
     if (!ent.share) {
@@ -152,62 +165,37 @@ export default function RecommendationPage() {
         <div className="mb-6 flex gap-3 rounded-3xl bg-surface px-5 py-4 text-[0.9375rem] leading-snug">
           <Info className="size-5 shrink-0" strokeWidth={1.75} />
           <p>
-            <Trans t={t} i18nKey="rec.fallback" components={{ lnk: <Link href="/setup" className="font-semibold underline underline-offset-4" /> }} />
+            <Trans t={t} i18nKey="rec.fallback" components={{ lnk: <button type="button" disabled={rerun.isPending} onClick={() => rerun.mutate()} className="relative font-semibold underline underline-offset-4 after:absolute after:-inset-3 disabled:opacity-50" /> }} />
+            {rerun.isPending && <span role="status"> {t("rec.rerunning")}</span>}
           </p>
         </div>
       )}
 
-      {/* Your frame, in 3D, with the setup pinned to it */}
-      <Racket3D
-        compact
-        className="mb-4 h-[22rem] sm:h-[26rem]"
-        // The player's own frame; a typed-in racket is matched by the brand in its name.
-        racket={data.racket ?? { brand: null, model: data.racketLabel ?? null }}
-        specs={{
-          headSize: data.racket?.headSize ?? null,
-          pattern: data.racket?.stringPattern ?? null,
-          stiffness: data.racket?.stiffnessRa ?? null,
-          weight: data.racket?.weightUnstrung ?? null,
-          balance: data.racket?.balance ?? null,
-          beam: data.racket?.beamWidth ?? null,
-          tension: { mains: numericTension(mains.tension), crosses: crosses ? numericTension(crosses.tension) : null },
-          stringName: mains.exampleStrings[0] ?? mains.stringFamily,
-        }}
-        fallback={<div className="mb-4 h-[22rem] sm:h-[26rem]" />}
-      />
-
-      {/* The tension is the answer, so it is the biggest thing on the page */}
+      {/* The tension is the answer, so it comes first and is the biggest thing on the page */}
       <Card className={cn("mb-3 grid", isHybrid && "grid-cols-2 divide-x divide-line")}>
         <SetupPanel label={isHybrid ? t("rec.mains") : t("rec.fullBed")} setup={mains} />
         {isHybrid && <SetupPanel label={t("rec.crosses")} setup={crosses!} />}
       </Card>
 
-      {/* Actions */}
-      <div className="mb-3 grid gap-2 sm:grid-cols-2">
-        <Button size="lg" onClick={signedIn ? startLog : undefined} asChild={!signedIn} className="sm:col-span-2">
+      {/* The next step for a new player: keep this and be told when the strings are due. */}
+      {offerSave && (
+        <div className="mb-3">
           {signedIn ? (
-            <>
-              <Briefcase /> {t("rec.logToRacket")}
-            </>
+            <Button size="lg" className="w-full" onClick={() => setAdding(true)}>
+              <Bell /> {t("rec.saveRemind")}
+            </Button>
           ) : (
-            <Link href={`/signup?next=${encodeURIComponent(`/recommendation/${data.runId}?save=1`)}`}>
-              <Briefcase /> {t("rec.saveToBag")}
-            </Link>
+            <Button size="lg" className="w-full" asChild>
+              <Link href={`/signup?next=${encodeURIComponent(`/recommendation/${data.runId}?save=1`)}`}>
+                <Bell /> {t("rec.saveRemind")}
+              </Link>
+            </Button>
           )}
-        </Button>
-        <Button asChild variant="secondary" size="lg">
-          <Link href="/stringers">
-            <MapPin /> {t("rec.findStringer")}
-          </Link>
-        </Button>
-        <Button asChild variant="secondary" size="lg">
-          <Link href={`/feedback?run=${data.runId}`}>
-            <Star /> {t("rec.rate")}
-          </Link>
-        </Button>
-      </div>
+          <p className="mt-2 text-balance px-1 text-center text-[0.9375rem] leading-snug text-muted">{t(signedIn ? "rec.saveNoteIn" : "rec.saveNote")}</p>
+        </div>
+      )}
 
-      {/* Get it strung */}
+      {/* Get it strung. The finder opens with the string and tension already filled in. */}
       <Card className="mb-3 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-[1.0625rem] font-semibold leading-snug">{t("rec.getStrung")}</p>
@@ -226,11 +214,44 @@ export default function RecommendationPage() {
             recommendationRunId: data.isOwner ? data.runId : null,
           }}
         >
-          <CalendarCheck /> {t("rec.book")}
+          <MapPin /> {t("rec.findStringer")}
         </BookRestringButton>
       </Card>
 
-      <ProOffer className="mb-12" />
+      {mine && (
+        <Link href={`/bag/${mine.id}`} className="lift mb-3 flex items-center gap-3 rounded-3xl bg-surface p-5">
+          <Check className="size-5 shrink-0" strokeWidth={1.75} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[1.0625rem] font-semibold leading-snug">{t("rec.inBag", { name: mine.nickname })}</span>
+            {mine.reminder.dueAt && <span className="block text-[0.9375rem] leading-snug text-muted">{t("rec.nextRestring", { date: formatDate(mine.reminder.dueAt) })}</span>}
+          </span>
+          <OpenArrow className="shrink-0 text-muted" />
+        </Link>
+      )}
+      {signedIn && (bag.data?.rackets.length ?? 0) > 0 && (
+        <Button variant="secondary" size="lg" className="mb-3 w-full" onClick={startLog}>
+          <Briefcase /> {t("rec.logToRacket")}
+        </Button>
+      )}
+
+      {/* Your frame, in 3D, with the setup pinned to it */}
+      <Racket3D
+        compact
+        className="mb-10 mt-6 h-[22rem] sm:h-[26rem]"
+        // The player's own frame; a typed-in racket is matched by the brand in its name.
+        racket={data.racket ?? { brand: null, model: data.racketLabel ?? null }}
+        specs={{
+          headSize: data.racket?.headSize ?? null,
+          pattern: data.racket?.stringPattern ?? null,
+          stiffness: data.racket?.stiffnessRa ?? null,
+          weight: data.racket?.weightUnstrung ?? null,
+          balance: data.racket?.balance ?? null,
+          beam: data.racket?.beamWidth ?? null,
+          tension: { mains: numericTension(mains.tension), crosses: crosses ? numericTension(crosses.tension) : null },
+          stringName: mains.exampleStrings[0] ?? mains.stringFamily,
+        }}
+        fallback={<div className="mb-10 mt-6 h-[22rem] sm:h-[26rem]" />}
+      />
 
       {rec.factors && rec.factors.length > 0 && (
         <section className="mb-12" aria-labelledby="why-title">
@@ -287,12 +308,19 @@ export default function RecommendationPage() {
         </section>
       )}
 
+      <ProOffer className="mb-12" />
+
       <WhereToBuy runId={data.runId} />
 
       {/* The one paid placement: after the pick and alternatives, never above or inside them. */}
       <SponsoredSlot runId={data.runId} />
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center gap-x-2">
+        <Button asChild variant="ghost">
+          <Link href={`/feedback?run=${data.runId}`}>
+            <Star /> {t("rec.rate")}
+          </Link>
+        </Button>
         <Button asChild variant="ghost">
           <Link href="/setup">
             <RotateCcw /> {t("rec.newSetup")}
@@ -344,7 +372,7 @@ export default function RecommendationPage() {
       </Sheet>
 
       {/* The racket they just asked about is already filled in. */}
-      <RacketForm open={adding} onOpenChange={setAdding} initial={(data.racket as CatalogRacket | null | undefined) ?? null} />
+      <RacketForm open={adding} onOpenChange={setAdding} initial={(data.racket as CatalogRacket | null | undefined) ?? null} initialName={data.racket ? null : data.racketLabel} hours={HOURS[String(data.inputs?.frequency)] ?? null} />
 
       {logFor && (
         <JobForm open={!!logFor} onOpenChange={(v) => !v && setLogFor(null)} racket={logFor} prefill={prefill} />
@@ -355,6 +383,21 @@ export default function RecommendationPage() {
       </Sheet>
     </Page>
   );
+}
+
+type InBag = Pick<RecommendationRunResponse, "racket" | "racketLabel" | "savedRacketId">;
+
+/** The racket this setup is for, when it's in the player's bag already. */
+function inBag(data: InBag, rackets: BagRacket[]) {
+  const model = data.racket?.model ?? data.racketLabel;
+  return rackets.find((r) => r.id === data.savedRacketId) ?? (model ? rackets.find((r) => r.model === model) : undefined);
+}
+
+/** Offer to save the racket: it isn't in the bag and there is room. With no racket named, only an empty bag needs one. */
+function canAdd(data: InBag, bag: BagResponse) {
+  if (bag.limit !== null && bag.rackets.length >= bag.limit) return false;
+  if (inBag(data, bag.rackets)) return false;
+  return !!(data.racket || data.racketLabel) || bag.rackets.length === 0;
 }
 
 function prefillFrom(data: RecommendationRunResponse): JobPrefill {
@@ -375,13 +418,17 @@ function SetupPanel({ label, setup }: { label: string; setup: Setup }) {
   const { t } = useTranslation("setup");
   // "52" gets the full size; a range such as "52-54" has to share the width.
   const long = String(setup.tension).length > 2;
+  const { tensionUnit } = useFormat();
+  const lbs = Number(setup.tension);
   return (
     <div className="min-w-0 p-5 sm:p-7">
       <p className="text-[0.9375rem] text-muted">{label}</p>
       <p className={cn("display -ml-0.5 flex min-h-[5rem] items-center tracking-[-0.055em]", long ? "text-[2.75rem] leading-none" : "text-[5.5rem] leading-[0.9]")}>
         <PopNumber value={setup.tension} />
       </p>
-      <p className="text-[0.9375rem] text-muted">{t("rec.lbsTension")}</p>
+      <p className="text-[0.9375rem] text-muted">{t("rec.lbsTension")}
+        {tensionUnit === "kg" && lbs > 0 && <span className="font-medium text-ink"> · {kgOf(lbs)} kg</span>}
+      </p>
       <p className="mt-4 hyphens-auto break-words text-[1.0625rem] font-semibold leading-snug">{setup.stringFamily}</p>
       <p className="text-[0.9375rem] leading-snug text-muted">{setup.exampleStrings.join(" · ")}</p>
       <p className="mt-1 text-[0.9375rem] text-muted">

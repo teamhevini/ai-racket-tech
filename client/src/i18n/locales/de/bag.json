@@ -22,15 +22,15 @@
   "racketForm": {
     "editTitle": "Schläger bearbeiten",
     "addTitle": "Schläger hinzufügen",
-    "addDesc": "Wähl ihn aus unserem Katalog oder tipp ihn ein.",
+    "addDesc": "Such ihn, oder überspring das, wenn du das Modell nicht kennst.",
     "saveChanges": "Änderungen speichern",
-    "addToBag": "In meine Tasche",
+    "addToBag": "Meinen Schläger speichern",
     "updated": "Schläger aktualisiert",
     "added": "{{name}} liegt jetzt in deiner Tasche",
     "searchPlaceholder": "Über 140 Schläger, z. B. Blade 98",
     "searchLabel": "Schlägerkatalog durchsuchen",
     "searching": "Suche läuft…",
-    "noMatch": "Kein Treffer. Füll die Angaben unten aus.",
+    "noMatch": "Noch nicht in unserem Katalog.",
     "nickname": "Spitzname",
     "nicknameHint": "Woran du deine Schläger unterscheidest: „Match 1“, „Der Ersatz“.",
     "nicknamePh": "Matchschläger",
@@ -61,10 +61,14 @@
     "emailMe": "Schick mir eine E-Mail, wenn neu bespannt werden sollte",
     "emailMeDesc": "Eine E-Mail pro Bespannung.",
     "unsubscribed": "Du hast die E-Mails von 10IS abbestellt. <lnk>Im Konto ändern</lnk>.",
-    "savedOn": "Gespeichert. Wir schreiben dir, wenn es so weit ist.",
+    "savedOn": "Gespeichert. Wir schreiben dir um den {{date}}.",
     "savedDue": "Gespeichert. Diese Saiten sind wohl schon fällig, du bekommst bald eine E-Mail.",
     "savedUnsure": "Gespeichert. Trag deine nächste Bespannung ein, dann zählen wir mit.",
-    "savedOff": "Gespeichert. Erinnerungs-E-Mails sind aus."
+    "savedOff": "Gespeichert. Erinnerungs-E-Mails sind aus.",
+    "change": "Ändern",
+    "myRacket": "Mein Schläger",
+    "more": "Spitzname, Daten und Notizen",
+    "useTyped": "Weiter mit „{{name}}“"
   },
   "jobForm": {
     "editTitle": "Neubespannung bearbeiten",
@@ -192,7 +196,9 @@
     "oneToThree": "Vor 1 bis 3 Monaten",
     "longer": "Länger her",
     "unsure": "Weiß nicht",
-    "note": "Ungefähres Datum nach deiner Angabe"
+    "note": "Ungefähres Datum nach deiner Angabe",
+    "gotQ": "Seit wann hast du den Schläger?",
+    "gotHint": "Wurde er nie neu bespannt, sind die Saiten so alt wie der Schläger."
   },
   "remindCard": {
     "title": "Deine Erinnerungs-E-Mails sind aus",
