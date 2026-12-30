@@ -36,7 +36,7 @@ export function SolutionHero({ onFind }: { onFind: () => void }) {
           grip={grip}
           zoomButton
           eager
-          className="-mx-4 mt-2 h-[clamp(12.5rem,calc(100svh-34rem),34rem)] max-sm:[@media(max-height:600px)]:h-40 sm:mx-0 sm:h-[clamp(22rem,calc(100svh-34rem),40rem)] lg:h-[clamp(24rem,calc(100svh-14.5rem),46rem)]"
+          className="-mx-4 mt-2 h-[clamp(12.5rem,calc(100svh-34rem),34rem)] max-sm:[@media(max-height:600px)]:h-28 sm:mx-0 sm:h-[clamp(22rem,calc(100svh-34rem),40rem)] lg:h-[clamp(24rem,calc(100svh-14.5rem),46rem)]"
         />
         <Segmented<Grip>
           className="mx-auto mt-2 w-fit"
