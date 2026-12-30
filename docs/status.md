@@ -9,7 +9,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs (Dec 30):** #53 say when reminder emails are off. It waits for the founder's yes. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
+- **Open PRs (Dec 30):** #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
 - **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
@@ -17,7 +17,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Real 3D Solution 1 (#41):** approved by the founder and put live Dec 17. Sits at the top of the front page, above the "Find my strings" button, and replaces the drawn Solution 1 everywhere. Pictures and a short film are in `docs/design/solution-one-3d/` (they show the old logo; the model has had the current one since Dec 22).
 - **Reminder emails (#45):** live since Dec 28. Found because 0 of 58 accounts were activated. Paid ads wait for this.
 - **Email redesign (#46):** live since Dec 28. Before-and-after page: `docs/design/emails/index.html`.
-- **"Your reminders are off" email (#47):** live, and sent by the founder to 18 players on Dec 28. Check Admin → Email on Jan 11: 5 or more with reminders on means run the $140 ad test, 2 to 4 means ask players why first, 0 or 1 means hold the ads.
+- **"Your reminders are off" email (#47):** live, and sent by the founder to 18 players on Dec 28. Check Admin → Email on Jan 11: 5 or more with reminders on means run the $140 ad test, 2 to 4 means ask players why first, 0 or 1 means hold the ads. Since Dec 30 the same ask is also on their Home page (#53), so the count covers both.
 - **Agents:** live (#48, #49). The Alarm is on since Dec 28 and the Watchman since Dec 29. The Analyst is on too, Mondays 7:45am, first regular report Jan 4. How they work and how to turn them on: `docs/agents.md`.
 - **Racket compare:** merged to `main` as #33. Evidence JSON lives outside the repo; rebuild with `script/build-racket-evidence.ts`.
 - **Pricing plan** and the switched-off Stripe test model (`claude/pricing-model-14552f`) are on hold. Its 7 review fixes went live in #50.
@@ -26,12 +26,12 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
-### 2026-12-30 · From first visit to first reminder (#52 and #51 live, #53 not merged)
+### 2026-12-30 · From first visit to first reminder (#51, #52, #53, live)
 - Walked the phone flow as five kinds of player and found 13 problems. Ranked list and before-and-after pictures: `docs/design/first-reminder/index.html`. All were seen on screen; the ranking is a guess.
 - Biggest: the save-a-racket form hid the reminder, players who don't know their racket were never asked to save one, and "Not sure" meant no reminder ever. All in #52.
 - No schema change. Reminder defaults are unchanged (off for UK, EU, Swiss accounts). #53 puts the "emails are off" card on Home, so it also reaches the 18 players counted on Jan 11.
 - Not checked: a real iPhone or Instagram browser, an AI-written result, a delivered reminder. de/es/fr lines need a native check. Seen, not fixed: dates and part of Account → Notifications are still English in other languages.
-- #52 and #51 merged on the founder's yes on Dec 30. Both deploys succeeded and the live questions work at phone size. Next: #53.
+- All three merged on the founder's yes on Dec 30. The deploys succeeded and the public pages answer. Not tried live: a full result, sign-up and saved racket. Next: the founder tries that on a phone, then the Jan 11 count.
 
 ### 2026-12-30 · Billing, booking and unsubscribe fixes, package updates (#50, #10, #5, live)
 - The 7 fixes from Dec 11 (4273b62) were never pushed and all 7 bugs were still live. Now on current `main`, with tests.
