@@ -464,7 +464,7 @@ interface StripeSyncRow {
   linkMetadata: boolean;
 }
 
-const dollars = (c: number | null) => (c == null ? "not logged" : `$${(c / 100).toFixed(2)}/mo`);
+const dollars = (c: number | null) => (c == null ? "none" : `$${(c / 100).toFixed(2)}/mo`);
 
 /**
  * Plans vs Stripe: checks every paid player with a saved subscription against what
@@ -536,8 +536,8 @@ export function StripeSyncPanel() {
                 </p>
               </div>
               <p className="shrink-0 text-right text-xs tabular text-muted">
-                log {dollars(x.loggedMrrCents)}
-                {x.action !== "none" && <span className="block text-danger">→ {dollars(x.stripeMrrCents)}</span>}
+                In the log: {dollars(x.loggedMrrCents)}
+                {x.action !== "none" && <span className="block text-danger">Should be {dollars(x.stripeMrrCents)}</span>}
               </p>
             </div>
           ))}
