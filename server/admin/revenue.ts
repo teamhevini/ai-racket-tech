@@ -122,6 +122,8 @@ export function planChanges(f: Facts, a: Date, b: Date) {
     last.set(k, e.mrrCents);
     if (e.at < a || e.at > b) continue;
     const delta = e.mrrCents - before;
+    // A log correction (same plan, same money) isn't something a customer did. Lifetime purchases still show.
+    if (e.fromPlan === e.toPlan && delta === 0 && e.interval !== "lifetime") continue;
     const r0 = RANK[e.fromPlan] ?? 0;
     const r1 = RANK[e.toPlan] ?? 0;
     const kind = e.toPlan === "free" && e.fromPlan !== "free" ? "cancellation" : r1 > r0 || (r1 === r0 && delta >= 0) ? "upgrade" : "downgrade";

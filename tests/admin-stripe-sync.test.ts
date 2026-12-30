@@ -81,6 +81,9 @@ describe("Plans vs Stripe", () => {
     const after = (await admin.agent.get("/api/admin/cc/revenue?range=30d")).body;
     expect(after.mrr.now).toBe(before.mrr.now - 3 * 1299 + 199);
 
+    // Writing down "Stripe bills nothing" isn't an upgrade.
+    expect(after.upgrades.filter((c: { mrrDeltaCents: number; fromPlan: string; toPlan: string }) => c.fromPlan === c.toPlan && c.mrrDeltaCents === 0)).toEqual([]);
+
     // Running it again changes nothing.
     const again = (await admin.agent.get("/api/admin/cc/stripe-sync")).body;
     expect(again.rows.filter((r: { userId: number }) => [ended.user.id, gone.user.id].includes(r.userId)).every((r: { action: string }) => r.action === "none")).toBe(true);

@@ -130,8 +130,8 @@ export function registerStripeSync(r: Router) {
             subjectType: "user",
             subjectId: x.userId,
             userId: x.userId,
-            // No earlier log: this is the opening entry; otherwise a correction of the same plan.
-            fromPlan: x.loggedMrrCents == null ? "free" : x.plan,
+            // A live subscription's first entry is its start; anything else corrects the same plan.
+            fromPlan: billing && x.loggedMrrCents == null ? "free" : x.plan,
             toPlan: x.plan,
             mrrCents: x.stripeMrrCents,
             interval,
