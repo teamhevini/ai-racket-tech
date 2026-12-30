@@ -1,0 +1,118 @@
+{
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "named": "{{greeting}}, {{name}}"
+  },
+  "dash": {
+    "bizQ": "Run a shop or a brand?",
+    "bizLink": "10IS for Business"
+  },
+  "landing": {
+    "title": "Find the right strings for your racket",
+    "heroBody": "Answer a few quick questions and get your string and tension. Free, no account needed.",
+    "ask": "What racket do you play?",
+    "cta": "Find my strings",
+    "toolsTitle": "More free tools",
+    "tool": {
+      "find": "Find a stringer",
+      "findNote": "Nearest first",
+      "when": "When to restring",
+      "whenNote": "Based on how much you play",
+      "compare": "Compare rackets",
+      "compareNote": "Two or three side by side",
+      "tension": "Tension calculator",
+      "tensionNote": "Mains and crosses",
+      "look": "Look up a racket",
+      "lookNote": "Specs for 140+ rackets",
+      "court": "Book a court",
+      "courtNote": "Coming soon. See a preview"
+    },
+    "saveTitle": "We'll tell you when it's time",
+    "saveBody": "Save your racket with a free account and we'll remind you before your strings go dead.",
+    "join": "Join free",
+    "stringersTitle": "Do you string rackets?",
+    "stringersBody": "Open your shop on 10IS. Free to start, no card.",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "aboutNav": "About 10IS"
+  },
+  "solution": {
+    "label": "Solution 1 by Hevini",
+    "leadMouse": "Drag to turn it. Click the strings.",
+    "choose": "Choose a grip",
+    "white": "White overgrip",
+    "leather": "Leather grip",
+    "preorder": "Pre-order the Solution 1",
+    "preorderNote": "Pre-orders open early 2027",
+    "newTab": "opens hevini.com",
+    "aria": "Hevini Solution 1 tennis racket in 3D, {{grip}}. Use the arrow keys to turn it, plus and minus to zoom.",
+    "ariaStill": "Hevini Solution 1 tennis racket, {{grip}}",
+    "zoomIn": "Look closer",
+    "zoomOut": "Show the whole racket",
+    "hint": "Drag to spin · tap the strings"
+  },
+  "loadError": "We couldn't load your rackets",
+  "next": {
+    "aria": "Your next restring",
+    "choose": "Choose a racket",
+    "more_one": "{{count}} more racket in your bag",
+    "more_other": "{{count}} more rackets in your bag",
+    "label": "Restring in",
+    "labelLate": "Late by",
+    "labelNever": "Last restring",
+    "tellUs": "Add a date",
+    "today": "Today",
+    "days_one": "day",
+    "days_other": "days",
+    "due": "Due {{date}}",
+    "wasDue": "Was due {{date}}",
+    "noteNever": "Then we can remind you",
+    "book": "Book a stringer",
+    "did": "I did it",
+    "logFirst": "Add my last restring",
+    "open": "Open racket"
+  },
+  "life": {
+    "title": "How long your strings lasted",
+    "empty": "Log two restrings and you'll see how many days each set lasted.",
+    "aria": "Days each set of strings lasted: {{list}}"
+  },
+  "court": {
+    "title": "Book a court",
+    "soon": "Coming soon",
+    "preview": "See a preview"
+  },
+  "short": {
+    "shop": "At the shop",
+    "stringer": "Stringers",
+    "stringerTitle": "Find one near me",
+    "stringerNote": "Nearest first",
+    "strings": "New strings",
+    "stringsTitle": "Find my best setup",
+    "stringsNote": "11 quick questions",
+    "bag": "Your bag",
+    "bagTitle_one": "{{count}} racket",
+    "bagTitle_other": "{{count}} rackets",
+    "bagNote": "{{name}} is due first",
+    "yours": "Your stringer",
+    "catalog": "Rackets",
+    "catalogTitle": "Browse the catalog",
+    "catalogNote": "Compare any two or three",
+    "booking": "Your booking"
+  },
+  "start": {
+    "welcome": "Welcome",
+    "welcomeNamed": "Welcome, {{name}}",
+    "title": "Start with your racket",
+    "body": "We'll tell you when it needs new strings.",
+    "add": "Add my racket",
+    "nextTitle": "What comes next",
+    "step2": "Tell us when it was strung",
+    "step2Body": "A rough date is fine",
+    "step3": "Get your reminder",
+    "step3Body": "It shows up right here",
+    "unsure": "Not sure what strings to use?"
+  }
+}

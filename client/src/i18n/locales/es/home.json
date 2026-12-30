@@ -1,0 +1,118 @@
+{
+  "greeting": {
+    "morning": "Buenos días",
+    "afternoon": "Buenas tardes",
+    "evening": "Buenas noches",
+    "named": "{{greeting}}, {{name}}"
+  },
+  "dash": {
+    "bizQ": "¿Tienes un taller o una marca?",
+    "bizLink": "10IS para negocios"
+  },
+  "landing": {
+    "title": "Encuentra el cordaje ideal para tu raqueta",
+    "heroBody": "Responde unas preguntas rápidas y recibe tu cordaje y tensión. Gratis, sin cuenta.",
+    "ask": "¿Con qué raqueta juegas?",
+    "cta": "Encontrar mi cordaje",
+    "toolsTitle": "Más herramientas gratis",
+    "tool": {
+      "find": "Buscar encordador",
+      "findNote": "El más cercano primero",
+      "when": "Cuándo encordar",
+      "whenNote": "Según cuánto juegas",
+      "compare": "Comparar raquetas",
+      "compareNote": "Dos o tres, lado a lado",
+      "tension": "Calculadora de tensión",
+      "tensionNote": "Verticales y cruzadas",
+      "look": "Consultar una raqueta",
+      "lookNote": "Datos de más de 140 raquetas",
+      "court": "Reservar una pista",
+      "courtNote": "Próximamente. Ver un avance"
+    },
+    "saveTitle": "Te avisamos cuando toque",
+    "saveBody": "Guarda tu raqueta con una cuenta gratis y te avisamos antes de que el cordaje se muera.",
+    "join": "Únete gratis",
+    "stringersTitle": "¿Encuerdas raquetas?",
+    "stringersBody": "Abre tu taller en 10IS. Gratis para empezar, sin tarjeta.",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "aboutNav": "Acerca de 10IS"
+  },
+  "solution": {
+    "label": "Solution 1 de Hevini",
+    "leadMouse": "Arrastra para girarla. Haz clic en las cuerdas.",
+    "choose": "Elige un grip",
+    "white": "Overgrip blanco",
+    "leather": "Grip de cuero",
+    "preorder": "Reservar la Solution 1",
+    "preorderNote": "Reservas a principios de 2027",
+    "newTab": "abre hevini.com",
+    "aria": "Raqueta de tenis Hevini Solution 1 en 3D, {{grip}}. Usa las flechas para girarla y más y menos para acercarla o alejarla.",
+    "ariaStill": "Raqueta de tenis Hevini Solution 1, {{grip}}",
+    "zoomIn": "Ver de cerca",
+    "zoomOut": "Ver la raqueta entera",
+    "hint": "Arrastra para girar · toca las cuerdas"
+  },
+  "loadError": "No pudimos cargar tus raquetas",
+  "next": {
+    "aria": "Tu próximo encordado",
+    "choose": "Elige una raqueta",
+    "more_one": "{{count}} raqueta más en tu bolsa",
+    "more_other": "{{count}} raquetas más en tu bolsa",
+    "label": "Encordar en",
+    "labelLate": "Con retraso de",
+    "labelNever": "Último encordado",
+    "tellUs": "Falta la fecha",
+    "today": "Hoy",
+    "days_one": "día",
+    "days_other": "días",
+    "due": "Toca el {{date}}",
+    "wasDue": "Tocaba el {{date}}",
+    "noteNever": "Así podremos avisarte",
+    "book": "Reservar encordador",
+    "did": "Ya está",
+    "logFirst": "Anotar el último encordado",
+    "open": "Ver raqueta"
+  },
+  "life": {
+    "title": "Cuánto duró tu cordaje",
+    "empty": "Anota dos encordados y verás cuántos días duró cada juego.",
+    "aria": "Días que duró cada cordaje: {{list}}"
+  },
+  "court": {
+    "title": "Reservar una pista",
+    "soon": "Próximamente",
+    "preview": "Ver un avance"
+  },
+  "short": {
+    "shop": "En el taller",
+    "stringer": "Encordadores",
+    "stringerTitle": "Buscar cerca de mí",
+    "stringerNote": "El más cercano primero",
+    "strings": "Cordaje nuevo",
+    "stringsTitle": "Encontrar mi mejor ajuste",
+    "stringsNote": "11 preguntas rápidas",
+    "bag": "Tu bolsa",
+    "bagTitle_one": "{{count}} raqueta",
+    "bagTitle_other": "{{count}} raquetas",
+    "bagNote": "{{name}} es la primera",
+    "yours": "Tu encordador",
+    "catalog": "Raquetas",
+    "catalogTitle": "Ver el catálogo",
+    "catalogNote": "Compara dos o tres",
+    "booking": "Tu reserva"
+  },
+  "start": {
+    "welcome": "Te damos la bienvenida",
+    "welcomeNamed": "Hola, {{name}}",
+    "title": "Empieza con tu raqueta",
+    "body": "Te diremos cuándo necesita cordaje nuevo.",
+    "add": "Añadir mi raqueta",
+    "nextTitle": "Lo que sigue",
+    "step2": "Dinos cuándo se encordó",
+    "step2Body": "Vale una fecha aproximada",
+    "step3": "Recibe tu aviso",
+    "step3Body": "Aparece aquí mismo",
+    "unsure": "¿No sabes qué cordaje usar?"
+  }
+}

@@ -12,7 +12,9 @@ export type ActivityKind =
   | "location_set"
   | "unsubscribe"
   | "resubscribe"
-  | "plan_change";
+  | "plan_change"
+  /** An admin flipped a shop's listing switches (hidden / run by the 10IS team). */
+  | "admin_shop_update";
 
 /**
  * Record something a person did, for the command centre. Never throws: analytics
@@ -21,7 +23,7 @@ export type ActivityKind =
 export async function recordActivity(
   userId: number | null | undefined,
   kind: ActivityKind,
-  opts: { place?: Pick<Place, "city" | "state" | "zip"> | null; meta?: Record<string, string | number | boolean | null>; at?: Date } = {},
+  opts: { place?: (Pick<Place, "city" | "state" | "zip"> & { country?: string | null }) | null; meta?: Record<string, string | number | boolean | null>; at?: Date } = {},
 ): Promise<void> {
   try {
     await db.insert(activityEvents).values({
@@ -29,7 +31,9 @@ export async function recordActivity(
       kind,
       city: opts.place?.city ?? null,
       state: opts.place?.state ?? null,
-      zip: opts.place?.zip ?? null,
+      zip: opts.place?.zip || null,
+      // Null for the US, like every row from before 10IS went worldwide.
+      country: opts.place?.country && opts.place.country !== "US" ? opts.place.country : null,
       meta: opts.meta ?? null,
       ...(opts.at ? { createdAt: opts.at } : {}),
     });

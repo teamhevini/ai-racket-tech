@@ -1,5 +1,7 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { CompareChart, Donut, TrendChart } from "../charts";
-import { fmt, fmtChange, useCc, type Metric, type Point, type RangeInfo, type Token } from "../lib";
+import { ago, fmt, fmtChange, useCc, type Metric, type Point, type RangeInfo, type Token } from "../lib";
 import { BarList, ErrorNote, LoadingGrid, Panel, ScoreCard, ScoreGrid, Scoreboard, SectionHeader } from "../ui";
 
 interface Row {
@@ -17,8 +19,8 @@ interface EngagementData {
   searches: { cards: Metric[] };
 }
 
-const SOURCE_COLOR: Record<string, Token> = { app: "grass", reminder: "ball", sample: "clay", profile: "hard", "walk-in": "muted" };
-const CONF_COLOR: Record<string, Token> = { high: "grass", medium: "hard", estimated: "clay" };
+const SOURCE_COLOR: Record<string, Token> = { app: "c1", reminder: "c2", sample: "c3", profile: "c4", "walk-in": "c5" };
+const CONF_COLOR: Record<string, Token> = { high: "c1", medium: "c2", estimated: "c5" };
 
 /** Requested → collected as stepped bars, with the step-to-step conversion between them. */
 function Funnel({ steps, exits }: { steps: Row[]; exits: Row[] }) {
@@ -33,24 +35,24 @@ function Funnel({ steps, exits }: { steps: Row[]; exits: Row[] }) {
           return (
             <li key={s.key}>
               {conv != null && (
-                <p className="score py-0.5 pl-2 text-[0.625rem] text-faint" aria-label={`${conv}% continue to ${s.label}`}>
+                <p className="tabular py-0.5 pl-2 text-xs text-muted" aria-label={`${conv}% continue to ${s.label}`}>
                   ↓ {conv}%
                 </p>
               )}
-              <div className="relative flex items-center gap-3 overflow-hidden rounded-md px-2 py-1.5 text-sm">
-                <span className="absolute inset-y-0 left-0 rounded-md bg-grass/20" style={{ width: `${Math.max(2, (s.value / top) * 100)}%` }} aria-hidden />
+              <div className="relative flex min-h-9 items-center gap-3 overflow-hidden rounded-lg px-2.5 text-[0.9375rem]">
+                <span className="absolute inset-y-0 left-0 rounded-lg bg-ink/10" style={{ width: `${Math.max(2, (s.value / top) * 100)}%` }} aria-hidden />
                 <span className="relative min-w-0 flex-1 truncate font-medium">{s.label}</span>
-                <span className="score relative text-xs text-muted">{Math.round((s.value / top) * 100)}%</span>
-                <span className="score relative w-10 text-right font-semibold">{fmt(s.value)}</span>
+                <span className="relative text-sm tabular text-muted">{Math.round((s.value / top) * 100)}%</span>
+                <span className="tabular relative w-10 text-right font-semibold">{fmt(s.value)}</span>
               </div>
             </li>
           );
         })}
       </ol>
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line/70 pt-3 text-xs text-muted">
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         {exits.map((e) => (
           <span key={e.key}>
-            <span className="score font-semibold text-brand">{fmt(e.value)}</span> {e.label.toLowerCase()}
+            <span className="tabular font-semibold text-ink">{fmt(e.value)}</span> {e.label.toLowerCase()}
           </span>
         ))}
       </p>
@@ -89,14 +91,14 @@ export default function Engagement() {
           legend
           data={d.stickiness.series.map((p) => ({ t: p.t, dau: p.dau, wau: p.wau, mau: p.mau }))}
           series={[
-            { key: "mau", label: "MAU", color: "hard" },
-            { key: "wau", label: "WAU", color: "clay" },
-            { key: "dau", label: "DAU", color: "grass" },
+            { key: "mau", label: "MAU", color: "c1" },
+            { key: "wau", label: "WAU", color: "c2" },
+            { key: "dau", label: "DAU", color: "c4" },
           ]}
         />
       </Panel>
 
-      <h2 className="pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted">Bookings</h2>
+      <h2 className="display pt-8 text-[1.375rem] leading-tight">Bookings</h2>
       <ScoreGrid>
         {d.bookings.cards.map((m) => (
           <ScoreCard key={m.key} m={m} invert={m.key === "cancel" || m.key === "turnaround"} />
@@ -113,9 +115,9 @@ export default function Engagement() {
             legend
             data={d.bookings.series}
             series={[
-              { key: "app", label: "App", color: "grass" },
-              { key: "walkins", label: "Walk-ins", color: "faint" },
-              { key: "collected", label: "Collected", color: "hard" },
+              { key: "app", label: "App", color: "c1" },
+              { key: "walkins", label: "Walk-ins", color: "c5" },
+              { key: "collected", label: "Collected", color: "c2" },
             ]}
           />
         </Panel>
@@ -129,7 +131,7 @@ export default function Engagement() {
         </Panel>
       </div>
 
-      <h2 className="pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted">AI setups</h2>
+      <h2 className="display pt-8 text-[1.375rem] leading-tight">AI setups</h2>
       <ScoreGrid>
         {d.recommendations.cards.map((m) => (
           <ScoreCard key={m.key} m={m} />
@@ -144,27 +146,73 @@ export default function Engagement() {
         </Panel>
       </div>
 
-      <h2 className="pt-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted">Bag, reminders and search</h2>
+      <h2 className="display pt-8 text-[1.375rem] leading-tight">Bag, reminders and search</h2>
       <ScoreGrid>
         {[...d.rackets.cards, ...d.searches.cards].map((m) => (
           <ScoreCard key={m.key} m={m} />
         ))}
       </ScoreGrid>
       <Panel title="Restring reminders" subtitle="Switched on now, and what they led to in range">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <BarList
-            tone="ball"
             rows={[
               { key: "players", label: "Accounts with reminders on", value: d.reminders.playersOn },
               { key: "rackets", label: "Rackets with reminders on", value: d.reminders.racketsOn },
             ]}
           />
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
             {d.reminders.cards.map((m) => (
-              <ScoreCard key={m.key} m={m} className="bg-surface-2/60" />
+              <ScoreCard key={m.key} m={m} className="rounded-none p-0" />
             ))}
           </div>
         </div>
+      </Panel>
+      <Requests />
+    </div>
+  );
+}
+
+interface RequestsPayload {
+  courtWaitlist: number;
+  open: number;
+  requests: Array<{ id: number; business: string; need: string; size: string; email: string; note: string | null; answered: boolean; createdAt: string }>;
+}
+
+/** Contact form requests, and how many players asked to hear when court booking opens. */
+function Requests() {
+  const key = ["/api/admin/cc/requests"] as const;
+  const qc = useQueryClient();
+  const q = useQuery<RequestsPayload>({ queryKey: key });
+  const mark = useMutation({
+    mutationFn: (x: { id: number; answered: boolean }) => api("PATCH", `${key[0]}/${x.id}`, { answered: x.answered }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: key }),
+  });
+  if (q.error) return <ErrorNote error={q.error} />;
+  if (!q.data) return null;
+  return (
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <Panel title="Court booking" subtitle="Players who tapped “Tell me when it opens”">
+        <p className="display text-[3.5rem] leading-none tabular">{fmt(q.data.courtWaitlist)}</p>
+      </Panel>
+      <Panel title="Contact form" subtitle={`${q.data.open} waiting for an answer`} bodyClassName="p-0 sm:p-0">
+        <ul className="divide-y divide-line">
+          {q.data.requests.map((r) => (
+            <li key={r.id} className="flex items-start justify-between gap-3 px-4 py-4 text-[0.9375rem] sm:px-5">
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {r.need} <span className="font-normal text-muted">· {r.business} · {r.size}</span>
+                </p>
+                <a href={`mailto:${r.email}`} className="break-all text-muted underline underline-offset-4">{r.email}</a>
+                {r.note && <p className="mt-1 whitespace-pre-wrap break-words">{r.note}</p>}
+                <p className="text-[0.8125rem] text-muted">{ago(r.createdAt)}</p>
+              </div>
+              <button type="button" disabled={mark.isPending} onClick={() => mark.mutate({ id: r.id, answered: !r.answered })} className="min-h-11 shrink-0 rounded-full bg-surface-2 px-4 text-sm font-semibold hover:bg-line">
+                {r.answered ? "Reopen" : "Mark answered"}
+              </button>
+            </li>
+          ))}
+          {!q.data.requests.length && <li className="px-4 py-8 text-center text-sm text-muted">No requests yet.</li>}
+        </ul>
       </Panel>
     </div>
   );

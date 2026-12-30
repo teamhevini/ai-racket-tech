@@ -4,6 +4,7 @@ import { createApp } from "./app";
 import { serveStatic } from "./static";
 import { log } from "./log";
 import { startReminderSchedule } from "./reminder-mailer";
+import { startEmailSchedule } from "./email/program";
 
 (async () => {
   const app = await createApp();
@@ -14,6 +15,7 @@ import { startReminderSchedule } from "./reminder-mailer";
   if (isProd) {
     serveStatic(app);
     startReminderSchedule();
+    startEmailSchedule();
   } else {
     const { setupVite } = await import("./vite");
     await setupVite(httpServer, app);

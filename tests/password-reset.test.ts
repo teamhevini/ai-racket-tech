@@ -64,6 +64,18 @@ describe("password reset", () => {
     expect(sent.some((e) => e.kind === "sent" && e.category === "transactional")).toBe(true);
   });
 
+  it("keeps the setup someone made before they got back in through a reset link", async () => {
+    const { email } = await signUp();
+    await forgot(email);
+    const token = tokenFrom(outbox.filter((m) => m.to === email).at(-1)!);
+    const guest = request.agent(await getApp());
+    const run = await guest.post("/api/recommend").set("X-Forwarded-For", fresh()).send({ racketId: null });
+    expect(run.status).toBe(201);
+    expect((await guest.post("/api/auth/reset").set("X-Forwarded-For", fresh()).send({ token, password: "back-on-court" })).status).toBe(200);
+    const history = (await guest.get("/api/account/recommendations")).body;
+    expect(history.map((r: { id: number }) => r.id)).toContain(run.body.runId);
+  });
+
   it("lets an account with no password (v1 buyer) set one", async () => {
     const { user, email } = await signUp();
     await storage.updateUser(user.id, { passwordHash: null });

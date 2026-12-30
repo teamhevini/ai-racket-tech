@@ -23,6 +23,12 @@ describe("numbers check", () => {
       { email: players[0].email, userId: players[0].user.id, kind: "sent", category: "reminders", source: "reminder-job" },
       { email: "someone@outreach.example", kind: "unsubscribe", category: "marketing", source: "link" },
     ]);
+    // Signup sources, an activated player, and invites (incl. an admin's, which must not count).
+    await db.update(users).set({ signupSource: "instagram", signupMedium: "social", signupCampaign: "launch" }).where(eq(users.id, players[0].user.id));
+    await db.update(users).set({ signupSource: "google", reminderEnabled: true }).where(eq(users.id, players[1].user.id));
+    await players[0].agent.post("/api/stringers/invites").send({ placeId: "reconcile-place-1", name: "Reconcile Racquets", address: "1 Main St, Austin, TX 78701" });
+    await players[1].agent.post("/api/stringers/invites").send({ placeId: "reconcile-place-1", name: "Reconcile Racquets", address: "1 Main St, Austin, TX 78701" });
+    await players[1].agent.post("/api/stringers/invites").send({ placeId: "reconcile-place-2", name: "Other Strings" });
     const booking = await players[1].agent.post(`/api/shops/${shop.shop.slug}/bookings`).send({ racketLabel: "Blade 98", dropOffAt: new Date().toISOString() });
     expect([200, 201]).toContain(booking.status);
 
@@ -31,6 +37,7 @@ describe("numbers check", () => {
     await storage.updateUser(admin.user.id, { isAdmin: true });
     await db.insert(activityEvents).values({ userId: admin.user.id, kind: "stringer_search", city: "Austin", state: "TX" });
     await db.insert(savedRackets).values({ userId: admin.user.id, nickname: "Admin's racket" });
+    await admin.agent.post("/api/stringers/invites").send({ placeId: "reconcile-place-1", name: "Reconcile Racquets" });
     invalidateFacts();
 
     const res = await admin.agent.get("/api/admin/cc/reconcile");

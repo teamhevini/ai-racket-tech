@@ -7,10 +7,12 @@ import {
   timestamp,
   jsonb,
   real,
+  doublePrecision,
   pgEnum,
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { normaliseWebsite } from "./urls";
@@ -41,19 +43,96 @@ export const users = pgTable("users", {
   // player on their account page, or inferred from the city they search for stringers in.
   homeCity: text("home_city"),
   homeState: text("home_state"),
-  homeZip: text("home_zip"),
+  homeZip: text("home_zip"), // any country's postcode, as typed (the column name is from the US-only days)
+  // ISO 3166 country of the home area (and of the account, e.g. "GB"). Null = United States:
+  // every account from before 10IS opened worldwide is American.
+  country: text("country"),
+  // Language the person chose or their browser asked for ("en" | "es" | "fr" | "de"). Null = English.
+  locale: text("locale"),
   locationSource: text("location_source"), // entered | search | shop
   locationUpdatedAt: timestamp("location_updated_at"),
-  // Product news emails. Off unless the player opts in (existing accounts never opted in).
+  // Marketing emails: the welcome series and the weekly string check. Off unless the player
+  // opts in (the sign-up box starts ticked; accounts from before it existed never opted in).
   emailMarketing: boolean("email_marketing").default(false).notNull(),
   // Set when the person unsubscribes from everything via an email link.
   unsubscribedAt: timestamp("unsubscribed_at"),
   lastSeenAt: timestamp("last_seen_at"),
+  // What they came to do when they signed up ("player" | "stringer" | "brand"); picks their welcome emails.
+  signupIntent: text("signup_intent"),
+  // How a paid member pays ("month" | "year" | "once") and since when. Decides when the Hevini
+  // member perk switches on (see shared/perk.ts). Cleared when the plan ends.
+  planInterval: text("plan_interval"),
+  paidSince: timestamp("paid_since"),
+  // Stripe's subscription status ("active", "past_due", …). The perk pauses while a payment is failing.
+  planStatus: text("plan_status"),
+  // Campaign that brought them, from the first utm_source / utm_medium / utm_campaign they
+  // landed with (first touch, kept 30 days on the device). Cleaned by shared/signup-source.ts:
+  // short lowercase labels only, never an email or phone number. Reporting only: nothing in
+  // ranking or recommendations reads these.
+  signupSource: text("signup_source"),
+  signupMedium: text("signup_medium"),
+  signupCampaign: text("signup_campaign"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export type User = typeof users.$inferSelect;
+
+// ─── Email ledger: one row per email we mean to send, never two ─────────────
+// dedupe_key is unique (e.g. "welcome/42/player-welcome", "weekly/42/2026-12-03"), so a
+// second run, a second server or a retry can never send the same email twice.
+export const emailSends = pgTable(
+  "email_sends",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+    kind: text("kind").notNull(), // welcome | weekly | reminder
+    template: text("template").notNull(),
+    dedupeKey: text("dedupe_key").notNull().unique(),
+    status: text("status").notNull(), // sending | sent | failed | skipped
+    attempts: integer("attempts").default(0).notNull(),
+    providerId: text("provider_id"),
+    error: text("error"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    sentAt: timestamp("sent_at"),
+  },
+  (t) => [index("email_sends_user_idx").on(t.userId, t.kind)],
+);
+export type EmailSend = typeof emailSends.$inferSelect;
+
+// ─── hevini.com codes: one per person, so shop sales trace back to 10IS ──────
+// kind "welcome": a one-time first-order code for every new sign-up, never revoked.
+// kind "member": the Pro/Club member code. Live only while the plan is; revoked (deleted in
+// Shopify) when it ends, and a fresh one is made when they come back. At most one active
+// code of each kind per person (the partial unique index); revoked rows stay as history.
+export const discountCodes = pgTable(
+  "discount_codes",
+  {
+    id: serial("id").primaryKey(),
+    // Kept (as null) when the account is deleted, so past hevini.com sales still count as 10IS.
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    code: text("code").notNull().unique(),
+    kind: text("kind").default("welcome").notNull(), // welcome | member
+    audience: text("audience").notNull(), // player | stringer
+    // pending → live; failed is retried. revoking → revoked once Shopify no longer accepts it.
+    status: text("status").default("pending").notNull(),
+    error: text("error"),
+    // Shopify's ids: the bulk-add job that created it, and the code itself (needed to delete it).
+    shopifyJobId: text("shopify_job_id"),
+    shopifyId: text("shopify_id"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    syncedAt: timestamp("synced_at"),
+    liveAt: timestamp("live_at"),
+    revokedAt: timestamp("revoked_at"),
+  },
+  (t) => [
+    uniqueIndex("discount_codes_active_idx")
+      .on(t.userId, t.kind)
+      .where(sql`${t.status} in ('pending', 'live', 'failed')`),
+  ],
+);
+export type DiscountCode = typeof discountCodes.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 // ─── Racket catalog ─────────────────────────────────────────────────────────
@@ -192,6 +271,8 @@ export const stringJobs = pgTable(
     tensionCrosses: real("tension_crosses"),
     price: real("price"),
     rating: integer("rating"), // 1–5, how the job played
+    // The player's check-in a week or two after stringing; feeds the next recommendation.
+    feel: text("feel"), // "too_firm" | "just_right" | "too_soft"
     notes: text("notes"),
     // Set when the job came from a 10IS booking.
     bookingId: integer("booking_id"),
@@ -270,6 +351,10 @@ export const savedStringerInputSchema = z.object({
 });
 export type SavedStringerInput = z.input<typeof savedStringerInputSchema>;
 
+/** How a fresh set of strings played, asked after a few sessions. */
+export const JOB_FEELS = ["too_firm", "just_right", "too_soft"] as const;
+export type JobFeel = (typeof JOB_FEELS)[number];
+
 export const stringJobInputSchema = z.object({
   strungAt: z.coerce.date({ invalid_type_error: "Pick the date it was strung" }).refine(
     (d) => d.getTime() <= Date.now() + 24 * 60 * 60 * 1000,
@@ -284,6 +369,7 @@ export const stringJobInputSchema = z.object({
   tensionCrosses: optionalNumber(20, 90),
   price: optionalNumber(0, 1000),
   rating: optionalNumber(1, 5).transform((v) => (v === null ? null : Math.round(v))),
+  feel: z.enum(JOB_FEELS).nullable().optional(),
   notes: optionalText(1000),
 });
 export type StringJobInput = z.input<typeof stringJobInputSchema>;
@@ -314,6 +400,11 @@ export const onboardingInputsSchema = z.object({
   frequency: z.enum(["1-2", "3-4", "5+"]).optional(), // hours per week
   stringHistory: z.string().max(300).optional(),
   tensionHistory: z.string().max(100).optional(),
+  // Added after player feedback: years played, how much spin, preferred feel and string type.
+  experience: z.enum(["<2", "2-5", "5-10", "10+"]).optional(),
+  spin: z.enum(["flat", "moderate", "heavy", "extreme"]).optional(),
+  feel: z.enum(["crisp", "muted", "lively", "unsure"]).optional(),
+  preferredType: z.enum(["poly", "hybrid", "multi", "gut", "unsure"]).optional(),
 });
 
 export type OnboardingInputs = z.infer<typeof onboardingInputsSchema>;
@@ -324,6 +415,8 @@ export const stringSetupSchema = z.object({
   exampleStrings: z.array(z.string()),
   gauge: z.string(),
   tension: z.union([z.string(), z.number()]).transform((val) => String(val)),
+  // One line on why this option is worth trying (alternatives).
+  why: z.string().max(240).optional(),
 });
 
 export const recommendationOutputSchema = z.object({
@@ -335,6 +428,8 @@ export const recommendationOutputSchema = z.object({
   explanation: z.string(),
   warnings: z.array(z.string()),
   confidenceReason: z.string(),
+  // "Show the working": each input that moved the pick, and what it changed.
+  factors: z.array(z.object({ factor: z.string().max(80), effect: z.string().max(200) })).max(8).optional(),
 });
 
 export type RecommendationOutput = z.infer<typeof recommendationOutputSchema>;
@@ -370,8 +465,18 @@ export const shops = pgTable("shops", {
   bio: text("bio"),
   address: text("address"),
   city: text("city"),
-  state: text("state"), // two-letter US state, filled from the ZIP when known
-  zip: text("zip"),
+  state: text("state"), // two-letter US state, filled from the ZIP when known (US shops only)
+  zip: text("zip"), // postcode in the shop's country (the column name is from the US-only days)
+  /** ISO 3166 country. Null = United States (every shop from before 10IS opened worldwide). */
+  country: text("country"),
+  /** ISO 4217 currency of the shop's prices. Null = USD. */
+  currency: text("currency"),
+  /**
+   * Where a shop outside the US is (its postcode or town center, 3 decimals ≈ 100 m), worked out
+   * when the shop saves its address. US shops leave it empty and are placed from their ZIP as before.
+   */
+  lat: doublePrecision("lat"),
+  lng: doublePrecision("lng"),
   phone: text("phone"),
   email: text("email"),
   website: text("website"),
@@ -386,8 +491,22 @@ export const shops = pgTable("shops", {
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
   isDemo: boolean("is_demo").default(false).notNull(),
+  /** Google Places id of this shop's listing, learned when it opened from a player's invite. Lets "near me" show it once. */
+  placeId: text("place_id"),
+  /**
+   * Admin switch. Off = the shop is left out of every public list (nearby, city
+   * pages, sitemap, directory) and its page isn't indexed. The owner keeps their
+   * dashboard; bookings and history stay. Used for shops outside the US.
+   */
+  listed: boolean("listed").default(true).notNull(),
+  /**
+   * Admin switch. On = the shop is run by the team behind 10IS (Hevini), and players
+   * see that wherever it appears. Disclosure only: it never changes order or limits.
+   */
+  affiliatedWith10is: boolean("affiliated_with_10is").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
-});
+  // One shop per Google listing. Nulls don't collide, so every shop without one is fine.
+}, (t) => [uniqueIndex("shops_place_id_idx").on(t.placeId)]);
 
 // ─── Brands: string companies, racket brands and retailers ──────────────────
 export const brands = pgTable("brands", {
@@ -399,7 +518,7 @@ export const brands = pgTable("brands", {
   tagline: text("tagline"),
   about: text("about"),
   website: text("website"),
-  accent: text("accent"), // hex colour for the brand chip
+  accent: text("accent"), // hex color for the brand chip
   plan: brandPlanEnum("plan").default("free").notNull(),
   // Brands are listed from public info until someone from the company claims them.
   claimed: boolean("claimed").default(false).notNull(),
@@ -409,7 +528,7 @@ export const brands = pgTable("brands", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// ─── String catalogue ───────────────────────────────────────────────────────
+// ─── String catalog ───────────────────────────────────────────────────────
 export const stringFamilies = ["polyester", "co-polyester", "multifilament", "synthetic gut", "natural gut", "hybrid"] as const;
 export type StringFamily = (typeof stringFamilies)[number];
 
@@ -473,12 +592,18 @@ export const bookings = pgTable(
     stringJobId: integer("string_job_id"),
     rating: integer("rating"),
     source: text("source").default("app").notNull(), // app | reminder | sample | walk-in | profile
+    // Walk-ins get a private link so the customer can add the racket to their own 10IS bag.
+    // Unique via an index, not a constraint: drizzle-kit push stops to ask "truncate the table?"
+    // when adding a unique constraint to a table with rows, which hangs the deploy.
+    claimCode: text("claim_code"),
+    claimedAt: timestamp("claimed_at"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },
   (t) => [
     index("bookings_shop_idx").on(t.shopId),
     index("bookings_player_idx").on(t.playerUserId),
+    uniqueIndex("bookings_claim_code_idx").on(t.claimCode),
   ],
 );
 
@@ -551,7 +676,7 @@ export const affiliateClicks = pgTable(
   (t) => [index("affiliate_clicks_string_idx").on(t.stringId)],
 );
 
-// ─── Sample programmes run through partner stringers ────────────────────────
+// ─── Sample programs run through partner stringers ────────────────────────
 export const samplePrograms = pgTable("sample_programs", {
   id: serial("id").primaryKey(),
   brandId: integer("brand_id").references(() => brands.id, { onDelete: "cascade" }).notNull(),
@@ -575,7 +700,7 @@ export const sampleProgramShops = pgTable(
   (t) => [uniqueIndex("sample_program_shop_idx").on(t.programId, t.shopId)],
 );
 
-// ─── Pseudonymised demand signals (feeds the insights dashboard) ───────────
+// ─── Pseudonymized demand signals (feeds the insights dashboard) ───────────
 // No user id: players are a keyed hash so retention can be measured without
 // naming anyone. That is pseudonymous, not anonymous, data under GDPR, so it
 // never leaves 10IS raw; brands only see aggregates of at least K_ANONYMITY players.
@@ -605,14 +730,28 @@ export const stringerInvites = pgTable(
   {
     id: serial("id").primaryKey(),
     code: text("code").notNull().unique(),
-    inviterUserId: integer("inviter_user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-    savedStringerId: integer("saved_stringer_id").references(() => savedStringers.id, { onDelete: "cascade" }).notNull().unique(),
+    /** Null when a signed-out visitor sent it: the link still works, nobody is told when they join. */
+    inviterUserId: integer("inviter_user_id").references(() => users.id, { onDelete: "cascade" }),
+    /** Set when the player invited a stringer from "My stringers". */
+    savedStringerId: integer("saved_stringer_id").references(() => savedStringers.id, { onDelete: "cascade" }).unique(),
+    /** Set when the player invited a nearby result straight from search (no save needed). */
+    placeId: text("place_id"),
+    placeName: text("place_name"),
+    placeAddress: text("place_address"),
     acceptedShopId: integer("accepted_shop_id").references(() => shops.id, { onDelete: "set null" }),
     acceptedAt: timestamp("accepted_at"),
+    /** When the inviter was emailed that their stringer joined, and when they saw it in the app. */
+    joinEmailedAt: timestamp("join_emailed_at"),
+    joinSeenAt: timestamp("join_seen_at"),
     opens: integer("opens").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
-  (t) => [index("stringer_invites_inviter_idx").on(t.inviterUserId)],
+  (t) => [
+    index("stringer_invites_inviter_idx").on(t.inviterUserId),
+    index("stringer_invites_place_idx").on(t.placeId),
+    // One invite per player per place. Signed-out invites (null inviter) never collide.
+    uniqueIndex("stringer_invites_inviter_place_idx").on(t.inviterUserId, t.placeId),
+  ],
 );
 export type StringerInvite = typeof stringerInvites.$inferSelect;
 
@@ -634,6 +773,7 @@ export const activityEvents = pgTable(
     city: text("city"),
     state: text("state"),
     zip: text("zip"),
+    country: text("country"), // null = United States
     meta: jsonb("meta").$type<Record<string, string | number | boolean | null>>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
@@ -691,6 +831,37 @@ export const passwordResets = pgTable(
   (t) => [index("password_resets_user_idx").on(t.userId)],
 );
 
+/**
+ * "Tell me when it opens" on the court booking preview: one row per player, removed when they
+ * tap again. Court booking itself doesn't exist yet. When it does, tell everyone here in the
+ * app; email only those with emailMarketing on, re-checked right before sending.
+ */
+export const courtWaitlist = pgTable("court_waitlist", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Requests sent from the contact form. Choices are ids from shared/contact-form.ts. */
+export const contactRequests = pgTable(
+  "contact_requests",
+  {
+    id: serial("id").primaryKey(),
+    // Set when they were signed in, so the request goes with the account when it's deleted.
+    userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+    businessType: text("business_type").notNull(),
+    need: text("need").notNull(),
+    size: text("size").notNull(),
+    email: text("email").notNull(),
+    note: text("note"),
+    // Claimed once before we email ourselves about it, so a retry can't send it twice.
+    notifiedAt: timestamp("notified_at"),
+    answeredAt: timestamp("answered_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [index("contact_requests_created_idx").on(t.createdAt)],
+);
+export type ContactRequest = typeof contactRequests.$inferSelect;
+
 // ─── B2B input schemas ──────────────────────────────────────────────────────
 const slugText = z
   .string()
@@ -709,15 +880,31 @@ export const shopInputSchema = z.object({
   bio: optionalText(1200),
   address: optionalText(240),
   city: optionalText(80),
-  /** Two-letter US state; filled from the ZIP when one is given. */
+  /** Two-letter US state; filled from the ZIP when one is given (US shops only). */
   state: optionalText(2),
+  /** ZIP or postcode. Its format is checked against the shop's country in the route (shared/countries.ts). */
   zip: z
     .string()
     .trim()
-    .regex(/^(\d{5})?$/, "Use a 5-digit ZIP code")
+    .max(12)
+    .regex(/^[A-Za-z0-9 -]*$/, "Use letters, numbers and spaces only")
     .optional()
     .nullable()
     .transform((v) => (v ? v : null)),
+  /** ISO 3166 country code. Left out = United States, as before. */
+  country: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/, "Pick a country")
+    .optional(),
+  /** ISO 4217 currency for the shop's prices. Left out = the country's usual currency. */
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, "Pick a currency")
+    .optional(),
   phone: optionalText(40),
   email: optionalText(160),
   website: websiteText(),
@@ -758,7 +945,7 @@ export const walkInInputSchema = bookingInputSchema
   .omit({ savedRacketId: true, shareHistory: true, recommendationRunId: true, sampleProgramId: true, affiliateCode: true, source: true })
   .extend({
     customerName: z.string().trim().min(1, "Customer name is required").max(80),
-    customerEmail: optionalText(160),
+    customerEmail: optionalText(160).refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "That email doesn't look right"),
     customerPhone: optionalText(40),
     racketLabel: z.string().trim().min(1, "Which racket?").max(120),
     dropOffAt: z.coerce.date().optional(),
@@ -773,7 +960,7 @@ export const brandInputSchema = z.object({
   accent: z
     .string()
     .trim()
-    .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #1a1a1a")
+    .regex(/^#[0-9a-fA-F]{6}$/, "Use a hex color like #1a1a1a")
     .optional()
     .nullable(),
 });

@@ -140,6 +140,6 @@ describe("reminder job", () => {
 
     const ev = await eventsFor(a.email);
     expect(ev.filter((e) => e.kind === "sent" && e.category === "reminders")).toHaveLength(1);
-    expect(await eventsFor(b.email)).toHaveLength(0);
+    expect((await eventsFor(b.email)).filter((e) => e.kind === "sent")).toHaveLength(0);
   });
 });

@@ -125,6 +125,26 @@ export async function runChecks(api: Api): Promise<Check[]> {
   add("Customers", "With a home area", cust.totals?.withLocation, await one(`select count(*) from users u where ${CUST} and u.home_city is not null`));
   add("Customers", "Product-news opt-ins", cust.totals?.marketingOptIn, await one(`select count(*) from users u where ${CUST} and u.email_marketing and u.unsubscribed_at is null`));
   add("Customers", "New in 30 days = Home signups", cust.totals?.inRange, card(o.cards, "signups")?.value ?? -1, "cross-check");
+  const activatedSql = await one(
+    `select count(*) from users u where ${CUST} and u.reminder_enabled and u.unsubscribed_at is null and exists (select 1 from saved_rackets r where r.user_id = u.id and r.reminder_enabled)`,
+  );
+  add("Customers", "Activated (racket + reminders on)", cust.totals?.activated, activatedSql);
+  add("Customers", "With a signup source", cust.totals?.withSource, await one(`select count(*) from users u where ${CUST} and coalesce(u.signup_source, u.signup_medium, u.signup_campaign) is not null`));
+  const sum = (rows: Array<Record<string, number>> | undefined, k: string) => (rows ?? []).reduce((a, x) => a + Number(x[k] ?? 0), 0);
+  add("Customers", "Signups by source add up to all accounts", sum(cust.bySource, "total"), accounts, "cross-check");
+  add("Customers", "Signups by source, 30 days = Home signups", sum(cust.bySource, "inRange"), card(o.cards, "signups")?.value ?? -1, "cross-check");
+  add("Customers", "Activated by source add up", sum(cust.bySource, "activatedTotal"), activatedSql, "cross-check");
+  add("Customers", "Campaign rows add up to all accounts", sum(cust.byCampaign, "total"), accounts, "cross-check");
+
+  const invited = await api(`/api/admin/cc/invited-stringers`);
+  const invFrom = `stringer_invites i left join users u on u.id = i.inviter_user_id where (u.id is null or u.is_admin = false)`;
+  add("Invited stringers", "Invites", invited.totals?.invites, await one(`select count(*) from ${invFrom}`));
+  add("Invited stringers", "Opens", invited.totals?.opens, await one(`select coalesce(sum(i.opens), 0) from ${invFrom}`));
+  // Rows without any place id are grouped by name + address in JS; count those from the API.
+  const placed = await one(
+    `select count(distinct coalesce(i.place_id, s.stringer_place_id)) from stringer_invites i left join saved_stringers s on s.id = i.saved_stringer_id left join users u on u.id = i.inviter_user_id where (u.id is null or u.is_admin = false) and coalesce(i.place_id, s.stringer_place_id) is not null`,
+  );
+  add("Invited stringers", "Places invited", (invited.rows ?? []).filter((x: { placeId: string | null }) => x.placeId).length, placed);
 
   const mk = await api(`/api/admin/cc/markets?range=30d&level=state`);
   add("Markets", "Shops", mk.totals?.shops, await one(`select count(*) from shops`));

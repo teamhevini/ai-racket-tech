@@ -1,0 +1,118 @@
+{
+  "greeting": {
+    "morning": "Bonjour",
+    "afternoon": "Bon après-midi",
+    "evening": "Bonsoir",
+    "named": "{{greeting}}, {{name}}"
+  },
+  "dash": {
+    "bizQ": "Vous tenez un atelier ou une marque ?",
+    "bizLink": "10IS pour les pros"
+  },
+  "landing": {
+    "title": "Trouvez le bon cordage pour votre raquette",
+    "heroBody": "Répondez à quelques questions rapides et obtenez votre cordage et votre tension. Gratuit, sans compte.",
+    "ask": "Avec quelle raquette jouez-vous ?",
+    "cta": "Trouver mon cordage",
+    "toolsTitle": "D'autres outils gratuits",
+    "tool": {
+      "find": "Trouver un cordeur",
+      "findNote": "Du plus proche au plus loin",
+      "when": "Quand recorder",
+      "whenNote": "Selon votre rythme de jeu",
+      "compare": "Comparer des raquettes",
+      "compareNote": "Deux ou trois côte à côte",
+      "tension": "Calculateur de tension",
+      "tensionNote": "Montants et travers",
+      "look": "Chercher une raquette",
+      "lookNote": "Fiches de plus de 140 raquettes",
+      "court": "Réserver un court",
+      "courtNote": "Bientôt. Voir un aperçu"
+    },
+    "saveTitle": "On vous prévient au bon moment",
+    "saveBody": "Enregistrez votre raquette avec un compte gratuit et nous vous prévenons avant que le cordage soit mort.",
+    "join": "Inscription gratuite",
+    "stringersTitle": "Vous cordez des raquettes ?",
+    "stringersBody": "Ouvrez votre atelier sur 10IS. Gratuit pour commencer, sans carte.",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "aboutNav": "À propos de 10IS"
+  },
+  "solution": {
+    "label": "Solution 1 par Hevini",
+    "leadMouse": "Glissez pour la faire tourner. Cliquez sur les cordes.",
+    "choose": "Choisir un grip",
+    "white": "Surgrip blanc",
+    "leather": "Grip en cuir",
+    "preorder": "Précommander la Solution 1",
+    "preorderNote": "Précommandes début 2027",
+    "newTab": "ouvre hevini.com",
+    "aria": "Raquette de tennis Hevini Solution 1 en 3D, {{grip}}. Utilisez les flèches pour la faire tourner, plus et moins pour zoomer.",
+    "ariaStill": "Raquette de tennis Hevini Solution 1, {{grip}}",
+    "zoomIn": "Voir de plus près",
+    "zoomOut": "Voir toute la raquette",
+    "hint": "Glissez pour tourner · touchez les cordes"
+  },
+  "loadError": "Impossible de charger vos raquettes",
+  "next": {
+    "aria": "Votre prochain recordage",
+    "choose": "Choisir une raquette",
+    "more_one": "{{count}} autre raquette dans votre sac",
+    "more_other": "{{count}} autres raquettes dans votre sac",
+    "label": "À recorder dans",
+    "labelLate": "En retard de",
+    "labelNever": "Dernier recordage",
+    "tellUs": "Date à ajouter",
+    "today": "Aujourd'hui",
+    "days_one": "jour",
+    "days_other": "jours",
+    "due": "Prévu le {{date}}",
+    "wasDue": "Prévu le {{date}}",
+    "noteNever": "Nous pourrons alors vous prévenir",
+    "book": "Réserver un cordeur",
+    "did": "C'est fait",
+    "logFirst": "Noter le dernier recordage",
+    "open": "Ouvrir"
+  },
+  "life": {
+    "title": "La durée de vos cordages",
+    "empty": "Notez deux recordages pour voir combien de jours chaque cordage a tenu.",
+    "aria": "Nombre de jours de chaque cordage : {{list}}"
+  },
+  "court": {
+    "title": "Réserver un court",
+    "soon": "Bientôt disponible",
+    "preview": "Voir un aperçu"
+  },
+  "short": {
+    "shop": "À l'atelier",
+    "stringer": "Cordeurs",
+    "stringerTitle": "Près de chez moi",
+    "stringerNote": "Du plus proche au plus loin",
+    "strings": "Nouveau cordage",
+    "stringsTitle": "Trouver mon meilleur réglage",
+    "stringsNote": "11 questions rapides",
+    "bag": "Votre sac",
+    "bagTitle_one": "{{count}} raquette",
+    "bagTitle_other": "{{count}} raquettes",
+    "bagNote": "{{name}} passe en premier",
+    "yours": "Votre cordeur",
+    "catalog": "Raquettes",
+    "catalogTitle": "Parcourir le catalogue",
+    "catalogNote": "Comparez-en deux ou trois",
+    "booking": "Votre réservation"
+  },
+  "start": {
+    "welcome": "Bienvenue",
+    "welcomeNamed": "Bienvenue, {{name}}",
+    "title": "Commencez par votre raquette",
+    "body": "Nous vous dirons quand changer le cordage.",
+    "add": "Ajouter ma raquette",
+    "nextTitle": "La suite",
+    "step2": "Dites-nous quand elle a été cordée",
+    "step2Body": "Une date approximative suffit",
+    "step3": "Recevez votre rappel",
+    "step3Body": "Il s'affiche ici même",
+    "unsure": "Vous hésitez sur le cordage ?"
+  }
+}

@@ -78,23 +78,14 @@ Production already has a key, but billing must be on or search returns nothing.
 
 ### A5. Resend email (30 minutes) — strongly recommended
 
-Sends restring reminders and "your racket is ready" emails. Without it the app works, but those emails silently don't go out.
-
-1. https://resend.com → sign up with your business email.
-2. **Domains** → *Add domain* → `10is.app`.
-3. Resend shows 3–4 DNS records (TXT and MX/CNAME). Log into wherever you bought **10is.app** (Namecheap, GoDaddy, Cloudflare, Google Domains/Squarespace…) → DNS settings → add each record exactly as shown. Don't delete existing records (Railway needs the ones pointing at the site).
-4. Back in Resend, click **Verify**. It can take a few minutes up to a few hours.
-5. **API Keys** → *Create* → permission "Sending access" → copy (`re_…`) into your note as `RESEND_API_KEY`.
+Every 10IS email (reminders, booking updates, the welcome series and the weekly email) comes from **contact@hevini.com**. Follow **docs/email-guide.md**: it has the exact DNS records for hevini.com, the Railway variables, and how to switch on the hevini.com welcome codes.
 
 ### A6. Inboxes customers will write to (15 minutes)
 
 The site tells people to email these. Make sure each one actually reaches you:
 
-- `contact@hevini.com` — support (already yours).
-- `partners@10is.app` — brands and retailers asking to be verified.
-- `reminders@10is.app` — the "from" address on reminder emails. Replies go here.
-
-Easiest: at your domain registrar or with ImprovMX (free), forward `partners@` and `reminders@` → your main inbox.
+- `contact@hevini.com` — support, and where replies to every 10IS email land (already yours).
+- `partners@10is.app` — brands and retailers asking to be verified. Forward it to your main inbox (at your registrar, or with ImprovMX, free).
 
 ---
 

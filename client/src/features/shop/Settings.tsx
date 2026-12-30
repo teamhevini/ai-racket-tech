@@ -5,11 +5,16 @@ import { toast } from "sonner";
 import { Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Switch, Textarea, UnitInput } from "@/components/ui/field";
+import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/surface";
 import { api, ApiError } from "@/lib/api";
 import { useRefreshMe } from "@/hooks/use-me";
 import type { ShopRecord } from "./types";
 import { errMsg, invalidateShop } from "./util";
+import { SHOP_CURRENCIES, countryOf, currencyFor, isUS, postalFor } from "@shared/countries";
+import { CountrySelect } from "@/components/intl/CountrySelect";
+import { Select } from "@/components/ui/field";
+import { useTranslation } from "react-i18next";
 
 const dollars = (c: number) => (c / 100).toFixed(2);
 const toCents = (s: string) => {
@@ -25,6 +30,8 @@ type Form = {
   address: string;
   city: string;
   zip: string;
+  country: string;
+  currency: string;
   phone: string;
   email: string;
   website: string;
@@ -43,8 +50,10 @@ const fromShop = (s: ShopRecord): Form => ({
   bio: s.bio ?? "",
   address: s.address ?? "",
   city: s.city ?? "",
-  // State is derived on the server from the ZIP.
-  zip: (s as ShopRecord & { zip?: string | null }).zip ?? "",
+  // State (US) and the map position are worked out on the server from the postcode and town.
+  zip: s.zip ?? "",
+  country: countryOf(s.country),
+  currency: s.currency ?? currencyFor(s.country),
   phone: s.phone ?? "",
   email: s.email ?? "",
   website: s.website ?? "",
@@ -56,13 +65,35 @@ const fromShop = (s: ShopRecord): Form => ({
   turnaround: String(s.turnaroundHours),
 });
 
+/** A group of settings: the title, then one card with a hairline between rows. The value sits right under its label. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="display mb-3 text-[1.375rem] leading-tight">{title}</h2>
+      <div
+        className={cn(
+          "divide-y divide-line rounded-3xl bg-surface [&>div]:space-y-0 [&>div]:px-4 [&>div]:py-3 sm:[&>div]:px-5",
+          "[&_label]:text-sm [&_label]:font-normal [&_label]:text-muted [&_p]:pb-1 [&_p]:text-sm",
+          "[&_:is(input,select,textarea)]:-mx-3 [&_:is(input,select,textarea)]:w-[calc(100%+1.5rem)] [&_:is(input,select,textarea)]:bg-transparent [&_:is(input,select,textarea)]:px-3 [&_:is(input,select,textarea)]:text-[1.0625rem]",
+          "[&_:is(input,select)]:h-11",
+        )}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
 export function Settings({ shop }: { shop: ShopRecord }) {
   const qc = useQueryClient();
   const refreshMe = useRefreshMe();
+  const { t } = useTranslation("console");
   const [f, setF] = React.useState<Form>(() => fromShop(shop));
   const [error, setError] = React.useState<ApiError | Error | null>(null);
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const publicUrl = `${window.location.origin}/shops/${shop.slug}`;
+  const us = isUS(f.country);
+  const postal = postalFor(f.country);
 
   const save = useMutation({
     mutationFn: () =>
@@ -74,6 +105,8 @@ export function Settings({ shop }: { shop: ShopRecord }) {
         address: f.address,
         city: f.city,
         zip: f.zip.trim(),
+        country: f.country,
+        currency: f.currency,
         phone: f.phone,
         email: f.email,
         website: f.website,
@@ -87,7 +120,7 @@ export function Settings({ shop }: { shop: ShopRecord }) {
     onSuccess: (s) => {
       setError(null);
       setF(fromShop(s));
-      toast.success("Shop profile saved");
+      toast.success(t("settings.saved"));
       refreshMe();
     },
     onError: (e) => setError(e as Error),
@@ -96,7 +129,7 @@ export function Settings({ shop }: { shop: ShopRecord }) {
   const accepting = useMutation({
     mutationFn: (v: boolean) => api<ShopRecord>("PATCH", "/api/shop", { acceptingBookings: v }),
     onSuccess: (s) => {
-      toast.success(s.acceptingBookings ? "You're taking bookings again" : "Bookings paused — your page says so");
+      toast.success(s.acceptingBookings ? t("settings.resumed") : t("settings.pausedToast"));
       invalidateShop(qc);
     },
     onError: (e) => toast.error(errMsg(e)),
@@ -106,136 +139,147 @@ export function Settings({ shop }: { shop: ShopRecord }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(publicUrl);
-      toast.success("Link copied");
+      toast.success(t("settings.linkCopied"));
     } catch {
-      toast.error("Couldn't copy — long-press the link instead");
+      toast.error(t("settings.copyError"));
     }
   };
   const acceptingNow = accepting.isPending ? !!accepting.variables : shop.acceptingBookings;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+    <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:items-start">
       <form
-        className="space-y-6"
+        className="space-y-10"
         onSubmit={(e) => {
           e.preventDefault();
           save.mutate();
         }}
       >
-        <Card className="space-y-5 p-5 sm:p-6">
-          <h2 className="display text-3xl">Profile</h2>
-          <Field label="Shop name" error={fieldError("name")}>
+        <Group title={t("settings.profile")}>
+          <Field label={t("settings.name")} error={fieldError("name")}>
             <Input value={f.name} onChange={set("name")} required />
           </Field>
-          <Field label="Tagline" optional hint="One line on your public page.">
-            <Input value={f.tagline} onChange={set("tagline")} placeholder="Tour-level stringing, same-day on request" maxLength={120} />
+          <Field label={t("settings.tagline")} optional hint={t("settings.taglineHint")}>
+            <Input value={f.tagline} onChange={set("tagline")} placeholder={t("settings.taglinePlaceholder")} maxLength={120} />
           </Field>
-          <Field label="About" optional>
-            <Textarea value={f.bio} onChange={set("bio")} rows={4} maxLength={1200} placeholder="Who strings, how long you've done it, what you're known for." />
+          <Field label={t("settings.about")} optional>
+            <Textarea value={f.bio} onChange={set("bio")} rows={4} maxLength={1200} placeholder={t("settings.aboutPlaceholder")} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Certifications" optional>
-              <Input value={f.certifications} onChange={set("certifications")} placeholder="USRSA Master Racquet Technician" />
-            </Field>
-            <Field label="Machine" optional>
-              <Input value={f.machine} onChange={set("machine")} placeholder="Babolat Sensor Expert" />
-            </Field>
-          </div>
-        </Card>
+          <Field label={t("settings.certs")} optional>
+            <Input value={f.certifications} onChange={set("certifications")} placeholder={t("settings.certsPlaceholder")} />
+          </Field>
+          <Field label={t("settings.machine")} optional>
+            <Input value={f.machine} onChange={set("machine")} placeholder="Babolat Sensor Expert" />
+          </Field>
+        </Group>
 
-        <Card className="space-y-5 p-5 sm:p-6">
-          <h2 className="display text-3xl">Where & when</h2>
-          <Field label="Address" optional>
+        <Group title={t("settings.whereWhen")}>
+          <Field label={t("settings.address")} optional>
             <Input value={f.address} onChange={set("address")} autoComplete="street-address" />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="City" optional>
-              <Input value={f.city} onChange={set("city")} autoComplete="address-level2" />
-            </Field>
-            <Field
-              label="ZIP code"
-              optional
-              error={fieldError("zip")}
-              hint={(shop as ShopRecord & { state?: string | null }).state ? `State: ${(shop as ShopRecord & { state?: string | null }).state}` : "Helps players nearby find you."}
-            >
+          <Field label={t("settings.country")} error={fieldError("country")}>
+            <CountrySelect
+              value={f.country}
+              onChange={(c) =>
+                setF((p) => ({ ...p, country: c, zip: c === p.country ? p.zip : "", currency: p.currency === currencyFor(p.country) ? currencyFor(c) : p.currency }))
+              }
+            />
+          </Field>
+          <Field label={us ? t("settings.city") : t("settings.town")} optional={us} error={fieldError("city")}>
+            <Input value={f.city} onChange={set("city")} autoComplete="address-level2" required={!us} />
+          </Field>
+          <Field
+            label={us ? t("settings.zip") : t("settings.postcode")}
+            optional
+            error={fieldError("zip")}
+            hint={us ? (shop.state ? t("settings.state", { state: shop.state }) : t("settings.zipHint")) : postal.example ? t("settings.example", { example: postal.example }) : t("settings.zipHint")}
+          >
+            {us ? (
               <Input value={f.zip} onChange={set("zip")} inputMode="numeric" autoComplete="postal-code" maxLength={5} pattern="\d{5}" />
-            </Field>
-            <Field label="Opening hours" optional>
-              <Input value={f.openingHours} onChange={set("openingHours")} placeholder="Tue–Sat 9–6" />
-            </Field>
-            <Field label="Phone" optional>
-              <Input value={f.phone} onChange={set("phone")} type="tel" />
-            </Field>
-            <Field label="Email" optional>
-              <Input value={f.email} onChange={set("email")} type="email" />
-            </Field>
-          </div>
-          <Field label="Website" optional>
+            ) : (
+              <Input value={f.zip} onChange={set("zip")} autoComplete="postal-code" maxLength={12} autoCapitalize="characters" />
+            )}
+          </Field>
+          <Field label={t("settings.hours")} optional>
+            <Input value={f.openingHours} onChange={set("openingHours")} placeholder={t("settings.hoursPlaceholder")} />
+          </Field>
+          <Field label={t("settings.phone")} optional>
+            <Input value={f.phone} onChange={set("phone")} type="tel" />
+          </Field>
+          <Field label={t("settings.email")} optional>
+            <Input value={f.email} onChange={set("email")} type="email" />
+          </Field>
+          <Field label={t("settings.website")} optional>
             <Input value={f.website} onChange={set("website")} type="url" placeholder="https://" />
           </Field>
-        </Card>
+        </Group>
 
-        <Card className="space-y-5 p-5 sm:p-6">
-          <h2 className="display text-3xl">Prices & turnaround</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Labour" hint="Per racket, before string.">
-              <UnitInput unit="USD" value={f.labour} onChange={set("labour")} />
-            </Field>
-            <Field label="Rush fee" hint="Added for rush jobs.">
-              <UnitInput unit="USD" value={f.rush} onChange={set("rush")} />
-            </Field>
-            <Field label="Turnaround" hint="Standard, in hours.">
-              <UnitInput unit="hrs" inputMode="numeric" value={f.turnaround} onChange={set("turnaround")} />
-            </Field>
-          </div>
-        </Card>
+        <Group title={t("settings.prices")}>
+          <Field label={t("settings.labour")} hint={t("settings.labourHint")}>
+            <UnitInput unit={f.currency} value={f.labour} onChange={set("labour")} />
+          </Field>
+          <Field label={t("settings.rush")} hint={t("settings.rushHint")}>
+            <UnitInput unit={f.currency} value={f.rush} onChange={set("rush")} />
+          </Field>
+          <Field label={t("settings.turnaround")} hint={t("settings.turnaroundHint")}>
+            <UnitInput unit={t("settings.hrs")} inputMode="numeric" value={f.turnaround} onChange={set("turnaround")} />
+          </Field>
+          <Field label={t("settings.currency")} hint={t("settings.currencyHint")}>
+            <Select value={f.currency} onChange={(e) => setF((p) => ({ ...p, currency: e.target.value }))}>
+              {[...new Set([f.currency, ...SHOP_CURRENCIES])].map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </Group>
 
-        <Card className="space-y-3 p-5 sm:p-6">
-          <h2 className="display text-3xl">Page address</h2>
-          <Field label="Public link" error={fieldError("slug")} hint="Letters, numbers and dashes. Changing it breaks old links.">
-            <div className="flex items-center overflow-hidden rounded-xl border border-line bg-surface focus-within:border-brand focus-within:ring-4 focus-within:ring-brand/10">
-              <span className="shrink-0 pl-4 text-sm text-muted">/shops/</span>
-              <input value={f.slug} onChange={set("slug")} className="h-12 min-w-0 flex-1 bg-transparent pr-4 text-ink focus:outline-none" />
+        <Group title={t("settings.pageAddress")}>
+          <Field label={t("settings.publicLink")} error={fieldError("slug")} hint={t("settings.publicLinkHint")}>
+            <div className="-mx-3 flex items-center overflow-hidden rounded-xl focus-within:ring-2 focus-within:ring-ink">
+              <span className="shrink-0 pl-3 text-[1.0625rem] text-muted">/shops/</span>
+              <input value={f.slug} onChange={set("slug")} aria-label={t("settings.publicLink")} className="!mx-0 !px-0 min-w-0 flex-1 bg-transparent pr-3 text-ink !ring-0" />
             </div>
           </Field>
-        </Card>
+        </Group>
 
         {error && !(error instanceof ApiError && error.field) && (
-          <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
+          <p className="text-[0.9375rem] text-danger" role="alert">
             {errMsg(error)}
           </p>
         )}
-        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 md:bottom-4">
+        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[35] md:bottom-4">
           <Button type="submit" size="lg" className="w-full sm:w-auto" loading={save.isPending}>
-            Save changes
+            {t("settings.save")}
           </Button>
         </div>
       </form>
 
-      <aside className="space-y-4 lg:sticky lg:top-24">
+      <aside className="order-first space-y-3 lg:order-none lg:sticky lg:top-24">
         <Card className="p-5">
           <Switch
             checked={acceptingNow}
             onCheckedChange={(v) => accepting.mutate(v)}
             disabled={accepting.isPending}
-            label="Accepting bookings"
-            description="Turn off for holidays or a full week. Walk-ins still work."
+            label={t("settings.accepting")}
+            description={t("settings.acceptingHint")}
           />
         </Card>
         <Card className="p-5">
-          <p className="eyebrow">Your public page</p>
-          <p className="mt-2 break-all font-mono text-sm">{publicUrl.replace(/^https?:\/\//, "")}</p>
+          <p className="text-sm font-medium">{t("settings.publicPage")}</p>
+          <p className="mt-0.5 break-all text-[0.9375rem] text-muted">{publicUrl.replace(/^https?:\/\//, "")}</p>
           <div className="mt-4 flex gap-2">
-            <Button variant="ink" size="sm" onClick={copy}>
-              <Copy /> Copy link
+            <Button variant="secondary" onClick={copy}>
+              <Copy /> {t("settings.copyLink")}
             </Button>
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="secondary">
               <Link href={`/shops/${shop.slug}`}>
-                <ExternalLink /> View
+                <ExternalLink /> {t("settings.view")}
               </Link>
             </Button>
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-muted">Put it on your counter, Instagram bio or club noticeboard — players book straight into your queue.</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{t("settings.shareHint")}</p>
         </Card>
       </aside>
     </div>

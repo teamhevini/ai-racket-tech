@@ -20,7 +20,10 @@ import {
   type TennisString,
 } from "@shared/schema";
 import { mentionsString } from "@shared/sponsor-fit";
-import { resendSender } from "./reminder-mailer";
+import { resendSender } from "./email/send";
+import { emailConfig, scopedKey } from "./email/config";
+import { bookingUpdateEmail } from "./email/templates";
+import { emailLocale, localeForCountry } from "./email/strings";
 import { log } from "./log";
 
 // ─── Ownership ──────────────────────────────────────────────────────────────
@@ -168,7 +171,7 @@ export const STATUS_LABEL: Record<BookingStatus, string> = {
   in_progress: "On the machine",
   ready: "Ready for pickup",
   collected: "Collected",
-  cancelled: "Cancelled",
+  cancelled: "Canceled",
   declined: "Declined",
 };
 
@@ -177,15 +180,25 @@ export function dueFrom(dropOff: Date, shop: Pick<Shop, "turnaroundHours">, rush
   return new Date(dropOff.getTime() + hours * 3_600_000);
 }
 
-export function priceFor(shop: Pick<Shop, "labourCents" | "rushCents">, string: TennisString | null | undefined, opts: { rush: boolean; supplies: boolean }) {
-  return shop.labourCents + (opts.rush ? shop.rushCents : 0) + (!opts.supplies && string?.setPriceCents ? string.setPriceCents : 0);
+/**
+ * What a booking costs, in the shop's own currency. Catalogue string prices are US
+ * retail in dollars, so they're only added for shops that price in dollars; a shop
+ * pricing in pounds or euros quotes the string itself at drop-off.
+ */
+export function priceFor(
+  shop: Pick<Shop, "labourCents" | "rushCents"> & Partial<Pick<Shop, "currency">>,
+  string: TennisString | null | undefined,
+  opts: { rush: boolean; supplies: boolean },
+) {
+  const dollars = !shop.currency || shop.currency === "USD";
+  return shop.labourCents + (opts.rush ? shop.rushCents : 0) + (dollars && !opts.supplies && string?.setPriceCents ? string.setPriceCents : 0);
 }
 
 /**
  * When the racket is strung, write the job into the player's own bag history so
  * their reminder resets and the job shows up next to every other restring.
  */
-export async function writeJobToBag(booking: Booking, shop: Shop): Promise<number | null> {
+export async function writeJobToBag(booking: Booking, shop: Shop, strungAt: Date = new Date()): Promise<number | null> {
   if (booking.stringJobId || !booking.playerUserId || !booking.savedRacketId) return booking.stringJobId ?? null;
   const [racket] = await db
     .select()
@@ -217,7 +230,7 @@ export async function writeJobToBag(booking: Booking, shop: Shop): Promise<numbe
       savedRacketId: booking.savedRacketId,
       stringerId: stringer.id,
       recommendationRunId: booking.recommendationRunId,
-      strungAt: new Date(),
+      strungAt,
       mains: booking.mains,
       crosses: booking.crosses,
       gauge: booking.gauge,
@@ -237,23 +250,51 @@ export async function writeJobToBag(booking: Booking, shop: Shop): Promise<numbe
 export async function notifyPlayer(booking: Booking, shop: Shop, status: BookingStatus) {
   if (!process.env.RESEND_API_KEY || !booking.customerEmail) return;
   if (!["accepted", "ready", "declined"].includes(status)) return;
-  const appUrl = process.env.APP_URL ?? "https://10is.app";
-  const line =
-    status === "ready"
-      ? `${booking.racketLabel} is strung and ready for pickup at ${shop.name}.`
-      : status === "accepted"
-        ? `${shop.name} confirmed your restring for ${booking.racketLabel}.`
-        : `${shop.name} can't take this restring. Book another stringer in 10IS.`;
+  const appUrl = emailConfig.appUrl;
+  const common = { firstName: firstNameOf(booking.customerName), appUrl, postalAddress: emailConfig.postalAddress, locale: await bookingLocale(booking, shop) };
+  // Walk-ins have no 10IS account yet: their link adds the racket to a bag instead of tracking a booking.
+  const walkIn = !booking.playerUserId && booking.claimCode && status !== "declined";
+  const rendered = bookingUpdateEmail(common, {
+    status: status as "accepted" | "ready" | "declined",
+    racketLabel: booking.racketLabel,
+    shopName: shop.name,
+    walkIn: !!walkIn,
+    claimCode: booking.claimCode,
+  });
   try {
     await resendSender({
       to: booking.customerEmail,
-      subject: `${STATUS_LABEL[status]} · ${booking.racketLabel}`,
-      text: `${line}\n\nTrack it: ${appUrl}/bookings`,
-      html: `<p>${line}</p><p><a href="${appUrl}/bookings">Track it in 10IS</a></p>`,
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
+      tags: [{ name: "category", value: "booking" }],
+      idempotencyKey: scopedKey(`booking/${booking.id}/${status}`),
     });
   } catch (err) {
     log(`booking email failed: ${(err as Error).message}`, "b2b");
   }
+}
+
+/**
+ * The language of a booking email: the player's saved language when they have a 10IS account (none = English),
+ * otherwise (a walk-in) the usual language of the shop's country. Only changes the words.
+ */
+async function bookingLocale(booking: Booking, shop: Shop) {
+  if (booking.playerUserId) {
+    const [u] = await db
+      .select({ locale: users.locale })
+      .from(users)
+      .where(eq(users.id, booking.playerUserId))
+      .catch(() => []);
+    // A saved account with no language picked reads English, like every other email.
+    if (u) return emailLocale(u.locale);
+  }
+  return localeForCountry(shop.country);
+}
+
+function firstNameOf(name: string | null | undefined) {
+  const first = (name ?? "").trim().split(/\s+/)[0];
+  return first && first.length <= 40 ? first : null;
 }
 
 export async function bookingsThisMonth(shopId: number): Promise<number> {
@@ -263,7 +304,8 @@ export async function bookingsThisMonth(shopId: number): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(bookings)
-    .where(and(eq(bookings.shopId, shopId), sql`${bookings.playerUserId} is not null`, sql`${bookings.createdAt} >= ${start}`));
+    // Walk-ins a customer later added to their bag don't count: the shop brought those in itself.
+    .where(and(eq(bookings.shopId, shopId), sql`${bookings.playerUserId} is not null`, sql`${bookings.source} <> 'walk-in'`, sql`${bookings.createdAt} >= ${start}`));
   return row?.n ?? 0;
 }
 

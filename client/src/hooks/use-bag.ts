@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import type { BagRacket, BagResponse, MyStringer, RacketDetail, StringJobJson, SavedStringerJson } from "@/lib/types";
+import type { RoughRestring } from "@shared/reminders";
 import type { SavedRacketInput, SavedStringerInput, StringJobInput } from "@shared/schema";
 
 export const bagKey = ["/api/bag"] as const;
@@ -27,6 +28,8 @@ function useInvalidateBag() {
       qc.invalidateQueries({ queryKey: bagKey }),
       qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("/api/bag/rackets/") }),
       qc.invalidateQueries({ queryKey: stringersKey }),
+      // Saving a racket can turn reminder emails on, which Account shows too.
+      qc.invalidateQueries({ queryKey: ["/api/account/profile"] }),
     ]);
 }
 
@@ -36,9 +39,19 @@ const onError = (e: unknown) => toast.error(errorMessage(e));
 export function useSaveRacket() {
   const invalidate = useInvalidateBag();
   return useMutation({
-    mutationFn: ({ id, data }: { id?: number; data: Partial<SavedRacketInput> }) =>
+    mutationFn: ({ id, data }: { id?: number; data: Partial<SavedRacketInput> & { lastRestrung?: RoughRestring | null; emailReminders?: boolean } }) =>
       id ? api<BagRacket>("PATCH", `/api/bag/rackets/${id}`, data) : api<BagRacket>("POST", "/api/bag/rackets", data),
     onSuccess: invalidate,
+  });
+}
+
+export function useEmailReminders() {
+  const invalidate = useInvalidateBag();
+  return useMutation({
+    mutationFn: ({ racketId, lastRestrung }: { racketId: number; lastRestrung?: RoughRestring | null }) =>
+      api<BagRacket>("POST", `/api/bag/rackets/${racketId}/email-reminders`, { lastRestrung }),
+    onSuccess: invalidate,
+    onError,
   });
 }
 

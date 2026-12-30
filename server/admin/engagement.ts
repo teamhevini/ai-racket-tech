@@ -137,14 +137,14 @@ export function engagementPayload(f: Facts, range: ReturnType<typeof rangeOf>) {
       metric({ key: "app", label: "App bookings", value: curApp.length, prev: prevApp.length, format: "int", spark: series(app, (x) => x.at, from, to, bucket) }),
       metric({ key: "walkins", label: "Walk-ins", value: countIn(walk, from, to), prev: countIn(walk, prevFrom, prevTo), format: "int", spark: series(walk, (x) => x.at, from, to, bucket), hint: "Logged by stringers themselves" }),
       metric({ key: "fill", label: "Fill rate", value: fill(curApp), prev: fill(prevApp), format: "pct", hint: "App bookings a stringer accepted" }),
-      metric({ key: "cancel", label: "Cancel rate", value: cancel(curApp), prev: cancel(prevApp), format: "pct", hint: "App bookings cancelled" }),
+      metric({ key: "cancel", label: "Cancel rate", value: cancel(curApp), prev: cancel(prevApp), format: "pct", hint: "App bookings canceled" }),
       metric({ key: "gmv", label: "GMV", value: gmv(from, to), prev: gmv(prevFrom, prevTo), format: "cents", spark: series(collected, (x) => x.collectedAt ?? x.at, from, to, bucket, (x) => x.priceCents ?? 0), hint: "Price of collected restrings (app and walk-in)" }),
       metric({ key: "ticket", label: "Avg ticket", value: avgTicket(from, to), prev: avgTicket(prevFrom, prevTo), format: "cents" }),
       metric({ key: "turnaround", label: "Median turnaround", value: turnaround(from, to), prev: turnaround(prevFrom, prevTo), format: "days", hint: "App booking requested → collected" }),
     ],
     funnel: FUNNEL.map((s, i) => ({ key: s === "in_progress" ? "stringing" : s, label: FUNNEL_LABEL[s], value: i === 0 ? curApp.length : curApp.filter((x) => rank(x.status) >= i).length })),
     exits: [
-      { key: "cancelled", label: "Cancelled", value: curApp.filter((x) => x.status === "cancelled").length },
+      { key: "cancelled", label: "Canceled", value: curApp.filter((x) => x.status === "cancelled").length },
       { key: "declined", label: "Declined", value: curApp.filter((x) => x.status === "declined").length },
     ],
     sources: [...SOURCES, ...new Set(f.bookings.map((b) => b.source).filter((s) => !(SOURCES as readonly string[]).includes(s)))].map((s) => ({

@@ -1,0 +1,64 @@
+{
+  "title": "Sag uns, was du brauchst",
+  "type": "Dein Betrieb",
+  "types": {
+    "stringer": "Bespanner",
+    "retailer": "Händler",
+    "string_brand": "Saitenmarke"
+  },
+  "need": "Ich möchte",
+  "needs": {
+    "open_shop": "Meinen Shop auf 10IS eröffnen",
+    "claim_listing": "Meinen Eintrag übernehmen oder korrigieren",
+    "more_bookings": "Mehr als 20 Buchungen im Monat annehmen",
+    "sample_installs": "Mustersaiten gegen Bezahlung aufziehen",
+    "list_prices": "Meine Preise kostenlos zeigen",
+    "fix_listing": "Meinen Eintrag korrigieren",
+    "commission": "Nach der Provision fragen",
+    "reports": "Meine Klicks und Verkäufe sehen",
+    "brand_page": "Meine Markenseite einrichten oder übernehmen",
+    "sponsored": "Gekennzeichnete Werbung schalten",
+    "samples": "Gratis-Muster über Bespanner anbieten",
+    "insights": "Sehen, welche Saiten Spieler wählen",
+    "fix_problem": "Ein Problem lösen"
+  },
+  "size": {
+    "stringer": "Schläger, die du pro Woche bespannst",
+    "retailer": "Tennissaiten im Sortiment",
+    "string_brand": "Saiten, die du herstellst"
+  },
+  "pick": "Bitte wählen",
+  "sizes": {
+    "not_yet": "Noch keine",
+    "under_5": "Unter 5",
+    "5_20": "5 bis 20",
+    "21_50": "21 bis 50",
+    "over_50": "Mehr als 50",
+    "1_10": "1 bis 10",
+    "11_50": "11 bis 50",
+    "51_200": "51 bis 200",
+    "over_200": "Mehr als 200",
+    "1_5": "1 bis 5",
+    "6_15": "6 bis 15",
+    "16_30": "16 bis 30",
+    "over_30": "Mehr als 30",
+    "unsure": "Nicht sicher"
+  },
+  "email": "Deine E-Mail",
+  "note": "Noch etwas?",
+  "promise": "Wir antworten per E-Mail. Keine Zahlung, keine Verpflichtung.",
+  "send": "Anfrage senden",
+  "failed": "Das wurde nicht gesendet. Bitte versuch es noch einmal.",
+  "selfHint": "Das kannst du sofort selbst machen:",
+  "self": {
+    "open_shop": "Meinen Shop eröffnen",
+    "list_prices": "Meinen Laden einrichten",
+    "brand_page": "Meine Marke einrichten"
+  },
+  "other": "Bist du Spieler, eine Schlägermarke oder geht es um etwas anderes? Schreib an <mail>{{email}}</mail>.",
+  "sent": {
+    "title": "Angekommen",
+    "body": "Wir antworten an {{email}}.",
+    "again": "Noch eine senden"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Tell us what you need",
+  "type": "Your business",
+  "types": {
+    "stringer": "Stringer",
+    "retailer": "Retail shop",
+    "string_brand": "String brand"
+  },
+  "need": "I want to",
+  "needs": {
+    "open_shop": "Open my shop on 10IS",
+    "claim_listing": "Claim or fix my listing",
+    "more_bookings": "Take more than 20 bookings a month",
+    "sample_installs": "Get paid to install sample strings",
+    "list_prices": "List my prices for free",
+    "fix_listing": "Fix my listing",
+    "commission": "Ask about commission",
+    "reports": "See my clicks and sales",
+    "brand_page": "Set up or claim my brand page",
+    "sponsored": "Run a labeled ad",
+    "samples": "Offer free samples through stringers",
+    "insights": "See what strings players choose",
+    "fix_problem": "Fix a problem"
+  },
+  "size": {
+    "stringer": "Rackets you string a week",
+    "retailer": "Tennis strings you sell",
+    "string_brand": "Strings you make"
+  },
+  "pick": "Pick one",
+  "sizes": {
+    "not_yet": "Not stringing yet",
+    "under_5": "Under 5",
+    "5_20": "5 to 20",
+    "21_50": "21 to 50",
+    "over_50": "More than 50",
+    "1_10": "1 to 10",
+    "11_50": "11 to 50",
+    "51_200": "51 to 200",
+    "over_200": "More than 200",
+    "1_5": "1 to 5",
+    "6_15": "6 to 15",
+    "16_30": "16 to 30",
+    "over_30": "More than 30",
+    "unsure": "Not sure"
+  },
+  "email": "Your email",
+  "note": "Anything to add?",
+  "promise": "We'll answer by email. No payment and no commitment.",
+  "send": "Send my request",
+  "failed": "That didn't send. Please try again.",
+  "selfHint": "You can do this yourself right now:",
+  "self": {
+    "open_shop": "Open my shop",
+    "list_prices": "Set up my store",
+    "brand_page": "Set up my brand"
+  },
+  "other": "Are you a player or a racket brand, or is it something else? Email <mail>{{email}}</mail>.",
+  "sent": {
+    "title": "We got it",
+    "body": "We'll answer at {{email}}.",
+    "again": "Send another"
+  }
+}

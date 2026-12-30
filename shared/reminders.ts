@@ -16,6 +16,25 @@ export const DUE_SOON_DAYS = 7;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * "When did you last restring it?" for players who don't know the date. Each answer
+ * becomes a date inside its own range: the middle, or for "longer" the start, so an
+ * overdue count is never higher than what the player told us.
+ */
+export const ROUGH_RESTRING_DAYS = { this_month: 14, one_to_three_months: 60, longer: 91 } as const;
+export type RoughRestring = keyof typeof ROUGH_RESTRING_DAYS;
+export const ROUGH_RESTRINGS = Object.keys(ROUGH_RESTRING_DAYS) as [RoughRestring, ...RoughRestring[]];
+
+/** Marks a history entry whose date is a guess. The app shows it in the player's language. */
+export const ROUGH_DATE_NOTE = "Rough date you gave us";
+
+export const roughRestringDate = (when: RoughRestring, now: Date = new Date()) =>
+  new Date(now.getTime() - ROUGH_RESTRING_DAYS[when] * DAY_MS);
+
+/** True when the next reminder run would email about this racket. */
+export const reminderIsDue = (s: Pick<ReminderState, "status" | "daysLeft">) =>
+  s.status === "overdue" || (s.status === "due-soon" && (s.daysLeft ?? 99) <= 1);
+
 const POLY_HINTS = [
   "poly",
   "co-poly",
@@ -39,9 +58,26 @@ const POLY_HINTS = [
   "ghost",
   "barb",
   "outlast",
+  "revolution",
+  "hawk",
+  "sonic pro",
+  "moto",
+  "firestorm",
+  "focus hex",
+  "cyclone",
+  "big hitter",
+  "solstice",
+  "max power",
+  "pro line",
+  "rough",
+  "luxilon smart",
+  "tour xc",
 ];
 
-const SOFT_HINTS = ["multi", "gut", "nxt", "x-one", "xone", "synthetic", "vs touch", "velocity", "triax", "nrg", "hybrid"];
+const SOFT_HINTS = [
+  "multi", "gut", "nxt", "x-one", "xone", "synthetic", "vs touch", "velocity", "triax", "nrg", "hybrid",
+  "addiction", "x-natural", "rexis", "sensation", "reflex", "premier touch", "live wire", "hdmx", "xcel", "vanquish", "evolution", "touch vs", "rip control",
+];
 
 export type StringMaterial = "poly" | "soft" | "unknown";
 

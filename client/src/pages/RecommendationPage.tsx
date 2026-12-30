@@ -5,9 +5,14 @@ import { toast } from "sonner";
 import { AlertTriangle, ArrowLeft, Briefcase, CalendarCheck, Info, MapPin, RotateCcw, Share2, Star } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
+import { Card, EmptyState, Skeleton } from "@/components/ui/surface";
+import { Rows } from "@/components/ui/rows";
+import { Racket3D } from "@/components/Racket3D";
+import { OpenArrow, PopNumber } from "@/components/motion";
 import { Sheet } from "@/components/ui/sheet";
 import { UpgradeCard } from "@/components/UpgradeCard";
+import { ProOffer } from "@/features/ProOffer";
+import { RacketForm } from "@/features/RacketForm";
 import { JobForm, type JobPrefill } from "@/features/JobForm";
 import { BookRestringButton } from "@/features/market/BookRestring";
 import { WhereToBuy } from "@/features/market/Offers";
@@ -15,19 +20,14 @@ import { SponsoredSlot } from "@/features/market/SponsoredSlot";
 import { useMe } from "@/hooks/use-me";
 import { useBag } from "@/hooks/use-bag";
 import { formatDate } from "@/lib/format";
-import type { BagRacket, RecommendationRunResponse } from "@/lib/types";
+import type { BagRacket, CatalogRacket, RecommendationRunResponse } from "@/lib/types";
 import type { RecommendationOutput } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { useTranslation, Trans } from "react-i18next";
 
 type Setup = RecommendationOutput["setup"]["mains"];
 
-const HoloRacket = React.lazy(() => import("@/components/holo/HoloRacket"));
-
-const CONFIDENCE: Record<string, { label: string; tone: "grass" | "clay" | "neutral"; body: string }> = {
-  high: { label: "High confidence", tone: "grass", body: "Built from your exact frame specs and full player profile." },
-  medium: { label: "Good confidence", tone: "clay", body: "Tuned to your frame and game. Tell us your current strings next time for an even sharper result." },
-  estimated: { label: "Estimated", tone: "neutral", body: "We didn't have your racket's specs, so this is a well-reasoned estimate." },
-};
+const CONFIDENCE = ["high", "medium", "estimated"];
 
 /** First number in "52", "52 lbs", "52-54" or "50/52" — never glue the digits together. */
 const numericTension = (t: string | undefined) => {
@@ -36,6 +36,7 @@ const numericTension = (t: string | undefined) => {
 };
 
 export default function RecommendationPage() {
+  const { t } = useTranslation("setup");
   const { runId } = useParams<{ runId: string }>();
   const id = Number(runId);
   const { signedIn, ent } = useMe();
@@ -46,6 +47,22 @@ export default function RecommendationPage() {
   const [shareGate, setShareGate] = React.useState(false);
   // Stable object so the open restring form isn't reset by background refetches.
   const prefill = React.useMemo(() => (q.data ? prefillFrom(q.data) : undefined), [q.data]);
+
+  const [adding, setAdding] = React.useState(false);
+
+  // Back from "Save it to my bag": the setup is in their account now, so offer to save the racket too.
+  // If someone else made this setup (a shared link), it stays theirs, but the racket can still go in the bag.
+  const saving = React.useRef(new URLSearchParams(window.location.search).get("save") === "1");
+  React.useEffect(() => {
+    if (!saving.current || !signedIn || !q.data || q.isFetching || !bag.data || bag.isFetching) return;
+    saving.current = false;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (q.data.isOwner) toast.success(t("rec.saved"), { description: t("rec.savedBody") });
+    else toast(t("rec.notYours"), { description: t("rec.notYoursBody") });
+    const r = q.data.racket;
+    const full = bag.data.limit !== null && bag.data.rackets.length >= bag.data.limit;
+    if (r && !full && !bag.data.rackets.some((x) => x.model === r.model)) setAdding(true);
+  }, [signedIn, q.data, q.isFetching, bag.data, bag.isFetching, t]);
 
   if (q.isLoading) {
     return (
@@ -63,11 +80,11 @@ export default function RecommendationPage() {
       <Page narrow>
         <EmptyState
           icon={<Info />}
-          title="Setup not found"
-          body="This link may be wrong or the setup was deleted."
+          title={t("rec.notFound.title")}
+          body={t("rec.notFound.body")}
           action={
             <Button asChild>
-              <Link href="/setup">Get a new setup</Link>
+              <Link href="/setup">{t("rec.notFound.cta")}</Link>
             </Button>
           }
         />
@@ -77,11 +94,9 @@ export default function RecommendationPage() {
 
   const data = q.data;
   const rec = data.recommendation;
-  const conf = CONFIDENCE[data.confidence] ?? CONFIDENCE.estimated;
+  const confKey = CONFIDENCE.includes(data.confidence) ? data.confidence : "estimated";
   const { mains, crosses } = rec.setup;
   const isHybrid = !!crosses && (crosses.stringFamily !== mains.stringFamily || crosses.exampleStrings[0] !== mains.exampleStrings[0]);
-
-
 
   async function share() {
     if (!ent.share) {
@@ -91,11 +106,11 @@ export default function RecommendationPage() {
     const url = `${window.location.origin}/recommendation/${data.runId}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "My 10IS string setup", url });
+        await navigator.share({ title: t("rec.shareTitle"), url });
         return;
       }
       await navigator.clipboard.writeText(url);
-      toast.success("Link copied", { description: "Send it to your stringer or a hitting partner." });
+      toast.success(t("rec.linkCopied"), { description: t("rec.linkCopiedBody") });
     } catch {
       /* share sheet dismissed */
     }
@@ -110,98 +125,93 @@ export default function RecommendationPage() {
 
   return (
     <Page narrow>
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <Button asChild variant="ghost" size="sm" className="-ml-3">
-          <Link href={signedIn ? "/account?tab=history" : "/setup"}>
-            <ArrowLeft /> {signedIn ? "My setups" : "Back"}
-          </Link>
-        </Button>
-        <Button variant="secondary" size="sm" onClick={share}>
-          <Share2 /> Share
-        </Button>
-      </div>
+      <Button asChild variant="ghost" size="sm" className="-ml-3 mb-4 hidden md:inline-flex">
+        <Link href={signedIn ? "/account?tab=history" : "/setup"}>
+          <ArrowLeft /> {signedIn ? t("rec.mySetups") : t("rec.back")}
+        </Link>
+      </Button>
 
-      <header className="mb-8 animate-fade-up">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <Badge tone={conf.tone}>{conf.label}</Badge>
-          {data.createdAt && <span className="text-xs text-muted">{formatDate(data.createdAt)}</span>}
+      <header className="mb-6 animate-fade-up">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-[0.9375rem] text-muted">
+            <span className="font-medium text-ink">{t(`rec.confidence.${confKey}.label`)}</span>
+            {data.createdAt && <span className="ml-2">{formatDate(data.createdAt)}</span>}
+          </p>
+          <Button variant="secondary" className="shrink-0 px-4" onClick={share}>
+            <Share2 /> {t("rec.share")}
+          </Button>
         </div>
-        <h1 className="display text-[2.6rem] leading-[1.02] sm:text-6xl">
-          Your setup{data.racketLabel ? <span className="text-muted"> for {data.racketLabel}</span> : null}
+        <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">
+          {t("rec.title")}
+          {data.racketLabel ? <span className="text-muted">{t("rec.titleFor", { racket: data.racketLabel })}</span> : null}
         </h1>
-        <p className="mt-3 text-sm text-muted">{conf.body}</p>
+        <p className="mt-2 text-[1.0625rem] leading-snug text-muted">{t(`rec.confidence.${confKey}.body`)}</p>
       </header>
 
       {data.fallback && (
-        <div className="mb-6 flex gap-3 rounded-2xl bg-hard-soft px-4 py-3 text-sm text-hard">
-          <Info className="mt-0.5 size-4 shrink-0" />
+        <div className="mb-6 flex gap-3 rounded-3xl bg-surface px-5 py-4 text-[0.9375rem] leading-snug">
+          <Info className="size-5 shrink-0" strokeWidth={1.75} />
           <p>
-            Our AI technician was busy, so this is a safe baseline.{" "}
-            <Link href="/setup" className="font-semibold underline underline-offset-4">
-              Run it again
-            </Link>{" "}
-            in a minute for a fully personalised setup.
+            <Trans t={t} i18nKey="rec.fallback" components={{ lnk: <Link href="/setup" className="font-semibold underline underline-offset-4" /> }} />
           </p>
         </div>
       )}
 
       {/* Your frame, in 3D, with the setup pinned to it */}
-      <React.Suspense fallback={<div className="mb-4 h-[22rem]" />}>
-        <HoloRacket
-          compact
-          className="mb-4 h-[22rem] sm:h-[26rem]"
-          specs={{
-            headSize: data.racket?.headSize ?? null,
-            pattern: data.racket?.stringPattern ?? null,
-            stiffness: data.racket?.stiffnessRa ?? null,
-            weight: data.racket?.weightUnstrung ?? null,
-            balance: data.racket?.balance ?? null,
-            beam: data.racket?.beamWidth ?? null,
-            tension: { mains: numericTension(mains.tension), crosses: crosses ? numericTension(crosses.tension) : null },
-            stringName: mains.exampleStrings[0] ?? mains.stringFamily,
-          }}
-        />
-      </React.Suspense>
+      <Racket3D
+        compact
+        className="mb-4 h-[22rem] sm:h-[26rem]"
+        // The player's own frame; a typed-in racket is matched by the brand in its name.
+        racket={data.racket ?? { brand: null, model: data.racketLabel ?? null }}
+        specs={{
+          headSize: data.racket?.headSize ?? null,
+          pattern: data.racket?.stringPattern ?? null,
+          stiffness: data.racket?.stiffnessRa ?? null,
+          weight: data.racket?.weightUnstrung ?? null,
+          balance: data.racket?.balance ?? null,
+          beam: data.racket?.beamWidth ?? null,
+          tension: { mains: numericTension(mains.tension), crosses: crosses ? numericTension(crosses.tension) : null },
+          stringName: mains.exampleStrings[0] ?? mains.stringFamily,
+        }}
+        fallback={<div className="mb-4 h-[22rem] sm:h-[26rem]" />}
+      />
 
-      {/* Primary setup */}
-      <Card className="relative mb-4 overflow-hidden rounded-3xl p-0">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-ball/20 blur-3xl" />
-        <div className={cn("relative grid divide-line", isHybrid ? "sm:grid-cols-2 sm:divide-x max-sm:divide-y" : "")}>
-          <SetupPanel label={isHybrid ? "Mains" : "Full bed"} setup={mains} />
-          {isHybrid && <SetupPanel label="Crosses" setup={crosses!} />}
-        </div>
+      {/* The tension is the answer, so it is the biggest thing on the page */}
+      <Card className={cn("mb-3 grid", isHybrid && "grid-cols-2 divide-x divide-line")}>
+        <SetupPanel label={isHybrid ? t("rec.mains") : t("rec.fullBed")} setup={mains} />
+        {isHybrid && <SetupPanel label={t("rec.crosses")} setup={crosses!} />}
       </Card>
 
       {/* Actions */}
-      <div className="mb-10 grid gap-2 sm:grid-cols-2">
+      <div className="mb-3 grid gap-2 sm:grid-cols-2">
         <Button size="lg" onClick={signedIn ? startLog : undefined} asChild={!signedIn} className="sm:col-span-2">
           {signedIn ? (
             <>
-              <Briefcase /> Log this setup to a racket
+              <Briefcase /> {t("rec.logToRacket")}
             </>
           ) : (
-            <Link href="/signup">
-              <Briefcase /> Save it to my bag — join free
+            <Link href={`/signup?next=${encodeURIComponent(`/recommendation/${data.runId}?save=1`)}`}>
+              <Briefcase /> {t("rec.saveToBag")}
             </Link>
           )}
         </Button>
         <Button asChild variant="secondary" size="lg">
           <Link href="/stringers">
-            <MapPin /> Find a stringer
+            <MapPin /> {t("rec.findStringer")}
           </Link>
         </Button>
         <Button asChild variant="secondary" size="lg">
           <Link href={`/feedback?run=${data.runId}`}>
-            <Star /> Rate this setup
+            <Star /> {t("rec.rate")}
           </Link>
         </Button>
       </div>
 
       {/* Get it strung */}
-      <Card className="-mt-6 mb-10 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="mb-3 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="font-semibold">Get it strung</p>
-          <p className="text-sm text-muted">Book a 10IS stringer with this setup already filled in.</p>
+          <p className="text-[1.0625rem] font-semibold leading-snug">{t("rec.getStrung")}</p>
+          <p className="text-[0.9375rem] leading-snug text-muted">{t("rec.getStrungBody")}</p>
         </div>
         <BookRestringButton
           variant="ink"
@@ -216,21 +226,39 @@ export default function RecommendationPage() {
             recommendationRunId: data.isOwner ? data.runId : null,
           }}
         >
-          <CalendarCheck /> Book this setup
+          <CalendarCheck /> {t("rec.book")}
         </BookRestringButton>
       </Card>
 
-      <section className="mb-8">
-        <p className="eyebrow mb-3">Technician's note</p>
+      <ProOffer className="mb-12" />
+
+      {rec.factors && rec.factors.length > 0 && (
+        <section className="mb-12" aria-labelledby="why-title">
+          <h2 id="why-title" className="display mb-3 text-[1.375rem] leading-tight">
+            {t("rec.why")}
+          </h2>
+          <Rows>
+            {rec.factors.map((f, i) => (
+              <li key={i} className="px-5 py-3.5">
+                <span className="block text-[1.0625rem] font-medium leading-snug">{f.factor}</span>
+                <span className="block text-[0.9375rem] leading-snug text-muted">{f.effect}</span>
+              </li>
+            ))}
+          </Rows>
+        </section>
+      )}
+
+      <section className="mb-12">
+        <h2 className="display mb-3 text-[1.375rem] leading-tight">{t("rec.note")}</h2>
         <p className="text-[1.0625rem] leading-relaxed">{rec.explanation}</p>
-        {rec.confidenceReason && !data.fallback && <p className="mt-3 text-sm text-muted">{rec.confidenceReason}</p>}
+        {rec.confidenceReason && !data.fallback && <p className="mt-3 text-[0.9375rem] leading-normal text-muted">{rec.confidenceReason}</p>}
       </section>
 
       {rec.warnings.length > 0 && (
-        <section className="mb-8 space-y-2" aria-label="Warnings">
+        <section className="mb-12 space-y-3" aria-label={t("rec.warnings")}>
           {rec.warnings.map((w, i) => (
-            <div key={i} className="flex gap-3 rounded-2xl bg-clay-soft px-4 py-3 text-sm text-clay">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <div key={i} className="flex gap-3 rounded-3xl bg-surface px-5 py-4 text-[0.9375rem] leading-snug">
+              <AlertTriangle className="size-5 shrink-0 text-clay" strokeWidth={1.75} />
               <span>{w}</span>
             </div>
           ))}
@@ -238,24 +266,24 @@ export default function RecommendationPage() {
       )}
 
       {rec.alternatives.length > 0 && (
-        <section className="mb-10">
-          <p className="eyebrow mb-3">Also worth trying</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <section className="mb-12">
+          <h2 className="display mb-3 text-[1.375rem] leading-tight">{t("rec.alsoTry")}</h2>
+          <Rows>
             {rec.alternatives.map((alt, i) => (
-              <Card key={i} className="p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="font-semibold">{alt.stringFamily}</p>
-                    <p className="mt-1 text-sm text-muted">{alt.exampleStrings.join(" · ")}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-mono text-xl font-semibold tabular">{alt.tension}</p>
-                    <p className="text-2xs text-muted">lbs · {alt.gauge}</p>
-                  </div>
+              <li key={i} className="flex items-start justify-between gap-5 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="text-[1.0625rem] font-semibold leading-snug">{alt.stringFamily}</p>
+                  <p className="text-[0.9375rem] leading-snug text-muted">{alt.exampleStrings.join(" · ")}</p>
+                  {alt.why && <p className="mt-2 text-[0.9375rem] leading-snug">{alt.why}</p>}
                 </div>
-              </Card>
+                <div className="shrink-0 text-right">
+                  <p className="display text-[1.75rem] leading-none tabular">{alt.tension}</p>
+                  <p className="mt-1 text-xs text-muted">{t("rec.lbsGauge", { gauge: alt.gauge })}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </Rows>
+          <p className="mt-3 px-1 text-[0.9375rem] leading-snug text-muted">{t("rec.alsoTryNote")}</p>
         </section>
       )}
 
@@ -267,27 +295,32 @@ export default function RecommendationPage() {
       <div className="flex justify-center">
         <Button asChild variant="ghost">
           <Link href="/setup">
-            <RotateCcw /> Start a new setup
+            <RotateCcw /> {t("rec.newSetup")}
           </Link>
         </Button>
       </div>
 
       {/* Pick which racket to log to */}
-      <Sheet open={picking} onOpenChange={setPicking} title="Which racket?" description="We'll pre-fill the restring with this setup.">
+      <Sheet open={picking} onOpenChange={setPicking} title={t("rec.whichRacket")} description={t("rec.whichRacketDesc")}>
         {bag.isLoading ? (
           <Skeleton className="h-20 w-full" />
         ) : (bag.data?.rackets.length ?? 0) === 0 ? (
           <EmptyState
-            title="Your bag is empty"
-            body="Add a racket first, then log this setup to it."
+            title={t("rec.bagEmpty")}
+            body={t("rec.bagEmptyBody")}
             action={
-              <Button asChild>
-                <Link href="/bag?add=1">Add a racket</Link>
+              <Button
+                onClick={() => {
+                  setPicking(false);
+                  setAdding(true);
+                }}
+              >
+                {t("rec.addRacket")}
               </Button>
             }
           />
         ) : (
-          <ul className="space-y-2">
+          <ul className="-mx-5 divide-y divide-line sm:-mx-6">
             {bag.data!.rackets.map((r) => (
               <li key={r.id}>
                 <button
@@ -296,13 +329,13 @@ export default function RecommendationPage() {
                     setPicking(false);
                     setLogFor(r);
                   }}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-surface-2/60 px-4 py-3.5 text-left transition-colors hover:bg-surface-2"
+                  className="flex min-h-16 w-full items-center justify-between gap-3 px-5 py-3 text-left -outline-offset-2 transition-colors hover:bg-surface-2/60 sm:px-6"
                 >
-                  <span>
-                    <span className="block font-semibold">{r.nickname}</span>
-                    <span className="text-sm text-muted">{[r.brand, r.model].filter(Boolean).join(" ") || "Custom racket"}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[1.0625rem] font-semibold leading-snug">{r.nickname}</span>
+                    <span className="block truncate text-[0.9375rem] text-muted">{[r.brand, r.model].filter(Boolean).join(" ") || t("racket.custom")}</span>
                   </span>
-                  <ArrowLeft className="size-4 rotate-180 text-muted" />
+                  <OpenArrow className="text-muted" />
                 </button>
               </li>
             ))}
@@ -310,12 +343,15 @@ export default function RecommendationPage() {
         )}
       </Sheet>
 
+      {/* The racket they just asked about is already filled in. */}
+      <RacketForm open={adding} onOpenChange={setAdding} initial={(data.racket as CatalogRacket | null | undefined) ?? null} />
+
       {logFor && (
         <JobForm open={!!logFor} onOpenChange={(v) => !v && setLogFor(null)} racket={logFor} prefill={prefill} />
       )}
 
-      <Sheet open={shareGate} onOpenChange={setShareGate} title="Share your setup">
-        <UpgradeCard title="Sharing is a Pro feature" body="Send setups to your stringer or hitting partners with one link." />
+      <Sheet open={shareGate} onOpenChange={setShareGate} title={t("rec.shareSheet")}>
+        <UpgradeCard title={t("rec.proTitle")} body={t("rec.proBody")} />
       </Sheet>
     </Page>
   );
@@ -334,26 +370,23 @@ function prefillFrom(data: RecommendationRunResponse): JobPrefill {
   };
 }
 
+/** One half of the answer: the tension as large as it will go, then the string that goes with it. */
 function SetupPanel({ label, setup }: { label: string; setup: Setup }) {
+  const { t } = useTranslation("setup");
+  // "52" gets the full size; a range such as "52-54" has to share the width.
+  const long = String(setup.tension).length > 2;
   return (
-    <div className="p-6 sm:p-7">
-      <p className="eyebrow mb-4">{label}</p>
-      <div className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <p className="display text-3xl leading-tight">{setup.stringFamily}</p>
-          <p className="mt-2 text-sm text-muted">{setup.exampleStrings.join(" · ")}</p>
-        </div>
-      </div>
-      <div className="mt-6 flex items-end gap-6">
-        <div>
-          <p className="font-mono text-5xl font-semibold leading-none tabular text-brand">{setup.tension}</p>
-          <p className="mt-1.5 text-xs text-muted">lbs tension</p>
-        </div>
-        <div>
-          <p className="font-mono text-2xl font-semibold leading-none tabular">{setup.gauge}</p>
-          <p className="mt-1.5 text-xs text-muted">gauge</p>
-        </div>
-      </div>
+    <div className="min-w-0 p-5 sm:p-7">
+      <p className="text-[0.9375rem] text-muted">{label}</p>
+      <p className={cn("display -ml-0.5 flex min-h-[5rem] items-center tracking-[-0.055em]", long ? "text-[2.75rem] leading-none" : "text-[5.5rem] leading-[0.9]")}>
+        <PopNumber value={setup.tension} />
+      </p>
+      <p className="text-[0.9375rem] text-muted">{t("rec.lbsTension")}</p>
+      <p className="mt-4 hyphens-auto break-words text-[1.0625rem] font-semibold leading-snug">{setup.stringFamily}</p>
+      <p className="text-[0.9375rem] leading-snug text-muted">{setup.exampleStrings.join(" · ")}</p>
+      <p className="mt-1 text-[0.9375rem] text-muted">
+        <span className="tabular">{setup.gauge}</span> {t("rec.gauge")}
+      </p>
     </div>
   );
 }

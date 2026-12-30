@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Page } from "@/components/Layout";
 import { SUPPORT_EMAIL } from "@shared/contact";
 import { proseClass } from "@/components/ui/prose";
@@ -5,11 +6,16 @@ import { proseClass } from "@/components/ui/prose";
 const Mail = () => <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
 
 export default function Terms() {
+  // Links like /terms#refunds (from the contact page) land on that section.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
   return (
     <Page narrow className="pb-16">
-      <p className="eyebrow mb-3">Legal</p>
-      <h1 className="display text-5xl leading-none sm:text-6xl">Terms of service</h1>
-      <p className="mt-4 text-sm text-muted">Updated November 2026 · Hevini Sporting</p>
+      <p className="eyebrow mb-2">Legal</p>
+      <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">Terms of service</h1>
+      <p className="mt-2 text-[0.9375rem] text-muted">Updated November 2026 · Hevini Sporting</p>
 
       <article className={`${proseClass} mt-10`}>
         <h2>1. Acceptance</h2>
@@ -21,7 +27,7 @@ export default function Terms() {
         <h2>2. Description of service</h2>
         <p>10IS is an AI-powered tennis string recommendation engine operated by Hevini Sporting. The Service provides:</p>
         <ul>
-          <li>Personalised string setup recommendations based on your racket, playstyle and physical profile.</li>
+          <li>Personalized string setup recommendations based on your racket, playstyle and physical profile.</li>
           <li>“My bag” — a record of your rackets and the full history of every restring you log.</li>
           <li>Restring reminders, shown in the app, as calendar files, and optionally by email.</li>
           <li>A list of your saved stringers, plus a stringer locator tool.</li>
@@ -43,7 +49,7 @@ export default function Terms() {
           permission.
         </p>
         <p>
-          We reserve the right to suspend or terminate accounts that violate these terms, engage in abusive behaviour, or attempt to
+          We reserve the right to suspend or terminate accounts that violate these terms, engage in abusive behavior, or attempt to
           circumvent plan limits.
         </p>
 
@@ -51,11 +57,11 @@ export default function Terms() {
         <ul>
           <li>
             <strong>Free</strong> — AI string setups, up to 3 rackets in your bag with your latest 3 restrings shown for each, restring
-            reminders, saved stringers, and a preview of stringer search and the racket catalog. No payment required.
+            reminders, saved stringers, the full racket catalog, and a preview of stringer search. No payment required.
           </li>
           <li>
             <strong>Pro ($6.99/month or $49/year)</strong> — Unlimited rackets, full restring history for every racket, every stringer search
-            result, the full racket catalog, shareable setup links and no sponsored placements. Billed via Stripe; cancel anytime and keep
+            result, shareable setup links and no sponsored placements. Billed via Stripe; cancel anytime and keep
             access to the end of the period. Pro bought earlier as a one-time purchase stays active for good.
           </li>
           <li>
@@ -68,7 +74,7 @@ export default function Terms() {
         </ul>
         <p>Prices are in USD and may be subject to applicable taxes.</p>
 
-        <h2>5. Refunds</h2>
+        <h2 id="refunds">5. Refunds</h2>
         <ul>
           <li>
             <strong>Subscriptions (Pro, Club and business plans)</strong> — You may cancel at any time. Cancellation takes effect at the end
@@ -81,12 +87,16 @@ export default function Terms() {
         <p>
           If you believe you were charged in error, contact us at <Mail /> within 7 days and we will review your case.
         </p>
+        <p>
+          <strong>If you live in the UK, the EU, the EEA or Switzerland</strong>, you can cancel any new paid plan, including Pro Lifetime,
+          within 14 days of buying it and get a full refund. Email <Mail /> to do it. This comes on top of everything above.
+        </p>
 
         <h2>6. Stringers, shops and brands</h2>
         <p>These extra terms apply if you use 10IS for a business.</p>
         <ul>
           <li>
-            <strong>Your listing</strong> — you are responsible for keeping your business details, prices, opening hours and catalogue
+            <strong>Your listing</strong> — you are responsible for keeping your business details, prices, opening hours and catalog
             accurate. You must be entitled to use any name, logo or product image you upload. We may remove listings that are misleading or
             that we cannot verify.
           </li>
@@ -104,7 +114,7 @@ export default function Terms() {
             USD, billed by Stripe, and may change with at least 30 days’ notice before your next renewal.
           </li>
           <li>
-            <strong>Sponsored placements</strong> — sponsored suggestions are always labelled “Sponsored”, shown only to players whose
+            <strong>Sponsored placements</strong> — sponsored suggestions are always labeled “Sponsored”, shown only to players whose
             profile the string fits, and never shown to paying players. Paying for a placement never changes, reorders or removes a
             player’s own recommendation, and never buys a better rating or review. Clicks are billed at the price you set, which may not be
             lower than the minimum shown in your campaign settings. We filter clicks we believe are invalid and do not charge for them.
@@ -113,8 +123,8 @@ export default function Terms() {
             <strong>Insights</strong> — brand insights are aggregated and anonymous. You must not try to identify any player from them.
           </li>
           <li>
-            <strong>Sample programmes</strong> — the brand supplies the strings and pays the agreed amount per completed sample job; 10IS
-            keeps the platform fee shown when the programme is created. Players must be told a string came from a sample programme.
+            <strong>Sample programs</strong> — the brand supplies the strings and pays the agreed amount per completed sample job; 10IS
+            keeps the platform fee shown when the program is created. Players must be told a string came from a sample program.
           </li>
           <li>
             <strong>Affiliate links</strong> — some links to retailers earn 10IS a commission. They are marked and never affect which
@@ -145,6 +155,11 @@ export default function Terms() {
         <p>
           These terms are governed by the laws of the State of Maryland, United States, without regard to conflict of law principles. Any
           disputes shall be resolved in the courts of Maryland.
+        </p>
+        <p>
+          If you use 10IS as a consumer outside the United States, nothing in these terms takes away the protection the law of the country
+          you live in gives you and that can't be excluded by agreement, and you can bring a claim in the courts where you live. For the
+          14-day cancellation right in the UK and EU, see <a href="#refunds">Refunds</a>.
         </p>
 
         <h2>11. Changes to terms</h2>

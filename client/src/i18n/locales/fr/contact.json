@@ -1,0 +1,64 @@
+{
+  "title": "Dites-nous ce qu'il vous faut",
+  "type": "Votre activité",
+  "types": {
+    "stringer": "Cordeur",
+    "retailer": "Détaillant",
+    "string_brand": "Marque"
+  },
+  "need": "Je veux",
+  "needs": {
+    "open_shop": "Ouvrir mon atelier sur 10IS",
+    "claim_listing": "Récupérer ou corriger ma fiche",
+    "more_bookings": "Prendre plus de 20 réservations par mois",
+    "sample_installs": "Être payé pour monter des échantillons",
+    "list_prices": "Afficher mes prix gratuitement",
+    "fix_listing": "Corriger ma fiche",
+    "commission": "Me renseigner sur la commission",
+    "reports": "Voir mes clics et mes ventes",
+    "brand_page": "Créer ou récupérer ma page de marque",
+    "sponsored": "Diffuser une publicité signalée",
+    "samples": "Offrir des échantillons via des cordeurs",
+    "insights": "Voir quels cordages les joueurs choisissent",
+    "fix_problem": "Régler un problème"
+  },
+  "size": {
+    "stringer": "Raquettes cordées par semaine",
+    "retailer": "Cordages de tennis que vous vendez",
+    "string_brand": "Cordages que vous fabriquez"
+  },
+  "pick": "Choisissez",
+  "sizes": {
+    "not_yet": "Pas encore",
+    "under_5": "Moins de 5",
+    "5_20": "5 à 20",
+    "21_50": "21 à 50",
+    "over_50": "Plus de 50",
+    "1_10": "1 à 10",
+    "11_50": "11 à 50",
+    "51_200": "51 à 200",
+    "over_200": "Plus de 200",
+    "1_5": "1 à 5",
+    "6_15": "6 à 15",
+    "16_30": "16 à 30",
+    "over_30": "Plus de 30",
+    "unsure": "Je ne sais pas"
+  },
+  "email": "Votre e-mail",
+  "note": "Quelque chose à ajouter ?",
+  "promise": "Nous répondons par e-mail. Sans paiement ni engagement.",
+  "send": "Envoyer ma demande",
+  "failed": "L'envoi a échoué. Veuillez réessayer.",
+  "selfHint": "Vous pouvez le faire tout de suite :",
+  "self": {
+    "open_shop": "Ouvrir mon atelier",
+    "list_prices": "Configurer ma boutique",
+    "brand_page": "Configurer ma marque"
+  },
+  "other": "Vous êtes joueur, une marque de raquettes, ou c'est autre chose ? Écrivez à <mail>{{email}}</mail>.",
+  "sent": {
+    "title": "Bien reçu",
+    "body": "Nous répondrons à {{email}}.",
+    "again": "En envoyer une autre"
+  }
+}

@@ -1,3 +1,4 @@
+import type { PerkView } from "@shared/perk";
 import type {
   SavedRacket,
   SavedStringer,
@@ -20,6 +21,10 @@ export interface Me {
   tier: UserTier;
   isAdmin: boolean;
   entitlements: Entitlements;
+  /** ISO country of the account ("US" for every account from before 10IS went worldwide); null for guests. */
+  country?: string | null;
+  /** Language they picked ("en" | "es" | "fr" | "de"), or null to follow the browser. */
+  locale?: string | null;
   /** Set when this account runs a stringing shop on 10IS. */
   shop?: { id: number; slug: string; name: string; plan: "free" | "pro" } | null;
   /** Set when this account manages a string company, racket brand or retailer. */
@@ -50,6 +55,8 @@ export interface BagResponse {
   rackets: BagRacket[];
   limit: number | null;
   emailReminders: boolean;
+  /** "all": unsubscribed from every 10IS email. "reminders": switched reminder emails off themselves. */
+  emailOptOut: "all" | "reminders" | null;
 }
 
 export interface RacketDetail {
@@ -68,7 +75,7 @@ export interface RacketDetail {
   } | null;
 }
 
-export type MyStringer = SavedStringerJson & { jobCount: number; lastJobAt: string | null; shopSlug: string | null };
+export type MyStringer = SavedStringerJson & { jobCount: number; lastJobAt: string | null; shopSlug: string | null; invited?: boolean };
 
 export interface PlaceResult {
   name: string;
@@ -128,4 +135,5 @@ export interface Profile extends Me {
   reminderEnabled: boolean;
   hasSubscription: boolean;
   hasPassword: boolean;
+  perk: PerkView;
 }
