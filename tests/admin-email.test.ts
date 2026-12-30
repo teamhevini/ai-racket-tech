@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { and, eq, gte, lt, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { getApp, request, signUp, storage } from "./helpers";
 import { db } from "../server/db";
 import { emailEvents } from "../shared/schema";
@@ -69,7 +69,12 @@ describe("admin email", () => {
     expect(card(d.cards, "sends").value).toBe(sends);
     expect(card(d.cards, "unsubscribes").value).toBe(unsubs);
     expect(card(d.cards, "unsubscribes").prev).toBe(await n("unsubscribe", prevFrom, prevTo));
-    expect(card(d.cards, "unsubRate").value).toBeCloseTo(Math.round((unsubs / sends) * 1000) / 10, 5);
+    // Only the member who used an unsubscribe link counts; the outreach stranger has no account.
+    const memberLinkUnsubs = Number(
+      (await db.select({ n: sql<number>`count(*)` }).from(emailEvents).where(and(eq(emailEvents.kind, "unsubscribe"), isNotNull(emailEvents.userId), inArray(emailEvents.source, ["link", "one-click"]), gte(emailEvents.createdAt, from), lt(emailEvents.createdAt, to))))[0].n,
+    );
+    expect(memberLinkUnsubs).toBe(1);
+    expect(card(d.cards, "unsubRate").value).toBeCloseTo(Math.round((memberLinkUnsubs / sends) * 1000) / 10, 5);
     expect(sends).toBe(3);
     expect(unsubs).toBe(2);
 

@@ -58,6 +58,10 @@ export function investorsData(f: Facts, now = new Date()) {
     cmgrAccounts6: g6.accounts,
     cmgrMrr3: g3.mrr,
     cmgrMrr6: g6.mrr,
+    // Trailing 30 days, so the 1st of the month doesn't read as $0.
+    gmv30Cents: f.bookings
+      .filter((b) => b.status === "collected" && (b.collectedAt ?? b.at).getTime() > now.getTime() - 30 * DAY_MS)
+      .reduce((a, b) => a + (b.priceCents ?? 0), 0),
   };
 
   // ── Monthly series ──

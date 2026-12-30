@@ -73,10 +73,19 @@ export function lookupCity(city: string, state: string): Place | null {
   const matches = zc().lookupByName(city.trim(), state).filter((m) => m.country === "US");
   let place: Place | null = null;
   if (matches.length) {
-    // Use the average of every ZIP in the city so the dot sits in the middle of town.
-    const lat = matches.reduce((a, m) => a + Number(m.latitude), 0) / matches.length;
-    const lng = matches.reduce((a, m) => a + Number(m.longitude), 0) / matches.length;
-    place = { ...toPlace(matches[0])!, latitude: lat, longitude: lng };
+    // Average every ZIP in the city so the dot sits in the middle of town, ignoring
+    // bad records (the dataset has a few with a flipped sign, e.g. 10200 in New York)
+    // by dropping anything more than a degree from the median point.
+    const median = (xs: number[]) => {
+      const v = [...xs].sort((a, b) => a - b);
+      return v[Math.floor(v.length / 2)];
+    };
+    const mLat = median(matches.map((m) => Number(m.latitude)));
+    const mLng = median(matches.map((m) => Number(m.longitude)));
+    const near = matches.filter((m) => Math.abs(Number(m.latitude) - mLat) <= 1 && Math.abs(Number(m.longitude) - mLng) <= 1);
+    const lat = near.reduce((a, m) => a + Number(m.latitude), 0) / near.length;
+    const lng = near.reduce((a, m) => a + Number(m.longitude), 0) / near.length;
+    place = { ...toPlace(near[0])!, latitude: lat, longitude: lng };
   }
   cityCache.set(key, place);
   return place;
