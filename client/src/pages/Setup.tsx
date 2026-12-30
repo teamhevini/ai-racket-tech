@@ -1,17 +1,19 @@
 import * as React from "react";
-import { useLocation, Link } from "wouter";
+import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Briefcase, Check, HelpCircle } from "lucide-react";
+import { Briefcase, Check, ChevronLeft, HelpCircle } from "lucide-react";
 import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/surface";
 import { Field, Input, UnitInput } from "@/components/ui/field";
 import { DotRing } from "@/components/DotRing";
 import { SolutionOneStill } from "@/components/solution-one/SolutionOne";
-import { RacketSearch } from "@/features/RacketSearch";
+import { BRANDS, RacketSearch } from "@/features/RacketSearch";
 import { ShimmerText } from "@/components/motion";
 import { api, ApiError } from "@/lib/api";
+import { useFormat } from "@/lib/intl";
+import { kgToLbs, stepsFor, type StepId } from "@/lib/setup-steps";
 import { useMe } from "@/hooks/use-me";
 import { useBag } from "@/hooks/use-bag";
 import type { CatalogRacket, RecommendationRunResponse, BagRacket } from "@/lib/types";
@@ -86,20 +88,18 @@ const FREQS: Array<{ v: Freq; k: string }> = [
   { v: "5+", k: "h5plus" },
 ];
 
-type StepId = "racket" | "level" | "experience" | "playstyle" | "spin" | "goals" | "feel" | "swing" | "injury" | "frequency" | "history";
-const STEPS: Array<{ id: StepId; sub?: boolean }> = [
-  { id: "racket", sub: true },
-  { id: "level" },
-  { id: "experience", sub: true },
-  { id: "playstyle" },
-  { id: "spin", sub: true },
-  { id: "goals", sub: true },
-  { id: "feel" },
-  { id: "swing" },
-  { id: "injury", sub: true },
-  { id: "frequency" },
-  { id: "history", sub: true },
-];
+/** Answers are kept in this tab, so the phone's Back button or a reload never empties the form. */
+const SAVED = "10is-setup";
+const stepInHistory = (): number | null => (typeof window.history.state?.setupStep === "number" ? window.history.state.setupStep : null);
+function savedState(): State | null {
+  if (stepInHistory() === null) return null;
+  try {
+    const v = JSON.parse(sessionStorage.getItem(SAVED) ?? "null");
+    return v && Array.isArray(v.goals) ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 interface State {
   racketId: number | null;
@@ -151,13 +151,48 @@ export default function Setup() {
   const [, navigate] = useLocation();
   const { signedIn } = useMe();
   const bag = useBag(signedIn);
-  const [state, setState] = React.useState<State>(initialState);
+  const { tensionUnit } = useFormat();
+  const [state, setState] = React.useState<State>(() => savedState() ?? initialState());
   // The front page already asked which racket, so it sends people straight to the second question.
-  const [step, setStep] = React.useState(() => (new URLSearchParams(window.location.search).get("start") === "2" && (state.racketId || state.unknownRacket) ? 1 : 0));
+  const [step, setStep] = React.useState(() => {
+    const kept = savedState() ? stepInHistory() : null;
+    if (kept !== null) return Math.min(kept, stepsFor(state.level).length - 1);
+    return new URLSearchParams(window.location.search).get("start") === "2" && (state.racketId || state.unknownRacket) ? 1 : 0;
+  });
   const [dir, setDir] = React.useState(1);
   const latest = React.useRef(state);
   latest.current = state;
   const [error, setError] = React.useState<string | null>(null);
+  const steps = stepsFor(state.level);
+
+  React.useEffect(() => {
+    try {
+      sessionStorage.setItem(SAVED, JSON.stringify(state));
+    } catch {
+      /* private mode */
+    }
+  }, [state]);
+
+  // Each question is an entry in the browser's history, so the phone's Back gesture goes to the last question.
+  const firstStep = React.useRef(step);
+  const stepNow = React.useRef(step);
+  stepNow.current = step;
+  React.useEffect(() => {
+    window.history.replaceState({ ...window.history.state, setupStep: firstStep.current }, "");
+    const onPop = () => {
+      const n = stepInHistory();
+      if (n === null) return;
+      setError(null);
+      setDir(n < stepNow.current ? -1 : 1);
+      setStep(n);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  // A long list may have been scrolled; the next question starts at the top.
+  React.useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [step]);
 
   // Preselect a catalog racket from ?racketId=<id> (Rackets page, v1 /onboarding links).
   React.useEffect(() => {
@@ -198,9 +233,12 @@ export default function Setup() {
 
   const submit = useMutation({
     mutationFn: () => {
+      const state = latest.current;
+      const tension = state.tensionHistory.trim();
       const body: OnboardingInputs = {
         racketId: state.racketId,
         savedRacketId: state.savedRacketId,
+        racketName: state.unknownRacket && state.racketLabel ? state.racketLabel : undefined,
         level: state.level || undefined,
         experience: state.experience,
         playstyle: state.playstyle,
@@ -212,7 +250,7 @@ export default function Setup() {
         injuryRisk: state.injuryRisk ?? "none",
         frequency: state.frequency,
         stringHistory: state.stringHistory.trim() || undefined,
-        tensionHistory: state.tensionHistory.trim() ? `${state.tensionHistory.trim()} lbs` : undefined,
+        tensionHistory: tension ? `${tensionUnit === "kg" ? kgToLbs(tension) : tension} lbs` : undefined,
       };
       return api<RecommendationRunResponse>("POST", "/api/recommend", body);
     },
@@ -227,8 +265,8 @@ export default function Setup() {
       ),
   });
 
-  const current = STEPS[step];
-  const last = step === STEPS.length - 1;
+  const current = steps[step] ?? steps[0];
+  const last = step === steps.length - 1;
 
   const canContinue = (() => {
     switch (current.id) {
@@ -244,8 +282,6 @@ export default function Setup() {
         return !!state.spin;
       case "feel":
         return !!state.feel;
-      case "goals":
-        return state.goals.length > 0;
       case "swing":
         return !!state.swingSpeed;
       case "injury":
@@ -257,44 +293,66 @@ export default function Setup() {
     }
   })();
 
-  function go(delta: number) {
+  function next() {
     setError(null);
-    if (delta > 0 && last) {
+    if (step >= stepsFor(latest.current.level).length - 1) {
       submit.mutate();
       return;
     }
-    setDir(delta);
-    setStep((s) => Math.min(STEPS.length - 1, Math.max(0, s + delta)));
+    setDir(1);
+    setStep(step + 1);
+    window.history.pushState({ ...window.history.state, setupStep: step + 1 }, "");
   }
 
-  // Single-choice steps advance on tap — one thumb, no extra "next" press.
+  function back() {
+    setError(null);
+    if (step > firstStep.current) return window.history.back();
+    // Came straight to the second question from the front page: there is no first question behind it.
+    firstStep.current = step - 1;
+    setDir(-1);
+    setStep(step - 1);
+    window.history.replaceState({ ...window.history.state, setupStep: step - 1 }, "");
+  }
+
+  // One tap answers a question and moves on, so there is no "next" button to find.
   // A double tap must not skip the next question: only advance from the step that was tapped.
   const advanceTimer = React.useRef<number | null>(null);
+  const nextRef = React.useRef(next);
+  nextRef.current = next;
   React.useEffect(() => () => {
     if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
   }, []);
   function pickAndAdvance(patch: Partial<State>) {
+    // The old question is still on screen while it slides away, holding the step it was drawn for.
+    if (step !== stepNow.current) return;
     setState((s) => ({ ...s, ...patch }));
-    const from = step;
     if (advanceTimer.current) window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => {
       advanceTimer.current = null;
-      setDir(1);
-      setStep((s) => (s === from ? Math.min(STEPS.length - 1, s + 1) : s));
-    }, 180);
+      if (step === stepNow.current) nextRef.current();
+    }, 220);
   }
+
+  // Only the questions without a single tap to answer them need a button. It also comes back to retry a failed send.
+  const skipping = current.id === "goals" && state.goals.length === 0;
+  const showButton = current.id === "goals" || current.id === "history" || (current.id === "racket" && canContinue) || (last && !!error);
 
   if (submit.isPending) return <Thinking label={state.racketLabel} />;
 
   return (
     <Page narrow className="flex min-h-[calc(100dvh-4rem)] flex-col pt-2 sm:pt-8">
-      <div className="mb-7">
-        <div className="mb-2.5 flex items-center justify-between text-sm text-muted">
-          <span className="min-w-0 truncate pr-3">{(step > 0 && state.racketLabel) || t("progress.eyebrow")}</span>
-          <span className="shrink-0 tabular">{t("progress.of", { n: step + 1, total: STEPS.length })}</span>
+      <div className="mb-5">
+        <div className="mb-1 flex min-h-11 items-center justify-between text-sm text-muted">
+          {step > 0 && (
+            <button type="button" onClick={back} aria-label={t("progress.prev")} className="-ml-3 grid size-11 shrink-0 place-items-center rounded-full text-ink active:scale-95">
+              <ChevronLeft className="size-6" strokeWidth={1.75} />
+            </button>
+          )}
+          <span className="min-w-0 flex-1 truncate pr-3">{(step > 0 && state.racketLabel) || t("progress.eyebrow")}</span>
+          <span className="shrink-0 tabular">{t("progress.of", { n: step + 1, total: steps.length })}</span>
         </div>
-        <div className="flex gap-1" role="progressbar" aria-label={t("progress.eyebrow")} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
-          {STEPS.map((s, i) => (
+        <div className="flex gap-1" role="progressbar" aria-label={t("progress.eyebrow")} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}>
+          {steps.map((s, i) => (
             <span key={s.id} className="h-1 flex-1 overflow-hidden rounded-full bg-line">
               <span className={cn("block h-full origin-left rounded-full bg-ink transition-transform duration-500 ease-ios", i > step && "scale-x-0")} />
             </span>
@@ -317,7 +375,7 @@ export default function Setup() {
               {t(`steps.${current.id}.title`)}
             </h1>
             {current.sub && <p className="mt-2 text-[1.0625rem] leading-snug text-muted">{t(`steps.${current.id}.sub`)}</p>}
-            <div className="mt-8">
+            <div className="mt-6">
               <StepBody
                 id={current.id}
                 state={state}
@@ -325,7 +383,7 @@ export default function Setup() {
                 pickAndAdvance={pickAndAdvance}
                 bagRackets={signedIn ? bag.data?.rackets ?? [] : []}
                 chooseBagRacket={chooseBagRacket}
-                signedIn={signedIn}
+                tensionUnit={tensionUnit}
               />
             </div>
           </motion.section>
@@ -338,17 +396,13 @@ export default function Setup() {
         </p>
       )}
 
-      {/* Sticky, thumb-height controls (sit above the mobile tab bar) */}
-      <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[35] mt-8 md:bottom-6">
-        <div className="flex items-center gap-3 rounded-full bg-bg/80 p-1.5 backdrop-blur-xl">
-          <Button variant="secondary" size="icon" onClick={() => go(-1)} disabled={step === 0} aria-label={t("progress.prev")}>
-            <ArrowLeft />
-          </Button>
-          <Button className="flex-1" size="lg" onClick={() => go(1)} disabled={!canContinue}>
-            {last ? t("progress.build") : t("progress.nextIs", { step: t(`short.${STEPS[step + 1].id}`) })}
+      {showButton && (
+        <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[35] mt-8 md:bottom-6">
+          <Button className="w-full" size="lg" variant={skipping ? "secondary" : "primary"} onClick={next} disabled={!canContinue}>
+            {last ? t("progress.build") : skipping ? t("progress.skip") : t("progress.next")}
           </Button>
         </div>
-      </div>
+      )}
     </Page>
   );
 }
@@ -360,7 +414,7 @@ function StepBody({
   pickAndAdvance,
   bagRackets,
   chooseBagRacket,
-  signedIn,
+  tensionUnit,
 }: {
   id: StepId;
   state: State;
@@ -368,12 +422,12 @@ function StepBody({
   pickAndAdvance: (p: Partial<State>) => void;
   bagRackets: BagRacket[];
   chooseBagRacket: (r: BagRacket) => void;
-  signedIn: boolean;
+  tensionUnit: "lbs" | "kg";
 }) {
   const { t } = useTranslation("setup");
   switch (id) {
     case "racket":
-      return <RacketStep state={state} setState={setState} bagRackets={bagRackets} chooseBagRacket={chooseBagRacket} signedIn={signedIn} />;
+      return <RacketStep state={state} pickAndAdvance={pickAndAdvance} bagRackets={bagRackets} chooseBagRacket={chooseBagRacket} />;
     case "level":
       return (
         <OptionList
@@ -492,10 +546,10 @@ function StepBody({
           </Field>
           <Field label={t("history.currentTension")} optional>
             <UnitInput
-              unit={t("history.unit")}
+              unit={tensionUnit}
               value={state.tensionHistory}
               onChange={(e) => setState((s) => ({ ...s, tensionHistory: e.target.value.replace(/[^\d./]/g, "") }))}
-              placeholder="52"
+              placeholder={tensionUnit === "kg" ? "24" : "52"}
               maxLength={20}
             />
           </Field>
@@ -559,16 +613,14 @@ function DrawnCheck({ className }: { className?: string }) {
 
 function RacketStep({
   state,
-  setState,
+  pickAndAdvance,
   bagRackets,
   chooseBagRacket,
-  signedIn,
 }: {
   state: State;
-  setState: React.Dispatch<React.SetStateAction<State>>;
+  pickAndAdvance: (p: Partial<State>) => void;
   bagRackets: BagRacket[];
   chooseBagRacket: (r: BagRacket) => void;
-  signedIn: boolean;
 }) {
   const { t } = useTranslation("setup");
   const [query, setQuery] = React.useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
@@ -577,7 +629,7 @@ function RacketStep({
     const url = new URL(window.location.href);
     if (!url.searchParams.has("q")) return;
     url.searchParams.delete("q");
-    window.history.replaceState(null, "", url.pathname + url.search);
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
   }, []);
   const selectedLabel = state.unknownRacket ? null : state.racketLabel;
 
@@ -618,11 +670,9 @@ function RacketStep({
           query={query}
           onQuery={setQuery}
           selectedId={state.savedRacketId ? null : state.racketId}
-          autoFocus={bagRackets.length === 0}
-          onPick={(r) => {
-            setState((s) => ({ ...s, racketId: r.id, racketLabel: `${r.brand} ${r.model}`, savedRacketId: null, unknownRacket: false }));
-            setQuery("");
-          }}
+          brands={BRANDS}
+          onPick={(r) => pickAndAdvance({ racketId: r.id, racketLabel: `${r.brand} ${r.model}`, savedRacketId: null, unknownRacket: false })}
+          onUseTyped={(name) => pickAndAdvance({ racketId: null, racketLabel: name, savedRacketId: null, unknownRacket: true })}
         />
       </div>
 
@@ -637,7 +687,7 @@ function RacketStep({
 
       <button
         type="button"
-        onClick={() => setState((s) => ({ ...s, unknownRacket: true, racketId: null, savedRacketId: null, racketLabel: "" }))}
+        onClick={() => pickAndAdvance({ unknownRacket: true, racketId: null, savedRacketId: null, racketLabel: "" })}
         aria-pressed={state.unknownRacket}
         className={cn(
           "flex w-full items-center gap-3 rounded-3xl px-5 py-4 text-left transition-colors",
@@ -650,12 +700,6 @@ function RacketStep({
           <span className={cn("text-[0.9375rem]", state.unknownRacket ? "text-bg/75" : "text-muted")}>{t("racket.unknownHint")}</span>
         </span>
       </button>
-
-      {!signedIn && (
-        <p className="text-[0.9375rem] leading-snug text-muted">
-          <Trans t={t} i18nKey="racket.create" components={{ lnk: <Link href="/signup" className="font-medium text-ink underline underline-offset-4" /> }} />
-        </p>
-      )}
     </div>
   );
 }

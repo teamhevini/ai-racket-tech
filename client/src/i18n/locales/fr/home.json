@@ -11,7 +11,8 @@
   },
   "landing": {
     "title": "Trouvez le bon cordage pour votre raquette",
-    "heroBody": "Répondez à quelques questions rapides et obtenez votre cordage et votre tension. Gratuit, sans compte.",
+    "heroBody": "Répondez à des questions rapides pendant environ une minute et obtenez votre cordage et votre tension. Gratuit, sans compte.",
+    "heroShort": "Gratuit. Sans compte.",
     "ask": "Avec quelle raquette jouez-vous ?",
     "cta": "Trouver mon cordage",
     "toolsTitle": "D'autres outils gratuits",
@@ -91,7 +92,7 @@
     "stringerNote": "Du plus proche au plus loin",
     "strings": "Nouveau cordage",
     "stringsTitle": "Trouver mon meilleur réglage",
-    "stringsNote": "11 questions rapides",
+    "stringsNote": "Environ une minute",
     "bag": "Votre sac",
     "bagTitle_one": "{{count}} raquette",
     "bagTitle_other": "{{count}} raquettes",

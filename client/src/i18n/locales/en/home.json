@@ -11,7 +11,8 @@
   },
   "landing": {
     "title": "Find the right strings for your racket",
-    "heroBody": "Answer a few quick questions and get your string and tension. Free, no account needed.",
+    "heroBody": "Answer quick questions for about a minute and get your string and tension. Free, no account needed.",
+    "heroShort": "Free. No account needed.",
     "ask": "What racket do you play?",
     "cta": "Find my strings",
     "toolsTitle": "More free tools",
@@ -91,7 +92,7 @@
     "stringerNote": "Nearest first",
     "strings": "New strings",
     "stringsTitle": "Find my best setup",
-    "stringsNote": "11 quick questions",
+    "stringsNote": "About a minute",
     "bag": "Your bag",
     "bagTitle_one": "{{count}} racket",
     "bagTitle_other": "{{count}} rackets",

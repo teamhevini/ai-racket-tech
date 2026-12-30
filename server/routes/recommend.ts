@@ -66,7 +66,7 @@ recommendRouter.post(
     const { output, fallback } = await generateRecommendation(input, racket, last, play);
     const run = await storage.createRecommendationRun({
       racketId: racket?.id ?? null,
-      racketLabel: racket ? `${racket.brand} ${racket.model}` : null,
+      racketLabel: racket ? `${racket.brand} ${racket.model}` : input.racketName || null,
       savedRacketId,
       sessionId: req.sessionID ?? null,
       userId: user?.id ?? null,
