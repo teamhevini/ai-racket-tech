@@ -44,19 +44,21 @@ export default function Signup() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (role === "stringer" && (!v.firstName.trim() || !v.lastName.trim())) return setError(t("signup.needName"));
     if (!longEnough) return setError(t("signup.tooShort"));
     setLoading(true);
     try {
       // Coming from "list your shop" or the brand portal picks the right welcome emails.
       const intent = role === "stringer" ? "stringer" : /^\/brand(\/|\?|$)/.test(next) ? "brand" : "player";
-      const me = await api<Me>("POST", "/api/auth/signup", { ...v, emailMarketing, intent, country, locale: currentLocale(), signupSource: signupSourceForRequest() });
+      const me = await api<Me>("POST", "/api/auth/signup", { ...v, lastName: role === "stringer" ? v.lastName : undefined, emailMarketing, intent, country, locale: currentLocale(), signupSource: signupSourceForRequest() });
       try {
         localStorage.setItem("10is-country", country);
       } catch {
         /* private mode */
       }
       await refreshMe(me);
-      navigate(next, { replace: true });
+      // A new player's bag is empty, so the first racket is what they came to add.
+      navigate(next === "/bag" ? "/bag?add=1" : next, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : t("signup.failed"));
     } finally {
@@ -101,13 +103,16 @@ export default function Signup() {
               </button>
             ))}
           </div>}
-          <div className="grid grid-cols-2 gap-3">
+          {/* A player's first name is enough, also for a shop they book. Customers see a stringer's full name. */}
+          <div className={cn("grid gap-3", role === "stringer" && "grid-cols-2")}>
             <Field label={t("field.firstName")}>
               <Input autoComplete="given-name" value={v.firstName} onChange={set("firstName")} required autoFocus />
             </Field>
-            <Field label={t("field.lastName")}>
-              <Input autoComplete="family-name" value={v.lastName} onChange={set("lastName")} required />
-            </Field>
+            {role === "stringer" && (
+              <Field label={t("field.lastName")}>
+                <Input autoComplete="family-name" value={v.lastName} onChange={set("lastName")} required />
+              </Field>
+            )}
           </div>
           <Field label={t("field.email")}>
             <Input type="email" inputMode="email" autoComplete="email" value={v.email} onChange={set("email")} placeholder={t("field.emailPlaceholder")} required />

@@ -100,13 +100,14 @@ export function useSpecLabels(specs: HoloSpecs, { rx, ry, cy }: { rx: number; ry
   const [narrow] = React.useState(() => typeof window !== "undefined" && window.innerWidth < 640);
   return React.useMemo(() => {
     if (!show) return [];
-    const pat = parsePattern(specs.pattern);
+    const pat = specs.pattern ? parsePattern(specs.pattern) : null;
     const t = specs.tension;
     const tension = t?.mains ? (t.crosses && String(t.crosses) !== String(t.mains) ? `${t.mains}/${t.crosses} lbs` : `${t.mains} lbs`) : null;
     const out: Callout[] = [];
     const add = (id: string, title: string, value: string | null | undefined, x: number, y: number, z = 0) => value && out.push({ id, title, value, anchor: { x, y, z } });
-    add("head", "Head size", `${specs.headSize ?? 97} sq in`, rx * 0.71, cy + ry * 0.71);
-    add("pattern", "String pattern", `${pat.mains}×${pat.crosses}`, -rx * 0.35, cy + ry * 0.3);
+    // A racket we have no specs for gets no made-up numbers.
+    add("head", "Head size", specs.headSize ? `${specs.headSize} sq in` : null, rx * 0.71, cy + ry * 0.71);
+    add("pattern", "String pattern", pat && `${pat.mains}×${pat.crosses}`, -rx * 0.35, cy + ry * 0.3);
     add("tension", "Tension", tension, rx * 0.3, cy - ry * 0.2);
     add("string", "String", specs.stringName, -rx * 0.25, cy - ry * 0.55);
     add("beam", "Beam", specs.beam, -rx, cy);

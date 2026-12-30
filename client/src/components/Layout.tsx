@@ -239,7 +239,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Button asChild variant="ghost" size="sm" className="hidden h-10 lg:inline-flex">
                   <Link href="/login">{t("nav.logIn")}</Link>
                 </Button>
-                <Button asChild size="sm" variant="ink" className={cn("mr-1", back && "hidden md:inline-flex")}>
+                <Button asChild size="sm" variant="ink" className={cn("mr-1", (back || location === "/signup") && "hidden md:inline-flex")}>
                   <Link href="/signup">{t("nav.joinShort")}</Link>
                 </Button>
                 <MoreMenu signedIn={false} hasShop={false} />
