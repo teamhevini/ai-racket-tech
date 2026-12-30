@@ -4,7 +4,8 @@
     "prev": "Pregunta anterior",
     "build": "Crear mi ajuste",
     "of": "{{n}} de {{total}}",
-    "nextIs": "Siguiente: {{step}}"
+    "next": "Siguiente",
+    "skip": "Omitir"
   },
   "errors": {
     "rate": "Has pedido muchos ajustes en poco tiempo. Respira un momento e inténtalo de nuevo en unos minutos.",
@@ -20,7 +21,7 @@
     },
     "experience": {
       "title": "¿Cuánto tiempo llevas jugando?",
-      "sub": "El poliéster puro castiga a quien aún está puliendo sus golpes."
+      "sub": "A quien lleva poco tiempo jugando le van mejor los cordajes más blandos."
     },
     "playstyle": {
       "title": "¿Cómo te gusta jugar?"
@@ -31,7 +32,7 @@
     },
     "goals": {
       "title": "¿De qué quieres más?",
-      "sub": "Elige hasta tres."
+      "sub": "Elige hasta tres u omite esta pregunta."
     },
     "feel": {
       "title": "¿Qué sensación quieres del cordaje?"
@@ -104,7 +105,7 @@
     },
     "lively": {
       "label": "Viva y potente",
-      "hint": "La bola se hunde en el cordaje, profundidad fácil"
+      "hint": "La bola sale disparada, profundidad fácil"
     },
     "unsure": {
       "label": "No lo sé",
@@ -177,8 +178,7 @@
     "typeLabel": "Tipo de cordaje que prefieres",
     "currentString": "Cordaje actual",
     "stringPlaceholder": "p. ej. Luxilon ALU Power 125",
-    "currentTension": "Tensión actual",
-    "unit": "lbs"
+    "currentTension": "Tensión actual"
   },
   "racket": {
     "fromBag": "De mi bolsa",
@@ -187,14 +187,14 @@
     "placeholder": "Marca o modelo, p. ej. Pure Aero",
     "searchLabel": "Buscar en el catálogo de raquetas",
     "searching": "Buscando…",
-    "noMatch": "Sin resultados. Elige «No sé cuál es mi raqueta» abajo y lo estimaremos.",
+    "noMatch": "Aún no está en nuestro catálogo. Revisa cómo lo has escrito o sigue con ese nombre y lo estimaremos.",
     "searchFailed": "No se pudo cargar la búsqueda. Comprueba tu conexión e inténtalo de nuevo.",
     "stringing": "Encordando <b>{{name}}</b>",
     "unknown": "No sé cuál es mi raqueta",
-    "unknownHint": "Te daremos un ajuste estimado.",
-    "create": "<lnk>Crea una cuenta gratis</lnk> para guardar tus ajustes y recibir recordatorios de encordado.",
+    "unknownHint": "El nombre suele estar impreso en el lateral del marco. ¿No lo encuentras? Toca aquí y lo estimaremos.",
     "byBrand": "Buscar por marca",
-    "more": "Sigue escribiendo para ver más raquetas."
+    "more": "Sigue escribiendo para ver más raquetas.",
+    "useTyped": "Usar «{{name}}»"
   },
   "thinking": {
     "lines": [
@@ -271,18 +271,5 @@
     "notYoursBody": "Lo creó otra persona o se hizo en otro dispositivo. Aun así, puedes guardar tu raqueta en tu bolsa.",
     "saved": "Ajuste guardado",
     "savedBody": "Lo tienes siempre en tu cuenta."
-  },
-  "short": {
-    "racket": "tu raqueta",
-    "level": "tu nivel",
-    "experience": "años jugando",
-    "playstyle": "cómo juegas",
-    "spin": "tu efecto",
-    "goals": "qué buscas",
-    "feel": "el tacto",
-    "swing": "tu golpeo",
-    "injury": "tu brazo",
-    "frequency": "cuánto juegas",
-    "history": "tu cordaje actual"
   }
 }

@@ -393,6 +393,8 @@ export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
 // ─── Onboarding inputs ──────────────────────────────────────────────────────
 export const onboardingInputsSchema = z.object({
   racketId: z.number().nullable(),
+  // A racket that is not in the catalog, as the player typed it. Shown back to them; it never changes the pick.
+  racketName: z.string().trim().max(80).optional(),
   savedRacketId: z.number().int().positive().optional().nullable(),
   level: z.string().optional(),
   playstyle: z.enum(["baseliner", "all-court", "serve&volley", "defensive", "aggressive"]).optional(),

@@ -4,7 +4,8 @@
     "prev": "Question précédente",
     "build": "Créer mon réglage",
     "of": "{{n}} sur {{total}}",
-    "nextIs": "Suite : {{step}}"
+    "next": "Suivant",
+    "skip": "Passer"
   },
   "errors": {
     "rate": "Vous avez demandé beaucoup de réglages en peu de temps. Faites une pause et réessayez dans quelques minutes.",
@@ -20,7 +21,7 @@
     },
     "experience": {
       "title": "Depuis combien de temps jouez-vous ?",
-      "sub": "Le polyester pur est exigeant pour une technique encore en construction."
+      "sub": "Les cordages plus souples conviennent mieux aux joueurs récents."
     },
     "playstyle": {
       "title": "Comment aimez-vous jouer ?"
@@ -31,7 +32,7 @@
     },
     "goals": {
       "title": "Qu'aimeriez-vous améliorer ?",
-      "sub": "Choisissez-en jusqu'à trois."
+      "sub": "Choisissez-en jusqu'à trois, ou passez."
     },
     "feel": {
       "title": "Quelle sensation voulez-vous du cordage ?"
@@ -104,7 +105,7 @@
     },
     "lively": {
       "label": "Vif et puissant",
-      "hint": "La balle s'enfonce, profondeur facile"
+      "hint": "La balle jaillit, profondeur facile"
     },
     "unsure": {
       "label": "Je ne sais pas",
@@ -177,8 +178,7 @@
     "typeLabel": "Type de cordage préféré",
     "currentString": "Cordage actuel",
     "stringPlaceholder": "p. ex. Luxilon ALU Power 125",
-    "currentTension": "Tension actuelle",
-    "unit": "lbs"
+    "currentTension": "Tension actuelle"
   },
   "racket": {
     "fromBag": "Dans mon sac",
@@ -187,14 +187,14 @@
     "placeholder": "Marque ou modèle, p. ex. Pure Aero",
     "searchLabel": "Rechercher dans le catalogue de raquettes",
     "searching": "Recherche…",
-    "noMatch": "Aucun résultat. Choisissez « Je ne connais pas ma raquette » ci-dessous et nous estimerons.",
+    "noMatch": "Pas encore dans notre catalogue. Vérifiez l'orthographe, ou continuez avec ce nom et nous estimerons.",
     "searchFailed": "La recherche n'a pas pu se charger. Vérifiez votre connexion et réessayez.",
     "stringing": "Cordage de <b>{{name}}</b>",
     "unknown": "Je ne connais pas ma raquette",
-    "unknownHint": "Nous vous donnerons un réglage estimé.",
-    "create": "<lnk>Créez un compte gratuit</lnk> pour enregistrer vos réglages et recevoir des rappels de recordage.",
+    "unknownHint": "Le nom est généralement imprimé sur le côté du cadre. Introuvable ? Touchez ici et nous estimerons.",
     "byBrand": "Chercher par marque",
-    "more": "Continuez à taper pour voir plus de raquettes."
+    "more": "Continuez à taper pour voir plus de raquettes.",
+    "useTyped": "Utiliser « {{name}} »"
   },
   "thinking": {
     "lines": [
@@ -271,18 +271,5 @@
     "notYoursBody": "Il a été créé par quelqu'un d'autre ou sur un autre appareil. Vous pouvez quand même ajouter votre raquette à votre sac.",
     "saved": "Réglage enregistré",
     "savedBody": "Retrouvez-le à tout moment dans votre compte."
-  },
-  "short": {
-    "racket": "votre raquette",
-    "level": "votre niveau",
-    "experience": "années de jeu",
-    "playstyle": "votre style",
-    "spin": "votre effet",
-    "goals": "vos envies",
-    "feel": "les sensations",
-    "swing": "votre geste",
-    "injury": "votre bras",
-    "frequency": "votre rythme",
-    "history": "votre cordage"
   }
 }

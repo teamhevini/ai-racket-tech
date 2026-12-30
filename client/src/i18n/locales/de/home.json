@@ -11,7 +11,8 @@
   },
   "landing": {
     "title": "Finde die richtigen Saiten für deinen Schläger",
-    "heroBody": "Beantworte ein paar kurze Fragen und erhalte Saite und Spannung. Kostenlos, ohne Konto.",
+    "heroBody": "Beantworte etwa eine Minute lang kurze Fragen und erhalte Saite und Spannung. Kostenlos, ohne Konto.",
+    "heroShort": "Kostenlos. Ohne Konto.",
     "ask": "Welchen Schläger spielst du?",
     "cta": "Meine Saiten finden",
     "toolsTitle": "Weitere kostenlose Tools",
@@ -91,7 +92,7 @@
     "stringerNote": "Die nächsten zuerst",
     "strings": "Neue Saiten",
     "stringsTitle": "Mein bestes Setup finden",
-    "stringsNote": "11 kurze Fragen",
+    "stringsNote": "Etwa eine Minute",
     "bag": "Deine Tasche",
     "bagTitle_one": "{{count}} Schläger",
     "bagTitle_other": "{{count}} Schläger",

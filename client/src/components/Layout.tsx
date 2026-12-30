@@ -262,8 +262,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <Footer />
 
-      {/* Thumb-reachable tab bar on phones. The court preview keeps its own panel at the bottom instead. */}
-      {location !== "/courts" && <>
+      {/* Thumb-reachable tab bar on phones. The court preview keeps its own panel at the bottom instead, and the
+          setup questions need the room: the bar covered the last answers on a small screen. */}
+      {location !== "/courts" && location !== "/setup" && <>
       <div aria-hidden className="edge-bottom pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
       <nav
         aria-label={t("nav.main")}

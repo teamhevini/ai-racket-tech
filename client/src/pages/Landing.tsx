@@ -9,9 +9,7 @@ import { OpenArrow } from "@/components/motion";
 import { SolutionOneStill } from "@/components/solution-one/SolutionOne";
 import { SolutionHero } from "@/features/SolutionHero";
 import { ProOffer } from "@/features/ProOffer";
-import { RacketSearch } from "@/features/RacketSearch";
-
-const BRANDS = ["Wilson", "Babolat", "Head", "Yonex"] as const;
+import { BRANDS, RacketSearch } from "@/features/RacketSearch";
 
 const TOOLS = [
   { k: "find", href: "/stringers", icon: MapPin },
@@ -116,13 +114,18 @@ function StartSetup() {
   const start = () => navigate(query.trim() ? `/setup?q=${encodeURIComponent(query.trim())}` : "/setup");
   return (
     <div className="mt-5 rounded-3xl bg-surface p-4 text-left sm:mt-8 sm:p-6">
-      <RacketSearch query={query} onQuery={setQuery} brands={BRANDS} inputClassName="bg-surface-2" onEnter={start} onPick={(r) => navigate(`/setup?racketId=${r.id}&start=2`)} />
-      <Button size="lg" className="mt-4 w-full" onClick={start}>
-        {t("landing.cta")}
+      <RacketSearch
+        query={query}
+        onQuery={setQuery}
+        brands={BRANDS}
+        inputClassName="bg-surface-2"
+        onEnter={start}
+        onPick={(r) => navigate(`/setup?racketId=${r.id}&start=2`)}
+        onUseTyped={(name) => navigate(`/setup?unknown=1&start=2&racketName=${encodeURIComponent(name)}`)}
+      />
+      <Button asChild size="lg" variant="secondary" className="mt-4 w-full">
+        <Link href="/setup?unknown=1&start=2">{t("racket.unknown", { ns: "setup" })}</Link>
       </Button>
-      <Link href="/setup?unknown=1&start=2" className="mt-1 flex min-h-11 items-center justify-center text-[0.9375rem] font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
-        {t("racket.unknown", { ns: "setup" })}
-      </Link>
     </div>
   );
 }
