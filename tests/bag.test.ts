@@ -289,6 +289,14 @@ describe("reminder emails when a racket is saved", () => {
     expect(await due(email)).toBe(0);
   });
 
+  // "Not sure", then "When did you get the racket?": the form sends the racket's age as the rough date.
+  it("starts a countdown from the racket's age when it was never restrung", async () => {
+    const { agent, email } = await signUp();
+    const racket = await addRacket(agent, { nickname: "My racket", hoursPerWeek: 3, emailReminders: true, lastRestrung: "longer" });
+    expect(racket.reminder.dueAt).toBeTruthy();
+    expect(await due(email)).toBe(1);
+  });
+
   it("rejects an answer that isn't on the list", async () => {
     const { agent } = await signUp();
     expect((await agent.post("/api/bag/rackets").send({ nickname: "X", lastRestrung: "yesterday" })).status).toBe(400);

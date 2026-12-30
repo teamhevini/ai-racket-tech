@@ -2,7 +2,7 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Trans, useTranslation } from "react-i18next";
-import { Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { ClearInput, Field, Input, Select, Switch, Textarea, UnitInput } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { ApiError } from "@/lib/api";
 import { useBag, useSaveRacket } from "@/hooks/use-bag";
 import { useMe } from "@/hooks/use-me";
 import { useDebounce } from "@/hooks/use-debounce";
+import { currentLocale } from "@/i18n";
 import type { BagRacket, CatalogRacket } from "@/lib/types";
 import { isGdpr } from "@shared/countries";
 import { reminderIsDue, restringIntervalDays, type RoughRestring } from "@shared/reminders";
@@ -46,6 +47,9 @@ const empty: Values = {
   notes: "",
 };
 
+/** "February 14", for the date we'll email them. */
+const longDate = (d: string | Date) => new Intl.DateTimeFormat(currentLocale() === "en" ? undefined : currentLocale(), { month: "long", day: "numeric" }).format(new Date(d));
+
 const HOURS = [
   { v: "1.5", key: "racketForm.hours1" },
   { v: "3", key: "racketForm.hours2" },
@@ -71,6 +75,8 @@ export function RacketForm({
   onOpenChange,
   racket,
   initial,
+  initialName,
+  hours,
   onSaved,
 }: {
   open: boolean;
@@ -78,6 +84,10 @@ export function RacketForm({
   racket?: BagRacket | null;
   /** Prefill a new racket, e.g. from the catalog. */
   initial?: CatalogRacket | null;
+  /** A racket that isn't in the catalog, by the name the player typed. */
+  initialName?: string | null;
+  /** Hours a week, when they already told us in the setup questions, so we don't ask twice. */
+  hours?: string | null;
   onSaved?: (r: BagRacket) => void;
 }) {
   const { t } = useTranslation("bag");
@@ -93,6 +103,12 @@ export function RacketForm({
   // Unsubscribing from everything can only be undone in Account, so the switch is locked here.
   const unsubscribed = !racket && optOut === "all";
   const [strung, setStrung] = React.useState<RoughRestring | "unsure" | null>(null);
+  // "Not sure" is what someone who never restrung it says. The strings are then about as old as the racket.
+  const [got, setGot] = React.useState<RoughRestring | null>(null);
+  const lastRestrung = strung === "unsure" ? got : strung;
+  /** The racket is chosen, so it shows as one line. "Change" brings the search back. */
+  const [picked, setPicked] = React.useState(false);
+  const [details, setDetails] = React.useState(false);
   const [askStrung, setAskStrung] = React.useState(false);
   const strungRef = React.useRef<HTMLDivElement>(null);
   const emailRef = React.useRef<HTMLDivElement>(null);
@@ -113,6 +129,9 @@ export function RacketForm({
     setError(null);
     setQuery("");
     setStrung(null);
+    setGot(null);
+    setPicked(!racket && !!(initial || initialName));
+    setDetails(false);
     setAskStrung(false);
     setEmailMe(null);
     if (racket) {
@@ -130,24 +149,33 @@ export function RacketForm({
       });
       setCustomInterval(racket.restringIntervalDays != null);
     } else {
-      setValues(initial ? fromCatalog(empty, initial) : empty);
+      const blank = { ...empty, hoursPerWeek: hours ?? empty.hoursPerWeek };
+      setValues(initial ? fromCatalog(blank, initial) : initialName ? { ...blank, model: initialName, nickname: initialName.slice(0, 60) } : blank);
       setCustomInterval(false);
     }
-  }, [open, racket, initial]);
+  }, [open, racket, initial, initialName, hours]);
 
   // Answering brings the email switch above the pinned button, so it's seen before saving.
   function answerStrung(v: RoughRestring | "unsure") {
     setStrung(v);
-    emailRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // After the follow-up question has been drawn.
+    requestAnimationFrame(() => emailRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   }
 
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setValues((v) => ({ ...v, [k]: e.target.value }));
 
   function pick(r: CatalogRacket) {
-    setValues((v) => fromCatalog(v, r));
+    setValues((v) => fromCatalog({ ...v, nickname: "" }, r));
+    setPicked(true);
     setQuery("");
   }
+  const typed = query.trim();
+  const useTyped = () => {
+    setValues((v) => ({ ...v, brand: "", model: typed.slice(0, 80), nickname: typed.slice(0, 60) }));
+    setPicked(true);
+    setQuery("");
+  };
 
   const autoDays = restringIntervalDays({
     hoursPerWeek: Number(values.hoursPerWeek) || null,
@@ -170,12 +198,15 @@ export function RacketForm({
         id: racket?.id,
         data: {
           ...values,
+          // A name typed in the search box counts, also when "Use it" wasn't tapped.
+          model: values.model.trim() || (racket ? "" : typed.slice(0, 80)),
+          nickname: values.nickname.trim() || values.model.trim().slice(0, 60) || typed.slice(0, 60) || t("racketForm.myRacket"),
           hoursPerWeek: values.hoursPerWeek || null,
           restringIntervalDays: customInterval ? values.restringIntervalDays || null : null,
           ...(racket
             ? {}
             : {
-                lastRestrung: strung === "unsure" ? null : strung,
+                lastRestrung,
                 emailReminders: emailOn,
                 reminderEnabled: racketOn,
               }),
@@ -188,11 +219,11 @@ export function RacketForm({
             ? t("racketForm.added", { name: saved.nickname })
             : !emailOn
               ? t("racketForm.savedOff")
-              : strung === "unsure"
+              : !saved.reminder.dueAt
                 ? t("racketForm.savedUnsure")
                 : reminderIsDue(saved.reminder)
                   ? t("racketForm.savedDue")
-                  : t("racketForm.savedOn"),
+                  : t("racketForm.savedOn", { date: longDate(saved.reminder.dueAt) }),
       );
       onSaved?.(saved);
       onOpenChange(false);
@@ -204,12 +235,80 @@ export function RacketForm({
   const fieldError = (f: string) => (error instanceof ApiError && error.field === f ? error.message : null);
   const results = search.data ?? [];
 
+  const specs = (
+    <>
+      <Field label={t("racketForm.nickname")} hint={t("racketForm.nicknameHint")} error={fieldError("nickname")}>
+        <Input value={values.nickname} onChange={set("nickname")} placeholder={t("racketForm.nicknamePh")} required={!!racket} maxLength={60} />
+      </Field>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={t("racketForm.brand")} optional>
+          <Input value={values.brand} onChange={set("brand")} placeholder="Wilson" />
+        </Field>
+        <Field label={t("racketForm.model")} optional>
+          <Input value={values.model} onChange={set("model")} placeholder="Blade 98 v9" />
+        </Field>
+        <Field label={t("racketForm.headSize")} optional>
+          <UnitInput unit="in²" value={values.headSize} onChange={set("headSize")} placeholder="98" />
+        </Field>
+        <Field label={t("racketForm.pattern")} optional>
+          <Input value={values.stringPattern} onChange={set("stringPattern")} placeholder="16x19" />
+        </Field>
+      </div>
+    </>
+  );
+  const hoursField = (
+    <div>
+      <p className="mb-2 text-sm font-medium">{t("racketForm.hoursQ")}</p>
+      <div className="flex flex-wrap gap-2">
+        {HOURS.map((h) => (
+          <Chip key={h.v} selected={values.hoursPerWeek === h.v} onClick={() => setValues((s) => ({ ...s, hoursPerWeek: h.v }))}>
+            {t(h.key)}
+          </Chip>
+        ))}
+      </div>
+    </div>
+  );
+  const interval = (
+    <>
+      <div className="flex items-center justify-between gap-3 text-[0.9375rem] leading-snug">
+        <span className="text-muted">
+          {customInterval ? t("racketForm.ownSchedule") : (
+            <Trans t={t} i18nKey="racketForm.suggested" values={{ days: autoDays }} components={{ b: <strong className="font-semibold text-ink" /> }} />
+          )}
+        </span>
+        <Button type="button" variant="link" className="min-h-11 shrink-0 text-[0.9375rem] underline" onClick={() => setCustomInterval((c) => !c)}>
+          {customInterval ? t("racketForm.useSuggestion") : t("racketForm.setOwn")}
+        </Button>
+      </div>
+      {customInterval && (
+        <Field label={t("racketForm.every")} error={fieldError("restringIntervalDays")}>
+          <Select value={values.restringIntervalDays || ""} onChange={set("restringIntervalDays")} required>
+            <option value="" disabled>
+              {t("racketForm.choose")}
+            </option>
+            {[7, 14, 21, 28, 42, 56, 84, 120, 180].map((d) => (
+              <option key={d} value={d}>
+                {d % 7 === 0 ? t("racketForm.weeks", { count: d / 7 }) : t("racketForm.days", { count: d })}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+    </>
+  );
+  const notes = (
+    <Field label={t("racketForm.notes")} optional>
+      <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder={t("racketForm.notesPh")} />
+    </Field>
+  );
+
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
       title={racket ? t("racketForm.editTitle") : t("racketForm.addTitle")}
-      description={racket ? undefined : t("racketForm.addDesc")}
+      description={racket || picked ? undefined : t("racketForm.addDesc")}
       footer={
         <Button form="racket-form" type="submit" className="w-full" size="lg" loading={save.isPending}>
           {racket ? t("racketForm.saveChanges") : t("racketForm.addToBag")}
@@ -218,7 +317,22 @@ export function RacketForm({
     >
       <Shake when={error}>
         <form id="racket-form" onSubmit={submit} className="space-y-5">
-          {!racket && (
+          {picked && (
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 py-2 pl-4 pr-2">
+              <span className="min-w-0">
+                <span className="block truncate text-[1.0625rem] font-semibold leading-snug">{[values.brand, values.model].filter(Boolean).join(" ")}</span>
+                {values.headSize && <span className="block truncate text-sm text-muted tabular">{[`${values.headSize} in²`, values.stringPattern].filter(Boolean).join(" · ")}</span>}
+              </span>
+              <Button type="button" variant="ghost" className="shrink-0 px-3" onClick={() => {
+                  setPicked(false);
+                  setValues((v) => ({ ...empty, hoursPerWeek: v.hoursPerWeek, notes: v.notes }));
+                }}>
+                {t("racketForm.change")}
+              </Button>
+            </div>
+          )}
+
+          {!racket && !picked && (
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-muted" strokeWidth={1.75} aria-hidden />
               <ClearInput
@@ -233,7 +347,12 @@ export function RacketForm({
                 <div className="grow-down absolute inset-x-0 top-full z-20 mt-2 max-h-72 divide-y divide-line overflow-y-auto rounded-2xl bg-surface shadow-lift ring-1 ring-line">
                   {search.isLoading && <p className="px-4 py-3.5 text-[0.9375rem] text-muted">{t("racketForm.searching")}</p>}
                   {!search.isLoading && results.length === 0 && (
-                    <p className="px-4 py-3.5 text-[0.9375rem] text-muted">{t("racketForm.noMatch")}</p>
+                    <div className="px-4 py-3.5 text-[0.9375rem] text-muted">
+                      <p>{t("racketForm.noMatch")}</p>
+                      <Button type="button" variant="ink" className="mt-3 max-w-full" onClick={useTyped}>
+                        <span className="truncate">{t("racketForm.useTyped", { name: typed })}</span>
+                      </Button>
+                    </div>
                   )}
                   {results.map((r) => (
                     <button
@@ -259,26 +378,9 @@ export function RacketForm({
             </div>
           )}
 
-          <Field label={t("racketForm.nickname")} hint={t("racketForm.nicknameHint")} error={fieldError("nickname")}>
-            <Input value={values.nickname} onChange={set("nickname")} placeholder={t("racketForm.nicknamePh")} required maxLength={60} />
-          </Field>
+          {racket && specs}
 
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t("racketForm.brand")} optional>
-              <Input value={values.brand} onChange={set("brand")} placeholder="Wilson" />
-            </Field>
-            <Field label={t("racketForm.model")} optional>
-              <Input value={values.model} onChange={set("model")} placeholder="Blade 98 v9" />
-            </Field>
-            <Field label={t("racketForm.headSize")} optional>
-              <UnitInput unit="in²" value={values.headSize} onChange={set("headSize")} placeholder="98" />
-            </Field>
-            <Field label={t("racketForm.pattern")} optional>
-              <Input value={values.stringPattern} onChange={set("stringPattern")} placeholder="16x19" />
-            </Field>
-          </div>
-
-          <fieldset className="space-y-5 border-y border-line py-5">
+          <fieldset className={cn("space-y-5", racket ? "border-y border-line py-5" : "[&>legend+*]:!mt-0")}>
             <legend className="sr-only">{t("racketForm.reminders")}</legend>
             {racket ? (
               <Switch
@@ -306,6 +408,21 @@ export function RacketForm({
                       {t("rough.unsure")}
                     </Chip>
                   </div>
+                  {strung === "unsure" && (
+                    <div className="reveal mt-4" role="group" aria-labelledby="got-racket">
+                      <p id="got-racket" className="text-sm font-medium">
+                        {t("rough.gotQ")}
+                      </p>
+                      <p className="mb-2 mt-0.5 text-sm text-muted">{t("rough.gotHint")}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {ROUGH_CHIPS.map((c) => (
+                          <Chip key={c.v} selected={got === c.v} onClick={() => setGot(got === c.v ? null : c.v)}>
+                            {t(c.key)}
+                          </Chip>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div ref={emailRef} className="scroll-mb-4">
                   <Switch
@@ -328,47 +445,31 @@ export function RacketForm({
                 </div>
               </>
             )}
-            <div className={cn("space-y-3 transition-opacity", !(racket ? values.reminderEnabled : racketOn) && "pointer-events-none opacity-40")}>
-              <div>
-                <p className="mb-2 text-sm font-medium">{t("racketForm.hoursQ")}</p>
-                <div className="flex flex-wrap gap-2">
-                  {HOURS.map((h) => (
-                    <Chip key={h.v} selected={values.hoursPerWeek === h.v} onClick={() => setValues((s) => ({ ...s, hoursPerWeek: h.v }))}>
-                      {t(h.key)}
-                    </Chip>
-                  ))}
-                </div>
+            {(racket || !hours) && (
+              <div className={cn("space-y-3 transition-opacity", !(racket ? values.reminderEnabled : racketOn) && "pointer-events-none opacity-40")}>
+                {hoursField}
+                {racket && interval}
               </div>
-              <div className="flex items-center justify-between gap-3 text-[0.9375rem] leading-snug">
-                <span className="text-muted">
-                  {customInterval ? t("racketForm.ownSchedule") : (
-                    <Trans t={t} i18nKey="racketForm.suggested" values={{ days: autoDays }} components={{ b: <strong className="font-semibold text-ink" /> }} />
-                  )}
-                </span>
-                <Button type="button" variant="link" className="min-h-11 shrink-0 text-[0.9375rem] underline" onClick={() => setCustomInterval((c) => !c)}>
-                  {customInterval ? t("racketForm.useSuggestion") : t("racketForm.setOwn")}
-                </Button>
-              </div>
-              {customInterval && (
-                <Field label={t("racketForm.every")} error={fieldError("restringIntervalDays")}>
-                  <Select value={values.restringIntervalDays || ""} onChange={set("restringIntervalDays")} required>
-                    <option value="" disabled>
-                      {t("racketForm.choose")}
-                    </option>
-                    {[7, 14, 21, 28, 42, 56, 84, 120, 180].map((d) => (
-                      <option key={d} value={d}>
-                        {d % 7 === 0 ? t("racketForm.weeks", { count: d / 7 }) : t("racketForm.days", { count: d })}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-              )}
-            </div>
+            )}
           </fieldset>
 
-          <Field label={t("racketForm.notes")} optional>
-            <Textarea value={values.notes} onChange={set("notes")} rows={2} placeholder={t("racketForm.notesPh")} />
-          </Field>
+          {racket ? (
+            notes
+          ) : (
+            <div>
+              <button type="button" onClick={() => setDetails((d) => !d)} aria-expanded={details} className="flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium text-muted">
+                {t("racketForm.more")} <ChevronDown className={cn("size-4 transition-transform", details && "rotate-180")} />
+              </button>
+              {details && (
+                <div className="mt-3 space-y-5">
+                  {specs}
+                  {hours && hoursField}
+                  {interval}
+                  {notes}
+                </div>
+              )}
+            </div>
+          )}
 
           {error && (error instanceof ApiError && error.upgrade ? (
             <UpgradeCard compact title={t("racketForm.bagFull")} body={error.message} />

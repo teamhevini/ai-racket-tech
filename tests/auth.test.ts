@@ -25,6 +25,17 @@ describe("authentication", () => {
     expect(ok.body.entitlements.fullHistory).toBe(false);
   });
 
+  it("asks players for a first name only", async () => {
+    const app = await getApp();
+    const res = await request(app)
+      .post("/api/auth/signup")
+      .send({ email: `one${Date.now()}@example.com`, password: "correct-horse", firstName: "Noa" });
+    expect(res.status).toBe(201);
+    expect(res.body.firstName).toBe("Noa");
+    const none = await request(app).post("/api/auth/signup").send({ email: `none${Date.now()}@example.com`, password: "correct-horse" });
+    expect(none.status).toBe(400);
+  });
+
   it("rejects duplicate and invalid sign-ups with a clear message", async () => {
     const { email } = await signUp();
     const app = await getApp();
