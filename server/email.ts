@@ -64,6 +64,30 @@ export function verifyUnsubscribeToken(token: unknown): string | null {
   return email;
 }
 
+export type UndoLists = { marketing: boolean; reminders: boolean };
+/** How long the page that unsubscribed someone can undo it. */
+export const UNDO_MS = 60 * 60_000;
+const signUndo = (body: string) => b64(crypto.createHmac("sha256", secret()).update(`undo:${body}`).digest());
+
+/** Handed to the page that just unsubscribed someone: names the lists that were on, for an hour. */
+export function undoToken(email: string, was: UndoLists, now = Date.now()): string {
+  const body = b64(JSON.stringify({ e: email, m: was.marketing, r: was.reminders, x: now + UNDO_MS }));
+  return `${body}.${signUndo(body)}`;
+}
+
+/** The lists this undo may turn back on for this address. Nothing if it's missing, expired or someone else's. */
+export function readUndo(token: unknown, email: string, now = Date.now()): UndoLists {
+  const none = { marketing: false, reminders: false };
+  if (typeof token !== "string") return none;
+  const [body, s] = token.split(".");
+  if (!body || !s) return none;
+  const expected = Buffer.from(signUndo(body));
+  const given = Buffer.from(s);
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return none;
+  const d = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as { e: string; m: boolean; r: boolean; x: number };
+  return d.e === email && d.x > now ? { marketing: d.m, reminders: d.r } : none;
+}
+
 export function unsubscribeUrl(email: string, category: PrefCategory) {
   return `${appUrl()}/unsubscribe?token=${encodeURIComponent(unsubscribeToken(email))}&c=${category}`;
 }

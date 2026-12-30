@@ -169,6 +169,8 @@ export const recommendationRuns = pgTable(
     inputsJson: jsonb("inputs_json").notNull(),
     outputJson: jsonb("output_json").notNull(),
     confidence: text("confidence").notNull(), // "high" | "medium" | "estimated"
+    // The AI didn't answer, so this is the rule-based setup; the page says so and offers another go.
+    fallback: boolean("fallback").default(false).notNull(),
     createdAt: timestamp("created_at").defaultNow(),
   },
   (t) => [index("recommendation_runs_user_idx").on(t.userId)],

@@ -695,21 +695,30 @@ shopsRouter.post(
     if (!NEXT_STATUS[b.status].includes(data.status)) {
       return res.status(409).json({ message: `Can't go from ${b.status.replace("_", " ")} to ${data.status.replace("_", " ")}.` });
     }
-    let stringJobId = b.stringJobId;
-    if (data.status === "ready" && !stringJobId) {
-      stringJobId = await writeJobToBag(b, shop);
-      if (b.stringId) await recordSignals([{ stringId: b.stringId, kind: "installed", player: b.playerUserId ?? `walkin:${shop.id}:${b.customerName}`, region: shop.city, sampled: !!b.sampleProgramId }]);
-    }
-    const [updated] = await db
+    // Move the status only if nobody else moved it since we read it (a double tap, two devices).
+    // The winner alone writes the job to the player's bag, so it can't be added twice.
+    let [updated] = await db
       .update(bookings)
       .set({
         status: data.status,
-        stringJobId,
         statusLog: [...b.statusLog, { status: data.status, at: new Date().toISOString(), ...(data.note ? { note: data.note } : {}) }],
         updatedAt: new Date(),
       })
-      .where(eq(bookings.id, b.id))
+      .where(and(eq(bookings.id, b.id), eq(bookings.status, b.status)))
       .returning();
+    if (!updated) return res.status(409).json({ message: "This job was just updated. Refresh to see where it is." });
+    if (data.status === "ready" && !b.stringJobId) {
+      let stringJobId: number | null;
+      try {
+        stringJobId = await writeJobToBag(b, shop);
+      } catch (err) {
+        // Put the job back where it was, so the shop can tap "Ready" again instead of being stuck.
+        await db.update(bookings).set({ status: b.status, statusLog: b.statusLog }).where(and(eq(bookings.id, b.id), eq(bookings.status, "ready")));
+        throw err;
+      }
+      if (b.stringId) await recordSignals([{ stringId: b.stringId, kind: "installed", player: b.playerUserId ?? `walkin:${shop.id}:${b.customerName}`, region: shop.city, sampled: !!b.sampleProgramId }]);
+      if (stringJobId) [updated] = await db.update(bookings).set({ stringJobId }).where(eq(bookings.id, b.id)).returning();
+    }
     await notifyPlayer(updated, shop, data.status);
     res.json({ ...updated, next: NEXT_STATUS[updated.status] });
   }),
@@ -740,8 +749,16 @@ shopsRouter.patch(
   }),
 );
 
+/**
+ * A walk-in with an email makes 10IS write to that address, and any account can open a shop. A busy shop
+ * logs a few dozen a day; this stops a script from using the form to mail strangers.
+ */
+// Runs after the /api/shop requireAuth above, so req.user is set.
+const walkInLimit = rateLimit({ windowMs: 24 * 60 * 60_000, max: 150, key: (req) => `walkin${req.user?.id ?? req.ip}` });
+
 shopsRouter.post(
   "/api/shop/walk-ins",
+  walkInLimit,
   asyncHandler(async (req, res) => {
     const shop = await requireShop(req);
     const data = parseBody(walkInInputSchema, req.body, res);

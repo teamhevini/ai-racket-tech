@@ -73,6 +73,7 @@ recommendRouter.post(
       inputsJson: input,
       outputJson: output,
       confidence,
+      fallback,
     });
     if (!user) {
       // Remember anonymous runs so they can be claimed into history after sign-up.
@@ -96,6 +97,7 @@ recommendRouter.get(
       runId: run.id,
       recommendation: run.outputJson,
       confidence: run.confidence,
+      fallback: run.fallback,
       createdAt: run.createdAt,
       racket: racket
         ? {

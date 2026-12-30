@@ -4,6 +4,7 @@ import { db } from "./db";
 import {
   brands,
   bookings,
+  emailEvents,
   savedRackets,
   savedStringers,
   shops,
@@ -20,8 +21,9 @@ import {
   type TennisString,
 } from "@shared/schema";
 import { mentionsString } from "@shared/sponsor-fit";
-import { resendSender } from "./email/send";
-import { emailConfig, scopedKey } from "./email/config";
+import { mailer, optOutState, recordEmailEvent } from "./email";
+import { emailConfig, isDeliverable, scopedKey } from "./email/config";
+import { sendOnce } from "./email/ledger";
 import { bookingUpdateEmail } from "./email/templates";
 import { emailLocale, localeForCountry } from "./email/strings";
 import { log } from "./log";
@@ -205,6 +207,9 @@ export async function writeJobToBag(booking: Booking, shop: Shop, strungAt: Date
     .from(savedRackets)
     .where(and(eq(savedRackets.id, booking.savedRacketId), eq(savedRackets.userId, booking.playerUserId)));
   if (!racket) return null;
+  // An earlier "Ready" may have saved the job and then failed: use that one, never a second.
+  const [saved] = await db.select({ id: stringJobs.id }).from(stringJobs).where(eq(stringJobs.bookingId, booking.id)).limit(1);
+  if (saved) return saved.id;
   let [stringer] = await db
     .select()
     .from(savedStringers)
@@ -248,8 +253,13 @@ export async function writeJobToBag(booking: Booking, shop: Shop, strungAt: Date
 }
 
 export async function notifyPlayer(booking: Booking, shop: Shop, status: BookingStatus) {
-  if (!process.env.RESEND_API_KEY || !booking.customerEmail) return;
+  // Same way out as every other email: the test sender in tests, nothing at all without RESEND_API_KEY.
+  const send = mailer();
+  if (!send || !booking.customerEmail || !isDeliverable(booking.customerEmail)) return;
   if (!["accepted", "ready", "declined"].includes(status)) return;
+  // A walk-in address was typed in by the shop, not given to 10IS by its owner: respect an earlier
+  // "unsubscribe from all" so a shop account can't be used to mail someone who said no.
+  if (!booking.playerUserId && (await unsubscribedFromAll(booking.customerEmail))) return;
   const appUrl = emailConfig.appUrl;
   const common = { firstName: firstNameOf(booking.customerName), appUrl, postalAddress: emailConfig.postalAddress, locale: await bookingLocale(booking, shop) };
   // Walk-ins have no 10IS account yet: their link adds the racket to a bag instead of tracking a booking.
@@ -261,15 +271,24 @@ export async function notifyPlayer(booking: Booking, shop: Shop, status: Booking
     walkIn: !!walkIn,
     claimCode: booking.claimCode,
   });
+  const message = {
+    to: booking.customerEmail,
+    subject: rendered.subject,
+    text: rendered.text,
+    html: rendered.html,
+    tags: [{ name: "category", value: "booking" }],
+  };
+  const dedupeKey = `booking/${booking.id}/${status}`;
   try {
-    await resendSender({
-      to: booking.customerEmail,
-      subject: rendered.subject,
-      text: rendered.text,
-      html: rendered.html,
-      tags: [{ name: "category", value: "booking" }],
-      idempotencyKey: scopedKey(`booking/${booking.id}/${status}`),
-    });
+    if (booking.playerUserId) {
+      // Players with an account go through the send ledger like every other email.
+      const out = await sendOnce(send, { userId: booking.playerUserId, kind: "booking", template: `booking-${status}`, dedupeKey, now: new Date() }, message);
+      if (out === "sent") await recordEmailEvent({ email: booking.customerEmail, userId: booking.playerUserId, kind: "sent", category: "transactional", source: dedupeKey });
+    } else {
+      // Walk-ins have no user row for the ledger; Resend's idempotency key still stops a repeat for this job and status.
+      await send({ ...message, idempotencyKey: scopedKey(dedupeKey) });
+      await recordEmailEvent({ email: booking.customerEmail, kind: "sent", category: "transactional", source: dedupeKey });
+    }
   } catch (err) {
     log(`booking email failed: ${(err as Error).message}`, "b2b");
   }
@@ -290,6 +309,17 @@ async function bookingLocale(booking: Booking, shop: Shop) {
     if (u) return emailLocale(u.locale);
   }
   return localeForCountry(shop.country);
+}
+
+async function unsubscribedFromAll(email: string) {
+  const address = email.trim().toLowerCase();
+  const [user] = await db.select({ off: users.unsubscribedAt }).from(users).where(eq(users.email, address));
+  if (user?.off) return true;
+  const events = await db
+    .select({ id: emailEvents.id, email: emailEvents.email, kind: emailEvents.kind, category: emailEvents.category, at: emailEvents.createdAt })
+    .from(emailEvents)
+    .where(eq(emailEvents.email, address));
+  return !!optOutState(events).get(address)?.all;
 }
 
 function firstNameOf(name: string | null | undefined) {

@@ -31,7 +31,7 @@ async function pay(
   o: { tier: "pro" | "club"; interval?: "month" | "year"; lifetime?: boolean; sub?: string; created?: number; subStatus?: string },
 ) {
   setStripeForTests({
-    subscriptions: { retrieve: async (id: string) => ({ id, status: o.subStatus ?? "active" }) },
+    subscriptions: { retrieve: async (id: string) => ({ id, status: o.subStatus ?? "active" }), cancel: async (id: string) => ({ id, status: "canceled" }) },
     checkout: {
       sessions: {
         retrieve: async () => ({
@@ -226,6 +226,7 @@ describe("Hevini member perk: gaining and losing it", () => {
     await pay(agent, user.id, { tier: "club", interval: "year", sub: `sub_c${user.id}` });
     await syncMemberPerks({ store, waitMs: 0, userIds: [user.id] });
     expect((await activeCode(user.id))!.code).toBe(code.code);
+    expect(await fresh(user.id)).toMatchObject({ tier: "club", stripeSubscriptionId: `sub_c${user.id}` });
     expect((await fresh(user.id)).paidSince!.getTime()).toBe(startedAt.getTime() - 70 * DAY);
   });
 

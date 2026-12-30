@@ -27,7 +27,7 @@
     "connect-pg-simple": "^10.0.0",
     "d3-geo": "^3.1.1",
     "dotenv": "^16.4.5",
-    "drizzle-orm": "^0.39.3",
+    "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.7.1",
     "express": "^4.21.2",
     "express-session": "^1.18.1",
@@ -83,6 +83,9 @@
   "overrides": {
     "drizzle-kit": {
       "@esbuild-kit/esm-loader": "npm:tsx@^4.20.4"
+    },
+    "express": {
+      "qs": "^6.17.1"
     }
   },
   "optionalDependencies": {

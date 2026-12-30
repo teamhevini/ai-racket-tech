@@ -6,8 +6,8 @@ import type { UserTier } from "@shared/schema";
 import { asyncHandler, currentUser, loadUser, publicUser, requireAuth } from "../auth";
 import { storage } from "../storage";
 import { db } from "../db";
-import { brands, shops, users } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { brands, planEvents, shops, users } from "@shared/schema";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { parseBody } from "./util";
 import { recordPlanChange } from "../plan-events";
 import { perkView, reconcileMemberCodes, syncPerkSoon } from "../perk";
@@ -97,53 +97,122 @@ export async function checkoutStillLive(session: Stripe.Checkout.Session): Promi
   return LIVE_SUBSCRIPTION.has(sub.status);
 }
 
-/**
- * An upgrade (Pro → Club, Insights → Partner) is a new subscription. Cancel the
- * one it replaces so the customer isn't billed for both. The unused time is
- * credited to the customer's balance (prorate).
- */
-async function cancelReplacedSubscription(previous: string | null | undefined, next: string | null | undefined) {
-  if (!previous || !next || previous === next) return;
+/** Cancel a subscription now, crediting unused time. One that's already gone is fine; any other failure throws. */
+async function cancelSubscription(id: string) {
   try {
-    await getStripe().subscriptions.cancel(previous, { prorate: true });
+    await getStripe().subscriptions.cancel(id, { prorate: true });
   } catch (err) {
-    // Already cancelled, or unknown to this Stripe account: nothing left to bill.
-    console.error(`[billing] couldn't cancel replaced subscription ${previous}:`, err instanceof Error ? err.message : err);
+    if ((err as { code?: string }).code !== "resource_missing") throw err;
+  }
+}
+
+/**
+ * An upgrade (Pro → Club, Insights → Partner) is a new subscription, so the one it replaces is cancelled.
+ * If Stripe can't do that right now, put the old plan back and fail: Stripe sends the webhook again, and
+ * the whole change is retried. Otherwise the old subscription would bill for ever with nobody tracking it.
+ */
+async function cancelReplaced(previous: string, putBack: () => PromiseLike<unknown>) {
+  try {
+    await cancelSubscription(previous);
+  } catch (err) {
+    console.error(`[billing] couldn't cancel replaced subscription ${previous}, will retry:`, err instanceof Error ? err.message : err);
+    await putBack();
+    throw err;
   }
 }
 
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : x?.id ?? null);
 
-async function applyCheckoutSession(session: Stripe.Checkout.Session): Promise<UserTier | null> {
+async function applyCheckoutSession(session: Stripe.Checkout.Session, attempt = 1): Promise<UserTier | null> {
   const userId = Number(session.metadata?.userId ?? session.client_reference_id);
   const tier = session.metadata?.tier as "pro" | "club" | undefined;
   if (!userId || !tier) return null;
   if (!(await checkoutStillLive(session))) return null;
   const user = await storage.getUserById(userId);
   if (!user) return null;
-  // Never downgrade Club to Pro because of an old Pro receipt.
-  const nextTier: UserTier = user.tier === "club" && tier === "pro" ? "club" : tier;
   const subscription = idOf(session.subscription);
+  const lifetime = session.metadata?.lifetime === "1";
+  const member = user.tier !== "free";
+  const ownsLifetime = member && user.planInterval === "once";
+  const unchanged = and(eq(users.id, user.id), eq(users.tier, user.tier), sql`${users.stripeSubscriptionId} is not distinct from ${user.stripeSubscriptionId}`);
+  // Someone else changed the plan since we read it. Read it again and re-apply: the same checkout is then a
+  // no-op, and a different one still gets its replaced subscription cancelled, so nobody pays for two.
+  const again = async () => {
+    if (attempt < 3) return applyCheckoutSession(session, attempt + 1);
+    const now = await storage.getUserById(user.id);
+    return now && now.tier !== "free" ? now.tier : null;
+  };
+
+  // Lifetime Pro bought by someone already on Club: Club stays, and Lifetime is there when Club ends.
+  if (user.tier === "club" && lifetime) {
+    if (ownsLifetime) return "club";
+    const [kept] = await db.update(users).set({ planInterval: "once", updatedAt: new Date() }).where(unchanged).returning({ id: users.id });
+    if (!kept) return again();
+    await recordPlanChange({ subjectType: "user", subjectId: user.id, userId: user.id, fromPlan: "club", toPlan: "club", interval: "lifetime", mrrCents: await loggedMrr(user.id), source: "stripe", samePlan: true });
+    return "club";
+  }
+  // A Pro subscription finishing after the member already has Club or Lifetime (an old tab, a late webhook)
+  // must not replace what they have. Keep it and cancel the stray subscription.
+  if (tier === "pro" && !lifetime && (user.tier === "club" || ownsLifetime)) {
+    if (subscription && subscription !== user.stripeSubscriptionId) await cancelSubscription(subscription);
+    return user.tier === "free" ? null : user.tier;
+  }
+
   // checkoutStillLive above means an ended subscription (a late webhook, an old success link)
   // never switches the plan, or its Hevini code, back on.
-  const billing = session.metadata?.lifetime === "1" ? "once" : session.metadata?.interval === "month" ? "month" : "year";
-  const alreadyMember = user.tier !== "free";
-  await storage.updateUser(user.id, {
-    tier: nextTier,
-    stripeCustomerId: idOf(session.customer) ?? user.stripeCustomerId,
-    stripeSubscriptionId: subscription ?? user.stripeSubscriptionId,
-    // The Hevini perk counts from when someone started paying. Moving Pro → Club keeps that date
-    // (they've been paying all along); a once-off payment beats a subscription interval.
-    planInterval: alreadyMember && user.planInterval === "once" ? "once" : billing,
-    paidSince: alreadyMember && user.paidSince ? user.paidSince : new Date(),
-    // A fresh checkout is paid; later "past due" news arrives by webhook and pauses the perk.
-    planStatus: null,
+  const billing = lifetime ? "once" : session.metadata?.interval === "month" ? "month" : "year";
+  // Lifetime has no subscription: clear the old id, so its ending can't take Lifetime away.
+  const nextSubscription = lifetime ? null : subscription ?? user.stripeSubscriptionId;
+  // Conditional on the plan we just read: the success page's verify call and the webhook usually arrive
+  // together, and only the first may cancel the old subscription and log the change.
+  const [updated] = await db
+    .update(users)
+    .set({
+      tier,
+      stripeCustomerId: idOf(session.customer) ?? user.stripeCustomerId,
+      stripeSubscriptionId: nextSubscription,
+      // The Hevini perk counts from when someone started paying. Moving Pro → Club keeps that date
+      // (they've been paying all along); a once-off payment beats a subscription interval.
+      planInterval: ownsLifetime ? "once" : billing,
+      paidSince: member && user.paidSince ? user.paidSince : new Date(),
+      // A fresh checkout is paid; later "past due" news arrives by webhook and pauses the perk.
+      planStatus: null,
+      updatedAt: new Date(),
+    })
+    .where(unchanged)
+    .returning({ tier: users.tier });
+  if (!updated) return again();
+  if (user.stripeSubscriptionId && user.stripeSubscriptionId !== nextSubscription) {
+    await cancelReplaced(user.stripeSubscriptionId, () =>
+      db
+        .update(users)
+        .set({ tier: user.tier, stripeSubscriptionId: user.stripeSubscriptionId, planInterval: user.planInterval, paidSince: user.paidSince, planStatus: user.planStatus })
+        .where(and(eq(users.id, user.id), eq(users.tier, tier), sql`${users.stripeSubscriptionId} is not distinct from ${nextSubscription}`)),
+    );
+  }
+  // Plan log for the command centre (no-op when nothing changed, e.g. verify then webhook).
+  await recordPlanChange({
+    subjectType: "user",
+    subjectId: user.id,
+    userId: user.id,
+    fromPlan: user.tier,
+    toPlan: tier,
+    interval: lifetime ? "lifetime" : session.metadata?.interval === "month" ? "month" : "year",
+    source: "stripe",
+    samePlan: lifetime && !ownsLifetime,
   });
-  await cancelReplacedSubscription(user.stripeSubscriptionId, subscription);
-  // Plan log for the command centre (no-op when the tier didn't change, e.g. verify then webhook).
-  const interval = session.metadata?.lifetime === "1" ? "lifetime" : session.metadata?.interval === "month" ? "month" : "year";
-  await recordPlanChange({ subjectType: "user", subjectId: user.id, userId: user.id, fromPlan: user.tier, toPlan: nextTier, interval, source: "stripe" });
-  return nextTier;
+  return tier;
+}
+
+/** What the plan log says this player pays a month right now. */
+async function loggedMrr(userId: number) {
+  const [e] = await db
+    .select({ mrr: planEvents.mrrCents })
+    .from(planEvents)
+    .where(and(eq(planEvents.subjectType, "user"), eq(planEvents.subjectId, userId)))
+    .orderBy(desc(planEvents.createdAt), desc(planEvents.id))
+    .limit(1);
+  return e?.mrr ?? 0;
 }
 
 /**
@@ -151,7 +220,7 @@ async function applyCheckoutSession(session: Stripe.Checkout.Session): Promise<U
  * the browser's verify call. Returns the updated row, or null if the session
  * doesn't (or no longer) entitle anything.
  */
-export async function applyBusinessCheckout(session: Stripe.Checkout.Session) {
+export async function applyBusinessCheckout(session: Stripe.Checkout.Session, attempt = 1): Promise<{ kind: "shop"; row: typeof shops.$inferSelect } | { kind: "brand"; row: typeof brands.$inferSelect } | null> {
   if (!(await checkoutStillLive(session))) return null;
   const customer = idOf(session.customer);
   const subscription = idOf(session.subscription);
@@ -160,8 +229,20 @@ export async function applyBusinessCheckout(session: Stripe.Checkout.Session) {
     const id = Number(session.metadata.shopId);
     const [before] = await db.select({ plan: shops.plan, ownerUserId: shops.ownerUserId, sub: shops.stripeSubscriptionId }).from(shops).where(eq(shops.id, id));
     if (!before) return null;
-    const [row] = await db.update(shops).set({ plan: "pro", ...ids }).where(eq(shops.id, id)).returning();
-    await cancelReplacedSubscription(before.sub, subscription);
+    // Only the first of verify and webhook gets to switch the plan, cancel the old subscription and log it.
+    const [row] = await db
+      .update(shops)
+      .set({ plan: "pro", ...ids })
+      .where(and(eq(shops.id, id), eq(shops.plan, before.plan), sql`${shops.stripeSubscriptionId} is not distinct from ${before.sub}`))
+      .returning();
+    if (!row) {
+      if (attempt < 3) return applyBusinessCheckout(session, attempt + 1);
+      const [now] = await db.select().from(shops).where(eq(shops.id, id));
+      return now && now.stripeSubscriptionId === subscription ? { kind: "shop" as const, row: now } : null;
+    }
+    if (before.sub && subscription && before.sub !== subscription) {
+      await cancelReplaced(before.sub, () => db.update(shops).set({ plan: before.plan, stripeSubscriptionId: before.sub }).where(and(eq(shops.id, id), eq(shops.stripeSubscriptionId, subscription))));
+    }
     await recordPlanChange({ subjectType: "shop", subjectId: id, userId: before.ownerUserId, fromPlan: before.plan, toPlan: "pro", interval: "month", source: "stripe" });
     return { kind: "shop" as const, row };
   }
@@ -170,8 +251,20 @@ export async function applyBusinessCheckout(session: Stripe.Checkout.Session) {
     const plan = session.metadata.plan === "partner" ? "partner" : "insights";
     const [before] = await db.select({ plan: brands.plan, ownerUserId: brands.ownerUserId, sub: brands.stripeSubscriptionId }).from(brands).where(eq(brands.id, id));
     if (!before) return null;
-    const [row] = await db.update(brands).set({ plan, ...ids }).where(eq(brands.id, id)).returning();
-    await cancelReplacedSubscription(before.sub, subscription);
+    // Only the first of verify and webhook gets to switch the plan, cancel the old subscription and log it.
+    const [row] = await db
+      .update(brands)
+      .set({ plan, ...ids })
+      .where(and(eq(brands.id, id), eq(brands.plan, before.plan), sql`${brands.stripeSubscriptionId} is not distinct from ${before.sub}`))
+      .returning();
+    if (!row) {
+      if (attempt < 3) return applyBusinessCheckout(session, attempt + 1);
+      const [now] = await db.select().from(brands).where(eq(brands.id, id));
+      return now && now.stripeSubscriptionId === subscription ? { kind: "brand" as const, row: now } : null;
+    }
+    if (before.sub && subscription && before.sub !== subscription) {
+      await cancelReplaced(before.sub, () => db.update(brands).set({ plan: before.plan, stripeSubscriptionId: before.sub }).where(and(eq(brands.id, id), eq(brands.stripeSubscriptionId, subscription))));
+    }
     await recordPlanChange({ subjectType: "brand", subjectId: id, userId: before.ownerUserId, fromPlan: before.plan, toPlan: plan, interval: "month", source: "stripe" });
     return { kind: "brand" as const, row };
   }
@@ -247,8 +340,11 @@ billingRouter.post(
         const user = byMeta ?? (await storage.getUserByStripeCustomerId(customerId));
         if (user && user.tier !== "free" && user.stripeSubscriptionId === sub.id) {
           // The plan has ended, so the Hevini member code stops working too.
-          await storage.updateUser(user.id, { tier: "free", stripeSubscriptionId: null, planInterval: null, paidSince: null, planStatus: null });
-          await recordPlanChange({ subjectType: "user", subjectId: user.id, userId: user.id, fromPlan: user.tier, toPlan: "free", interval: null, mrrCents: 0, source: "stripe" });
+          // Someone who also owns Lifetime Pro keeps that; only the subscription is over.
+          const lifetime = user.planInterval === "once";
+          const next = lifetime ? "pro" : "free";
+          await storage.updateUser(user.id, lifetime ? { tier: next, stripeSubscriptionId: null, planStatus: null } : { tier: next, stripeSubscriptionId: null, planInterval: null, paidSince: null, planStatus: null });
+          await recordPlanChange({ subjectType: "user", subjectId: user.id, userId: user.id, fromPlan: user.tier, toPlan: next, interval: null, mrrCents: 0, source: "stripe" });
           syncPerkSoon(user.id);
         }
       }

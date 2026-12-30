@@ -6,7 +6,7 @@ import { asyncHandler, rateLimit } from "../auth";
 import { db } from "../db";
 import { storage } from "../storage";
 import { recordActivity } from "../activity";
-import { maskEmail, optOutState, recordEmailEvent, verifyUnsubscribeToken, type PrefCategory } from "../email";
+import { maskEmail, optOutState, readUndo, recordEmailEvent, undoToken, verifyUnsubscribeToken, type PrefCategory } from "../email";
 import { parseBody } from "./util";
 
 /**
@@ -20,7 +20,13 @@ const limit = rateLimit({ windowMs: 15 * 60_000, max: 60 });
 const BAD_TOKEN = "This unsubscribe link isn't valid. Use the link from your most recent 10IS email.";
 const categorySchema = z.enum(["marketing", "reminders", "all"]);
 
-async function statusFor(email: string) {
+/**
+ * The link never expires and gets forwarded with the email, so on its own it can only take people off
+ * lists. Turning a list back on needs the undo handed to the page that just turned it off, or a
+ * signed-in account. The undo only covers lists that were on, so it can't sign anyone up.
+ */
+async function statusFor(email: string, undo?: string) {
+  const canResubscribe = readUndo(undo, email);
   const user = await storage.getUserByEmail(email);
   if (user) {
     const all = !!user.unsubscribedAt;
@@ -28,6 +34,8 @@ async function statusFor(email: string) {
       email: maskEmail(email),
       hasAccount: true,
       unsubscribedAll: all,
+      canResubscribe,
+      undo,
       categories: { marketing: !all && user.emailMarketing, reminders: !all && user.reminderEnabled },
     };
   }
@@ -40,6 +48,8 @@ async function statusFor(email: string) {
     email: maskEmail(email),
     hasAccount: false,
     unsubscribedAll: s.all,
+    canResubscribe,
+    undo,
     // Without an account there's no reminder mail; product news is the only list.
     categories: { marketing: !s.all && !s.marketing, reminders: false },
   };
@@ -83,12 +93,28 @@ emailPrefsRouter.get(
 
 const change = (subscribe: boolean) =>
   asyncHandler(async (req: Request, res: Response) => {
-    const data = parseBody(z.object({ token: z.string().max(600), category: categorySchema }), req.body, res);
+    const data = parseBody(z.object({ token: z.string().max(600), category: categorySchema, undo: z.string().max(1200).optional() }), req.body, res);
     if (!data) return;
     const email = tokenEmail(data.token, res);
     if (!email) return;
-    await applyPreference(email, data.category, subscribe, "link");
-    res.json(await statusFor(email));
+    const undoable = readUndo(data.undo, email);
+    if (subscribe) {
+      const lists = (["marketing", "reminders"] as const).filter((c) => undoable[c] && (data.category === "all" || data.category === c));
+      if (!lists.length) {
+        return res.status(403).json({ message: "To turn these emails back on, sign in to 10IS and use Account → Notifications, or email hello@10is.app." });
+      }
+      for (const c of lists) await applyPreference(email, c, true, "link");
+      return res.json(await statusFor(email, data.undo));
+    }
+    // Remember what was on, plus anything this page already turned off a moment ago.
+    const { categories: on } = await statusFor(email);
+    const covers = (c: PrefCategory) => data.category === "all" || data.category === c;
+    const undo = undoToken(email, {
+      marketing: undoable.marketing || (on.marketing && covers("marketing")),
+      reminders: undoable.reminders || (on.reminders && covers("reminders")),
+    });
+    await applyPreference(email, data.category, false, "link");
+    res.json(await statusFor(email, undo));
   });
 
 emailPrefsRouter.post("/api/email/unsubscribe", limit, change(false));
