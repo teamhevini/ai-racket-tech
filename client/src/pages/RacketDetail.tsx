@@ -23,8 +23,9 @@ import { FreshnessRing, statusText } from "@/components/FreshnessRing";
 import { UpgradeCard } from "@/components/UpgradeCard";
 import { JobForm } from "@/features/JobForm";
 import { RacketForm } from "@/features/RacketForm";
+import { ReminderCard } from "@/features/ReminderCard";
 import { BookRestringButton } from "@/features/market/BookRestring";
-import { useDeleteJob, useDeleteRacket, useRacket, useSaveJob, useSaveRacket } from "@/hooks/use-bag";
+import { useBag, useDeleteJob, useDeleteRacket, useRacket, useSaveJob, useSaveRacket } from "@/hooks/use-bag";
 import { useMe } from "@/hooks/use-me";
 import { formatDate, money, racketName, setupLabel, tensionLabel } from "@/lib/format";
 import type { RacketDetail as Detail } from "@/lib/types";
@@ -41,6 +42,7 @@ export default function RacketDetail() {
   const [, navigate] = useLocation();
   const { signedIn, loading } = useMe();
   const q = useRacket(id);
+  const bag = useBag(signedIn).data;
   const saveRacket = useSaveRacket();
   const deleteRacket = useDeleteRacket();
   const deleteJob = useDeleteJob();
@@ -87,7 +89,7 @@ export default function RacketDetail() {
   async function toggleReminders(v: boolean) {
     try {
       await saveRacket.mutateAsync({ id: racket.id, data: { reminderEnabled: v } });
-      toast.success(v ? t("detail.on") : t("detail.paused"));
+      toast.success(!v ? t("detail.paused") : bag && !bag.emailReminders ? t("detail.onNoEmail") : t("detail.on"));
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -195,6 +197,9 @@ export default function RacketDetail() {
 
       {latest && <FeelCheckIn job={latest} />}
 
+      {/* This racket's switch only counts once the account's emails are on, so say when they're off. */}
+      {bag && <ReminderCard bag={bag} racket={racket} className="mt-3" />}
+
       {/* Reminder settings */}
       <Card className="mt-3 p-5 [&_label+p]:text-sm [&_label]:text-[1.0625rem]">
         <Switch
@@ -216,6 +221,11 @@ export default function RacketDetail() {
             </>
           }
         />
+        {bag?.emailOptOut && !bag.emailReminders && racket.reminderEnabled && (
+          <p className="mt-3 border-t border-line pt-3 text-sm leading-snug">
+            <Trans t={t} i18nKey="detail.emailsOff" components={{ lnk: <Link href="/account?tab=notifications" className="font-medium underline underline-offset-2" /> }} />
+          </p>
+        )}
       </Card>
 
       {/* Stats */}

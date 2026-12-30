@@ -175,7 +175,9 @@
     "tooFirm": "Too firm",
     "justRight": "Just right",
     "tooSoft": "Too soft",
-    "notYet": "Haven't played on them yet"
+    "notYet": "Haven't played on them yet",
+    "onNoEmail": "Countdown on. Reminder emails are off.",
+    "emailsOff": "You turned reminder emails off, so we only count down here. <lnk>Turn them on in Account</lnk>"
   },
   "status": {
     "never": "No restring logged",
@@ -200,7 +202,7 @@
   },
   "remindCard": {
     "title": "Your reminder emails are off",
-    "bodyDate": "Tell us when you last restrung {{name}} and we'll email you when it's due.",
+    "bodyDate": "Tell us when you last restrung {{name}} and we'll email you when it's due. If it was never restrung, say when you got it.",
     "body": "We can email you when {{name}} is due. One email per set of strings.",
     "button": "Email me when it's due",
     "pickFirst": "Pick a rough date first.",

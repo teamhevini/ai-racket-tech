@@ -11,6 +11,7 @@ import { Page } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/surface";
 import { JobForm } from "@/features/JobForm";
+import { ReminderCard } from "@/features/ReminderCard";
 import { RacketForm } from "@/features/RacketForm";
 import { JoinedStringers } from "@/features/market/JoinedStringers";
 import { ACTIVE_STATUSES, type PlayerBooking } from "@/features/market/types";
@@ -122,6 +123,7 @@ function Dashboard() {
         <NewAccount onAdd={() => setAdding(true)} />
       ) : (
         <>
+          {bag.data && <ReminderCard bag={bag.data} className="mb-3" />}
           <div className={GRID}>
             <RestringPanel rackets={rackets} selected={selected} onSelect={setPicked} onLog={setLogFor} loading={bag.isLoading} className="lg:min-h-[33rem]" />
             <div className="flex flex-col gap-3">
