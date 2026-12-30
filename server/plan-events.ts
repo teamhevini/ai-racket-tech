@@ -39,8 +39,10 @@ export async function recordPlanChange(e: {
   mrrCents?: number;
   source: "stripe" | "admin" | "seed";
   at?: Date;
+  /** Log it even though the plan's name stays the same (Pro monthly → Lifetime Pro). */
+  samePlan?: boolean;
 }): Promise<void> {
-  if (e.fromPlan === e.toPlan) return;
+  if (e.fromPlan === e.toPlan && !e.samePlan) return;
   try {
     await db.insert(planEvents).values({
       subjectType: e.subjectType,

@@ -48,11 +48,11 @@ describe("unsubscribe endpoints", () => {
     expect(off.body.categories).toEqual({ marketing: false, reminders: true });
     expect((await storage.getUserById(user.id))!.emailMarketing).toBe(false);
 
-    const all = await request(app).post("/api/email/unsubscribe").send({ token, category: "all" });
+    const all = await request(app).post("/api/email/unsubscribe").send({ token, category: "all", undo: off.body.undo });
     expect(all.body.unsubscribedAll).toBe(true);
     expect((await storage.getUserById(user.id))!.unsubscribedAt).toBeTruthy();
 
-    const back = await request(app).post("/api/email/resubscribe").send({ token, category: "reminders" });
+    const back = await request(app).post("/api/email/resubscribe").send({ token, category: "reminders", undo: all.body.undo });
     expect(back.body.unsubscribedAll).toBe(false);
     expect(back.body.categories.reminders).toBe(true);
 

@@ -207,6 +207,9 @@ export async function writeJobToBag(booking: Booking, shop: Shop, strungAt: Date
     .from(savedRackets)
     .where(and(eq(savedRackets.id, booking.savedRacketId), eq(savedRackets.userId, booking.playerUserId)));
   if (!racket) return null;
+  // An earlier "Ready" may have saved the job and then failed: use that one, never a second.
+  const [saved] = await db.select({ id: stringJobs.id }).from(stringJobs).where(eq(stringJobs.bookingId, booking.id)).limit(1);
+  if (saved) return saved.id;
   let [stringer] = await db
     .select()
     .from(savedStringers)

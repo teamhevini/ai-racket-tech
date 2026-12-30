@@ -13,7 +13,9 @@ interface Status {
   hasAccount: boolean;
   unsubscribedAll: boolean;
   /** Turning mail back on from the link only works as an undo, soon after unsubscribing. */
-  canResubscribe: boolean;
+  canResubscribe: { marketing: boolean; reminders: boolean };
+  /** Proof that this page just unsubscribed them; sent back to undo it. */
+  undo?: string;
   categories: { marketing: boolean; reminders: boolean };
 }
 
@@ -48,7 +50,7 @@ export default function Unsubscribe() {
     setBusy(`${category}:${subscribe}`);
     setError(null);
     try {
-      const next = await api<Status>("POST", subscribe ? "/api/email/resubscribe" : "/api/email/unsubscribe", { token, category });
+      const next = await api<Status>("POST", subscribe ? "/api/email/resubscribe" : "/api/email/unsubscribe", { token, category, undo: status?.undo });
       setStatus(next);
       setDone({ category, subscribed: subscribe });
     } catch (e) {
@@ -119,14 +121,14 @@ export default function Unsubscribe() {
                     <p className="text-sm leading-snug text-muted">
                       {on
                         ? DESC[c]
-                        : status.canResubscribe
+                        : status.canResubscribe[c]
                           ? "You're not getting these."
                           : status.hasAccount
                             ? "You're not getting these. Sign in to turn them back on."
                             : "You're not getting these. Email hello@10is.app to turn them back on."}
                     </p>
                   </div>
-                  {!on && !status.canResubscribe ? (
+                  {!on && !status.canResubscribe[c] ? (
                     <span className="shrink-0 text-sm text-muted">Off</span>
                   ) : (
                     <Button

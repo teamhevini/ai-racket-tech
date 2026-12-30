@@ -2,9 +2,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { and, eq } from "drizzle-orm";
 import { getApp, makeShop, request, signUp, storage } from "./helpers";
 import { db } from "../server/db";
-import { bookings, emailEvents, emailSends, planEvents, recommendationRuns, stringJobs } from "../shared/schema";
+import { bookings, emailSends, planEvents, recommendationRuns, stringJobs } from "../shared/schema";
 import { setStripeForTests } from "../server/routes/billing";
-import { setSenderForTests, unsubscribeToken, type MailMessage } from "../server/email";
+import { setSenderForTests, undoToken, unsubscribeToken, type MailMessage } from "../server/email";
 import { recentlyMailed } from "../server/email/ledger";
 
 /** A fake Stripe with a table of subscription states and a log of cancellations. */
@@ -104,6 +104,85 @@ describe("billing", () => {
   });
 });
 
+describe("lifetime and failed cancellations", () => {
+  const month = (userId: number, tier: string, sub: string) => ({ payment_status: "paid", mode: "subscription", customer: "cus_x", subscription: sub, metadata: { userId: String(userId), tier, interval: "month" } });
+  const life = (userId: number) => ({ payment_status: "paid", mode: "payment", customer: "cus_x", subscription: null, metadata: { userId: String(userId), tier: "pro", lifetime: "1" } });
+  const logFor = (id: number) => db.select().from(planEvents).where(and(eq(planEvents.subjectType, "user"), eq(planEvents.subjectId, id))).orderBy(planEvents.id);
+  const ended = async (sub: string, userId: number) => {
+    process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
+    setStripeForTests({ webhooks: { constructEvent: () => ({ type: "customer.subscription.deleted", data: { object: { id: sub, status: "canceled", customer: "cus_x", metadata: { userId: String(userId) } } } }) } } as any);
+    expect((await request(await getApp()).post("/api/webhooks/stripe").send({})).status).toBe(200);
+  };
+
+  it("Lifetime after Pro monthly stops the monthly bill, is logged once and survives the monthly ending", async () => {
+    const p = await signUp();
+    const session: Record<string, any> = month(p.user.id, "pro", "sub_m");
+    const cancelled = fakeStripe(session, { sub_m: "active" });
+    const verify = () => p.agent.post("/api/checkout/verify").send({ session_id: "cs" });
+    await verify();
+    Object.assign(session, life(p.user.id));
+    await verify();
+    await verify();
+    expect(cancelled).toEqual(["sub_m"]);
+    expect((await logFor(p.user.id)).map((e) => [e.interval, e.mrrCents > 0])).toEqual([["month", true], ["lifetime", false]]);
+    await ended("sub_m", p.user.id);
+    expect(await storage.getUserById(p.user.id)).toMatchObject({ tier: "pro", planInterval: "once", stripeSubscriptionId: null });
+  });
+
+  it("Lifetime bought while on Club is kept for when Club ends", async () => {
+    const p = await signUp();
+    const session: Record<string, any> = month(p.user.id, "club", "sub_c");
+    fakeStripe(session, { sub_c: "active" });
+    const verify = () => p.agent.post("/api/checkout/verify").send({ session_id: "cs" });
+    await verify();
+    Object.assign(session, life(p.user.id));
+    expect((await verify()).body.tier).toBe("club");
+    const log = await logFor(p.user.id);
+    expect(log).toHaveLength(2);
+    expect(log[1]).toMatchObject({ interval: "lifetime", mrrCents: log[0].mrrCents });
+    await ended("sub_c", p.user.id);
+    expect(await storage.getUserById(p.user.id)).toMatchObject({ tier: "pro", planInterval: "once", stripeSubscriptionId: null });
+  });
+
+  it("a stray Pro subscription after Lifetime is cancelled", async () => {
+    const p = await signUp();
+    const session: Record<string, any> = life(p.user.id);
+    const cancelled = fakeStripe(session, { sub_s: "active" });
+    const verify = () => p.agent.post("/api/checkout/verify").send({ session_id: "cs" });
+    await verify();
+    Object.assign(session, month(p.user.id, "pro", "sub_s"));
+    await verify();
+    expect(cancelled).toEqual(["sub_s"]);
+    expect(await storage.getUserById(p.user.id)).toMatchObject({ tier: "pro", planInterval: "once", stripeSubscriptionId: null });
+  });
+
+  it("when Stripe can't cancel the old subscription, the change is undone and works on the next try", async () => {
+    const p = await signUp();
+    await storage.updateUser(p.user.id, { tier: "pro", stripeSubscriptionId: "sub_old", planInterval: "month", paidSince: new Date() });
+    let down = true;
+    const cancelled: string[] = [];
+    setStripeForTests({
+      checkout: { sessions: { retrieve: async () => month(p.user.id, "club", "sub_new") } },
+      subscriptions: {
+        retrieve: async (id: string) => ({ id, status: "active" }),
+        cancel: async (id: string) => {
+          if (down) throw Object.assign(new Error("timeout"), { type: "StripeConnectionError" });
+          cancelled.push(id);
+          return { id };
+        },
+      },
+    } as any);
+    const verify = () => p.agent.post("/api/checkout/verify").send({ session_id: "cs" });
+    expect((await verify()).status).toBe(502); // the webhook gets this too, so Stripe sends it again
+    expect(await storage.getUserById(p.user.id)).toMatchObject({ tier: "pro", stripeSubscriptionId: "sub_old", planInterval: "month" });
+    expect(await logFor(p.user.id)).toHaveLength(0);
+    down = false;
+    expect((await verify()).status).toBe(200);
+    expect(cancelled).toEqual(["sub_old"]);
+    expect(await storage.getUserById(p.user.id)).toMatchObject({ tier: "club", stripeSubscriptionId: "sub_new" });
+  });
+});
+
 describe("shop jobs", () => {
   // The in-memory database runs these requests one after another, so this guards the behaviour
   // rather than reproducing the race; the conditional update in the route is what holds under load.
@@ -166,26 +245,29 @@ describe("email", () => {
     expect((await recentlyMailed([p.user.id], new Date(now.getTime() - 60_000))).has(p.user.id)).toBe(true);
   });
 
-  it("an old unsubscribe link can't turn marketing back on; a fresh one can undo", async () => {
+  it("the link alone can't turn mail back on; the page that turned it off can undo, and only what was on", async () => {
     const app = await getApp();
     const { user, email } = await signUp({ emailMarketing: true });
+    await storage.updateUser(user.id, { reminderEnabled: false });
     const token = unsubscribeToken(email);
-    // Unsubscribed a while ago.
-    await request(app).post("/api/email/unsubscribe").send({ token, category: "marketing" });
-    await db.update(emailEvents).set({ createdAt: new Date(Date.now() - 2 * 3_600_000) }).where(and(eq(emailEvents.email, email), eq(emailEvents.kind, "unsubscribe")));
+    const post = (path: string, body: object) => request(app).post(`/api/email/${path}`).send({ token, ...body });
 
-    const status = await request(app).get(`/api/email/unsubscribe?token=${encodeURIComponent(token)}`);
-    expect(status.body.canResubscribe).toBe(false);
-    const late = await request(app).post("/api/email/resubscribe").send({ token, category: "marketing" });
-    expect(late.status).toBe(403);
+    const off = await post("unsubscribe", { category: "all" });
+    expect(off.body.canResubscribe).toEqual({ marketing: true, reminders: false });
+
+    // Someone else holding the old link: no undo, and unsubscribing again first doesn't give them one that works.
+    expect((await post("resubscribe", { category: "marketing" })).status).toBe(403);
+    const second = await post("unsubscribe", { category: "all" });
+    expect(second.body.canResubscribe).toEqual({ marketing: false, reminders: false });
+    expect((await post("resubscribe", { category: "all", undo: second.body.undo })).status).toBe(403);
+    // Expired, and issued for another address.
+    expect((await post("resubscribe", { category: "all", undo: undoToken(email, { marketing: true, reminders: true }, Date.now() - 2 * 3_600_000) })).status).toBe(403);
+    expect((await post("resubscribe", { category: "all", undo: undoToken("other@clubmail.co", { marketing: true, reminders: true }) })).status).toBe(403);
     expect((await storage.getUserById(user.id))!.emailMarketing).toBe(false);
 
-    // Unsubscribing again just now: the same page can undo it.
-    const off = await request(app).post("/api/email/unsubscribe").send({ token, category: "all" });
-    expect(off.body.canResubscribe).toBe(true);
-    const undo = await request(app).post("/api/email/resubscribe").send({ token, category: "all" });
-    expect(undo.status).toBe(200);
-    expect((await storage.getUserById(user.id))!.unsubscribedAt).toBeNull();
+    // The page that did it: marketing comes back, reminders (never on) stay off.
+    expect((await post("resubscribe", { category: "all", undo: off.body.undo })).status).toBe(200);
+    expect(await storage.getUserById(user.id)).toMatchObject({ emailMarketing: true, reminderEnabled: false, unsubscribedAt: null });
   });
 });
 
