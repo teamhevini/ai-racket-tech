@@ -1,8 +1,10 @@
-import { reminderState, describeDaysLeft } from "@shared/reminders";
+import { reminderIsDue, reminderState, describeDaysLeft } from "@shared/reminders";
 import { emailConfig, scopedKey } from "./email/config";
-import { reminderEmail } from "./email/templates";
+import { reminderEmail, reminderSubject } from "./email/templates";
 import { storage } from "./storage";
 import { log } from "./log";
+import { track } from "./ops/pulse";
+import { runPickupReminders } from "./email/pickup";
 import { listUnsubscribeHeaders, mailer, recordEmailEvent, resendMail, unsubscribeUrl, type MailMessage, type MailSender } from "./email";
 export { escapeHtml } from "./email";
 
@@ -48,20 +50,21 @@ export async function runReminderJob(opts: { send?: MailSender; now?: Date } = {
         return { racket: r, state, job };
       })
       .filter(({ racket, state, job }) => {
-        if (state.status !== "overdue" && !(state.status === "due-soon" && (state.daysLeft ?? 99) <= 1)) return false;
+        if (!reminderIsDue(state)) return false;
         // Already reminded about this set of strings.
         return !(racket.lastReminderSentAt && job && racket.lastReminderSentAt > job.strungAt);
       });
     if (dueRackets.length === 0) continue;
     due += dueRackets.length;
 
-    const subject =
-      dueRackets.length === 1 ? `Time to restring ${dueRackets[0].racket.nickname}` : `${dueRackets.length} rackets are due a restring`;
+    // In the player's own language (English when they haven't picked one). Never part of the idempotency key below.
+    const subject = reminderSubject(dueRackets.map(({ racket }) => ({ name: racket.nickname })), user.locale);
     const rendered = reminderEmail(
       {
         firstName: user.firstName?.trim() || null,
         appUrl: emailConfig.appUrl,
         postalAddress: emailConfig.postalAddress,
+        locale: user.locale,
         unsubscribe: { url: unsubscribeUrl(user.email, "reminders"), list: "reminders" },
         due: dueRackets.map(({ racket, state, job }) => ({
           id: racket.id,
@@ -108,7 +111,11 @@ export async function runReminderJob(opts: { send?: MailSender; now?: Date } = {
 
 export function startReminderSchedule() {
   const every = 6 * 60 * 60 * 1000;
-  const tick = () => runReminderJob().catch((err) => console.error("[reminders] job failed:", err));
+  const tick = () => {
+    track("reminders", () => runReminderJob()).catch((err) => console.error("[reminders] job failed:", err));
+    // Rackets strung, ready, and still not collected after a few days: one nudge to the player.
+    runPickupReminders().catch((err) => console.error("[pickup] job failed:", err));
+  };
   setTimeout(tick, 60_000).unref();
   setInterval(tick, every).unref();
 }

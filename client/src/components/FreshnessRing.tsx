@@ -1,9 +1,10 @@
+import i18n from "i18next";
 import { motion } from "framer-motion";
 import type { ReminderJson } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const toneFor = (status: ReminderJson["status"]) =>
-  status === "overdue" ? "rgb(var(--brand))" : status === "due-soon" ? "rgb(var(--clay))" : status === "fresh" ? "rgb(var(--grass))" : "rgb(var(--faint))";
+  status === "overdue" ? "rgb(var(--mark))" : status === "due-soon" || status === "fresh" ? "rgb(var(--ink))" : "rgb(var(--faint))";
 
 /**
  * How much life is left in a set of strings, drawn as a ring that drains
@@ -58,10 +59,10 @@ export function FreshnessRing({
       {label && (
         <div className="absolute inset-0 grid place-items-center text-center leading-none">
           <div>
-            <div className="font-mono text-lg font-semibold tabular" style={{ color: reminder.status === "never" ? undefined : color, fontSize: size * 0.24 }}>
+            <div className="font-bold tracking-tight tabular" style={{ fontSize: size * 0.24 }}>
               {big}
             </div>
-            <div className="mt-0.5 text-[0.625rem] font-medium uppercase tracking-wider text-muted">{small}</div>
+            <div className="mt-0.5 text-[0.6875rem] text-muted">{small}</div>
           </div>
         </div>
       )}
@@ -70,15 +71,15 @@ export function FreshnessRing({
 }
 
 export function statusTone(status: ReminderJson["status"]) {
-  return status === "overdue" ? "brand" : status === "due-soon" ? "clay" : status === "fresh" ? "grass" : "neutral";
+  return status === "overdue" ? "brand" : "neutral";
 }
 
 export function statusText(r: ReminderJson) {
-  if (r.status === "never") return "No restring logged";
+  const t = (k: string, count?: number) => i18n.t(`status.${k}`, { ns: "bag", count });
+  if (r.status === "never") return t("never");
   if (r.daysLeft === null) return "";
-  if (r.daysLeft < -1) return `${Math.abs(r.daysLeft)} days overdue`;
-  if (r.daysLeft === -1) return "1 day overdue";
-  if (r.daysLeft === 0) return "Due today";
-  if (r.daysLeft === 1) return "Due tomorrow";
-  return `Due in ${r.daysLeft} days`;
+  if (r.daysLeft < 0) return t("overdue", Math.abs(r.daysLeft));
+  if (r.daysLeft === 0) return t("today");
+  if (r.daysLeft === 1) return t("tomorrow");
+  return t("in", r.daysLeft);
 }

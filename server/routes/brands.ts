@@ -106,7 +106,7 @@ brandsRouter.patch(
   }),
 );
 
-// ─── Catalogue ──────────────────────────────────────────────────────────────
+// ─── Catalog ──────────────────────────────────────────────────────────────
 // Brands manage names, gauges, prices and descriptions. Lab-style scores and
 // stiffness feed the fit check, so only 10IS sets them (see admin route below).
 
@@ -249,7 +249,7 @@ brandsRouter.get(
   }),
 );
 
-// ─── Sample programmes ──────────────────────────────────────────────────────
+// ─── Sample programs ──────────────────────────────────────────────────────
 
 brandsRouter.get(
   "/api/brand/programs",
@@ -267,7 +267,9 @@ brandsRouter.get(
     res.json({
       unlocked: brand.plan === "partner",
       programs: progs.map((p) => ({ ...p, shops: counts.get(p.id) ?? 0, stats: stats.find((s) => s.id === p.id) ?? null })),
-      shops: (await db.select({ id: shops.id, name: shops.name, city: shops.city, plan: shops.plan }).from(shops)).filter((s) => s.plan === "pro"),
+      shops: (await db.select({ id: shops.id, name: shops.name, city: shops.city, plan: shops.plan, listed: shops.listed }).from(shops))
+        .filter((s) => s.plan === "pro" && s.listed)
+        .map(({ listed: _listed, ...s }) => s),
     });
   }),
 );
@@ -276,7 +278,7 @@ brandsRouter.post(
   "/api/brand/programs",
   asyncHandler(async (req, res) => {
     const brand = await requireBrand(req, "string");
-    if (brand.plan !== "partner") return res.status(403).json({ message: "Sample programmes come with the Partner plan.", upgrade: true });
+    if (brand.plan !== "partner") return res.status(403).json({ message: "Sample programs come with the Partner plan.", upgrade: true });
     const data = parseBody(sampleProgramInputSchema, req.body, res);
     if (!data) return;
     const [s] = await db.select().from(strings).where(and(eq(strings.id, data.stringId), eq(strings.brandId, brand.id)));
@@ -284,7 +286,7 @@ brandsRouter.post(
     const { shopIds, ...rest } = data;
     const [p] = await db.insert(samplePrograms).values({ ...rest, brandId: brand.id }).returning();
     if (shopIds?.length) {
-      const pro = await db.select({ id: shops.id }).from(shops).where(eq(shops.plan, "pro"));
+      const pro = await db.select({ id: shops.id }).from(shops).where(and(eq(shops.plan, "pro"), eq(shops.listed, true)));
       const allowed = new Set(pro.map((x) => x.id));
       const ids = shopIds.filter((id) => allowed.has(id));
       if (ids.length) await db.insert(sampleProgramShops).values(ids.map((shopId) => ({ programId: p.id, shopId }))).onConflictDoNothing();
@@ -301,7 +303,7 @@ brandsRouter.patch(
     const data = parseBody(z.object({ status: z.enum(["active", "paused", "ended"]).optional(), pitch: z.string().max(400).nullable().optional() }), req.body, res);
     if (!data) return;
     const [p] = id ? await db.update(samplePrograms).set(data).where(and(eq(samplePrograms.id, id), eq(samplePrograms.brandId, brand.id))).returning() : [];
-    if (!p) return res.status(404).json({ message: "Programme not found" });
+    if (!p) return res.status(404).json({ message: "Program not found" });
     res.json(p);
   }),
 );
@@ -416,7 +418,7 @@ brandsRouter.post(
       return res.status(403).json({ message: "This payment belongs to a different brand." });
     }
     const applied = await applyBusinessCheckout(session);
-    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you cancelled your plan, start a new checkout." });
+    if (!applied) return res.status(402).json({ message: "This payment isn't active. If you canceled your plan, start a new checkout." });
     const updated = applied.row;
     res.json({ brand: updated });
   }),

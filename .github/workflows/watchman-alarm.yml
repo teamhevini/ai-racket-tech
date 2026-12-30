@@ -1,0 +1,40 @@
+name: Watchman alarm
+
+# Runs the Watchman's checks every 3 hours. When something is broken the run fails, and GitHub emails
+# the owner about failed runs. It doesn't use Claude or our own email, so it still works when they don't.
+# Off until the repository variable WATCHMAN_ON is "true" (docs/agents.md).
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: "Fire drill: fail on purpose, to see that the alert reaches your phone"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check-10is:
+    if: github.event_name == 'workflow_dispatch' || vars.WATCHMAN_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fire drill
+        if: github.event_name == 'workflow_dispatch' && inputs.drill
+        run: |
+          echo "This is a drill. 10IS is fine. If this reached your phone, the alarm works."
+          exit 1
+      - name: Is 10IS working?
+        env:
+          OPS_READ_TOKEN: ${{ secrets.OPS_READ_TOKEN }}
+        run: |
+          node agents/watchman.mjs > report.md && code=0 || code=$?
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $code

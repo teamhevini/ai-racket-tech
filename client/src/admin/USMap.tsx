@@ -53,20 +53,21 @@ interface Tip {
 }
 
 /**
- * Choropleth of US states plus city dots, in theme colours. Hover (or tap) shows a
- * scoreboard tooltip; clicking a state selects it, clicking it again clears.
+ * Choropleth of US states plus city dots, states in grays, cities in ink. Hover (or tap) shows a
+ * tooltip; clicking a state selects it, clicking it again clears.
  */
 export function USMap({
   states,
   cities,
-  tone,
+  alert,
   metricLabel,
   selected,
   onSelect,
 }: {
   states: MapState[];
   cities: MapCity[];
-  tone: "grass" | "brand";
+  /** The metric is a problem to fix: its dots use the accent. */
+  alert?: boolean;
   metricLabel: string;
   selected: string | null;
   onSelect: (state: string | null) => void;
@@ -78,7 +79,8 @@ export function USMap({
   const cityMax = Math.max(1, ...cities.map((c) => c.value));
   const wrap = React.useRef<HTMLDivElement>(null);
   const [tip, setTip] = React.useState<Tip | null>(null);
-  const color = tokens[tone];
+  const color = tokens.ink;
+  const dot = alert ? tokens.mark : tokens.ink;
 
   const showTip = (e: React.PointerEvent | React.FocusEvent, title: string, lines: string[], at?: [number, number]) => {
     const box = wrap.current?.getBoundingClientRect();
@@ -124,7 +126,7 @@ export function USMap({
                 key={s.id}
                 d={s.d}
                 fill={v > 0 ? color : tokens["surface-2"]}
-                fillOpacity={v > 0 ? (0.14 + 0.86 * t) * (dim ? 0.45 : 1) : dim ? 0.6 : 1}
+                fillOpacity={v > 0 ? (0.08 + 0.4 * t) * (dim ? 0.45 : 1) : dim ? 0.6 : 1}
                 stroke={isSel ? tokens.ink : tokens.surface}
                 strokeWidth={isSel ? 2 : 0.75}
                 strokeLinejoin="round"
@@ -158,8 +160,8 @@ export function USMap({
                 cx={p[0]}
                 cy={p[1]}
                 r={r}
-                fill={tokens.ink}
-                fillOpacity={dim ? 0.15 : 0.62}
+                fill={dot}
+                fillOpacity={dim ? 0.15 : 0.8}
                 stroke={tokens.surface}
                 strokeWidth={1}
                 className="cursor-pointer"
@@ -175,7 +177,7 @@ export function USMap({
 
       {tip && (
         <div
-          className="pointer-events-none absolute z-10 min-w-[8rem] max-w-[14rem] rounded-lg bg-board px-3 py-2 text-board-ink shadow-lift ring-1 ring-board-line"
+          className="pointer-events-none absolute z-10 min-w-[8rem] max-w-[14rem] rounded-xl bg-panel px-3 py-2 text-panel-ink"
           style={{
             left: Math.min(Math.max(tip.x, 70), (wrap.current?.clientWidth ?? 300) - 70),
             top: tip.y,
@@ -183,36 +185,36 @@ export function USMap({
           }}
           role="status"
         >
-          <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-board-muted">{tip.title}</p>
+          <p className="truncate text-xs text-panel-muted">{tip.title}</p>
           {tip.lines.map((l) => (
-            <p key={l} className="score text-sm leading-snug">
+            <p key={l} className="text-sm leading-snug tabular">
               {l}
             </p>
           ))}
         </div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[0.6875rem] text-muted">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.8125rem] text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="score">0</span>
+          <span className="tabular">0</span>
           <span
-            className="h-2 w-24 rounded-full ring-1 ring-line/70"
-            style={{ background: `linear-gradient(to right, ${tokens["surface-2"]}, ${color})` }}
+            className="h-2 w-24 rounded-full"
+            style={{ background: `linear-gradient(to right, ${tokens["surface-2"]}, ${color.replace("rgb(", "rgba(").replace(")", ",0.48)")})` }}
             aria-hidden
           />
-          <span className="score">{max.toLocaleString("en-US")}</span>
+          <span className="tabular">{max.toLocaleString("en-US")}</span>
           <span>{metricLabel.toLowerCase()} by state</span>
         </span>
         {dots.length > 0 && (
           <span className="flex items-center gap-1.5">
             <svg width="22" height="12" aria-hidden>
-              <circle cx="4" cy="8" r="3" fill={tokens.ink} fillOpacity={0.62} />
-              <circle cx="15" cy="6" r="5.5" fill={tokens.ink} fillOpacity={0.62} />
+              <circle cx="4" cy="8" r="3" fill={dot} fillOpacity={0.8} />
+              <circle cx="15" cy="6" r="5.5" fill={dot} fillOpacity={0.8} />
             </svg>
             city, sized by {metricLabel.toLowerCase()}
           </span>
         )}
-        <span className="text-faint">Tap a state to filter</span>
+        <span>Tap a state to filter</span>
       </div>
     </div>
   );

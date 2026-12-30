@@ -3,6 +3,7 @@ import session from "express-session";
 import ConnectPgSimple from "connect-pg-simple";
 import { initDb, pool } from "./db";
 import { seedAdmin, seedCatalog } from "./seed";
+import { compressResponses } from "./compress";
 import { log } from "./log";
 import { accountRouter } from "./routes/account";
 import { passwordResetRouter } from "./routes/password-reset";
@@ -11,6 +12,7 @@ import { bagRouter } from "./routes/bag";
 import { stringersRouter } from "./routes/stringers";
 import { locationRouter } from "./routes/location";
 import { recommendRouter } from "./routes/recommend";
+import { racketProfilesRouter } from "./routes/racket-profiles";
 import { billingRouter } from "./routes/billing";
 import { adminRouter } from "./routes/admin";
 import { adminCcRouter } from "./routes/admin-cc";
@@ -22,6 +24,11 @@ import { seedStrings, seedDemo } from "./b2b-seed";
 import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
+import { opsRouter } from "./routes/ops";
+import { interestRouter } from "./routes/interest";
+import { registerSeoFiles } from "./seo/render";
+import { runPickupReminders } from "./email/pickup";
+import { registerTrustRoutes, securityHeaders } from "./trust";
 
 declare module "http" {
   interface IncomingMessage {
@@ -47,6 +54,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.disable("x-powered-by");
   // Trust Railway's reverse proxy so secure cookies and req.ip work over HTTPS.
   app.set("trust proxy", 1);
+  app.use(compressResponses());
 
   app.use(
     express.json({
@@ -78,25 +86,8 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     }),
   );
 
-  app.use((_req, res, next) => {
-    res.setHeader(
-      "Content-Security-Policy",
-      [
-        "default-src 'self'",
-        `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"} https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://umami-production-e10c.up.railway.app`,
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
-        "img-src 'self' data: https:",
-        `connect-src 'self'${isProd ? "" : " ws: wss:"} https://api.stripe.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://umami-production-e10c.up.railway.app`,
-        "frame-src https://js.stripe.com https://hooks.stripe.com",
-        "base-uri 'self'",
-        "form-action 'self' https://checkout.stripe.com",
-      ].join("; "),
-    );
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    next();
-  });
+  app.use(securityHeaders);
+  registerTrustRoutes(app);
 
   app.use((req, res, next) => {
     if (!req.path.startsWith("/api")) return next();
@@ -112,20 +103,31 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
       if (!process.env.CRON_SECRET || req.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
         return res.status(401).json({ message: "Unauthorized" });
       }
-      res.json(await runReminderJob());
+      const reminders = await runReminderJob();
+      const pickup = await runPickupReminders();
+      res.json({ ...reminders, pickup });
     } catch (err) {
       next(err);
     }
   });
 
+  // Pages load public API data when search engines render them (robots.txt allows those reads);
+  // the JSON itself never belongs in search results.
+  app.use("/api", (_req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex");
+    next();
+  });
+  app.use(opsRouter);
   app.use(emailRouter);
   app.use(accountRouter);
   app.use(passwordResetRouter);
   app.use(emailPrefsRouter);
+  app.use(interestRouter);
   app.use(bagRouter);
   app.use(stringersRouter);
   app.use(locationRouter);
   app.use(recommendRouter);
+  app.use(racketProfilesRouter);
   app.use(billingRouter);
   app.use(adminCcRouter);
   app.use(adminRouter);
@@ -133,6 +135,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   app.use(shopsRouter);
   app.use(brandsRouter);
   app.use(marketplaceRouter);
+  registerSeoFiles(app);
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ message: "Not found" });

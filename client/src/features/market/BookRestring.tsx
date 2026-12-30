@@ -8,6 +8,7 @@ import { get } from "@/lib/api";
 import { BookingSheet } from "./BookingSheet";
 import { InviteStringerSheet } from "./InviteStringer";
 import { bookingQuery, mergePrefill, type BookingPrefill, type MarketShop, type SuggestResponse } from "./types";
+import { useTranslation } from "react-i18next";
 
 /**
  * "Book a restring": opens the booking sheet at the player's last 10IS shop for
@@ -21,6 +22,7 @@ export function BookRestringButton({
   ...buttonProps
 }: { prefill: BookingPrefill; children?: React.ReactNode } & Omit<ButtonProps, "onClick" | "asChild" | "prefix">) {
   const { signedIn } = useMe();
+  const { t } = useTranslation("market");
   const [, navigate] = useLocation();
   const qc = useQueryClient();
   const [busy, setBusy] = React.useState(false);
@@ -54,7 +56,7 @@ export function BookRestringButton({
       <Button {...buttonProps} loading={busy} onClick={go}>
         {children ?? (
           <>
-            <CalendarCheck /> Book a restring
+            <CalendarCheck /> {t("bookRestring.button")}
           </>
         )}
       </Button>
@@ -65,11 +67,11 @@ export function BookRestringButton({
           onOpenChange={(v) => !v && setInvite(null)}
           savedStringerId={invite.savedStringerId}
           name={invite.name}
-          title={`${invite.name} isn't on 10IS yet`}
-          description="Invite them and you'll book them here next time. Or book another stringer now."
+          title={t("bookRestring.notOnTitle", { name: invite.name })}
+          description={t("bookRestring.notOnBody")}
           extra={
             <Button variant="ghost" className="-ml-3" onClick={() => navigate(invite.fallback)}>
-              Book another stringer instead <ArrowRight />
+              {t("bookRestring.bookAnother")} <ArrowRight />
             </Button>
           }
         />

@@ -1,14 +1,19 @@
 import { Router } from "express";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import {
+  emailEvents,
   savedRacketInputSchema,
   stringJobInputSchema,
   type SavedRacket,
   type StringJob,
   type User,
 } from "@shared/schema";
-import { reminderState } from "@shared/reminders";
+import { reminderState, ROUGH_DATE_NOTE, ROUGH_RESTRINGS, roughRestringDate, type RoughRestring } from "@shared/reminders";
 import { FREE_HISTORY_LIMIT, FREE_RACKET_LIMIT } from "@shared/tiers";
 import { asyncHandler, currentUser, requireAuth } from "../auth";
+import { db } from "../db";
+import { optOutState, recordEmailEvent } from "../email";
 import { storage } from "../storage";
 import { buildIcs } from "../ics";
 import { parseBody, parseId } from "./util";
@@ -26,6 +31,54 @@ function racketSummary(racket: SavedRacket, latest: StringJob | undefined, jobCo
   });
   return { ...racket, latestJob: latest ?? null, jobCount, reminder };
 }
+
+const roughRestring = z.enum(ROUGH_RESTRINGS);
+
+/** A new racket, plus the two answers that make its reminder emails work. */
+const newRacketSchema = savedRacketInputSchema.extend({
+  /** Left out when the player isn't sure. */
+  lastRestrung: roughRestring.optional().nullable(),
+  /** Only an explicit yes from the form turns the account's reminder emails on. */
+  emailReminders: z.boolean().optional(),
+});
+
+/** What this player has opted out of, so we don't ask them again or switch it back on. */
+async function emailOptOut(user: User): Promise<"all" | "reminders" | null> {
+  if (user.unsubscribedAt) return "all";
+  if (user.reminderEnabled) return null;
+  const email = user.email.trim().toLowerCase();
+  const events = await db
+    .select({ id: emailEvents.id, email: emailEvents.email, kind: emailEvents.kind, category: emailEvents.category, at: emailEvents.createdAt })
+    .from(emailEvents)
+    .where(and(eq(emailEvents.email, email), eq(emailEvents.category, "reminders")));
+  return optOutState(events).get(email)?.reminders ? "reminders" : null;
+}
+
+/** Turn on the account's reminder emails. Never lifts an "unsubscribe from all". */
+async function turnOnReminderEmails(user: User, source: string): Promise<boolean> {
+  if (user.unsubscribedAt) return false;
+  if (!user.reminderEnabled) {
+    await storage.updateUser(user.id, { reminderEnabled: true });
+    await recordEmailEvent({ email: user.email, userId: user.id, kind: "subscribe", category: "reminders", source });
+  }
+  return true;
+}
+
+/** A history entry for a guessed date. Strings, tension and price stay empty: we don't know them. */
+const logRoughRestring = (userId: number, racketId: number, when: RoughRestring) =>
+  storage.createStringJob(userId, racketId, {
+    strungAt: roughRestringDate(when),
+    stringerId: null,
+    recommendationRunId: null,
+    mains: null,
+    crosses: null,
+    gauge: null,
+    tensionMains: null,
+    tensionCrosses: null,
+    price: null,
+    rating: null,
+    notes: ROUGH_DATE_NOTE,
+  });
 
 /**
  * v1 stored one "last restrung" date and frequency on the user. The first time a
@@ -69,7 +122,8 @@ bagRouter.get(
     res.json({
       rackets: rackets.map((r) => racketSummary(r, latest.get(r.id), counts.get(r.id) ?? 0)),
       limit: ent.unlimitedRackets ? null : FREE_RACKET_LIMIT,
-      emailReminders: user.reminderEnabled,
+      emailReminders: user.reminderEnabled && !user.unsubscribedAt,
+      emailOptOut: await emailOptOut(user),
     });
   }),
 );
@@ -78,8 +132,9 @@ bagRouter.post(
   "/api/bag/rackets",
   asyncHandler(async (req, res) => {
     const user = currentUser(req);
-    const data = parseBody(savedRacketInputSchema, req.body, res);
-    if (!data) return;
+    const parsed = parseBody(newRacketSchema, req.body, res);
+    if (!parsed) return;
+    const { lastRestrung, emailReminders, ...data } = parsed;
     if (!req.entitlements!.unlimitedRackets && (await storage.countSavedRackets(user.id)) >= FREE_RACKET_LIMIT) {
       return res.status(403).json({
         message: `The free plan holds ${FREE_RACKET_LIMIT} rackets. Upgrade to add more.`,
@@ -87,7 +142,33 @@ bagRouter.post(
       });
     }
     const racket = await storage.createSavedRacket(user.id, data);
-    res.status(201).json(racketSummary(racket, undefined, 0));
+    const job = lastRestrung ? await logRoughRestring(user.id, racket.id, lastRestrung) : undefined;
+    if (emailReminders && racket.reminderEnabled) await turnOnReminderEmails(user, "add-racket");
+    res.status(201).json(racketSummary(racket, job, job ? 1 : 0));
+  }),
+);
+
+/** "Email me when it's due", from the card in the bag of a player whose reminder emails are off. */
+bagRouter.post(
+  "/api/bag/rackets/:id/email-reminders",
+  asyncHandler(async (req, res) => {
+    const user = currentUser(req);
+    const id = parseId(req.params.id);
+    const racket = id ? await storage.getSavedRacket(id, user.id) : undefined;
+    if (!racket) return res.status(404).json({ message: "Racket not found" });
+    const data = parseBody(z.object({ lastRestrung: roughRestring.optional().nullable() }), req.body, res);
+    if (!data) return;
+    if (user.unsubscribedAt) {
+      return res.status(409).json({ message: "You unsubscribed from 10IS emails. Turn them back on in Account, under Notifications." });
+    }
+    let jobs = await storage.getStringJobsForRacket(racket.id, user.id);
+    if (jobs.length === 0) {
+      if (!data.lastRestrung) return res.status(400).json({ message: "Pick a rough date first.", field: "lastRestrung" });
+      jobs = [await logRoughRestring(user.id, racket.id, data.lastRestrung)];
+    }
+    const updated = racket.reminderEnabled ? racket : await storage.updateSavedRacket(racket.id, user.id, { reminderEnabled: true });
+    await turnOnReminderEmails(user, "bag-card");
+    res.json(racketSummary(updated ?? racket, jobs[0], jobs.length));
   }),
 );
 

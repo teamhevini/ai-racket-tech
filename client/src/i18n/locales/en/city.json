@@ -1,0 +1,22 @@
+{
+  "title": "Tennis racket stringing in {{place}}: book a stringer | 10IS",
+  "crumb": "Stringers",
+  "heading": "Racket stringing in <em>{{city}}</em>",
+  "intro_one": "{{count}} shop on 10IS within {{radius}} of {{place}}, nearest first. Book online and watch it go from queue to ready.",
+  "intro_other": "{{count}} shops on 10IS within {{radius}} of {{place}}, nearest first. Book online and watch it go from queue to ready.",
+  "introNone": "No shops on 10IS near {{place}} yet. See every stringer nearby, or open your own shop.",
+  "miles_one": "{{count}} mile",
+  "miles_other": "{{count}} miles",
+  "every": "Every stringer near {{city}}",
+  "everySub": "Including the ones not on 10IS yet.",
+  "rankNote": "Nearest first; shops can't pay to rank higher.",
+  "rankLink": "How we rank",
+  "emptyTitle": "No 10IS shops near {{city}} yet",
+  "emptyBody": "Search every stringer nearby, invite yours, or open a shop yourself.",
+  "emptyAction": "Find stringers near {{city}}",
+  "questions": "Questions",
+  "nearby": "Nearby cities",
+  "openShop": "String rackets in {{city}}? Open your shop",
+  "setupTitle": "Not sure what to ask for?",
+  "setupBody": "Get a free string and tension setup for your racket first."
+}

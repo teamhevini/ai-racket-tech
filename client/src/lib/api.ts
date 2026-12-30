@@ -4,11 +4,14 @@ export class ApiError extends Error {
   status: number;
   upgrade: boolean;
   field?: string;
-  constructor(message: string, status: number, body?: { upgrade?: boolean; field?: string }) {
+  /** A shop's page to go to instead (e.g. "already on 10IS"). */
+  slug?: string;
+  constructor(message: string, status: number, body?: { upgrade?: boolean; field?: string; slug?: string }) {
     super(message);
     this.status = status;
     this.upgrade = !!body?.upgrade;
     this.field = body?.field;
+    this.slug = typeof body?.slug === "string" ? body.slug : undefined;
   }
 }
 

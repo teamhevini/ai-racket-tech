@@ -1,32 +1,16 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { getApp, makeShop, request, signUp, storage } from "./helpers";
+import { fakeStore, getApp, makeShop, request, signUp, storage } from "./helpers";
 import { db } from "../server/db";
 import { bookings, discountCodes, emailSends, users } from "../shared/schema";
 import { dueStep, runEmailProgram, runWeeklyEmail, runWelcomeSeries, weeklySlot, WELCOME_STEPS } from "../server/email/program";
 import { unsubscribeToken } from "../server/email";
-import type { CodeStore } from "../server/email/discount";
 import type { OutgoingEmail } from "../server/email/send";
 import { previewEmails } from "../server/email/previews";
 import { resendSender } from "../server/email/send";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
-
-/** A pretend hevini.com Shopify store: codes go live as soon as they're added. */
-function fakeStore(opts: { live?: boolean } = {}) {
-  const added = new Set<string>();
-  const store: CodeStore & { added: Set<string> } = {
-    added,
-    async add(codes) {
-      codes.forEach((c) => added.add(c));
-    },
-    async isLive(code) {
-      return opts.live !== false && added.has(code);
-    },
-  };
-  return store;
-}
 
 function inbox() {
   const sent: OutgoingEmail[] = [];
@@ -499,7 +483,7 @@ describe("sending", () => {
     delete process.env.EMAIL_FROM;
   });
 
-  it("sends from contact@hevini.com with replies to the same inbox", async () => {
+  it("sends from hello@10is.app with replies to the same inbox", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       calls.push({ url, init });
@@ -508,8 +492,8 @@ describe("sending", () => {
     const result = await resendSender({ to: "a@b.co", subject: "Hi", text: "t", html: "<p>t</p>", idempotencyKey: "welcome/1/player-welcome" });
     expect(result).toEqual({ id: "re_123" });
     const body = JSON.parse(String(calls[0].init.body));
-    expect(body.from).toBe("10IS by Hevini <contact@hevini.com>");
-    expect(body.reply_to).toBe("contact@hevini.com");
+    expect(body.from).toBe("10IS by Hevini <hello@10is.app>");
+    expect(body.reply_to).toBe("hello@10is.app");
     expect((calls[0].init.headers as Record<string, string>)["Idempotency-Key"]).toBe("welcome/1/player-welcome");
   });
 
@@ -519,14 +503,30 @@ describe("sending", () => {
         expect(s, id).not.toMatch(/undefined|\bnull\b|NaN|\[object/);
       }
       expect(email.html, id).toContain("hevini.com");
-      expect(email.text, id).toContain("Email settings:");
+      // No settings link for someone who can't log in, or in the note to our own inbox.
+      if (id !== "password-reset" && id !== "contact-request") expect(email.text, id).toContain("Email settings:");
       expect(email.html.length, id).toBeLessThan(90_000); // Gmail clips messages over ~102KB
+    }
+  });
+
+  it("every email has the site's look: live-text logo, no serif, dark mode, one main button", () => {
+    for (const locale of ["en", "es", "fr", "de"]) {
+      for (const { id, email } of previewEmails(locale)) {
+        const at = `${id} ${locale}`;
+        expect(email.html, at).toContain('10<span class="t-mark"');
+        expect(email.html, at).not.toMatch(/Instrument|Georgia|fonts\.googleapis|#D6F04A|#1F5E3D/i);
+        expect(email.html, at).toContain("prefers-color-scheme:dark");
+        // The note to our own inbox has nothing to press.
+        expect(email.html.match(/<a [^>]*class="k-primary"/g)?.length ?? 0, at).toBe(id === "contact-request" ? 0 : 1);
+        // Images are often blocked, so the only one is the bird beside the name.
+        expect(email.html.match(/<img /g)?.length, at).toBe(1);
+      }
     }
   });
 
   it("escapes anything a member typed", async () => {
     const { playerWelcome } = await import("../server/email/templates");
-    const out = playerWelcome({ firstName: `<img src=x onerror=alert(1)>`, appUrl: "https://10is.app", joined: "2 December", code: null });
+    const out = playerWelcome({ firstName: `<img src=x onerror=alert(1)>`, appUrl: "https://10is.app", joined: "2 December", code: null, member: null, heviniOpen: false });
     expect(out.html).not.toContain("<img src=x");
     expect(out.html).toContain("&lt;img");
   });

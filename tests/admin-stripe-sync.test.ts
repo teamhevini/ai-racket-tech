@@ -86,4 +86,15 @@ describe("Plans vs Stripe", () => {
     expect(again.rows.filter((r: { userId: number }) => [ended.user.id, gone.user.id].includes(r.userId)).every((r: { action: string }) => r.action === "none")).toBe(true);
     expect(again.rows.find((r: { userId: number }) => r.userId === live.user.id).action).toBe("none");
   });
+
+  it("stops without changing anything when Stripe doesn't answer", async () => {
+    await getApp();
+    const admin = await signUp();
+    await storage.updateUser(admin.user.id, { isAdmin: true });
+    const p = await legacy("club", "sub_timeout");
+    setStripeForTests({ subscriptions: { retrieve: async () => { throw Object.assign(new Error("timeout"), { type: "StripeConnectionError" }); }, list: async () => ({ data: [] }) } } as any);
+    expect((await admin.agent.get("/api/admin/cc/stripe-sync")).status).toBe(502);
+    expect((await admin.agent.post("/api/admin/cc/stripe-sync")).status).toBe(502);
+    expect(await db.select().from(planEvents).where(eq(planEvents.subjectId, p.user.id))).toHaveLength(0);
+  });
 });

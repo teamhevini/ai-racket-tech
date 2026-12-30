@@ -51,7 +51,7 @@ export async function seedStrings(): Promise<void> {
   if (missing.length) {
     await db.insert(strings).values(missing.map((s) => ({ ...s, brandId: brandId.get(s.brandName) ?? null }))).onConflictDoNothing();
     invalidateCatalog();
-    log(`string catalogue: ${missing.length} added`, "seed");
+    log(`string catalog: ${missing.length} added`, "seed");
   }
 }
 
@@ -163,7 +163,7 @@ export async function seedDemo(): Promise<void> {
   await db.insert(campaigns).values({ brandId: northline.id, stringId: cloud.id, name: "Cloud Multi comfort", headline: "Plush feel that lasts longer than most multis", status: "active", cpcCents: 100, monthlyBudgetCents: 30000, levels: [] });
   const [program] = await db
     .insert(samplePrograms)
-    .values({ brandId: northline.id, stringId: ridgeSoft.id, title: "Free Ridge Soft restring", pitch: "Northline covers the string and the labour. Rate it after three hits.", unitsTotal: 200, installFeeCents: 1800 })
+    .values({ brandId: northline.id, stringId: ridgeSoft.id, title: "Free Ridge Soft restring", pitch: "Northline covers the string and the labor. Rate it after three hits.", unitsTotal: 200, installFeeCents: 1800 })
     .returning();
   await db.insert(sampleProgramShops).values({ programId: program.id, shopId: baseline.id });
 
@@ -347,7 +347,8 @@ export async function seedDemo(): Promise<void> {
   const frames = ["Babolat", "Wilson", "Head", "Yonex", "Arcfield", "Arcfield", "Arcfield", "Tecnifibre"];
   const weighted: TennisString[] = [];
   for (const s of allStrings) {
-    const w = s.brandName === "Northline" ? 1 : ["Hyper-G", "RPM Blast", "ALU Power", "X-One Biphase", "Lynx Tour", "NXT"].includes(s.model) ? 5 : 2;
+    // Northline's weight grows with the catalogue so its share of demo players (and its chart) stays the same.
+    const w = s.brandName === "Northline" ? Math.max(1, Math.round(allStrings.length / 27)) : ["Hyper-G", "RPM Blast", "ALU Power", "X-One Biphase", "Lynx Tour", "NXT"].includes(s.model) ? 5 : 2;
     for (let k = 0; k < w; k++) weighted.push(s);
   }
   const signals: Array<typeof stringSignals.$inferInsert> = [];

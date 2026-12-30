@@ -41,21 +41,21 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
           <Dialog.Content
             className={cn(
-              "fixed left-1/2 top-1/2 z-50 flex max-h-[min(88vh,760px)] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl bg-surface shadow-lift ring-1 ring-line data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=open]:duration-300",
+              "fixed left-1/2 top-1/2 z-50 flex max-h-[min(88vh,760px)] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl bg-surface shadow-lift data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 ease-ios data-[state=open]:duration-300",
               className,
             )}
           >
             <div className="flex items-start justify-between gap-4 px-6 pb-2 pt-6">
               <div>
-                <Dialog.Title className="display text-3xl leading-tight">{title}</Dialog.Title>
+                <Dialog.Title className="display text-2xl leading-tight">{title}</Dialog.Title>
                 {description ? (
-                  <Dialog.Description className="mt-1 text-sm text-muted">{description}</Dialog.Description>
+                  <Dialog.Description className="mt-1 text-[0.9375rem] text-muted">{description}</Dialog.Description>
                 ) : (
                   <Dialog.Description className="sr-only">{title}</Dialog.Description>
                 )}
               </div>
               <Dialog.Close asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Close" className="-mr-2 -mt-1">
+                <Button variant="ghost" size="icon" aria-label="Close" className="-mr-3 -mt-2 size-11">
                   <X />
                 </Button>
               </Dialog.Close>
@@ -78,11 +78,11 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
             className,
           )}
         >
-          <div className="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-line" aria-hidden />
+          <div className="mx-auto mt-2 h-[5px] w-9 shrink-0 rounded-full bg-ink/20" aria-hidden />
           <div className="px-5 pb-1 pt-4">
-            <Drawer.Title className="display text-3xl leading-tight">{title}</Drawer.Title>
+            <Drawer.Title className="display text-2xl leading-tight">{title}</Drawer.Title>
             {description ? (
-              <Drawer.Description className="mt-1 text-sm text-muted">{description}</Drawer.Description>
+              <Drawer.Description className="mt-1 text-[0.9375rem] text-muted">{description}</Drawer.Description>
             ) : (
               <Drawer.Description className="sr-only">{title}</Drawer.Description>
             )}

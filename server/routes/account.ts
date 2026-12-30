@@ -1,4 +1,7 @@
+import { countryOf, isCountry } from "@shared/countries";
+import { LOCALES } from "@shared/locales";
 import { Router, type Request } from "express";
+import { cleanSignupSource } from "@shared/signup-source";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import type { User } from "@shared/schema";
@@ -14,7 +17,7 @@ import {
 } from "../auth";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
-import { bookings } from "@shared/schema";
+import { bookings, contactRequests, courtWaitlist } from "@shared/schema";
 import { storage } from "../storage";
 import { brandForOwner, shopForOwner } from "../b2b";
 import { parseBody, parseId } from "./util";
@@ -22,16 +25,18 @@ import { recordActivity } from "../activity";
 import { recordEmailEvent } from "../email";
 import { getStripe } from "./billing";
 import { kickEmailProgram } from "../email/program";
+import { perkView } from "../perk";
 
 export const accountRouter = Router();
 
 const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address").max(160);
 const passwordSchema = z.string().min(8, "Use at least 8 characters").max(200);
 
-async function claimAnonymousRuns(req: Request, user: User) {
+/** Signs in and moves the setups this browser made as a guest into the account. Signing in starts a new session, so they are carried over. */
+export async function signInKeepingRuns(req: Request, user: User) {
   const ids = req.session.anonRuns ?? [];
+  await signIn(req, user);
   for (const id of ids) await storage.claimRecommendationRun(id, user.id);
-  req.session.anonRuns = [];
 }
 
 const authLimit = rateLimit({ windowMs: 15 * 60_000, max: 20 });
@@ -52,12 +57,21 @@ accountRouter.post(
         emailMarketing: z.boolean().optional().default(false),
         // Where they came from (e.g. "list your shop"), so they get the right welcome emails.
         intent: z.enum(["player", "stringer", "brand"]).optional(),
+        // First-touch utm_* labels the browser remembered. Cleaned below; junk is dropped,
+        // never a reason to refuse a signup.
+        signupSource: z.unknown().optional(),
+        // Where they are and which language they use. Left out = the US and English, as before.
+        country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).refine(isCountry, "Pick a country").optional(),
+        locale: z.enum(LOCALES).optional(),
       }),
       req.body,
       res,
     );
     if (!data) return;
-    const { emailMarketing, intent, ...signupData } = data;
+    const { emailMarketing, intent, signupSource, country, locale, ...signupData } = data;
+    const place = { ...(country ? { country } : {}), ...(locale ? { locale } : {}) };
+    const src = cleanSignupSource(signupSource);
+    const source = src ? { signupSource: src.source, signupMedium: src.medium, signupCampaign: src.campaign } : {};
     const existing = await storage.getUserByEmail(data.email);
     const passwordHash = await bcrypt.hash(data.password, 12);
     let user: User;
@@ -70,7 +84,7 @@ accountRouter.post(
       if (req.session.email?.toLowerCase() !== existing.email) {
         return res.status(409).json({
           message:
-            "This email already has a 10IS plan. Open 10IS on the device you paid on, or email contact@hevini.com and we'll link it for you.",
+            "This email already has a 10IS plan. Open 10IS on the device you paid on, or email hello@10is.app and we'll link it for you.",
         });
       }
       user = await storage.updateUser(existing.id, {
@@ -78,9 +92,12 @@ accountRouter.post(
         firstName: existing.firstName ?? data.firstName,
         lastName: existing.lastName ?? data.lastName,
         signupIntent: existing.signupIntent ?? intent ?? null,
+        ...(existing.country ? {} : place),
+        // Keep whatever source the v1 account already had (first touch wins).
+        ...(existing.signupSource || existing.signupMedium || existing.signupCampaign ? {} : source),
       });
     } else {
-      user = await storage.createUser({ ...signupData, signupIntent: intent ?? null, passwordHash });
+      user = await storage.createUser({ ...signupData, signupIntent: intent ?? null, ...source, ...place, passwordHash });
     }
     if (emailMarketing) {
       user = await storage.updateUser(user.id, { emailMarketing: true });
@@ -88,10 +105,7 @@ accountRouter.post(
       // Send the welcome email within a minute rather than at the next five-minute run.
       kickEmailProgram();
     }
-    const anonRuns = req.session.anonRuns;
-    await signIn(req, user);
-    req.session.anonRuns = anonRuns;
-    await claimAnonymousRuns(req, user);
+    await signInKeepingRuns(req, user);
     await recordActivity(user.id, "signup");
     res.status(201).json(publicUser(user));
   }),
@@ -121,10 +135,7 @@ accountRouter.post(
         needsPassword,
       });
     }
-    const anonRuns = req.session.anonRuns;
-    await signIn(req, user);
-    req.session.anonRuns = anonRuns;
-    await claimAnonymousRuns(req, user);
+    await signInKeepingRuns(req, user);
     await recordActivity(user.id, "login");
     res.json(publicUser(user));
   }),
@@ -168,6 +179,7 @@ accountRouter.get(
       emailMarketing: u.emailMarketing && !u.unsubscribedAt,
       hasSubscription: !!u.stripeSubscriptionId,
       hasPassword: !!u.passwordHash,
+      perk: await perkView(u),
     });
   }),
 );
@@ -213,6 +225,37 @@ accountRouter.post(
   }),
 );
 
+/** Country and language. The country also decides currency, distances and consent rules. */
+accountRouter.patch(
+  "/api/account/preferences",
+  asyncHandler(async (req, res) => {
+    const user = currentUser(req);
+    const data = parseBody(
+      z
+        .object({
+          country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).refine(isCountry, "Pick a country").optional(),
+          locale: z.enum(LOCALES).optional(),
+        })
+        .refine((d) => d.country !== undefined || d.locale !== undefined, "Nothing to change"),
+      req.body,
+      res,
+    );
+    if (!data) return;
+    const patch: Partial<User> = {};
+    if (data.locale) patch.locale = data.locale;
+    if (data.country && data.country !== countryOf(user.country)) {
+      patch.country = data.country;
+      // A home area belongs to one country; a new country means picking a new one.
+      patch.homeCity = null;
+      patch.homeState = null;
+      patch.homeZip = null;
+      patch.locationSource = null;
+    }
+    const updated = Object.keys(patch).length ? await storage.updateUser(user.id, patch) : user;
+    res.json(publicUser(updated));
+  }),
+);
+
 accountRouter.patch(
   "/api/account/notifications",
   asyncHandler(async (req, res) => {
@@ -233,6 +276,9 @@ accountRouter.patch(
     const updated = await storage.updateUser(user.id, patch);
     if (data.emailMarketing !== undefined && data.emailMarketing !== (user.emailMarketing && !user.unsubscribedAt)) {
       await recordEmailEvent({ email: user.email, userId: user.id, kind: data.emailMarketing ? "subscribe" : "unsubscribe", category: "marketing", source: "account" });
+    }
+    if (data.reminderEnabled !== undefined && data.reminderEnabled !== (user.reminderEnabled && !user.unsubscribedAt)) {
+      await recordEmailEvent({ email: user.email, userId: user.id, kind: data.reminderEnabled ? "subscribe" : "unsubscribe", category: "reminders", source: "account" });
     }
     res.json({ success: true, reminderEnabled: updated.reminderEnabled, emailMarketing: updated.emailMarketing && !updated.unsubscribedAt });
   }),
@@ -276,12 +322,14 @@ accountRouter.delete(
 // ─── Export & delete ────────────────────────────────────────────────────────
 
 async function exportFor(user: User) {
-  const [recommendations, savedRackets, savedStringers, stringJobs, myBookings] = await Promise.all([
+  const [recommendations, savedRackets, savedStringers, stringJobs, myBookings, courts, requests] = await Promise.all([
     storage.getRecommendationsByUserId(user.id, 10_000),
     storage.getSavedRackets(user.id),
     storage.getSavedStringers(user.id),
     storage.getStringJobsForUser(user.id),
     db.select().from(bookings).where(eq(bookings.playerUserId, user.id)).orderBy(desc(bookings.createdAt)),
+    db.select().from(courtWaitlist).where(eq(courtWaitlist.userId, user.id)),
+    db.select().from(contactRequests).where(eq(contactRequests.userId, user.id)),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -292,6 +340,8 @@ async function exportFor(user: User) {
     savedStringers,
     bookings: myBookings,
     recommendations,
+    courtBookingSignup: courts[0]?.createdAt ?? null,
+    contactRequests: requests.map(({ businessType, need, size, email, note, createdAt }) => ({ businessType, need, size, email, note, createdAt })),
   };
 }
 
@@ -320,7 +370,7 @@ accountRouter.delete(
         .where(and(eq(bookings.shopId, shop.id), inArray(bookings.status, ["requested", "accepted", "in_progress", "ready"])));
       if (open.length) {
         return res.status(409).json({
-          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or cancelled before deleting your account.`,
+          message: `${shop.name} still has ${open.length} open booking${open.length > 1 ? "s" : ""}. Mark ${open.length > 1 ? "them" : "it"} collected or canceled before deleting your account.`,
         });
       }
     }

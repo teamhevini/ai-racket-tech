@@ -1,0 +1,54 @@
+{
+  "preview": "Aperçu",
+  "previewNote": "Club et horaires d'exemple. Rien n'est encore réservable ici.",
+  "now": "{{busy}} courts sur {{total}} occupés. Cordeur présent jusqu'à {{time}}.",
+  "later": "{{total}} courts. Cordeur présent de {{from}} à {{time}}.",
+  "day": "Choisir un jour",
+  "today": "Auj.",
+  "priceHour": "Prix par heure",
+  "court": "Court {{n}}",
+  "courtOn": "Court {{n}}, {{surface}}",
+  "surface": {
+    "hard": "dur",
+    "clay": "terre battue"
+  },
+  "open": "Libre",
+  "taken": "Pris",
+  "picked": "Choisi",
+  "slot": "{{court}} à {{time}} : {{state}}",
+  "range": "{{day}}, de {{from}} à {{to}}",
+  "noFees": "total, sans frais",
+  "extra": {
+    "lights": "Éclairage",
+    "indoor": "Couvert",
+    "machine": "Lance-balles",
+    "water": "Eau"
+  },
+  "length": "Durée",
+  "hours": "{{n}} h",
+  "book": "Réserver le court {{n}}",
+  "cancel": "Annulation gratuite jusqu'à 30 min avant",
+  "pick": "Choisissez un créneau libre",
+  "twoHoursTaken": "L'heure suivante est prise",
+  "check": {
+    "title": "Vérifiez votre réservation",
+    "court": "Court",
+    "time": "Horaire",
+    "pay": "Vous payez",
+    "total": "{{price}} au total",
+    "plans": "En cas d'imprévu",
+    "string": "Faire aussi corder ma raquette",
+    "stringBody": "Déposez-la en venant jouer",
+    "add": "Ajouter",
+    "added": "Ajouté"
+  },
+  "end": {
+    "title": "Ceci est un aperçu",
+    "body": "La réservation de courts n'est pas encore ouverte. Rien n'a été réservé ni facturé.",
+    "tell": "Prévenez-moi à l'ouverture",
+    "on": "Vous êtes sur la liste",
+    "onBody": "Nous vous préviendrons ici, dans l'app, à l'ouverture. Touchez à nouveau pour quitter la liste.",
+    "join": "Inscrivez-vous pour être prévenu",
+    "failed": "Cela n'a pas marché. Veuillez réessayer."
+  }
+}

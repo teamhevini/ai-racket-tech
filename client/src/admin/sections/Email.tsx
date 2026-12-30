@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "wouter";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { api } from "@/lib/api";
 import { TrendChart } from "../charts";
@@ -51,7 +51,7 @@ function SuppressForm() {
   }
   return (
     <form onSubmit={submit} className="space-y-2" noValidate>
-      <label htmlFor="cc-suppress" className="block text-xs text-muted">
+      <label htmlFor="cc-suppress" className="mb-3 block text-sm leading-relaxed text-muted">
         Someone replied “stop”? Add their address and they’re left off every list, account or not.
       </label>
       <div className="flex gap-2">
@@ -64,18 +64,18 @@ function SuppressForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="name@example.com"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+          className="h-11 min-w-0 flex-1 rounded-xl bg-surface-2 px-3.5 text-ink placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={busy || !email.trim()}
-          className="h-10 shrink-0 rounded-lg bg-ink px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-50"
+          className="h-11 shrink-0 rounded-full bg-ink px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-muted"
         >
           {busy ? "Adding…" : "Unsubscribe"}
         </button>
       </div>
       {msg && (
-        <p className={msg.ok ? "text-xs text-grass" : "text-xs text-brand"} role={msg.ok ? "status" : "alert"}>
+        <p className={msg.ok ? "text-sm text-grass" : "text-sm text-danger"} role={msg.ok ? "status" : "alert"}>
           {msg.text}
         </p>
       )}
@@ -104,17 +104,105 @@ function SendTests() {
   }
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted">Every 10IS email (welcome series, weekly, reminder) with sample data, sent to your own inbox.</p>
+      <p className="pb-1 text-sm text-muted">Every 10IS email (welcome series, weekly, reminder) with sample data, sent to your own inbox.</p>
       <button
         type="button"
         onClick={go}
         disabled={busy}
-        className="h-10 rounded-lg bg-ink px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-50"
+        className="h-11 rounded-full bg-surface-2 px-5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:bg-surface-2 disabled:text-muted"
       >
         {busy ? "Sending… (about 10 seconds)" : "Email me every design"}
       </button>
       {msg && (
-        <p className={msg.ok ? "text-xs text-grass" : "text-xs text-brand"} role={msg.ok ? "status" : "alert"}>
+        <p className={msg.ok ? "text-sm text-grass" : "text-sm text-danger"} role={msg.ok ? "status" : "alert"}>
+          {msg.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface NudgeStatus {
+  ready: number;
+  waiting: number;
+  sent: number;
+  turnedOn: number;
+  blocked: "paused" | "no-address" | "no-sender" | null;
+}
+const NUDGE = "/api/admin/emails/reminders-on";
+const BLOCKED: Record<NonNullable<NudgeStatus["blocked"]>, string> = {
+  paused: "Marketing emails are paused (EMAIL_PROGRAM_PAUSED), so this can't be sent.",
+  "no-address": "COMPANY_POSTAL_ADDRESS isn't set, so this can't be sent.",
+  "no-sender": "Email isn't set up here, so this can't be sent.",
+};
+const players = (n: number) => `${n} ${n === 1 ? "player" : "players"}`;
+
+/** The one-off "your reminders are off" email. Two presses, and the second names the number. */
+function RemindersOn() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: [NUDGE], queryFn: () => api<NudgeStatus>("GET", NUDGE) });
+  const [confirming, setConfirming] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  if (q.error) return <p className="text-sm text-danger">Couldn't load the number. {(q.error as Error).message}</p>;
+  if (!q.data) return <p className="text-sm text-muted">Counting…</p>;
+  const d = q.data;
+  async function go() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<{ sent: number; failed: number; skipped: number }>("POST", NUDGE, { expect: d.ready });
+      setMsg({ ok: r.failed === 0, text: `Sent to ${players(r.sent)}.${r.failed ? ` ${r.failed} failed. Try again in 10 minutes.` : ""}` });
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Couldn't send." });
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+      qc.invalidateQueries({ queryKey: [NUDGE] });
+    }
+  }
+  const quiet = "h-11 rounded-full bg-surface-2 px-5 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:text-muted";
+  return (
+    <div className="space-y-3">
+      <p className="text-sm leading-relaxed text-muted">
+        Asks players who saved a racket when they last restrung it, with one button to their bag. It goes only to players who opted in to emails, have reminders off and never logged a restring. Each player gets it once.
+      </p>
+      <p>
+        <span className="tabular text-3xl font-bold tracking-tight">{fmt(d.ready)}</span> <span className="text-sm text-muted">would get it now</span>
+      </p>
+      {d.waiting > 0 && <p className="text-sm text-muted">{players(d.waiting)} got another email from us in the last day. Come back tomorrow for them.</p>}
+      {d.sent > 0 && (
+        <p className="text-sm">
+          Sent to {players(d.sent)} so far. {fmt(d.turnedOn)} {d.turnedOn === 1 ? "has" : "have"} reminders on now.
+        </p>
+      )}
+      {d.blocked && <p className="text-sm text-danger">{BLOCKED[d.blocked]}</p>}
+      <div className="flex flex-wrap gap-2">
+        {confirming ? (
+          <>
+            <button type="button" onClick={go} disabled={busy} className="h-11 rounded-full bg-brand px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+              {busy ? "Sending…" : `Yes, email ${players(d.ready)}`}
+            </button>
+            <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={quiet}>
+              Don't send
+            </button>
+          </>
+        ) : (
+          <>
+            <a href="/api/admin/emails/preview/reminders-on" target="_blank" rel="noreferrer" className={`${quiet} inline-flex items-center`}>
+              See the email
+            </a>
+            {d.ready > 0 && !d.blocked && (
+              <button type="button" onClick={() => (setMsg(null), setConfirming(true))} className={quiet}>
+                Send to {players(d.ready)}…
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      {confirming && <p className="text-sm text-muted">These are real players, and a sent email can't be taken back.</p>}
+      {msg && (
+        <p className={msg.ok ? "text-sm text-grass" : "text-sm text-danger"} role={msg.ok ? "status" : "alert"}>
           {msg.text}
         </p>
       )}
@@ -138,13 +226,13 @@ export default function Email() {
           <a
             href="/api/admin/cc/email/subscribers.csv"
             download
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-surface px-3 text-sm font-semibold ring-1 ring-line hover:ring-ink/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold hover:bg-line"
           >
             <Download className="size-4" aria-hidden /> Download mailing list (CSV)
           </a>
         }
       />
-      <p className="-mt-2 text-xs text-muted">
+      <p className="-mt-3 max-w-2xl pb-3 text-sm leading-relaxed text-muted">
         The list holds product-news subscribers only, {fmt(d.cards.find((c) => c.key === "subscribers")?.value)} today. Each row carries its own unsubscribe link; put it in every email you send.
       </p>
 
@@ -162,31 +250,36 @@ export default function Email() {
             bucket={d.range.bucket}
             data={d.series}
             series={[
-              { key: "sends", label: "Sent", color: "hard" },
-              { key: "unsubscribes", label: "Unsubscribes", color: "brand" },
+              { key: "sends", label: "Sent", color: "c5" },
+              { key: "unsubscribes", label: "Unsubscribes", color: "c1" },
             ]}
           />
         </Panel>
         <Panel title="Sent by type">
-          <BarList tone="hard" rows={tallyRows(d.sendsByCategory)} empty="Nothing sent in this range." />
+          <BarList rows={tallyRows(d.sendsByCategory)} empty="Nothing sent in this range." />
         </Panel>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3">
         <Panel title="Unsubscribes by list">
-          <BarList tone="brand" rows={tallyRows(d.unsubscribesByCategory)} empty="No unsubscribes in this range." />
+          <BarList rows={tallyRows(d.unsubscribesByCategory)} empty="No unsubscribes in this range." />
         </Panel>
         <Panel title="Unsubscribes by route">
-          <BarList tone="brand" rows={tallyRows(d.unsubscribesBySource)} empty="No unsubscribes in this range." />
+          <BarList rows={tallyRows(d.unsubscribesBySource)} empty="No unsubscribes in this range." />
         </Panel>
         <Panel title="Add an unsubscribe">
           <SuppressForm />
         </Panel>
       </div>
 
-      <Panel title="Test emails">
-        <SendTests />
-      </Panel>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Panel title="Players with reminders off">
+          <RemindersOn />
+        </Panel>
+        <Panel title="Test emails">
+          <SendTests />
+        </Panel>
+      </div>
 
       <Panel title="Recent unsubscribes" subtitle="Newest first, in range">
         <Table
@@ -203,12 +296,12 @@ export default function Email() {
                     {r.name}
                   </Link>
                 ) : (
-                  <span className="score text-muted">{r.email}</span>
+                  <span className="tabular text-muted">{r.email}</span>
                 ),
             },
             { key: "list", header: "List", cell: (r) => <Pill tone={r.category === "all" ? "brand" : "neutral"}>{CATEGORY[r.category] ?? r.category}</Pill> },
             { key: "source", header: "Via", cell: (r) => <span className="text-muted">{r.source ?? "—"}</span>, hideSm: true },
-            { key: "at", header: "When", align: "right", cell: (r) => <span className="whitespace-nowrap text-faint">{ago(r.at)}</span> },
+            { key: "at", header: "When", align: "right", cell: (r) => <span className="whitespace-nowrap text-muted">{ago(r.at)}</span> },
           ]}
         />
       </Panel>

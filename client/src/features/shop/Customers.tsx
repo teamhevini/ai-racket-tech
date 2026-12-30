@@ -1,29 +1,40 @@
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BellRing, Search, Smartphone, Users } from "lucide-react";
+import { BellRing, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
-import { Badge, Card, EmptyState, Skeleton } from "@/components/ui/surface";
-import { relativeDays } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { ClearInput } from "@/components/ui/field";
+import { EmptyState, Skeleton } from "@/components/ui/surface";
+import { cents } from "@/features/market/types";
+import { useTranslation } from "react-i18next";
 import { ShopUpgrade } from "./ShopUpgrade";
-import type { Customer } from "./types";
-import { cents } from "./util";
+import type { Customer, ShopMe } from "./types";
+
+/** "3 days ago" in the reader's language; same buckets as relativeDays in lib/format. */
+function lastIn(d: string | null | undefined, lng: string): string {
+  if (!d) return "—";
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((day(new Date()) - day(new Date(d))) / 86_400_000);
+  const rtf = new Intl.RelativeTimeFormat(lng, { numeric: "auto" });
+  if (days < 7) return rtf.format(-days, "day");
+  if (days < 60) return rtf.format(-Math.round(days / 7), "week");
+  return rtf.format(-Math.round(days / 30), "month");
+}
 
 export function Customers() {
   const q = useQuery<{ pro: boolean; customers: Customer[] }>({ queryKey: ["/api/shop/customers"] });
   const [search, setSearch] = React.useState("");
+  const { t } = useTranslation("console");
+  const currency = useQuery<ShopMe>({ queryKey: ["/api/shop/me"] }).data?.shop?.currency ?? "USD";
 
   if (q.isLoading) {
     return (
-      <div className="grid gap-3 md:grid-cols-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-36 rounded-2xl" />
-        ))}
+      <div className="space-y-6">
+        <Skeleton className="h-28 rounded-3xl" />
+        <Skeleton className="h-96 rounded-3xl" />
       </div>
     );
   }
-  if (q.isError) return <EmptyState title="Couldn't load customers" body={(q.error as Error).message} action={<Button onClick={() => q.refetch()}>Try again</Button>} />;
+  if (q.isError) return <EmptyState title={t("customers.loadError")} body={(q.error as Error).message} action={<Button onClick={() => q.refetch()}>{t("common.tryAgain")}</Button>} />;
 
   const { pro, customers } = q.data!;
   const term = search.trim().toLowerCase();
@@ -33,43 +44,36 @@ export function Customers() {
   return (
     <div className="space-y-6">
       {pro ? (
-        <Card className="flex gap-4 p-5">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-grass-soft text-grass">
-            <BellRing className="size-5" />
-          </span>
-          <div>
-            <p className="font-semibold">
-              {dueCount ? `${dueCount} regular${dueCount === 1 ? " is" : "s are"} due for a restring` : "No one's due right now"}
+        <div className="max-w-2xl">
+            <h2 className="display text-[1.375rem] leading-tight">
+              {dueCount ? t("customers.due", { count: dueCount }) : t("customers.noneDue")}
+            </h2>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+              {t("customers.dueBody")}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-muted">
-              When an app player's strings go dead, they get a one-tap “Rebook with you” in their 10IS app. No texts, no emails, no outreach from you — they come back when it's genuinely time.
-            </p>
-          </div>
-        </Card>
+        </div>
       ) : (
         <ShopUpgrade
-          title="Know who's due before they do"
-          body="Shop Pro flags regulars whose strings are past their best and puts a one-tap rebook with you in their app. No spam, just the right nudge."
+          title={t("customers.upgradeTitle")}
+          body={t("customers.upgradeBody")}
         />
       )}
 
       {customers.length > 0 && (
         <div className="relative max-w-md">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone or racket" className="pl-11" aria-label="Search customers" />
+          <ClearInput value={search} onClear={() => setSearch("")} onChange={(e) => setSearch(e.target.value)} placeholder={t("customers.searchPlaceholder")} className="bg-surface pl-11" aria-label={t("customers.searchAria")} />
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
         </div>
       )}
 
       {customers.length === 0 ? (
-        <EmptyState icon={<Users />} title="Your regulars will live here" body="Every finished job builds a customer card: what they play, what they've spent, and when they were last in." />
+        <EmptyState icon={<Users />} title={t("customers.emptyTitle")} body={t("customers.emptyBody")} />
       ) : list.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">No one matches “{search}”.</p>
+        <p className="py-10 text-center text-sm text-muted">{t("customers.noMatch", { search })}</p>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {list.map((c, i) => (
-            <li key={c.key} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}>
-              <CustomerCard c={c} pro={pro} />
-            </li>
+        <ul className="reveal grid gap-3 md:grid-cols-2">
+          {list.map((c) => (
+            <CustomerCard key={c.key} c={c} pro={pro} currency={currency} />
           ))}
         </ul>
       )}
@@ -77,67 +81,62 @@ export function Customers() {
   );
 }
 
-function CustomerCard({ c, pro }: { c: Customer; pro: boolean }) {
-  const due = c.due ?? [];
+/** Who they are, what they play with, what they've spent; the last line only when their strings are due. */
+function CustomerCard({ c, pro, currency }: { c: Customer; pro: boolean; currency: string }) {
+  const { t, i18n } = useTranslation("console");
+  const due = pro ? c.due ?? [] : [];
+  const facts: Array<[string, string]> = [
+    [t("customers.jobs"), String(c.jobs)],
+    [t("customers.spent"), cents(c.spentCents, currency)],
+    [t("customers.lastIn"), lastIn(c.lastAt, i18n.language)],
+  ];
   return (
-    <Card className={cn("h-full p-5", due.length > 0 && "ring-clay/40")}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-base font-semibold">{c.name}</p>
-          <p className="truncate text-sm text-muted">
-            {c.phone ? (
-              <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className="hover:text-ink">
-                {c.phone}
-              </a>
-            ) : (
-              c.email ?? "No contact saved"
-            )}
-          </p>
+    <li className="rounded-3xl bg-surface p-4 sm:p-5">
+      <div className="min-w-0">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate text-[1.0625rem] font-semibold leading-snug">{c.name}</p>
+          <p className="shrink-0 text-sm text-muted">{c.app ? t("customers.onApp") : t("common.walkIn")}</p>
         </div>
-        {c.app ? (
-          <Badge tone="grass">
-            <Smartphone className="size-3" /> On 10IS
-          </Badge>
-        ) : (
-          <Badge>Walk-in</Badge>
-        )}
+        <p className="truncate text-[0.9375rem] leading-snug text-muted">
+          {c.phone ? (
+            <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-11 items-center text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+              {c.phone}
+            </a>
+          ) : (
+            c.email ?? t("customers.noContact")
+          )}
+        </p>
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-3">
-        <div>
-          <dt className="text-xs text-muted">Jobs</dt>
-          <dd className="font-mono text-lg font-semibold tabular">{c.jobs}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-muted">Spent</dt>
-          <dd className="font-mono text-lg font-semibold tabular">{cents(c.spentCents)}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-muted">Last in</dt>
-          <dd className="truncate text-sm font-medium leading-7">{relativeDays(c.lastAt)}</dd>
-        </div>
-      </dl>
-
-      {c.rackets.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {c.rackets.map((r) => (
-            <span key={r} className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink">
-              {r}
+      <div className="min-w-0">
+        {c.rackets.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {c.rackets.map((r) => (
+              <span key={r} className="rounded-full bg-surface-2 px-3 py-1 text-sm">
+                {r}
+              </span>
+            ))}
+          </div>
+        )}
+        {due.map((d) => (
+          <p key={d.label} className="mt-2 flex gap-2 text-[0.9375rem] font-medium leading-snug">
+            <BellRing className="mt-px size-[1.125rem] shrink-0" strokeWidth={1.75} aria-hidden />
+            <span>
+              {t("customers.dueBadge", { label: d.label })}
+              {d.daysLeft != null ? (d.daysLeft < 0 ? ` ${t("customers.daysOver", { n: Math.abs(d.daysLeft) })}` : ` ${t("customers.daysLeft", { n: d.daysLeft })}`) : ""}
             </span>
-          ))}
-        </div>
-      )}
+          </p>
+        ))}
+      </div>
 
-      {pro && due.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3">
-          {due.map((d) => (
-            <Badge key={d.label} tone={d.status === "overdue" ? "brand" : "clay"}>
-              <BellRing className="size-3" /> Due for a restring · {d.label}
-              {d.daysLeft != null ? (d.daysLeft < 0 ? ` (${Math.abs(d.daysLeft)}d over)` : ` (${d.daysLeft}d)`) : ""}
-            </Badge>
-          ))}
-        </div>
-      )}
-    </Card>
+      <dl className="mt-3 grid grid-cols-[3.5rem_1fr_1.3fr] gap-3">
+        {facts.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="truncate text-[0.8125rem] text-muted">{label}</dt>
+            <dd className="truncate text-[0.9375rem] font-semibold tabular">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </li>
   );
 }

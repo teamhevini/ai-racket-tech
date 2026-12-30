@@ -1,12 +1,14 @@
 import * as React from "react";
-import { Link } from "wouter";
-import { MailCheck } from "lucide-react";
+import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { api } from "@/lib/api";
+import { Shake, SuccessCheck } from "@/components/motion";
 import { AuthShell } from "./Login";
+import { rememberNext } from "@/lib/safe-next";
 
 export default function ForgotPassword() {
+  const search = useSearch();
   const [email, setEmail] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -19,6 +21,7 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       const res = await api<{ message: string }>("POST", "/api/auth/forgot", { email });
+      rememberNext(search);
       setSent(res.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't send the link.");
@@ -34,7 +37,7 @@ export default function ForgotPassword() {
       footer={
         <>
           Remembered it?{" "}
-          <Link href="/login" className="font-semibold text-ink underline-offset-4 hover:underline">
+          <Link href={`/login${search ? `?${search}` : ""}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline-offset-4 hover:underline">
             Log in
           </Link>
         </>
@@ -42,29 +45,29 @@ export default function ForgotPassword() {
     >
       {sent ? (
         <div className="space-y-4 text-center" role="status" aria-live="polite">
-          <span className="mx-auto grid size-12 place-items-center rounded-full bg-grass-soft text-grass">
-            <MailCheck className="size-5" aria-hidden />
-          </span>
-          <p className="text-[0.9375rem] leading-relaxed">{sent}</p>
-          <p className="text-sm text-muted">Check your spam folder if it isn't there in a few minutes.</p>
-          <Button type="button" variant="secondary" className="w-full" onClick={() => setSent(null)}>
+          <SuccessCheck className="mx-auto mb-6 size-20" />
+          <p className="text-[1.0625rem] leading-relaxed">{sent}</p>
+          <p className="text-[0.9375rem] leading-snug text-muted">Check your spam folder if it isn't there in a few minutes.</p>
+          <Button type="button" variant="secondary" size="lg" className="w-full" onClick={() => setSent(null)}>
             Use a different email
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-4" noValidate>
-          <Field label="Email">
-            <Input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoFocus />
-          </Field>
-          {error && (
-            <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand" role="alert">
-              {error}
-            </p>
-          )}
-          <Button type="submit" size="lg" className="w-full" loading={loading}>
-            Email me a link
-          </Button>
-        </form>
+        <Shake when={error}>
+        <form onSubmit={submit} className="space-y-5" noValidate>
+            <Field label="Email">
+              <Input type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoFocus />
+            </Field>
+            {error && (
+              <p className="text-[0.9375rem] leading-snug text-danger" role="alert">
+                {error}
+              </p>
+            )}
+            <Button type="submit" size="lg" className="w-full" loading={loading}>
+              Email me a link
+            </Button>
+          </form>
+      </Shake>
       )}
     </AuthShell>
   );

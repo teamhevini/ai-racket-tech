@@ -4,7 +4,7 @@ import { db } from "./db";
 import { resendSender, type OutgoingEmail as OutgoingMessage, type Sender } from "./email/send";
 
 /**
- * Shared mail helper: sends through Resend (from contact@hevini.com) when RESEND_API_KEY is set, records every
+ * Shared mail helper: sends through Resend (from hello@10is.app) when RESEND_API_KEY is set, records every
  * send in email_events, and signs the unsubscribe links every non-transactional
  * email carries (RFC 8058 one-click headers included).
  */
@@ -17,7 +17,7 @@ export const PREF_CATEGORIES: PrefCategory[] = ["marketing", "reminders", "all"]
 export type MailMessage = OutgoingMessage;
 export type MailSender = Sender;
 
-/** Every email goes out as "10IS by Hevini <contact@hevini.com>", replies to contact@hevini.com. */
+/** Every email goes out as "10IS by Hevini <hello@10is.app>", replies to hello@10is.app. */
 export const resendMail: MailSender = resendSender;
 
 let testSender: MailSender | null = null;

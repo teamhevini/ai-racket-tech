@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>10IS redesign: every screen</title>
+<style>
+:root{--bg:#f6f6f4;--s:#fff;--s2:#eeeeeb;--line:#e2e2de;--ink:#111312;--mute:#5a5e5b;--red:#c8102e;color-scheme:light}
+html.night{--bg:#0a0b0a;--s:#1b1c1b;--s2:#2a2c2a;--line:#323432;--ink:#f5f5f2;--mute:#acb0ad;--red:#d61836;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:8.5rem}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main,.bar>div,.top{max-width:1440px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.04;letter-spacing:-.035em;margin:0 0 .4em;max-width:14ch}h2{font-size:clamp(1.6rem,3.4vw,2.25rem);letter-spacing:-.028em;line-height:1.1;margin:0 0 .3em}h3{font-size:1.0625rem;margin:.9rem 0 .15rem;letter-spacing:-.01em}
+.top{padding-top:clamp(40px,8vw,96px);padding-bottom:28px}.top p,.lead{color:var(--mute);max-width:60ch;margin:0 0 1.5rem}.top p{font-size:1.1875rem}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.bar>div{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding-top:8px;padding-bottom:8px}
+.bar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 320px;min-width:0}.bar nav a{white-space:nowrap;color:var(--ink);text-decoration:none;font-size:.9375rem;padding:11px 10px;border-radius:99px}.bar nav a:hover{background:var(--s2)}
+button{font:inherit;color:inherit;border:0;background:var(--s2);border-radius:99px;min-height:44px;padding:0 18px;font-weight:600;font-size:.9375rem;cursor:pointer}button.go{background:var(--red);color:#fff}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+section{margin:clamp(56px,8vw,104px) 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:48px 28px}
+.phone{height:min(632px,160vw);overflow:auto;border-radius:34px;border:1px solid var(--line);background:var(--s);scrollbar-width:none;overscroll-behavior:contain;box-shadow:0 24px 50px -34px rgb(0 0 0/.4)}.phone::-webkit-scrollbar{display:none}.phone img{display:block;width:100%;height:auto}
+.d{display:none}.night .d{display:block}.night .l{display:none}.l{display:block}
+h3 b,.jump b{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;margin-right:9px;border-radius:7px;background:var(--ink);color:var(--bg);font-size:.8125rem;font-variant-numeric:tabular-nums}
+.card.pair{grid-column:span 2}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two figcaption{margin:0 0 8px;font-weight:600}.two figure+figure figcaption{color:var(--ink)}.tag{display:inline-block;padding:3px 9px;border-radius:7px;background:var(--s2);color:var(--ink);margin-right:8px;font-weight:600}.tag.on{background:var(--ink);color:var(--bg)}.jump{display:flex;flex-wrap:wrap;gap:4px 14px}.jump a{color:inherit;font-size:.9375rem;display:inline-flex;align-items:center;min-height:32px}.jump b{margin-right:6px}
+@media(max-width:700px){.card.pair{grid-column:auto}.two{gap:8px}.two .phone{height:min(632px,88vw);border-radius:22px}}
+.card p{margin:0;color:var(--mute);font-size:.9375rem}.card .who{font-size:.8125rem;margin-top:2px}
+.vote{display:flex;gap:6px;margin-top:12px}.vote button{flex:1;padding:0 8px;font-weight:500}.vote button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+textarea{display:none;width:100%;margin-top:8px;border:0;border-radius:14px;background:var(--s);color:inherit;font:inherit;font-size:1rem;padding:10px 14px;resize:vertical}.card[data-vote=Change] textarea,.card.noted textarea{display:block}
+.pal{margin:40px 0 64px;display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:32px}.pal header p{color:var(--mute);font-size:.9375rem;margin:.3rem 0 1rem}.pal h3{font-size:1.375rem;margin-top:0}.pal em{font-style:normal;font-size:.8125rem;font-weight:600;margin-left:10px;color:var(--mute)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:960px}figure{margin:0}figcaption{font-size:.9375rem;color:var(--mute);margin-top:10px}figcaption strong{display:block;color:var(--ink)}.trio .phone{height:min(632px,62vw)}
+.sws{display:flex;flex-wrap:wrap;gap:14px}.sw{font-size:.8125rem}.sw i{display:block;width:68px;height:44px;border-radius:12px;border:1px solid var(--line);margin-bottom:5px}.sw small{display:block;color:var(--mute)}
+.ba{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:40px 32px}.ba figure>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ba .phone{border-radius:26px;height:min(430px,96vw)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:28px}.clips video{width:100%;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:26px;border:1px solid var(--line);background:var(--s)}
+table{border-collapse:collapse;width:100%;max-width:640px;font-size:.9375rem}caption{text-align:left;color:var(--mute);margin-bottom:10px}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);font-weight:400;font-variant-numeric:tabular-nums}thead th{font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px}.cols li{margin:.5em 0}.cols ul{padding-left:1.1em}details summary{cursor:pointer;font-weight:600;padding:10px 0}
+@media(max-width:860px){.pal{grid-template-columns:1fr;gap:16px}.trio{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}.trio figure{flex:0 0 72%;scroll-snap-align:center}.trio .phone{height:120vw;max-height:632px}}
+</style></head><body>
+<header class="top"><h1>Every 10IS screen, in the new look</h1>
+<p>113 screens from the real app running on this branch with made-up data, at iPhone width. Nothing here is live. Scroll inside a phone to see the rest of its screen.</p>
+<p>Mark each one, then press <strong>Copy my notes</strong> and paste them back to Claude. Or just say the numbers: “12, make the button smaller”.</p></header>
+<div class="bar"><div><nav aria-label="Sections"><a href="#path">Start here: the new front page</a><a href="#palettes">Colors</a><a href="#before">What was already new</a><a href="#motion">Movement</a><a href="#start">First visit</a><a href="#join">Joining and signing in</a><a href="#player">A player's home and bag</a><a href="#setup">String setup</a><a href="#find">Finding and booking a stringer</a><a href="#catalog">Rackets, strings and tools</a><a href="#account">Account and plans</a><a href="#shop">The stringer's shop</a><a href="#business">For business and brands</a><a href="#info">About, contact and legal</a><a href="#admin">Your command center</a><a href="#states">Empty, loading and error screens</a><a href="#why">Why it looks like this</a></nav><button id="mode" aria-pressed="false">Show night</button><button id="copy" class="go">Copy my notes</button></div></div>
+<main>
+<section id="path"><h2>New: from first visit to paying</h2><p class="lead">The front page starts the string finder itself. After the answer, people are asked to save it, and then to go Pro.</p><div class="grid"><article class="card pair" id="s1" data-id="front">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Front page, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/front-light.png" width="390" height="3600" alt="Front page, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/front-dark.png" width="390" height="3600" alt="Front page, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Front page, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/front-light.png" width="390" height="2603" alt="Front page, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/front-dark.png" width="390" height="2603" alt="Front page, new, night"></span></div></figure></div>
+  <h3><b>1</b>Front page</h3>
+  <p>The first question is already on the page. Below it, a button for each tool, then joining, then Pro.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Front page"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Front page" placeholder="What should change?"></textarea>
+</article><article class="card" id="s2" data-id="front-brand">
+  <div class="phone" tabindex="0" role="region" aria-label="Tap a brand, then a racket, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/front-brand-light.png" width="390" height="844" alt="Tap a brand, then a racket, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/front-brand-dark.png" width="390" height="844" alt="Tap a brand, then a racket, new, night"></span></div>
+  <h3><b>2</b>Tap a brand, then a racket</h3>
+  <p>Nobody has to type. Tapping a racket goes straight to question 2.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Tap a brand, then a racket"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Tap a brand, then a racket" placeholder="What should change?"></textarea>
+</article><article class="card" id="s3" data-id="front-level">
+  <div class="phone" tabindex="0" role="region" aria-label="Question 2 comes next, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/front-level-light.png" width="390" height="1084" alt="Question 2 comes next, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/front-level-dark.png" width="390" height="1084" alt="Question 2 comes next, new, night"></span></div>
+  <h3><b>3</b>Question 2 comes next</h3>
+  <p>The racket they picked stays at the top.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Question 2 comes next"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Question 2 comes next" placeholder="What should change?"></textarea>
+</article><article class="card" id="s4" data-id="result">
+  <div class="phone" tabindex="0" role="region" aria-label="The answer, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/result-light.png" width="390" height="3600" alt="The answer, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/result-dark.png" width="390" height="3600" alt="The answer, new, night"></span></div>
+  <h3><b>4</b>The answer</h3>
+  <p>Free, no account. The red button saves it. The Pro card sits under it.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on The answer"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on The answer" placeholder="What should change?"></textarea>
+</article><article class="card" id="s5" data-id="join-save">
+  <div class="phone" tabindex="0" role="region" aria-label="Join to save it, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/join-save-light.png" width="390" height="1133" alt="Join to save it, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/join-save-dark.png" width="390" height="1133" alt="Join to save it, new, night"></span></div>
+  <h3><b>5</b>Join to save it</h3>
+  <p>It says what they get. The player or stringer choice is gone here, because we already know.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Join to save it"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Join to save it" placeholder="What should change?"></textarea>
+</article><article class="card" id="s6" data-id="join-saved">
+  <div class="phone" tabindex="0" role="region" aria-label="Back to the answer, racket filled in, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/join-saved-light.png" width="390" height="844" alt="Back to the answer, racket filled in, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/join-saved-dark.png" width="390" height="844" alt="Back to the answer, racket filled in, new, night"></span></div>
+  <h3><b>6</b>Back to the answer, racket filled in</h3>
+  <p>One tap puts the racket in their bag. Before, they landed on an empty bag.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Brand-new account</p>
+  <div class="vote" role="group" aria-label="Your verdict on Back to the answer, racket filled in"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Back to the answer, racket filled in" placeholder="What should change?"></textarea>
+</article><article class="card" id="s7" data-id="join-pro">
+  <div class="phone" tabindex="0" role="region" aria-label="Join to get Pro, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/join-pro-light.png" width="390" height="1133" alt="Join to get Pro, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/join-pro-dark.png" width="390" height="1133" alt="Join to get Pro, new, night"></span></div>
+  <h3><b>7</b>Join to get Pro</h3>
+  <p>Step 1 of 2. Payment opens by itself after this.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Join to get Pro"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Join to get Pro" placeholder="What should change?"></textarea>
+</article></div></section>
+<section id="palettes"><h2>The colors: Hevini red, chosen December 16</h2><p class="lead">In A, B and C, two quiet colors do the work. One loud color appears only on the main button, or on the one number that needs you. Every screen further down uses A. The others stay here only to compare.</p><section class="pal" aria-labelledby="p-live"><header><h3 id="p-live"><b>0</b>What is live today<em>From #36</em></h3><p>Lime marks the next restring, orange string life, navy courts, and red the logo. Lively, but four colors ask for attention on one screen.</p>
+  <div class="sws"><span class="sw"><i style="background:rgb(214 240 74)"></i>Lime<small>#D6F04A</small></span><span class="sw"><i style="background:rgb(255 122 69)"></i>Orange<small>#FF7A45</small></span><span class="sw"><i style="background:rgb(28 51 130)"></i>Navy<small>#1C3382</small></span><span class="sw"><i style="background:rgb(200 16 46)"></i>Red<small>#C8102E</small></span></div></header>
+  <div class="trio"><figure><div class="phone" tabindex="0" role="region" aria-label="Home, live today"><span class="l"><img loading="lazy" class="" src="live/home-light.png" width="390" height="1086" alt="Home, live today"></span><span class="d"><img loading="lazy" class="" src="live/home-dark.png" width="390" height="1086" alt="Home, live today, night"></span></div><figcaption>Home</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="A racket, live today"><span class="l"><img loading="lazy" class="" src="live/racket-page-light.png" width="390" height="2938" alt="A racket, live today"></span><span class="d"><img loading="lazy" class="" src="live/racket-page-dark.png" width="390" height="2938" alt="A racket, live today, night"></span></div><figcaption>A racket</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="Booking a stringer, live today"><span class="l"><img loading="lazy" class="" src="live/booking-light.png" width="390" height="844" alt="Booking a stringer, live today"></span><span class="d"><img loading="lazy" class="" src="live/booking-dark.png" width="390" height="844" alt="Booking a stringer, live today, night"></span></div><figcaption>Booking a stringer</figcaption></figure></div></section><section class="pal" aria-labelledby="p-red"><header><h3 id="p-red"><b>A</b>Hevini red<em>Chosen</em></h3><p>You picked this one. It is already your brand, it stays readable on white and on black, and none of the ten tennis apps we looked at leads with red.</p>
+  <div class="sws"><span class="sw"><i style="background:rgb(246 246 244)"></i>Court white<small>#F6F6F4</small></span><span class="sw"><i style="background:rgb(17 19 18)"></i>Ink<small>#111312</small></span><span class="sw"><i style="background:rgb(200 16 46)"></i>Accent<small>#C8102E</small></span></div></header>
+  <div class="trio"><figure><div class="phone" tabindex="0" role="region" aria-label="Home in Hevini red"><span class="l"><img loading="lazy" class="" src="screens/home-light.png" width="390" height="1022" alt="Home in Hevini red, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-dark.png" width="390" height="1022" alt="Home in Hevini red, night"></span></div><figcaption>Home</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="A racket in Hevini red"><span class="l"><img loading="lazy" class="" src="screens/racket-page-light.png" width="390" height="3251" alt="A racket in Hevini red, day"></span><span class="d"><img loading="lazy" class="" src="screens/racket-page-dark.png" width="390" height="3251" alt="A racket in Hevini red, night"></span></div><figcaption>A racket</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="Booking a stringer in Hevini red"><span class="l"><img loading="lazy" class="" src="screens/booking-light.png" width="390" height="844" alt="Booking a stringer in Hevini red, day"></span><span class="d"><img loading="lazy" class="" src="screens/booking-dark.png" width="390" height="844" alt="Booking a stringer in Hevini red, night"></span></div><figcaption>Booking a stringer</figcaption></figure></div></section><section class="pal" aria-labelledby="p-optic"><header><h3 id="p-optic"><b>B</b>Tennis-ball yellow</h3><p>Most obviously tennis, and best at night. On white it is too pale for words or thin lines, so by day it can only fill buttons. PlayYourCourt already uses tennis-ball yellow with black, and the logo has to turn black here too.</p>
+  <div class="sws"><span class="sw"><i style="background:rgb(246 246 244)"></i>Court white<small>#F6F6F4</small></span><span class="sw"><i style="background:rgb(17 19 18)"></i>Ink<small>#111312</small></span><span class="sw"><i style="background:rgb(218 242 64)"></i>Accent<small>#DAF240</small></span></div></header>
+  <div class="trio"><figure><div class="phone" tabindex="0" role="region" aria-label="Home in Tennis-ball yellow"><span class="l"><img loading="lazy" class="" src="screens/home-light-optic.png" width="390" height="1022" alt="Home in Tennis-ball yellow, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-dark-optic.png" width="390" height="1022" alt="Home in Tennis-ball yellow, night"></span></div><figcaption>Home</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="A racket in Tennis-ball yellow"><span class="l"><img loading="lazy" class="" src="screens/racket-page-light-optic.png" width="390" height="3251" alt="A racket in Tennis-ball yellow, day"></span><span class="d"><img loading="lazy" class="" src="screens/racket-page-dark-optic.png" width="390" height="3251" alt="A racket in Tennis-ball yellow, night"></span></div><figcaption>A racket</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="Booking a stringer in Tennis-ball yellow"><span class="l"><img loading="lazy" class="" src="screens/booking-light-optic.png" width="390" height="844" alt="Booking a stringer in Tennis-ball yellow, day"></span><span class="d"><img loading="lazy" class="" src="screens/booking-dark-optic.png" width="390" height="844" alt="Booking a stringer in Tennis-ball yellow, night"></span></div><figcaption>Booking a stringer</figcaption></figure></div></section><section class="pal" aria-labelledby="p-clay"><header><h3 id="p-clay"><b>C</b>Clay orange</h3><p>Warm and easy to read. But Strava is already known for orange, and the red Hevini logo has to turn black, because red next to clay looks like a mistake.</p>
+  <div class="sws"><span class="sw"><i style="background:rgb(246 246 244)"></i>Court white<small>#F6F6F4</small></span><span class="sw"><i style="background:rgb(17 19 18)"></i>Ink<small>#111312</small></span><span class="sw"><i style="background:rgb(190 74 24)"></i>Accent<small>#BE4A18</small></span></div></header>
+  <div class="trio"><figure><div class="phone" tabindex="0" role="region" aria-label="Home in Clay orange"><span class="l"><img loading="lazy" class="" src="screens/home-light-clay.png" width="390" height="1022" alt="Home in Clay orange, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-dark-clay.png" width="390" height="1022" alt="Home in Clay orange, night"></span></div><figcaption>Home</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="A racket in Clay orange"><span class="l"><img loading="lazy" class="" src="screens/racket-page-light-clay.png" width="390" height="3251" alt="A racket in Clay orange, day"></span><span class="d"><img loading="lazy" class="" src="screens/racket-page-dark-clay.png" width="390" height="3251" alt="A racket in Clay orange, night"></span></div><figcaption>A racket</figcaption></figure><figure><div class="phone" tabindex="0" role="region" aria-label="Booking a stringer in Clay orange"><span class="l"><img loading="lazy" class="" src="screens/booking-light-clay.png" width="390" height="844" alt="Booking a stringer in Clay orange, day"></span><span class="d"><img loading="lazy" class="" src="screens/booking-dark-clay.png" width="390" height="844" alt="Booking a stringer in Clay orange, night"></span></div><figcaption>Booking a stringer</figcaption></figure></div></section></section>
+<section id="before"><h2>What was already new</h2><div class="cols"><div><p class="lead">A redesign went live on December 15 (#36). It gave 35 of these screens a new layout. This version is built on top of it, and nothing in it is thrown away without asking you.</p>
+<p class="jump"><a href="#s1"><b>1</b>Front page</a><a href="#s8"><b>8</b>Menu</a><a href="#s9"><b>9</b>Book a court (preview)</a><a href="#s19"><b>19</b>Home</a><a href="#s20"><b>20</b>Home, strings overdue</a><a href="#s21"><b>21</b>Home, time left</a><a href="#s22"><b>22</b>My bag</a><a href="#s27"><b>27</b>Book a court, signed in</a><a href="#s28"><b>28</b>Question 1: your racket</a><a href="#s29"><b>29</b>Question 2: your level</a><a href="#s30"><b>30</b>A question with several answers</a><a href="#s31"><b>31</b>Arm pain question</a><a href="#s32"><b>32</b>Working out the answer</a><a href="#s35"><b>35</b>Find a stringer</a><a href="#s36"><b>36</b>Stringers near you</a><a href="#s37"><b>37</b>Your stringers</a><a href="#s54"><b>54</b>Account</a><a href="#s55"><b>55</b>Account, free plan</a><a href="#s56"><b>56</b>Your details</a><a href="#s57"><b>57</b>Your plan</a><a href="#s58"><b>58</b>Notifications</a><a href="#s59"><b>59</b>Setup history</a><a href="#s60"><b>60</b>Password</a><a href="#s61"><b>61</b>Your data</a><a href="#s73"><b>73</b>A stringer's account</a><a href="#s74"><b>74</b>A stringer's own bag</a><a href="#s76"><b>76</b>10IS for business</a><a href="#s86"><b>86</b>Contact</a><a href="#s98"><b>98</b>Home, brand-new account</a><a href="#s99"><b>99</b>Bag, nothing in it</a><a href="#s101"><b>101</b>No saved stringers</a><a href="#s103"><b>103</b>Home while loading</a><a href="#s104"><b>104</b>List while loading</a><a href="#s105"><b>105</b>Home can't load</a><a href="#s106"><b>106</b>Stringer search fails</a></p></div><div><h3>Kept from #36</h3><ul><li>The order of things on each page and the words, except on the new front page. Spelling is now American everywhere.</li><li>The five tabs at the bottom and the menu.</li><li>The ring of dots, the big number and the 3D racket.</li><li>Flat cards with no shadows, and lists with thin lines.</li></ul><h3>Where the two disagree</h3><ul><li><strong>Color.</strong> #36 gives lime to the next restring, orange to string life and navy to courts. You picked white, black and red, so this one is settled.</li><li><strong>Headlines.</strong> #36 uses a book-style typeface. Your brief asks for the iPhone's own.</li><li><strong>Corners.</strong> Slightly less round here.</li><li><strong>Night-mode button.</strong> #36 keeps it in the top bar. Here it is in the menu, and still in Account, so the top bar has fewer buttons.</li></ul><p class="lead" style="margin-top:1rem">The others are still your call. On each of these screens press <strong>New look</strong> or <strong>Live look</strong>.</p></div></div>
+<h3 style="margin-top:3rem">Screens #36 had not redone, live and new</h3><div class="ba"><figure><div><div class="phone" tabindex="0" role="region" aria-label="A stringer's page, live now"><span class="l"><img loading="lazy" class="" src="live/shop-light.png" width="390" height="1955" alt="A stringer's page, live now"></span><span class="d"><img loading="lazy" class="" src="live/shop-dark.png" width="390" height="1955" alt="A stringer's page, live now"></span></div><div class="phone" tabindex="0" role="region" aria-label="A stringer's page, new"><span class="l"><img loading="lazy" class="" src="screens/shop-light.png" width="390" height="2019" alt="A stringer's page, new"></span><span class="d"><img loading="lazy" class="" src="screens/shop-dark.png" width="390" height="2019" alt="A stringer's page, new"></span></div></div><figcaption>A stringer's page</figcaption></figure><figure><div><div class="phone" tabindex="0" role="region" aria-label="Plans, live now"><span class="l"><img loading="lazy" class="" src="live/pricing-light.png" width="390" height="3517" alt="Plans, live now"></span><span class="d"><img loading="lazy" class="" src="live/pricing-dark.png" width="390" height="3517" alt="Plans, live now"></span></div><div class="phone" tabindex="0" role="region" aria-label="Plans, new"><span class="l"><img loading="lazy" class="" src="screens/pricing-light.png" width="390" height="3344" alt="Plans, new"></span><span class="d"><img loading="lazy" class="" src="screens/pricing-dark.png" width="390" height="3344" alt="Plans, new"></span></div></div><figcaption>Plans</figcaption></figure><figure><div><div class="phone" tabindex="0" role="region" aria-label="Stringer's queue, live now"><span class="l"><img loading="lazy" class="" src="live/shop-queue-light.png" width="390" height="3537" alt="Stringer's queue, live now"></span><span class="d"><img loading="lazy" class="" src="live/shop-queue-dark.png" width="390" height="3537" alt="Stringer's queue, live now"></span></div><div class="phone" tabindex="0" role="region" aria-label="Stringer's queue, new"><span class="l"><img loading="lazy" class="" src="screens/shop-queue-light.png" width="390" height="2646" alt="Stringer's queue, new"></span><span class="d"><img loading="lazy" class="" src="screens/shop-queue-dark.png" width="390" height="2646" alt="Stringer's queue, new"></span></div></div><figcaption>Stringer's queue</figcaption></figure><figure><div><div class="phone" tabindex="0" role="region" aria-label="Command center, live now"><span class="l"><img loading="lazy" class="" src="live/admin-light.png" width="390" height="2789" alt="Command center, live now"></span><span class="d"><img loading="lazy" class="" src="live/admin-dark.png" width="390" height="2789" alt="Command center, live now"></span></div><div class="phone" tabindex="0" role="region" aria-label="Command center, new"><span class="l"><img loading="lazy" class="" src="screens/admin-light.png" width="390" height="2939" alt="Command center, new"></span><span class="d"><img loading="lazy" class="" src="screens/admin-dark.png" width="390" height="2939" alt="Command center, new"></span></div></div><figcaption>Command center</figcaption></figure></div></section><section id="motion"><h2>How it moves</h2><p class="lead">Real recordings. Everything stops if a phone is set to reduce motion.</p><div class="clips"><figure><video src="motion/number.mp4" muted loop playsinline preload="metadata" controls aria-label="Number arrives digit by digit"></video><figcaption><strong>Number arrives digit by digit</strong>Home. Also: the ring fills dot by dot while it loads.</figcaption></figure><figure><video src="motion/setup.mp4" muted loop playsinline preload="metadata" controls aria-label="Answer turns black, next question slides in"></video><figcaption><strong>Answer turns black, next question slides in</strong>String setup.</figcaption></figure><figure><video src="motion/shake.mp4" muted loop playsinline preload="metadata" controls aria-label="Wrong password"></video><figcaption><strong>Wrong password</strong>The form shakes, and the last shake is the smallest.</figcaption></figure><figure><video src="motion/clear.mp4" muted loop playsinline preload="metadata" controls aria-label="Clearing a search"></video><figcaption><strong>Clearing a search</strong>The old words dissolve before they go.</figcaption></figure><figure><video src="motion/sheet.mp4" muted loop playsinline preload="metadata" controls aria-label="Booking rises from the bottom"></video><figcaption><strong>Booking rises from the bottom</strong>The page behind goes dim.</figcaption></figure><figure><video src="motion/tilt.mp4" muted loop playsinline preload="metadata" controls aria-label="Racket cards tilt toward the mouse"></video><figcaption><strong>Racket cards tilt toward the mouse</strong>Computer only.</figcaption></figure></div></section><section id="start"><h2>First visit</h2><p class="lead">Someone who has never signed in.</p><div class="grid"><article class="card pair" id="s8" data-id="menu">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Menu, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/menu-light.png" width="390" height="844" alt="Menu, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/menu-dark.png" width="390" height="844" alt="Menu, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Menu, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/menu-light.png" width="390" height="844" alt="Menu, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/menu-dark.png" width="390" height="844" alt="Menu, new, night"></span></div></figure></div>
+  <h3><b>8</b>Menu</h3>
+  <p>Everything the five tabs leave out, as one list.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Menu"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Menu" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s9" data-id="courts">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Book a court (preview), live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/courts-light.png" width="390" height="1023" alt="Book a court (preview), live now, day"></span><span class="d"><img loading="lazy" class="" src="live/courts-dark.png" width="390" height="1023" alt="Book a court (preview), live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Book a court (preview), new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/courts-light.png" width="390" height="1018" alt="Book a court (preview), new, day"></span><span class="d"><img loading="lazy" class="" src="screens/courts-dark.png" width="390" height="1018" alt="Book a court (preview), new, night"></span></div></figure></div>
+  <h3><b>9</b>Book a court (preview)</h3>
+  <p>Still a preview. Nothing here can be booked.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Book a court (preview)"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Book a court (preview)" placeholder="What should change?"></textarea>
+</article><article class="card" id="s10" data-id="claim">
+  <div class="phone" tabindex="0" role="region" aria-label="Link from a stringer, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/claim-light.png" width="390" height="906" alt="Link from a stringer, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/claim-dark.png" width="390" height="906" alt="Link from a stringer, new, night"></span></div>
+  <h3><b>10</b>Link from a stringer</h3>
+  <p>What a customer sees after a stringer sends them their racket.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Link from a stringer"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Link from a stringer" placeholder="What should change?"></textarea>
+</article></div></section><section id="join"><h2>Joining and signing in</h2><p class="lead">Short forms with one button each.</p><div class="grid"><article class="card" id="s11" data-id="login">
+  <div class="phone" tabindex="0" role="region" aria-label="Log in, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/login-light.png" width="390" height="844" alt="Log in, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/login-dark.png" width="390" height="844" alt="Log in, new, night"></span></div>
+  <h3><b>11</b>Log in</h3>
+  <p>Two fields and one button.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Log in"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Log in" placeholder="What should change?"></textarea>
+</article><article class="card" id="s12" data-id="signup">
+  <div class="phone" tabindex="0" role="region" aria-label="Join free, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/signup-light.png" width="390" height="1209" alt="Join free, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/signup-dark.png" width="390" height="1209" alt="Join free, new, night"></span></div>
+  <h3><b>12</b>Join free</h3>
+  <p>Player or stringer, then the form.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Join free"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Join free" placeholder="What should change?"></textarea>
+</article><article class="card" id="s13" data-id="signup-stringer">
+  <div class="phone" tabindex="0" role="region" aria-label="Join as a stringer, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/signup-stringer-light.png" width="390" height="1209" alt="Join as a stringer, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/signup-stringer-dark.png" width="390" height="1209" alt="Join as a stringer, new, night"></span></div>
+  <h3><b>13</b>Join as a stringer</h3>
+  <p>The same form with the stringer side picked.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Join as a stringer"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Join as a stringer" placeholder="What should change?"></textarea>
+</article><article class="card" id="s14" data-id="forgot">
+  <div class="phone" tabindex="0" role="region" aria-label="Forgot password, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/forgot-light.png" width="390" height="844" alt="Forgot password, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/forgot-dark.png" width="390" height="844" alt="Forgot password, new, night"></span></div>
+  <h3><b>14</b>Forgot password</h3>
+  <p>One field.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Forgot password"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Forgot password" placeholder="What should change?"></textarea>
+</article><article class="card" id="s15" data-id="forgot-sent">
+  <div class="phone" tabindex="0" role="region" aria-label="Reset link sent, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/forgot-sent-light.png" width="390" height="844" alt="Reset link sent, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/forgot-sent-dark.png" width="390" height="844" alt="Reset link sent, new, night"></span></div>
+  <h3><b>15</b>Reset link sent</h3>
+  <p>The stamp-style check from the brief.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Reset link sent"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Reset link sent" placeholder="What should change?"></textarea>
+</article><article class="card" id="s16" data-id="reset">
+  <div class="phone" tabindex="0" role="region" aria-label="Choose a new password, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/reset-light.png" width="390" height="844" alt="Choose a new password, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/reset-dark.png" width="390" height="844" alt="Choose a new password, new, night"></span></div>
+  <h3><b>16</b>Choose a new password</h3>
+  <p>Reached from the email link.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Choose a new password"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Choose a new password" placeholder="What should change?"></textarea>
+</article><article class="card" id="s17" data-id="unsubscribe">
+  <div class="phone" tabindex="0" role="region" aria-label="Email preferences, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/unsubscribe-light.png" width="390" height="844" alt="Email preferences, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/unsubscribe-dark.png" width="390" height="844" alt="Email preferences, new, night"></span></div>
+  <h3><b>17</b>Email preferences</h3>
+  <p>Reached from the link at the bottom of an email.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Email preferences"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Email preferences" placeholder="What should change?"></textarea>
+</article></div></section><section id="player"><h2>A player's home and bag</h2><p class="lead">The everyday screens for a signed-in player.</p><div class="grid"><article class="card pair" id="s19" data-id="home">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/home-light.png" width="390" height="1086" alt="Home, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/home-dark.png" width="390" height="1086" alt="Home, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/home-light.png" width="390" height="1022" alt="Home, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-dark.png" width="390" height="1022" alt="Home, new, night"></span></div></figure></div>
+  <h3><b>19</b>Home</h3>
+  <p>The days left is the one number that matters. Everything else is quiet.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Home"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Home" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s20" data-id="home-late">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, strings overdue, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/home-late-light.png" width="390" height="1086" alt="Home, strings overdue, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/home-late-dark.png" width="390" height="1086" alt="Home, strings overdue, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, strings overdue, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/home-late-light.png" width="390" height="1022" alt="Home, strings overdue, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-late-dark.png" width="390" height="1022" alt="Home, strings overdue, new, night"></span></div></figure></div>
+  <h3><b>20</b>Home, strings overdue</h3>
+  <p>Same screen when the date has passed.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, free plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Home, strings overdue"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Home, strings overdue" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s21" data-id="home-left">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, time left, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/home-left-light.png" width="390" height="1087" alt="Home, time left, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/home-left-dark.png" width="390" height="1087" alt="Home, time left, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, time left, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/home-left-light.png" width="390" height="1102" alt="Home, time left, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-left-dark.png" width="390" height="1102" alt="Home, time left, new, night"></span></div></figure></div>
+  <h3><b>21</b>Home, time left</h3>
+  <p>Nothing is late, so the number is black and the dots count down.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Home, time left"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Home, time left" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s22" data-id="bag">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="My bag, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/bag-light.png" width="390" height="844" alt="My bag, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/bag-dark.png" width="390" height="844" alt="My bag, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="My bag, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/bag-light.png" width="390" height="844" alt="My bag, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/bag-dark.png" width="390" height="844" alt="My bag, new, night"></span></div></figure></div>
+  <h3><b>22</b>My bag</h3>
+  <p>Every racket, most urgent first.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on My bag"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on My bag" placeholder="What should change?"></textarea>
+</article><article class="card" id="s23" data-id="racket">
+  <div class="phone" tabindex="0" role="region" aria-label="One racket, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/racket-light.png" width="390" height="2201" alt="One racket, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/racket-dark.png" width="390" height="2201" alt="One racket, new, night"></span></div>
+  <h3><b>23</b>One racket</h3>
+  <p>Its strings, its dates and its history.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on One racket"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on One racket" placeholder="What should change?"></textarea>
+</article><article class="card" id="s24" data-id="log">
+  <div class="phone" tabindex="0" role="region" aria-label="Log a restring, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/log-light.png" width="390" height="844" alt="Log a restring, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/log-dark.png" width="390" height="844" alt="Log a restring, new, night"></span></div>
+  <h3><b>24</b>Log a restring</h3>
+  <p>Slides up from the bottom.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Log a restring"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Log a restring" placeholder="What should change?"></textarea>
+</article><article class="card" id="s25" data-id="add">
+  <div class="phone" tabindex="0" role="region" aria-label="Add a racket, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/add-light.png" width="390" height="844" alt="Add a racket, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/add-dark.png" width="390" height="844" alt="Add a racket, new, night"></span></div>
+  <h3><b>25</b>Add a racket</h3>
+  <p>Slides up from the bottom.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Add a racket"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Add a racket" placeholder="What should change?"></textarea>
+</article><article class="card" id="s26" data-id="bookings">
+  <div class="phone" tabindex="0" role="region" aria-label="My bookings, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/bookings-light.png" width="390" height="2141" alt="My bookings, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/bookings-dark.png" width="390" height="2141" alt="My bookings, new, night"></span></div>
+  <h3><b>26</b>My bookings</h3>
+  <p>Where each racket is right now.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on My bookings"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on My bookings" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s27" data-id="courts-player">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Book a court, signed in, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/courts-player-light.png" width="390" height="1023" alt="Book a court, signed in, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/courts-player-dark.png" width="390" height="1023" alt="Book a court, signed in, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Book a court, signed in, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/courts-player-light.png" width="390" height="1018" alt="Book a court, signed in, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/courts-player-dark.png" width="390" height="1018" alt="Book a court, signed in, new, night"></span></div></figure></div>
+  <h3><b>27</b>Book a court, signed in</h3>
+  <p>The same preview with the sign-up for launch news.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Book a court, signed in"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Book a court, signed in" placeholder="What should change?"></textarea>
+</article></div></section><section id="setup"><h2>String setup</h2><p class="lead">The questions, the answer and the feedback.</p><div class="grid"><article class="card pair" id="s28" data-id="setup">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Question 1: your racket, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/setup-light.png" width="390" height="1100" alt="Question 1: your racket, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/setup-dark.png" width="390" height="1100" alt="Question 1: your racket, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Question 1: your racket, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/setup-light.png" width="390" height="1084" alt="Question 1: your racket, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/setup-dark.png" width="390" height="1084" alt="Question 1: your racket, new, night"></span></div></figure></div>
+  <h3><b>28</b>Question 1: your racket</h3>
+  <p>One question per screen.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Question 1: your racket"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Question 1: your racket" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s29" data-id="setup-level">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Question 2: your level, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/setup-level-light.png" width="390" height="1100" alt="Question 2: your level, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/setup-level-dark.png" width="390" height="1100" alt="Question 2: your level, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Question 2: your level, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/setup-level-light.png" width="390" height="1084" alt="Question 2: your level, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/setup-level-dark.png" width="390" height="1084" alt="Question 2: your level, new, night"></span></div></figure></div>
+  <h3><b>29</b>Question 2: your level</h3>
+  <p>Big rows that are easy to tap.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Question 2: your level"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Question 2: your level" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s30" data-id="setup-goals">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="A question with several answers, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/setup-goals-light.png" width="390" height="1100" alt="A question with several answers, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/setup-goals-dark.png" width="390" height="1100" alt="A question with several answers, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="A question with several answers, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/setup-goals-light.png" width="390" height="1084" alt="A question with several answers, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/setup-goals-dark.png" width="390" height="1084" alt="A question with several answers, new, night"></span></div></figure></div>
+  <h3><b>30</b>A question with several answers</h3>
+  <p>The picked answer turns solid black.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on A question with several answers"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on A question with several answers" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s31" data-id="setup-arm">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Arm pain question, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/setup-arm-light.png" width="390" height="1100" alt="Arm pain question, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/setup-arm-dark.png" width="390" height="1100" alt="Arm pain question, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Arm pain question, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/setup-arm-light.png" width="390" height="1084" alt="Arm pain question, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/setup-arm-dark.png" width="390" height="1084" alt="Arm pain question, new, night"></span></div></figure></div>
+  <h3><b>31</b>Arm pain question</h3>
+  <p>Asked plainly, because it changes the answer.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Arm pain question"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Arm pain question" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s32" data-id="setup-building">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Working out the answer, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/setup-building-light.png" width="390" height="844" alt="Working out the answer, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/setup-building-dark.png" width="390" height="844" alt="Working out the answer, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Working out the answer, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/setup-building-light.png" width="390" height="844" alt="Working out the answer, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/setup-building-dark.png" width="390" height="844" alt="Working out the answer, new, night"></span></div></figure></div>
+  <h3><b>32</b>Working out the answer</h3>
+  <p>The ring fills and the words shimmer.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Working out the answer"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Working out the answer" placeholder="What should change?"></textarea>
+</article><article class="card" id="s33" data-id="result-player">
+  <div class="phone" tabindex="0" role="region" aria-label="Your setup, signed in, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/result-player-light.png" width="390" height="3236" alt="Your setup, signed in, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/result-player-dark.png" width="390" height="3236" alt="Your setup, signed in, new, night"></span></div>
+  <h3><b>33</b>Your setup, signed in</h3>
+  <p>Adds saving and booking.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Your setup, signed in"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Your setup, signed in" placeholder="What should change?"></textarea>
+</article><article class="card" id="s34" data-id="feedback">
+  <div class="phone" tabindex="0" role="region" aria-label="How did it play?, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/feedback-light.png" width="390" height="1210" alt="How did it play?, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/feedback-dark.png" width="390" height="1210" alt="How did it play?, new, night"></span></div>
+  <h3><b>34</b>How did it play?</h3>
+  <p>Five taps and an optional note.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on How did it play?"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on How did it play?" placeholder="What should change?"></textarea>
+</article></div></section><section id="find"><h2>Finding and booking a stringer</h2><p class="lead">From search to a booked restring.</p><div class="grid"><article class="card pair" id="s35" data-id="stringers">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Find a stringer, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/stringers-light.png" width="390" height="1050" alt="Find a stringer, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/stringers-dark.png" width="390" height="1050" alt="Find a stringer, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Find a stringer, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/stringers-light.png" width="390" height="983" alt="Find a stringer, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/stringers-dark.png" width="390" height="983" alt="Find a stringer, new, night"></span></div></figure></div>
+  <h3><b>35</b>Find a stringer</h3>
+  <p>One search box.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Find a stringer"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Find a stringer" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s36" data-id="stringers-near">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Stringers near you, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/stringers-near-light.png" width="390" height="1401" alt="Stringers near you, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/stringers-near-dark.png" width="390" height="1401" alt="Stringers near you, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Stringers near you, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/stringers-near-light.png" width="390" height="1349" alt="Stringers near you, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/stringers-near-dark.png" width="390" height="1349" alt="Stringers near you, new, night"></span></div></figure></div>
+  <h3><b>36</b>Stringers near you</h3>
+  <p>Nearest first, with prices.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Stringers near you"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Stringers near you" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s37" data-id="stringers-mine">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your stringers, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/stringers-mine-light.png" width="390" height="1016" alt="Your stringers, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/stringers-mine-dark.png" width="390" height="1016" alt="Your stringers, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your stringers, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/stringers-mine-light.png" width="390" height="986" alt="Your stringers, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/stringers-mine-dark.png" width="390" height="986" alt="Your stringers, new, night"></span></div></figure></div>
+  <h3><b>37</b>Your stringers</h3>
+  <p>The people you already use.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Your stringers"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Your stringers" placeholder="What should change?"></textarea>
+</article><article class="card" id="s38" data-id="shops-all">
+  <div class="phone" tabindex="0" role="region" aria-label="Every shop, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shops-all-light.png" width="390" height="3600" alt="Every shop, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shops-all-dark.png" width="390" height="3600" alt="Every shop, new, night"></span></div>
+  <h3><b>38</b>Every shop</h3>
+  <p>The full list.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Every shop"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Every shop" placeholder="What should change?"></textarea>
+</article><article class="card" id="s39" data-id="city">
+  <div class="phone" tabindex="0" role="region" aria-label="Stringers in one city, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/city-light.png" width="390" height="1416" alt="Stringers in one city, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/city-dark.png" width="390" height="1416" alt="Stringers in one city, new, night"></span></div>
+  <h3><b>39</b>Stringers in one city</h3>
+  <p>The page search engines find.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Stringers in one city"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Stringers in one city" placeholder="What should change?"></textarea>
+</article><article class="card" id="s40" data-id="city-uk">
+  <div class="phone" tabindex="0" role="region" aria-label="A city with no shops yet, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/city-uk-light.png" width="390" height="1467" alt="A city with no shops yet, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/city-uk-dark.png" width="390" height="1467" alt="A city with no shops yet, new, night"></span></div>
+  <h3><b>40</b>A city with no shops yet</h3>
+  <p>Outside the US, in pounds.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on A city with no shops yet"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on A city with no shops yet" placeholder="What should change?"></textarea>
+</article><article class="card" id="s41" data-id="shop">
+  <div class="phone" tabindex="0" role="region" aria-label="A stringer's page, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-light.png" width="390" height="2019" alt="A stringer's page, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-dark.png" width="390" height="2019" alt="A stringer's page, new, night"></span></div>
+  <h3><b>41</b>A stringer's page</h3>
+  <p>Price, speed and reviews before anything else.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on A stringer's page"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on A stringer's page" placeholder="What should change?"></textarea>
+</article><article class="card" id="s42" data-id="booking">
+  <div class="phone" tabindex="0" role="region" aria-label="Book a restring, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/booking-light.png" width="390" height="844" alt="Book a restring, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/booking-dark.png" width="390" height="844" alt="Book a restring, new, night"></span></div>
+  <h3><b>42</b>Book a restring</h3>
+  <p>Racket, string, tension, time.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Book a restring"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Book a restring" placeholder="What should change?"></textarea>
+</article><article class="card" id="s43" data-id="booking-guest">
+  <div class="phone" tabindex="0" role="region" aria-label="Book a restring, signed out, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/booking-guest-light.png" width="390" height="844" alt="Book a restring, signed out, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/booking-guest-dark.png" width="390" height="844" alt="Book a restring, signed out, new, night"></span></div>
+  <h3><b>43</b>Book a restring, signed out</h3>
+  <p>What a visitor sees when they press Book.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Book a restring, signed out"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Book a restring, signed out" placeholder="What should change?"></textarea>
+</article></div></section><section id="catalog"><h2>Rackets, strings and tools</h2><p class="lead">The catalog anyone can browse.</p><div class="grid"><article class="card" id="s44" data-id="rackets">
+  <div class="phone" tabindex="0" role="region" aria-label="Racket catalog, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/rackets-light.png" width="390" height="3600" alt="Racket catalog, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/rackets-dark.png" width="390" height="3600" alt="Racket catalog, new, night"></span></div>
+  <h3><b>44</b>Racket catalog</h3>
+  <p>Search, filter, compare.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Racket catalog"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Racket catalog" placeholder="What should change?"></textarea>
+</article><article class="card" id="s45" data-id="racket-page">
+  <div class="phone" tabindex="0" role="region" aria-label="A racket, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/racket-page-light.png" width="390" height="3251" alt="A racket, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/racket-page-dark.png" width="390" height="3251" alt="A racket, new, night"></span></div>
+  <h3><b>45</b>A racket</h3>
+  <p>Your 3D racket, then the facts.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on A racket"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on A racket" placeholder="What should change?"></textarea>
+</article><article class="card" id="s46" data-id="compare">
+  <div class="phone" tabindex="0" role="region" aria-label="Compare rackets, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/compare-light.png" width="390" height="3600" alt="Compare rackets, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/compare-dark.png" width="390" height="3600" alt="Compare rackets, new, night"></span></div>
+  <h3><b>46</b>Compare rackets</h3>
+  <p>Two or three side by side.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Compare rackets"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Compare rackets" placeholder="What should change?"></textarea>
+</article><article class="card" id="s47" data-id="compare-empty">
+  <div class="phone" tabindex="0" role="region" aria-label="Compare, nothing picked, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/compare-empty-light.png" width="390" height="1058" alt="Compare, nothing picked, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/compare-empty-dark.png" width="390" height="1058" alt="Compare, nothing picked, new, night"></span></div>
+  <h3><b>47</b>Compare, nothing picked</h3>
+  <p>Starts with one clear step.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Compare, nothing picked"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Compare, nothing picked" placeholder="What should change?"></textarea>
+</article><article class="card" id="s48" data-id="strings">
+  <div class="phone" tabindex="0" role="region" aria-label="Strings compared, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/strings-light.png" width="390" height="3600" alt="Strings compared, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/strings-dark.png" width="390" height="3600" alt="Strings compared, new, night"></span></div>
+  <h3><b>48</b>Strings compared</h3>
+  <p>Every string with the same five scores.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Strings compared"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Strings compared" placeholder="What should change?"></textarea>
+</article><article class="card" id="s49" data-id="strings-best">
+  <div class="phone" tabindex="0" role="region" aria-label="Best strings for a sore arm, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/strings-best-light.png" width="390" height="2072" alt="Best strings for a sore arm, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/strings-best-dark.png" width="390" height="2072" alt="Best strings for a sore arm, new, night"></span></div>
+  <h3><b>49</b>Best strings for a sore arm</h3>
+  <p>One of five short guides.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Best strings for a sore arm"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Best strings for a sore arm" placeholder="What should change?"></textarea>
+</article><article class="card" id="s50" data-id="string">
+  <div class="phone" tabindex="0" role="region" aria-label="A string, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/string-light.png" width="390" height="1357" alt="A string, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/string-dark.png" width="390" height="1357" alt="A string, new, night"></span></div>
+  <h3><b>50</b>A string</h3>
+  <p>Scores, price and where to buy.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on A string"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on A string" placeholder="What should change?"></textarea>
+</article><article class="card" id="s51" data-id="brand-page">
+  <div class="phone" tabindex="0" role="region" aria-label="A string brand, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-page-light.png" width="390" height="1352" alt="A string brand, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-page-dark.png" width="390" height="1352" alt="A string brand, new, night"></span></div>
+  <h3><b>51</b>A string brand</h3>
+  <p>Uses the brand's own color once.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on A string brand"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on A string brand" placeholder="What should change?"></textarea>
+</article><article class="card" id="s52" data-id="tension">
+  <div class="phone" tabindex="0" role="region" aria-label="Tension calculator, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/tension-light.png" width="390" height="2524" alt="Tension calculator, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/tension-dark.png" width="390" height="2524" alt="Tension calculator, new, night"></span></div>
+  <h3><b>52</b>Tension calculator</h3>
+  <p>One number, live as you type.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Tension calculator"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Tension calculator" placeholder="What should change?"></textarea>
+</article><article class="card" id="s53" data-id="frequency">
+  <div class="phone" tabindex="0" role="region" aria-label="How often to restring, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/frequency-light.png" width="390" height="2132" alt="How often to restring, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/frequency-dark.png" width="390" height="2132" alt="How often to restring, new, night"></span></div>
+  <h3><b>53</b>How often to restring</h3>
+  <p>Same layout as the tension tool.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on How often to restring"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on How often to restring" placeholder="What should change?"></textarea>
+</article></div></section><section id="account"><h2>Account and plans</h2><p class="lead">Settings, prices and payment.</p><div class="grid"><article class="card pair" id="s54" data-id="account">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Account, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-light.png" width="390" height="1355" alt="Account, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-dark.png" width="390" height="1355" alt="Account, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Account, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-light.png" width="390" height="1321" alt="Account, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-dark.png" width="390" height="1321" alt="Account, new, night"></span></div></figure></div>
+  <h3><b>54</b>Account</h3>
+  <p>A plain settings list.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Account"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Account" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s55" data-id="account-free">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Account, free plan, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-free-light.png" width="390" height="1355" alt="Account, free plan, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-free-dark.png" width="390" height="1355" alt="Account, free plan, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Account, free plan, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-free-light.png" width="390" height="1321" alt="Account, free plan, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-free-dark.png" width="390" height="1321" alt="Account, free plan, new, night"></span></div></figure></div>
+  <h3><b>55</b>Account, free plan</h3>
+  <p>Adds one quiet upgrade card.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, free plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Account, free plan"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Account, free plan" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s56" data-id="account-profile">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your details, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-profile-light.png" width="390" height="1364" alt="Your details, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-profile-dark.png" width="390" height="1364" alt="Your details, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your details, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-profile-light.png" width="390" height="1327" alt="Your details, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-profile-dark.png" width="390" height="1327" alt="Your details, new, night"></span></div></figure></div>
+  <h3><b>56</b>Your details</h3>
+  <p>Name, location and how you play. One red button: Save.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Your details"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Your details" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s57" data-id="account-plan">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your plan, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-plan-light.png" width="390" height="886" alt="Your plan, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-plan-dark.png" width="390" height="886" alt="Your plan, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your plan, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-plan-light.png" width="390" height="911" alt="Your plan, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-plan-dark.png" width="390" height="911" alt="Your plan, new, night"></span></div></figure></div>
+  <h3><b>57</b>Your plan</h3>
+  <p>What you have and when it renews.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Your plan"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Your plan" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s58" data-id="account-notifications">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Notifications, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-notifications-light.png" width="390" height="1071" alt="Notifications, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-notifications-dark.png" width="390" height="1071" alt="Notifications, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Notifications, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-notifications-light.png" width="390" height="1033" alt="Notifications, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-notifications-dark.png" width="390" height="1033" alt="Notifications, new, night"></span></div></figure></div>
+  <h3><b>58</b>Notifications</h3>
+  <p>Switches, with the reason under each.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Notifications"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Notifications" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s59" data-id="account-history">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Setup history, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-history-light.png" width="390" height="844" alt="Setup history, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-history-dark.png" width="390" height="844" alt="Setup history, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Setup history, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-history-light.png" width="390" height="844" alt="Setup history, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-history-dark.png" width="390" height="844" alt="Setup history, new, night"></span></div></figure></div>
+  <h3><b>59</b>Setup history</h3>
+  <p>Every past recommendation.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Setup history"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Setup history" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s60" data-id="account-password">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Password, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-password-light.png" width="390" height="844" alt="Password, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-password-dark.png" width="390" height="844" alt="Password, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Password, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-password-light.png" width="390" height="844" alt="Password, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-password-dark.png" width="390" height="844" alt="Password, new, night"></span></div></figure></div>
+  <h3><b>60</b>Password</h3>
+  <p>One form.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Password"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Password" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s61" data-id="account-data">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your data, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/account-data-light.png" width="390" height="844" alt="Your data, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/account-data-dark.png" width="390" height="844" alt="Your data, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Your data, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/account-data-light.png" width="390" height="844" alt="Your data, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/account-data-dark.png" width="390" height="844" alt="Your data, new, night"></span></div></figure></div>
+  <h3><b>61</b>Your data</h3>
+  <p>Download or delete everything.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Your data"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Your data" placeholder="What should change?"></textarea>
+</article><article class="card" id="s62" data-id="pricing">
+  <div class="phone" tabindex="0" role="region" aria-label="Plans, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/pricing-light.png" width="390" height="3344" alt="Plans, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/pricing-dark.png" width="390" height="3344" alt="Plans, new, night"></span></div>
+  <h3><b>62</b>Plans</h3>
+  <p>Prices are unchanged.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Plans"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Plans" placeholder="What should change?"></textarea>
+</article><article class="card" id="s63" data-id="pricing-player">
+  <div class="phone" tabindex="0" role="region" aria-label="Plans, signed in, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/pricing-player-light.png" width="390" height="3121" alt="Plans, signed in, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/pricing-player-dark.png" width="390" height="3121" alt="Plans, signed in, new, night"></span></div>
+  <h3><b>63</b>Plans, signed in</h3>
+  <p>Marks the plan you have.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Plans, signed in"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Plans, signed in" placeholder="What should change?"></textarea>
+</article><article class="card" id="s64" data-id="paid">
+  <div class="phone" tabindex="0" role="region" aria-label="After paying, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/paid-light.png" width="390" height="1115" alt="After paying, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/paid-dark.png" width="390" height="1115" alt="After paying, new, night"></span></div>
+  <h3><b>64</b>After paying</h3>
+  <p>One check mark that draws itself.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on After paying"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on After paying" placeholder="What should change?"></textarea>
+</article></div></section><section id="shop"><h2>The stringer's shop</h2><p class="lead">What a stringer sees behind the counter.</p><div class="grid"><article class="card" id="s65" data-id="shop-queue">
+  <div class="phone" tabindex="0" role="region" aria-label="Today's queue, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-queue-light.png" width="390" height="2646" alt="Today's queue, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-queue-dark.png" width="390" height="2646" alt="Today's queue, new, night"></span></div>
+  <h3><b>65</b>Today's queue</h3>
+  <p>What to string next, at the top.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Today's queue"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Today's queue" placeholder="What should change?"></textarea>
+</article><article class="card" id="s66" data-id="shop-job">
+  <div class="phone" tabindex="0" role="region" aria-label="One job, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-job-light.png" width="390" height="844" alt="One job, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-job-dark.png" width="390" height="844" alt="One job, new, night"></span></div>
+  <h3><b>66</b>One job</h3>
+  <p>Everything needed at the machine.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on One job"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on One job" placeholder="What should change?"></textarea>
+</article><article class="card" id="s67" data-id="shop-walkin">
+  <div class="phone" tabindex="0" role="region" aria-label="Add a walk-in, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-walkin-light.png" width="390" height="844" alt="Add a walk-in, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-walkin-dark.png" width="390" height="844" alt="Add a walk-in, new, night"></span></div>
+  <h3><b>67</b>Add a walk-in</h3>
+  <p>For someone standing at the counter.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Add a walk-in"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Add a walk-in" placeholder="What should change?"></textarea>
+</article><article class="card" id="s68" data-id="shop-machine">
+  <div class="phone" tabindex="0" role="region" aria-label="Machine mode, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-machine-light.png" width="390" height="844" alt="Machine mode, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-machine-dark.png" width="390" height="844" alt="Machine mode, new, night"></span></div>
+  <h3><b>68</b>Machine mode</h3>
+  <p>Huge numbers you can read from the machine.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Machine mode"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Machine mode" placeholder="What should change?"></textarea>
+</article><article class="card" id="s69" data-id="shop-customers">
+  <div class="phone" tabindex="0" role="region" aria-label="Customers, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-customers-light.png" width="390" height="3600" alt="Customers, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-customers-dark.png" width="390" height="3600" alt="Customers, new, night"></span></div>
+  <h3><b>69</b>Customers</h3>
+  <p>Who came in, and what they use.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Customers"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Customers" placeholder="What should change?"></textarea>
+</article><article class="card" id="s70" data-id="shop-insights">
+  <div class="phone" tabindex="0" role="region" aria-label="Shop numbers, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-insights-light.png" width="390" height="2045" alt="Shop numbers, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-insights-dark.png" width="390" height="2045" alt="Shop numbers, new, night"></span></div>
+  <h3><b>70</b>Shop numbers</h3>
+  <p>One question per chart.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Shop numbers"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Shop numbers" placeholder="What should change?"></textarea>
+</article><article class="card" id="s71" data-id="shop-settings">
+  <div class="phone" tabindex="0" role="region" aria-label="Shop settings, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-settings-light.png" width="390" height="3004" alt="Shop settings, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-settings-dark.png" width="390" height="3004" alt="Shop settings, new, night"></span></div>
+  <h3><b>71</b>Shop settings</h3>
+  <p>Grouped like phone settings.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Shop settings"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Shop settings" placeholder="What should change?"></textarea>
+</article><article class="card" id="s72" data-id="shop-billing">
+  <div class="phone" tabindex="0" role="region" aria-label="Shop plan, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-billing-light.png" width="390" height="1335" alt="Shop plan, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-billing-dark.png" width="390" height="1335" alt="Shop plan, new, night"></span></div>
+  <h3><b>72</b>Shop plan</h3>
+  <p>Prices are unchanged.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Shop plan"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Shop plan" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s73" data-id="shop-account">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="A stringer's account, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/shop-account-light.png" width="390" height="1203" alt="A stringer's account, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/shop-account-dark.png" width="390" height="1203" alt="A stringer's account, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="A stringer's account, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-account-light.png" width="390" height="1195" alt="A stringer's account, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-account-dark.png" width="390" height="1195" alt="A stringer's account, new, night"></span></div></figure></div>
+  <h3><b>73</b>A stringer's account</h3>
+  <p>The player account with the shop tab bar.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on A stringer's account"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on A stringer's account" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s74" data-id="shop-bag">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="A stringer's own bag, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/shop-bag-light.png" width="390" height="844" alt="A stringer's own bag, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/shop-bag-dark.png" width="390" height="844" alt="A stringer's own bag, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="A stringer's own bag, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-bag-light.png" width="390" height="844" alt="A stringer's own bag, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-bag-dark.png" width="390" height="844" alt="A stringer's own bag, new, night"></span></div></figure></div>
+  <h3><b>74</b>A stringer's own bag</h3>
+  <p>Stringers play too.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Stringer</p>
+  <div class="vote" role="group" aria-label="Your verdict on A stringer's own bag"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on A stringer's own bag" placeholder="What should change?"></textarea>
+</article><article class="card" id="s75" data-id="shop-new">
+  <div class="phone" tabindex="0" role="region" aria-label="Open your shop, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-new-light.png" width="390" height="1572" alt="Open your shop, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-new-dark.png" width="390" height="1572" alt="Open your shop, new, night"></span></div>
+  <h3><b>75</b>Open your shop</h3>
+  <p>Two short steps.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>New account, no shop</p>
+  <div class="vote" role="group" aria-label="Your verdict on Open your shop"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Open your shop" placeholder="What should change?"></textarea>
+</article></div></section><section id="business"><h2>For business and brands</h2><p class="lead">Pages for shops and string companies.</p><div class="grid"><article class="card pair" id="s76" data-id="business">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="10IS for business, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/business-light.png" width="390" height="3600" alt="10IS for business, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/business-dark.png" width="390" height="3600" alt="10IS for business, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="10IS for business, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/business-light.png" width="390" height="3600" alt="10IS for business, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/business-dark.png" width="390" height="3600" alt="10IS for business, new, night"></span></div></figure></div>
+  <h3><b>76</b>10IS for business</h3>
+  <p>Pick your kind of business, then the plain facts.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on 10IS for business"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on 10IS for business" placeholder="What should change?"></textarea>
+</article><article class="card" id="s77" data-id="rank">
+  <div class="phone" tabindex="0" role="region" aria-label="How we rank, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/rank-light.png" width="390" height="3600" alt="How we rank, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/rank-dark.png" width="390" height="3600" alt="How we rank, new, night"></span></div>
+  <h3><b>77</b>How we rank</h3>
+  <p>The promise that nobody can buy a better spot.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on How we rank"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on How we rank" placeholder="What should change?"></textarea>
+</article><article class="card" id="s78" data-id="brand-overview">
+  <div class="phone" tabindex="0" role="region" aria-label="Brand portal, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-overview-light.png" width="390" height="3600" alt="Brand portal, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-overview-dark.png" width="390" height="3600" alt="Brand portal, new, night"></span></div>
+  <h3><b>78</b>Brand portal</h3>
+  <p>How a string company sees its numbers.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>String company</p>
+  <div class="vote" role="group" aria-label="Your verdict on Brand portal"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Brand portal" placeholder="What should change?"></textarea>
+</article><article class="card" id="s79" data-id="brand-catalogue">
+  <div class="phone" tabindex="0" role="region" aria-label="Brand: catalog, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-catalogue-light.png" width="390" height="1112" alt="Brand: catalog, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-catalogue-dark.png" width="390" height="1112" alt="Brand: catalog, new, night"></span></div>
+  <h3><b>79</b>Brand: catalog</h3>
+  <p>Their strings.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>String company</p>
+  <div class="vote" role="group" aria-label="Your verdict on Brand: catalog"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Brand: catalog" placeholder="What should change?"></textarea>
+</article><article class="card" id="s80" data-id="brand-sponsored">
+  <div class="phone" tabindex="0" role="region" aria-label="Brand: sponsored, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-sponsored-light.png" width="390" height="1770" alt="Brand: sponsored, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-sponsored-dark.png" width="390" height="1770" alt="Brand: sponsored, new, night"></span></div>
+  <h3><b>80</b>Brand: sponsored</h3>
+  <p>Always labeled as an ad to players.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>String company</p>
+  <div class="vote" role="group" aria-label="Your verdict on Brand: sponsored"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Brand: sponsored" placeholder="What should change?"></textarea>
+</article><article class="card" id="s81" data-id="brand-samples">
+  <div class="phone" tabindex="0" role="region" aria-label="Brand: samples, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-samples-light.png" width="390" height="883" alt="Brand: samples, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-samples-dark.png" width="390" height="883" alt="Brand: samples, new, night"></span></div>
+  <h3><b>81</b>Brand: samples</h3>
+  <p>Free string programs.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>String company</p>
+  <div class="vote" role="group" aria-label="Your verdict on Brand: samples"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Brand: samples" placeholder="What should change?"></textarea>
+</article><article class="card" id="s82" data-id="brand-plan">
+  <div class="phone" tabindex="0" role="region" aria-label="Brand: plan, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-plan-light.png" width="390" height="1789" alt="Brand: plan, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-plan-dark.png" width="390" height="1789" alt="Brand: plan, new, night"></span></div>
+  <h3><b>82</b>Brand: plan</h3>
+  <p>Prices are unchanged.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>String company</p>
+  <div class="vote" role="group" aria-label="Your verdict on Brand: plan"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Brand: plan" placeholder="What should change?"></textarea>
+</article><article class="card" id="s83" data-id="brand-offers">
+  <div class="phone" tabindex="0" role="region" aria-label="Retailer: offers, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-offers-light.png" width="390" height="3011" alt="Retailer: offers, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-offers-dark.png" width="390" height="3011" alt="Retailer: offers, new, night"></span></div>
+  <h3><b>83</b>Retailer: offers</h3>
+  <p>A shop's price list.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Retailer</p>
+  <div class="vote" role="group" aria-label="Your verdict on Retailer: offers"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Retailer: offers" placeholder="What should change?"></textarea>
+</article><article class="card" id="s84" data-id="brand-new">
+  <div class="phone" tabindex="0" role="region" aria-label="Register a brand, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/brand-new-light.png" width="390" height="942" alt="Register a brand, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/brand-new-dark.png" width="390" height="942" alt="Register a brand, new, night"></span></div>
+  <h3><b>84</b>Register a brand</h3>
+  <p>One form.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>New account, no shop</p>
+  <div class="vote" role="group" aria-label="Your verdict on Register a brand"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Register a brand" placeholder="What should change?"></textarea>
+</article></div></section><section id="info"><h2>About, contact and legal</h2><p class="lead">Plain reading pages.</p><div class="grid"><article class="card" id="s85" data-id="about">
+  <div class="phone" tabindex="0" role="region" aria-label="About, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/about-light.png" width="390" height="1950" alt="About, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/about-dark.png" width="390" height="1950" alt="About, new, night"></span></div>
+  <h3><b>85</b>About</h3>
+  <p>Reading width, large type.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on About"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on About" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s86" data-id="contact">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Contact, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/contact-light.png" width="390" height="2398" alt="Contact, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/contact-dark.png" width="390" height="2398" alt="Contact, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Contact, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/contact-light.png" width="390" height="2418" alt="Contact, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/contact-dark.png" width="390" height="2418" alt="Contact, new, night"></span></div></figure></div>
+  <h3><b>86</b>Contact</h3>
+  <p>One form.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Contact"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Contact" placeholder="What should change?"></textarea>
+</article><article class="card" id="s87" data-id="privacy">
+  <div class="phone" tabindex="0" role="region" aria-label="Privacy, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/privacy-light.png" width="390" height="3600" alt="Privacy, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/privacy-dark.png" width="390" height="3600" alt="Privacy, new, night"></span></div>
+  <h3><b>87</b>Privacy</h3>
+  <p>Words unchanged.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Privacy"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Privacy" placeholder="What should change?"></textarea>
+</article><article class="card" id="s88" data-id="terms">
+  <div class="phone" tabindex="0" role="region" aria-label="Terms, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/terms-light.png" width="390" height="3600" alt="Terms, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/terms-dark.png" width="390" height="3600" alt="Terms, new, night"></span></div>
+  <h3><b>88</b>Terms</h3>
+  <p>Words unchanged.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Terms"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Terms" placeholder="What should change?"></textarea>
+</article></div></section><section id="admin"><h2>Your command center</h2><p class="lead">Only you see these.</p><div class="grid"><article class="card" id="s89" data-id="admin">
+  <div class="phone" tabindex="0" role="region" aria-label="Command center, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-light.png" width="390" height="2939" alt="Command center, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-dark.png" width="390" height="2939" alt="Command center, new, night"></span></div>
+  <h3><b>89</b>Command center</h3>
+  <p>The week at a glance.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Command center"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Command center" placeholder="What should change?"></textarea>
+</article><article class="card" id="s90" data-id="admin-customers">
+  <div class="phone" tabindex="0" role="region" aria-label="Customers, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-customers-light.png" width="390" height="3600" alt="Customers, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-customers-dark.png" width="390" height="3600" alt="Customers, new, night"></span></div>
+  <h3><b>90</b>Customers</h3>
+  <p>Search and filter.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Customers"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Customers" placeholder="What should change?"></textarea>
+</article><article class="card" id="s91" data-id="admin-customer">
+  <div class="phone" tabindex="0" role="region" aria-label="One customer, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-customer-light.png" width="390" height="3600" alt="One customer, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-customer-dark.png" width="390" height="3600" alt="One customer, new, night"></span></div>
+  <h3><b>91</b>One customer</h3>
+  <p>Their history on one page.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on One customer"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on One customer" placeholder="What should change?"></textarea>
+</article><article class="card" id="s92" data-id="admin-markets">
+  <div class="phone" tabindex="0" role="region" aria-label="Markets, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-markets-light.png" width="390" height="3600" alt="Markets, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-markets-dark.png" width="390" height="3600" alt="Markets, new, night"></span></div>
+  <h3><b>92</b>Markets</h3>
+  <p>Where players and shops are.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Markets"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Markets" placeholder="What should change?"></textarea>
+</article><article class="card" id="s93" data-id="admin-revenue">
+  <div class="phone" tabindex="0" role="region" aria-label="Revenue, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-revenue-light.png" width="390" height="3600" alt="Revenue, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-revenue-dark.png" width="390" height="3600" alt="Revenue, new, night"></span></div>
+  <h3><b>93</b>Revenue</h3>
+  <p>Plans against money in.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Revenue"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Revenue" placeholder="What should change?"></textarea>
+</article><article class="card" id="s94" data-id="admin-engagement">
+  <div class="phone" tabindex="0" role="region" aria-label="Engagement, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-engagement-light.png" width="390" height="3600" alt="Engagement, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-engagement-dark.png" width="390" height="3600" alt="Engagement, new, night"></span></div>
+  <h3><b>94</b>Engagement</h3>
+  <p>What people use.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Engagement"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Engagement" placeholder="What should change?"></textarea>
+</article><article class="card" id="s95" data-id="admin-email">
+  <div class="phone" tabindex="0" role="region" aria-label="Email, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-email-light.png" width="390" height="3312" alt="Email, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-email-dark.png" width="390" height="3312" alt="Email, new, night"></span></div>
+  <h3><b>95</b>Email</h3>
+  <p>What was sent.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Email"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Email" placeholder="What should change?"></textarea>
+</article><article class="card" id="s96" data-id="admin-investors">
+  <div class="phone" tabindex="0" role="region" aria-label="Investors, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-investors-light.png" width="390" height="3600" alt="Investors, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-investors-dark.png" width="390" height="3600" alt="Investors, new, night"></span></div>
+  <h3><b>96</b>Investors</h3>
+  <p>The numbers to share.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Investors"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Investors" placeholder="What should change?"></textarea>
+</article><article class="card" id="s97" data-id="admin-setup">
+  <div class="phone" tabindex="0" role="region" aria-label="Setup, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/admin-setup-light.png" width="390" height="3600" alt="Setup, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/admin-setup-dark.png" width="390" height="3600" alt="Setup, new, night"></span></div>
+  <h3><b>97</b>Setup</h3>
+  <p>Switches and checks.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>You (admin)</p>
+  <div class="vote" role="group" aria-label="Your verdict on Setup"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Setup" placeholder="What should change?"></textarea>
+</article></div></section><section id="states"><h2>Empty, loading and error screens</h2><p class="lead">What people see when there is nothing yet, or something goes wrong.</p><div class="grid"><article class="card" id="s18" data-id="unsubscribe-bad">
+  <div class="phone" tabindex="0" role="region" aria-label="Old unsubscribe link, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/unsubscribe-bad-light.png" width="390" height="844" alt="Old unsubscribe link, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/unsubscribe-bad-dark.png" width="390" height="844" alt="Old unsubscribe link, new, night"></span></div>
+  <h3><b>18</b>Old unsubscribe link</h3>
+  <p>Shown when the link no longer works.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Old unsubscribe link"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Old unsubscribe link" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s98" data-id="home-empty">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, brand-new account, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/home-empty-light.png" width="390" height="1082" alt="Home, brand-new account, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/home-empty-dark.png" width="390" height="1082" alt="Home, brand-new account, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home, brand-new account, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/home-empty-light.png" width="390" height="1041" alt="Home, brand-new account, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-empty-dark.png" width="390" height="1041" alt="Home, brand-new account, new, night"></span></div></figure></div>
+  <h3><b>98</b>Home, brand-new account</h3>
+  <p>One thing to do: add a racket.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Brand-new account</p>
+  <div class="vote" role="group" aria-label="Your verdict on Home, brand-new account"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Home, brand-new account" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s99" data-id="bag-empty">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Bag, nothing in it, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/bag-empty-light.png" width="390" height="844" alt="Bag, nothing in it, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/bag-empty-dark.png" width="390" height="844" alt="Bag, nothing in it, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Bag, nothing in it, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/bag-empty-light.png" width="390" height="844" alt="Bag, nothing in it, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/bag-empty-dark.png" width="390" height="844" alt="Bag, nothing in it, new, night"></span></div></figure></div>
+  <h3><b>99</b>Bag, nothing in it</h3>
+  <p>Says what goes here and how to start.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Brand-new account</p>
+  <div class="vote" role="group" aria-label="Your verdict on Bag, nothing in it"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Bag, nothing in it" placeholder="What should change?"></textarea>
+</article><article class="card" id="s100" data-id="bookings-empty">
+  <div class="phone" tabindex="0" role="region" aria-label="No bookings yet, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/bookings-empty-light.png" width="390" height="844" alt="No bookings yet, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/bookings-empty-dark.png" width="390" height="844" alt="No bookings yet, new, night"></span></div>
+  <h3><b>100</b>No bookings yet</h3>
+  <p>Points to finding a stringer.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Brand-new account</p>
+  <div class="vote" role="group" aria-label="Your verdict on No bookings yet"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on No bookings yet" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s101" data-id="mine-empty">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="No saved stringers, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/mine-empty-light.png" width="390" height="950" alt="No saved stringers, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/mine-empty-dark.png" width="390" height="950" alt="No saved stringers, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="No saved stringers, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/mine-empty-light.png" width="390" height="929" alt="No saved stringers, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/mine-empty-dark.png" width="390" height="929" alt="No saved stringers, new, night"></span></div></figure></div>
+  <h3><b>101</b>No saved stringers</h3>
+  <p>Says how to add one.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Brand-new account</p>
+  <div class="vote" role="group" aria-label="Your verdict on No saved stringers"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on No saved stringers" placeholder="What should change?"></textarea>
+</article><article class="card" id="s102" data-id="shop-none">
+  <div class="phone" tabindex="0" role="region" aria-label="Shop console without a shop, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/shop-none-light.png" width="390" height="844" alt="Shop console without a shop, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/shop-none-dark.png" width="390" height="844" alt="Shop console without a shop, new, night"></span></div>
+  <h3><b>102</b>Shop console without a shop</h3>
+  <p>Offers to open one.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Brand-new account</p>
+  <div class="vote" role="group" aria-label="Your verdict on Shop console without a shop"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Shop console without a shop" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s103" data-id="home-loading">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home while loading, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/home-loading-light.png" width="390" height="1075" alt="Home while loading, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/home-loading-dark.png" width="390" height="1075" alt="Home while loading, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home while loading, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/home-loading-light.png" width="390" height="1069" alt="Home while loading, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-loading-dark.png" width="390" height="1069" alt="Home while loading, new, night"></span></div></figure></div>
+  <h3><b>103</b>Home while loading</h3>
+  <p>The ring fills dot by dot.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Home while loading"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Home while loading" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s104" data-id="stringers-loading">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="List while loading, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/stringers-loading-light.png" width="390" height="1378" alt="List while loading, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/stringers-loading-dark.png" width="390" height="1378" alt="List while loading, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="List while loading, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/stringers-loading-light.png" width="390" height="1402" alt="List while loading, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/stringers-loading-dark.png" width="390" height="1402" alt="List while loading, new, night"></span></div></figure></div>
+  <h3><b>104</b>List while loading</h3>
+  <p>Gray shapes where the rows will be.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on List while loading"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on List while loading" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s105" data-id="home-error">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home can't load, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/home-error-light.png" width="390" height="844" alt="Home can't load, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/home-error-dark.png" width="390" height="844" alt="Home can't load, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Home can't load, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/home-error-light.png" width="390" height="844" alt="Home can't load, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/home-error-dark.png" width="390" height="844" alt="Home can't load, new, night"></span></div></figure></div>
+  <h3><b>105</b>Home can't load</h3>
+  <p>Says what happened, with one button.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Home can't load"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Home can't load" placeholder="What should change?"></textarea>
+</article><article class="card pair" id="s106" data-id="stringers-error">
+  <div class="two"><figure><figcaption>Live now, from #36</figcaption><div class="phone" tabindex="0" role="region" aria-label="Stringer search fails, live now. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="live/stringers-error-light.png" width="390" height="1149" alt="Stringer search fails, live now, day"></span><span class="d"><img loading="lazy" class="" src="live/stringers-error-dark.png" width="390" height="1149" alt="Stringer search fails, live now, night"></span></div></figure><figure><figcaption>New look</figcaption><div class="phone" tabindex="0" role="region" aria-label="Stringer search fails, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/stringers-error-light.png" width="390" height="1123" alt="Stringer search fails, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/stringers-error-dark.png" width="390" height="1123" alt="Stringer search fails, new, night"></span></div></figure></div>
+  <h3><b>106</b>Stringer search fails</h3>
+  <p>Keeps what you typed.</p>
+  <p class="who"><span class="tag on">Redone in #36, changed again here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Stringer search fails"><button data-v="New look">New look</button><button data-v="Live look">Live look</button><button data-v="Change">Change</button></div>
+  <textarea rows="2" aria-label="Your note on Stringer search fails" placeholder="What should change?"></textarea>
+</article><article class="card" id="s107" data-id="login-error">
+  <div class="phone" tabindex="0" role="region" aria-label="Wrong password, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/login-error-light.png" width="390" height="844" alt="Wrong password, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/login-error-dark.png" width="390" height="844" alt="Wrong password, new, night"></span></div>
+  <h3><b>107</b>Wrong password</h3>
+  <p>The field shakes once, then says why.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Wrong password"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Wrong password" placeholder="What should change?"></textarea>
+</article><article class="card" id="s108" data-id="signup-error">
+  <div class="phone" tabindex="0" role="region" aria-label="Email already used, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/signup-error-light.png" width="390" height="1270" alt="Email already used, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/signup-error-dark.png" width="390" height="1270" alt="Email already used, new, night"></span></div>
+  <h3><b>108</b>Email already used</h3>
+  <p>Says what is wrong, right above the button.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Email already used"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Email already used" placeholder="What should change?"></textarea>
+</article><article class="card" id="s109" data-id="racket-missing">
+  <div class="phone" tabindex="0" role="region" aria-label="Racket not found, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/racket-missing-light.png" width="390" height="844" alt="Racket not found, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/racket-missing-dark.png" width="390" height="844" alt="Racket not found, new, night"></span></div>
+  <h3><b>109</b>Racket not found</h3>
+  <p>A way back to the bag.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Signed in, Pro plan</p>
+  <div class="vote" role="group" aria-label="Your verdict on Racket not found"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Racket not found" placeholder="What should change?"></textarea>
+</article><article class="card" id="s110" data-id="claim-bad">
+  <div class="phone" tabindex="0" role="region" aria-label="Link that doesn't work, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/claim-bad-light.png" width="390" height="844" alt="Link that doesn't work, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/claim-bad-dark.png" width="390" height="844" alt="Link that doesn't work, new, night"></span></div>
+  <h3><b>110</b>Link that doesn't work</h3>
+  <p>Says who to ask.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Link that doesn't work"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Link that doesn't work" placeholder="What should change?"></textarea>
+</article><article class="card" id="s111" data-id="recommendation-missing">
+  <div class="phone" tabindex="0" role="region" aria-label="Setup not found, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/recommendation-missing-light.png" width="390" height="844" alt="Setup not found, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/recommendation-missing-dark.png" width="390" height="844" alt="Setup not found, new, night"></span></div>
+  <h3><b>111</b>Setup not found</h3>
+  <p>Start a new one.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Setup not found"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Setup not found" placeholder="What should change?"></textarea>
+</article><article class="card" id="s112" data-id="not-found">
+  <div class="phone" tabindex="0" role="region" aria-label="Page not found, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/not-found-light.png" width="390" height="844" alt="Page not found, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/not-found-dark.png" width="390" height="844" alt="Page not found, new, night"></span></div>
+  <h3><b>112</b>Page not found</h3>
+  <p>A way home.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on Page not found"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on Page not found" placeholder="What should change?"></textarea>
+</article><article class="card" id="s113" data-id="offline">
+  <div class="phone" tabindex="0" role="region" aria-label="No internet, new look. Scroll to see the whole screen."><span class="l"><img loading="lazy" class="" src="screens/offline-light.png" width="390" height="844" alt="No internet, new, day"></span><span class="d"><img loading="lazy" class="" src="screens/offline-dark.png" width="390" height="844" alt="No internet, new, night"></span></div>
+  <h3><b>113</b>No internet</h3>
+  <p>Shown by the phone app when it can't connect.</p>
+  <p class="who"><span class="tag">Not redone in #36, changed here</span>Not signed in</p>
+  <div class="vote" role="group" aria-label="Your verdict on No internet"><button data-v="Keep">Keep</button><button data-v="Change">Change</button><button data-v="Remove">Remove</button></div>
+  <textarea rows="2" aria-label="Your note on No internet" placeholder="What should change?"></textarea>
+</article></div></section>
+<section id="why"><h2>Why it looks like this</h2><div class="cols"><div><ul>
+<li><strong>Apple's guidelines.</strong> Tap areas of at least 44 points, normal text at 15 to 17, one filled button for the likeliest action, and the phone's own typeface.</li>
+<li><strong>Strava and Nike Run Club.</strong> Both keep the app black, white and gray and spend one color. Their page titles are large, bold and on the left.</li>
+<li><strong>Ten tennis apps, including SwingVision and PlayYourCourt.</strong> Most use green, lime or tennis-ball yellow, and a few use blue. That is why the lime had to go: it made 10IS look like the others.</li>
+<li><strong>Apple Fitness.</strong> One large number per card and very few words around it.</li>
+<li><strong>Airport signs.</strong> Ranks, steps and court numbers sit in small solid squares, and links that go somewhere end in an arrow.</li>
+<li><strong>1970s sports stamps.</strong> The double ring on empty screens and the success check. Nowhere else.</li>
+<li><strong>Braun.</strong> Gray, white and black controls with a single colored one.</li>
+</ul></div><div><details><summary>Contrast: 50 text and background pairs checked, none below the AA standard</summary><table><caption>Every pair in the app. AA needs 4.5 for normal words and 3 for very large ones.</caption><thead><tr><th scope="col">Pair</th><th scope="col">Day</th><th scope="col">Night</th></tr></thead><tbody><tr><th scope="row">Main text on the page</th><td>17.2</td><td>18.0</td></tr><tr><th scope="row">Main text on a card</th><td>18.6</td><td>15.6</td></tr><tr><th scope="row">Text on a gray control</th><td>16.0</td><td>13.0</td></tr><tr><th scope="row">Supporting text on the page</th><td>6.1</td><td>9.0</td></tr><tr><th scope="row">Supporting text on a card</th><td>6.6</td><td>7.8</td></tr><tr><th scope="row">Supporting text on gray</th><td>5.7</td><td>6.5</td></tr><tr><th scope="row">Captions on a card</th><td>5.8</td><td>6.5</td></tr><tr><th scope="row">Captions on gray</th><td>5.0</td><td>5.3</td></tr><tr><th scope="row">Captions on the page</th><td>5.4</td><td>7.4</td></tr><tr><th scope="row">Text on a black (selected) button</th><td>17.2</td><td>18.0</td></tr><tr><th scope="row">Words on the main button</th><td>5.9</td><td>5.2</td></tr><tr><th scope="row">Accent words on a card</th><td>6.1</td><td>6.8</td></tr><tr><th scope="row">Accent words on the page</th><td>5.6</td><td>7.9</td></tr><tr><th scope="row">Accent words on a tint</th><td>5.3</td><td>6.3</td></tr><tr><th scope="row">Error words on a card</th><td>6.1</td><td>6.8</td></tr><tr><th scope="row">Error words on the page</th><td>5.6</td><td>7.9</td></tr><tr><th scope="row">Error words on gray</th><td>5.2</td><td>5.7</td></tr><tr><th scope="row">Good news words</th><td>6.5</td><td>8.5</td></tr><tr><th scope="row">Good news words on gray</th><td>5.6</td><td>7.0</td></tr><tr><th scope="row">Careful words</th><td>7.0</td><td>8.6</td></tr><tr><th scope="row">Careful words on gray</th><td>6.0</td><td>7.1</td></tr><tr><th scope="row">The big number (large text)</th><td>5.9</td><td>4.4</td></tr><tr><th scope="row">Text on a dark panel</th><td>17.8</td><td>13.6</td></tr><tr><th scope="row">Quiet text on a dark panel</th><td>9.1</td><td>7.4</td></tr><tr><th scope="row">Command center bar</th><td>8.5</td><td>7.9</td></tr></tbody></table></details></div></div></section>
+</main>
+<script>
+const root=document.documentElement,K="10is-redesign-notes";let notes={};try{notes=JSON.parse(localStorage.getItem(K))||{}}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(notes))}catch{}};
+mode.onclick=()=>{const n=root.classList.toggle("night");mode.textContent=n?"Show day":"Show night";mode.setAttribute("aria-pressed",n)};
+document.querySelectorAll(".card").forEach(c=>{const id=c.dataset.id,t=c.querySelector("textarea"),b=[...c.querySelectorAll(".vote button")];
+const draw=()=>{const n=notes[id]||{};c.dataset.vote=n.v||"";c.classList.toggle("noted",!!n.t);b.forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===n.v))};
+t.value=(notes[id]||{}).t||"";draw();b.forEach(x=>x.onclick=()=>{const n=notes[id]=notes[id]||{};n.v=n.v===x.dataset.v?"":x.dataset.v;save();draw();if(n.v==="Change")t.focus()});
+t.oninput=()=>{(notes[id]=notes[id]||{}).t=t.value;save()}});
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.6});document.querySelectorAll("video").forEach(v=>io.observe(v))}
+copy.onclick=async()=>{const out=[...document.querySelectorAll(".card")].map(c=>{const n=notes[c.dataset.id];return n&&(n.v||n.t)?c.querySelector("h3").innerText.replace(/^(\d+)\s*/,"$1. ")+": "+[n.v,n.t].filter(Boolean).join(", "):null}).filter(Boolean).join("\n");
+let ok=!!out;if(out)try{await navigator.clipboard.writeText(out)}catch{const a=document.createElement("textarea");a.value=out;a.style.cssText="display:block;position:fixed;opacity:0";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+copy.textContent=!out?"No notes yet":ok?"Copied":"Couldn't copy";setTimeout(()=>copy.textContent="Copy my notes",1800)};
+</script></body></html>

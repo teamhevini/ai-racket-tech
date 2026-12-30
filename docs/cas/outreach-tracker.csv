@@ -1,0 +1,4 @@
+id,side,name,organisation,role,town,state,contact_route,business_email,business_phone,where_found,stage,last_touch_date,touches,next_action,next_action_date,utm_campaign,result,reason_if_no,do_not_contact,dnc_checked,notes
+1,stringer,(example) Alex,(example) Example Stringing,Owner,Annapolis,MD,visit,,,Google Maps,to contact,,0,Visit Tuesday cluster 1,2026-12-08,shop-example-stringing,,,no,,Delete this example row
+2,club,(example) Sam,(example) Example Swim & Tennis,Director of tennis,Severna Park,MD,email,,,Club website staff page,contacted,2026-12-07,1,Follow-up 1,2026-12-11,example-club,,,no,,Delete this example row
+3,brand,(example),(example) String brand,Brand manager,Los Angeles,CA,email,,,LinkedIn,to contact,,0,Stage A email,2026-12-09,,,,no,,Delete this example row

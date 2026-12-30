@@ -1,9 +1,10 @@
 import * as React from "react";
-import { ArrowDown, ArrowUp, Phone, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fmt, useCc, type Metric, type RangeInfo } from "../lib";
-import { Delta, ErrorNote, Hint, LoadingGrid, Panel, Pill, ScoreCard, ScoreGrid, SectionHeader, Table, type Column } from "../ui";
+import { Delta, ErrorNote, Hint, LoadingGrid, Panel, Pill, ScoreCard, ScoreGrid, SectionHeader, Table, segItem, segTrack, type Column } from "../ui";
 import { USMap, type MapCity, type MapState } from "../USMap";
+import { useQuery } from "@tanstack/react-query";
 
 type Level = "state" | "city" | "zip";
 type MetricKey = "players" | "shops" | "bookings" | "searches" | "gap";
@@ -90,10 +91,10 @@ const tipFor = (a: Area) =>
     a.gapPlayers ? `${fmt(a.gapPlayers)} without a local shop` : null,
   ].filter((x): x is string => !!x);
 
-/** Small scoreboard-style segmented control (radio group). */
+/** Segmented control (radio group). */
 function Segments<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: Array<{ key: T; label: string }>; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex max-w-full overflow-x-auto rounded-lg bg-surface-2 p-0.5 ring-1 ring-line/70 scrollbar-none">
+    <div role="radiogroup" aria-label={label} className={segTrack}>
       {options.map((o) => (
         <button
           key={o.key}
@@ -101,10 +102,7 @@ function Segments<T extends string>({ value, onChange, options, label }: { value
           role="radio"
           aria-checked={value === o.key}
           onClick={() => onChange(o.key)}
-          className={cn(
-            "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60",
-            value === o.key ? "bg-board text-board-ink shadow-sm" : "text-muted hover:text-ink",
-          )}
+          className={segItem(value === o.key)}
         >
           {o.label}
         </button>
@@ -127,7 +125,6 @@ export default function Markets() {
   if (!q.data?.states) return <LoadingGrid cards={5} />;
   const d = q.data;
   const metricDef = METRICS.find((m) => m.key === metricKey)!;
-  const tone = metricKey === "gap" ? "brand" : "grass";
   const stateName = stateFilter ? d.states.find((s) => s.state === stateFilter)?.label ?? stateFilter : null;
 
   const mapStates: MapState[] = d.states
@@ -151,7 +148,7 @@ export default function Markets() {
     <button
       type="button"
       onClick={() => setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === "label" ? 1 : -1 }))}
-      className={cn("inline-flex items-center gap-0.5 uppercase hover:text-ink", align === "right" && "flex-row-reverse", sort.key === key && "text-ink")}
+      className={cn("-my-2 inline-flex min-h-11 items-center gap-0.5 font-medium hover:text-ink", align === "right" && "flex-row-reverse", sort.key === key && "text-ink")}
       aria-label={`Sort by ${label}`}
     >
       {label}
@@ -175,9 +172,9 @@ export default function Markets() {
       header: head("growth", "Growth"),
       align: "right",
       hideSm: true,
-      cell: (a) => (a.newPlayers || a.newPlayersPrev ? <Delta change={a.growth} /> : <span className="text-faint">—</span>),
+      cell: (a) => (a.newPlayers || a.newPlayersPrev ? <Delta change={a.growth} /> : <span className="text-muted">—</span>),
     },
-    { key: "shops", header: head("shops", "Shops"), align: "right", cell: (a) => (a.shops ? fmt(a.shops) : <span className="text-brand">0</span>) },
+    { key: "shops", header: head("shops", "Shops"), align: "right", cell: (a) => (a.shops ? fmt(a.shops) : <span className="text-muted">0</span>) },
     { key: "bookings", header: head("bookings", "Bookings"), align: "right", cell: (a) => fmt(a.bookings) },
     { key: "searches", header: head("searches", "Searches"), align: "right", cell: (a) => fmt(a.searches) },
     { key: "pps", header: head("playersPerShop", "Plyr/shop"), align: "right", hideSm: true, cell: (a) => (a.playersPerShop == null ? "—" : a.playersPerShop.toFixed(1)) },
@@ -206,10 +203,10 @@ export default function Markets() {
             <button
               type="button"
               onClick={() => setStateFilter(null)}
-              className="inline-flex items-center gap-1 rounded-md bg-board px-2 py-1 text-xs font-semibold text-board-ink"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-bg"
               aria-label={`Clear ${stateName} filter`}
             >
-              {stateName} <X className="size-3" aria-hidden />
+              {stateName} <X className="size-4" aria-hidden />
             </button>
           )
         }
@@ -220,7 +217,7 @@ export default function Markets() {
         {noData ? (
           <p className="py-10 text-center text-sm text-muted">No located players, shops or searches yet. They appear here as people set a home area or search for a stringer.</p>
         ) : (
-          <USMap states={mapStates} cities={mapCities} tone={tone} metricLabel={metricDef.label} selected={stateFilter} onSelect={setStateFilter} />
+          <USMap states={mapStates} cities={mapCities} alert={metricKey === "gap"} metricLabel={metricDef.label} selected={stateFilter} onSelect={setStateFilter} />
         )}
         <div className="mt-3">
           <Hint>
@@ -235,7 +232,7 @@ export default function Markets() {
           title="Players but no shop yet"
           subtitle="Cities to call a stringer in, by players + searches"
           className="lg:col-span-3"
-          action={<Phone className="size-3.5 text-muted" aria-hidden />}
+          action={<Phone className="size-5" strokeWidth={1.75} aria-hidden />}
         >
           <Table
             rows={gaps.slice(0, 15)}
@@ -260,24 +257,24 @@ export default function Markets() {
                 cell: (g) =>
                   g.nearestShop ? (
                     <span className="whitespace-nowrap text-muted">
-                      {g.nearestShop.city}, {g.nearestShop.state} <span className="score text-faint">· {fmt(g.nearestShop.miles)} mi</span>
+                      {g.nearestShop.city}, {g.nearestShop.state} <span className="tabular text-muted">· {fmt(g.nearestShop.miles)} mi</span>
                     </span>
                   ) : (
-                    <span className="text-faint">None yet</span>
+                    <span className="text-muted">None yet</span>
                   ),
               },
             ]}
           />
         </Panel>
 
-        <Panel title="Fastest growing" subtitle={`New players by ${level}, at least 3 this period`} className="lg:col-span-2" bodyClassName="p-0">
+        <Panel title="Fastest growing" subtitle={`New players by ${level}, at least 3 this period`} className="lg:col-span-2" bodyClassName="p-0 sm:p-0">
           {growing.length ? (
-            <ul className="divide-y divide-line/60">
+            <ul className="divide-y divide-line">
               {growing.map((g) => (
-                <li key={g.key} className="flex items-center gap-3 px-4 py-2.5">
+                <li key={g.key} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{g.label}</span>
-                    <span className="score block text-[0.6875rem] text-faint">
+                    <span className="block truncate text-[0.9375rem] font-medium">{g.label}</span>
+                    <span className="block text-sm tabular text-muted">
                       {fmt(g.newPlayers)} new · prev {fmt(g.newPlayersPrev)} · {fmt(g.players)} total
                     </span>
                   </span>
@@ -298,13 +295,109 @@ export default function Markets() {
       >
         <Table rows={sorted} columns={columns} rowKey={(a) => a.key} empty={stateFilter ? `Nothing in ${stateName} yet.` : "No located data yet."} />
         {(d.unknown.players > 0 || d.unknown.searches > 0 || d.unknown.shops > 0) && !stateFilter && (
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             <Pill>Unknown {level}</Pill>
             {plural(d.unknown.players, "player")} · {plural(d.unknown.shops, "shop")} · {plural(d.unknown.bookings, "booking")} ·{" "}
             {plural(d.unknown.searches, "search", "searches")}
           </p>
         )}
       </Panel>
+
+      <InvitedStringers />
     </div>
+  );
+}
+
+interface InvitedRow {
+  key: string;
+  placeId: string | null;
+  name: string;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  invites: number;
+  players: number;
+  signedOut: number;
+  opens: number;
+  accepted: boolean;
+  acceptedAt: string | null;
+  shop: { name: string; slug: string } | null;
+  lastInvitedAt: string | null;
+}
+interface InvitedResponse {
+  totals: { stringers: number; invites: number; opens: number; accepted: number };
+  rows: InvitedRow[];
+}
+
+/** Stringers players asked to join, most-invited first. Counts only: nothing about who invited. */
+export function InvitedStringers() {
+  const q = useQuery<InvitedResponse>({ queryKey: ["/api/admin/cc/invited-stringers"] });
+  const [showAccepted, setShowAccepted] = React.useState(false);
+  if (q.error) return <ErrorNote error={q.error} />;
+  const d = q.data;
+  const rows = d ? (showAccepted ? d.rows : d.rows.filter((r) => !r.accepted)) : [];
+  return (
+    <Panel
+      title="Invited stringers"
+      subtitle={
+        d
+          ? `${fmt(d.totals.stringers)} stringers · ${fmt(d.totals.invites)} invites · ${fmt(d.totals.opens)} opens · ${fmt(d.totals.accepted)} joined`
+          : "Loading…"
+      }
+      action={
+        <a
+          href="/api/admin/cc/invited-stringers.csv"
+          download
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold hover:bg-line"
+        >
+          <Download className="size-3.5" aria-hidden /> CSV
+        </a>
+      }
+    >
+      <label className="mb-1 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+        <input type="checkbox" checked={showAccepted} onChange={(e) => setShowAccepted(e.target.checked)} className="size-4 rounded accent-ink" />
+        Show stringers who already joined
+      </label>
+      <Table
+        rows={rows}
+        rowKey={(r) => r.key}
+        empty={d?.rows.length ? "Every invited stringer has joined." : "No invites yet. They appear here when players invite their stringer."}
+        columns={[
+          {
+            key: "name",
+            header: "Stringer",
+            cell: (r) => (
+              <span className="block min-w-[10rem] max-w-[18rem]">
+                <span className="block truncate font-medium" title={r.name}>
+                  {r.name}
+                </span>
+                {r.address && (
+                  <span className="block truncate text-xs text-muted" title={r.address}>
+                    {r.address}
+                  </span>
+                )}
+              </span>
+            ),
+          },
+          {
+            key: "where",
+            header: "City",
+            cell: (r) => <span className="whitespace-nowrap text-muted">{[r.city, r.state].filter(Boolean).join(", ") || "—"}</span>,
+          },
+          { key: "invites", header: "Invites", align: "right", cell: (r) => <span className="font-semibold">{fmt(r.invites)}</span> },
+          { key: "players", header: "Players", align: "right", hideSm: true, cell: (r) => fmt(r.players) + (r.signedOut ? ` +${fmt(r.signedOut)}` : "") },
+          { key: "opens", header: "Opens", align: "right", cell: (r) => fmt(r.opens) },
+          {
+            key: "accepted",
+            header: "Joined",
+            align: "right",
+            cell: (r) => (r.accepted ? <span className="font-medium">{r.shop ? r.shop.name : "Joined"}</span> : <span className="text-muted">No</span>),
+          },
+        ]}
+      />
+      <div className="mt-3">
+        <Hint>Grouped by place. Players = signed-in players who invited them (+ signed-out invites). Who invited is never shown.</Hint>
+      </div>
+    </Panel>
   );
 }

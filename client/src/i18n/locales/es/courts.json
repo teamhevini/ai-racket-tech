@@ -1,0 +1,54 @@
+{
+  "preview": "Avance",
+  "previewNote": "Club y horarios de ejemplo. Aún no se puede reservar nada aquí.",
+  "now": "{{busy}} de {{total}} pistas ocupadas ahora. Encordador hasta las {{time}}.",
+  "later": "{{total}} pistas. Encordador de {{from}} a {{time}}.",
+  "day": "Elige un día",
+  "today": "Hoy",
+  "priceHour": "Precio por hora",
+  "court": "Pista {{n}}",
+  "courtOn": "Pista {{n}}, {{surface}}",
+  "surface": {
+    "hard": "dura",
+    "clay": "tierra"
+  },
+  "open": "Libre",
+  "taken": "Ocupada",
+  "picked": "Elegida",
+  "slot": "{{court}} a las {{time}}: {{state}}",
+  "range": "{{day}}, de {{from}} a {{to}}",
+  "noFees": "total, sin comisiones",
+  "extra": {
+    "lights": "Luz",
+    "indoor": "Cubierta",
+    "machine": "Lanzapelotas",
+    "water": "Agua"
+  },
+  "length": "Duración",
+  "hours": "{{n}} h",
+  "book": "Reservar pista {{n}}",
+  "cancel": "Cancela gratis hasta 30 min antes",
+  "pick": "Elige una hora libre",
+  "twoHoursTaken": "La hora siguiente está ocupada",
+  "check": {
+    "title": "Revisa tu reserva",
+    "court": "Pista",
+    "time": "Hora",
+    "pay": "Pagas",
+    "total": "{{price}} en total",
+    "plans": "Si cambias de planes",
+    "string": "Encordar también mi raqueta",
+    "stringBody": "Déjala cuando vayas a jugar",
+    "add": "Añadir",
+    "added": "Añadido"
+  },
+  "end": {
+    "title": "Esto es un avance",
+    "body": "La reserva de pistas aún no está abierta. No se ha reservado ni cobrado nada.",
+    "tell": "Avísame cuando abra",
+    "on": "Estás en la lista",
+    "onBody": "Te avisaremos aquí en la app cuando abra. Toca otra vez para salir de la lista.",
+    "join": "Únete gratis para que te avisemos",
+    "failed": "No ha funcionado. Inténtalo de nuevo."
+  }
+}

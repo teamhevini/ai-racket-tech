@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { and, desc, eq, isNotNull, ne } from "drizzle-orm";
 import { planEvents, users } from "@shared/schema";
 import { asyncHandler } from "../auth";
+import { httpError } from "../b2b";
 import { db } from "../db";
 import { getStripe } from "../routes/billing";
 import { invalidateFacts } from "./facts";
@@ -57,8 +58,11 @@ async function inspect(stripe: Stripe) {
     let sub: Stripe.Subscription | null = null;
     try {
       sub = await stripe.subscriptions.retrieve(u.sub!);
-    } catch {
-      sub = null; // deleted, or from another Stripe account: not billing here
+    } catch (err) {
+      // Only "no such subscription" (deleted, test mode, another Stripe account) means not billing here.
+      // A timeout or a bad key must stop the check, or real revenue would be logged as $0.
+      if ((err as { code?: string }).code !== "resource_missing") throw httpError(502, "Stripe didn't answer, so nothing was checked or changed. Try again in a minute.");
+      sub = null;
     }
     const billing = !!sub && BILLING.has(sub.status);
     let cents = 0;
