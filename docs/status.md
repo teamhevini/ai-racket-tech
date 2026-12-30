@@ -31,7 +31,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - Biggest: the save-a-racket form hid the reminder, players who don't know their racket were never asked to save one, and "Not sure" meant no reminder ever. All in #52.
 - No schema change. Reminder defaults are unchanged (off for UK, EU, Swiss accounts). #53 puts the "emails are off" card on Home, so it also reaches the 18 players counted on Jan 11.
 - Not checked: a real iPhone or Instagram browser, an AI-written result, a delivered reminder. de/es/fr lines need a native check. Seen, not fixed: dates and part of Account → Notifications are still English in other languages.
-- All three merged on the founder's yes on Dec 30. The deploys succeeded and the public pages answer. Not tried live: a full result, sign-up and saved racket. Next: the founder tries that on a phone, then the Jan 11 count.
+- All three merged on the founder's yes on Dec 30. The deploys succeeded and the public pages answer. The founder then went from the front page to a saved racket on a phone and says it worked. Next: the Jan 11 count.
 
 ### 2026-12-30 · Billing, booking and unsubscribe fixes, package updates (#50, #10, #5, live)
 - The 7 fixes from Dec 11 (4273b62) were never pushed and all 7 bugs were still live. Now on current `main`, with tests.
