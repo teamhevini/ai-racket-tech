@@ -9,7 +9,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs (Dec 30):** #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
+- **Open PRs (Dec 30):** #52 save a racket on one screen, #51 shorter setup questions, #53 say when reminder emails are off. They merge in any order and wait for the founder's yes. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
 - **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
@@ -25,6 +25,13 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). The Railway `RESEND_API_KEY` must be allowed to send from 10is.app: the old key wasn't, and every email failed Dec 6 to 12. Check the key's domain before changing a sender address. Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-30 · From first visit to first reminder (#52, #51, #53, not merged)
+- Walked the phone flow as five kinds of player and found 13 problems. Ranked list and before-and-after pictures: `docs/design/first-reminder/index.html`. All were seen on screen; the ranking is a guess.
+- Biggest: the save-a-racket form hid the reminder, players who don't know their racket were never asked to save one, and "Not sure" meant no reminder ever. All in #52.
+- No schema change. Reminder defaults are unchanged (off for UK, EU, Swiss accounts). #53 puts the "emails are off" card on Home, so it also reaches the 18 players counted on Jan 11.
+- Not checked: a real iPhone or Instagram browser, an AI-written result, a delivered reminder. de/es/fr lines need a native check. Seen, not fixed: dates and part of Account → Notifications are still English in other languages.
+- Next: the founder merges one at a time, #52 first.
 
 ### 2026-12-30 · Billing, booking and unsubscribe fixes, package updates (#50, #10, #5, live)
 - The 7 fixes from Dec 11 (4273b62) were never pushed and all 7 bugs were still live. Now on current `main`, with tests.
