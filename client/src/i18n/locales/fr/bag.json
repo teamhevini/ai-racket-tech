@@ -176,7 +176,9 @@
     "tooFirm": "Trop dur",
     "justRight": "Parfait",
     "tooSoft": "Trop souple",
-    "notYet": "Je n'ai pas encore joué avec"
+    "notYet": "Je n'ai pas encore joué avec",
+    "onNoEmail": "Compte à rebours activé. Les e-mails de rappel sont désactivés.",
+    "emailsOff": "Vous avez désactivé les e-mails de rappel : le compte à rebours s'affiche seulement ici. <lnk>Les activer dans Compte</lnk>"
   },
   "status": {
     "never": "Aucun recordage enregistré",
@@ -199,7 +201,7 @@
   },
   "remindCard": {
     "title": "Vos e-mails de rappel sont désactivés",
-    "bodyDate": "Dites-nous quand {{name}} a été recordée pour la dernière fois et nous vous écrirons le moment venu.",
+    "bodyDate": "Dites-nous quand {{name}} a été recordée pour la dernière fois et nous vous écrirons le moment venu. Si elle n'a jamais été recordée, dites-nous depuis quand vous l'avez.",
     "body": "Nous pouvons vous écrire quand {{name}} sera à recorder. Un e-mail par cordage.",
     "button": "M'écrire le moment venu",
     "pickFirst": "Choisissez d'abord une date approximative.",

@@ -171,7 +171,9 @@
     "tooFirm": "Demasiado duro",
     "justRight": "Perfecto",
     "tooSoft": "Demasiado blando",
-    "notYet": "Aún no he jugado con él"
+    "notYet": "Aún no he jugado con él",
+    "onNoEmail": "Cuenta atrás activada. Los emails de recordatorio están desactivados.",
+    "emailsOff": "Desactivaste los emails de recordatorio, así que solo verás aquí la cuenta atrás. <lnk>Activarlos en Cuenta</lnk>"
   },
   "status": {
     "never": "Sin encordados registrados",
@@ -194,7 +196,7 @@
   },
   "remindCard": {
     "title": "Tus emails de recordatorio están desactivados",
-    "bodyDate": "Dinos cuándo encordaste {{name}} por última vez y te escribiremos cuando toque.",
+    "bodyDate": "Dinos cuándo encordaste {{name}} por última vez y te escribiremos cuando toque. Si nunca se ha vuelto a encordar, dinos cuándo la conseguiste.",
     "body": "Podemos escribirte cuando toque encordar {{name}}. Un email por encordado.",
     "button": "Avísame cuando toque",
     "pickFirst": "Elige primero una fecha aproximada.",

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Chip } from "@/components/ui/surface";
 import { ROUGH_CHIPS } from "@/features/rough-restring";
 import { useEmailReminders } from "@/hooks/use-bag";
-import type { BagResponse } from "@/lib/types";
+import type { BagRacket, BagResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const DISMISS_KEY = "10is-reminder-card-dismissed";
@@ -29,8 +29,9 @@ function dismissedRecently() {
 /**
  * For players who saved a racket before reminder emails were part of saving one. It only asks:
  * nothing turns on until they tap the button, and nobody who opted out sees it.
+ * On a racket's own page it's about that racket and stays, because the page shows its reminder switch.
  */
-export function ReminderCard({ bag, className }: { bag: BagResponse; className?: string }) {
+export function ReminderCard({ bag, racket: only, className }: { bag: BagResponse; racket?: BagRacket; className?: string }) {
   const { t } = useTranslation("bag");
   const turnOn = useEmailReminders();
   const [hidden, setHidden] = React.useState(dismissedRecently);
@@ -38,9 +39,9 @@ export function ReminderCard({ bag, className }: { bag: BagResponse; className?:
   const [ask, setAsk] = React.useState(false);
 
   // A racket with a restring logged needs no date, so it's the shorter question.
-  const wanted = bag.rackets.filter((r) => r.reminderEnabled);
+  const wanted = (only ? [only] : bag.rackets).filter((r) => r.reminderEnabled);
   const racket = wanted.find((r) => r.latestJob) ?? wanted[0];
-  if (hidden || bag.emailReminders || bag.emailOptOut || !racket) return null;
+  if ((hidden && !only) || bag.emailReminders || bag.emailOptOut || !racket) return null;
   const needsDate = !racket.latestJob;
 
   function dismiss() {
@@ -69,9 +70,11 @@ export function ReminderCard({ bag, className }: { bag: BagResponse; className?:
             {t(needsDate ? "remindCard.bodyDate" : "remindCard.body", { name: racket.nickname })}
           </p>
         </div>
-        <button type="button" onClick={dismiss} aria-label={t("remindCard.notNow")} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:text-ink">
-          <X className="size-5" strokeWidth={1.75} />
-        </button>
+        {!only && (
+          <button type="button" onClick={dismiss} aria-label={t("remindCard.notNow")} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:text-ink">
+            <X className="size-5" strokeWidth={1.75} />
+          </button>
+        )}
       </div>
       {needsDate && (
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("rough.q")}>

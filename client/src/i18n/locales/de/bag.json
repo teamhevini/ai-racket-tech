@@ -171,7 +171,9 @@
     "tooFirm": "Zu hart",
     "justRight": "Genau richtig",
     "tooSoft": "Zu weich",
-    "notYet": "Noch nicht damit gespielt"
+    "notYet": "Noch nicht damit gespielt",
+    "onNoEmail": "Countdown an. Erinnerungs-E-Mails sind aus.",
+    "emailsOff": "Du hast Erinnerungs-E-Mails ausgeschaltet, deshalb zählen wir nur hier herunter. <lnk>Im Konto einschalten</lnk>"
   },
   "status": {
     "never": "Noch keine Neubespannung eingetragen",
@@ -194,7 +196,7 @@
   },
   "remindCard": {
     "title": "Deine Erinnerungs-E-Mails sind aus",
-    "bodyDate": "Sag uns, wann {{name}} zuletzt bespannt wurde, und wir schreiben dir, wenn es wieder so weit ist.",
+    "bodyDate": "Sag uns, wann {{name}} zuletzt bespannt wurde, und wir schreiben dir, wenn es wieder so weit ist. Wurde er nie neu bespannt, sag uns, seit wann du ihn hast.",
     "body": "Wir können dir schreiben, wenn {{name}} fällig ist. Eine E-Mail pro Bespannung.",
     "button": "E-Mail schicken, wenn fällig",
     "pickFirst": "Wähle zuerst ein ungefähres Datum.",
