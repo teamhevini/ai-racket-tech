@@ -10,7 +10,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 - **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Open PRs (Dec 30):** #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
-- **Revenue shown is probably too high:** the in-app "3 paying, $38.97 a month" counts three old v1 accounts at today's list price. On Dec 3 Stripe billed $1.99 in total. The check and the fix button are live since Dec 30 (Admin → Setup → Plans vs Stripe); the founder still has to press them.
+- **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
 - **Minimal redesign + new front page (#38, with the blank-links fix #39 inside):** the founder approved the screens and said to put it live on Dec 16. Merged that day; colors are Hevini red. The approved pictures are in `docs/design/redesign/index.html` (they show the old square top bar).
@@ -31,7 +31,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - A second review found more, also fixed: Lifetime Pro and a subscription no longer cancel each other out, a failed Stripe cancellation is retried, a failed "Ready" can be tapped again, and the unsubscribe link alone can no longer turn mail on (only the page that just turned it off can, for an hour).
 - New column `recommendation_runs.fallback` (default false): the "our AI technician was busy" notice now shows. Packages updated, incl. drizzle-orm 0.39 to 0.45. Left: zod 4 (3 type errors, may change error texts) and vitest (tests only).
 - #10 and #5 merged with `main`. In #10 a Stripe timeout no longer counts as "not billing". Old notes in #34, #35 and #37 are covered here.
-- The founder said to merge all three on Dec 30. Each deploy succeeded and the public pages answer. Next: the founder presses Admin → Setup → "Check with Stripe". Not tried: a real Stripe checkout.
+- The founder said to merge all three on Dec 30. Each deploy succeeded and the public pages answer. The founder then fixed the revenue log and says it matches Stripe. Not tried: a real Stripe checkout.
 
 ### 2026-12-29 · Watchman and Analyst switched on (branch `claude/watchman-on`)
 - The founder set the token on Railway, GitHub and the "10is Agents" cloud environment. The fire drill email arrived.
