@@ -118,6 +118,7 @@ const BRANDS: Brand[] = [
       { id: "ultra-v4", family: "Ultra (v4)", match: /\bultra\b/i, aspect: 0.78, livery: { base: "#1e5bc6", bands: [lowerBlack(0.48)], finish: "metallic" } },
       { id: "shift", family: "Shift", match: /\bshift\b/i, livery: { base: "#f2f4f7", edge: "#cfe3f2", inner: "#dfe8ee", finish: "pearl", grip: "#f0f0ee", bumper: "#d8d8d8", text: "#8a96a3" } },
       { id: "burn", family: "Burn", match: /\bburn\b/i, aspect: 0.78, livery: { base: "#f26a1b", bands: [lowerBlack(0.5)], finish: "gloss" } },
+      { id: "rf-01", family: "RF 01", match: /\brf ?01\b/i, guess: true, livery: { base: BLACK, edge: "#c8102e" } },
     ],
   },
   {
@@ -205,6 +206,7 @@ const BRANDS: Brand[] = [
       { id: "t-fight", family: "T-Fight", match: /\bt-?fight\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#d2232a", edgeFrom: 0.62, inner: "#1f3a93", finish: "gloss", text: BLACK } },
       { id: "tf-x1", family: "TF-X1", match: /\btf-?x1\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#1f5fbf", edgeFrom: 0.55, finish: "gloss", text: BLACK } },
       { id: "tempo", family: "Tempo (Iga)", match: /\btempo\b/i, livery: { base: WHITE, bands: [[0.3, 0.48, "#2bb3a8"]], edge: "#2bb3a8", edgeFrom: 0.55, finish: "gloss", grip: "#f0f0ee", text: "#1d7f77" } },
+      { id: "fire", family: "Fire", match: /\bfire\b/i, guess: true, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#1f3a93", edgeFrom: 0.55, text: BLACK } },
     ],
   },
   {
@@ -264,6 +266,7 @@ const BRANDS: Brand[] = [
       { id: "black-ace", family: "Black Ace", match: /\bblack ace\b/i, livery: { base: BLACK, edge: "#c8202a", edgeFrom: 0.5, finish: "gloss" } },
       { id: "ki-q-5", family: "Ki Q+ 5", match: /\bki q\+? ?5\b/i, livery: { base: BLACK, edge: "#e8e8e8", edgeFrom: 0.5, finish: "gloss" } },
       { id: "ki-15", family: "Ki 15", match: /\bki 15\b/i, livery: { base: "#2a5db0", edge: "#e8e8e8", edgeFrom: 0.5, bands: [lowerBlack(0.42)], finish: "gloss" } },
+      { id: "ki-q", family: "Ki Q+", match: /\bki q\+/i, guess: true, livery: { base: BLACK, edge: "#2e8b3a", edgeFrom: 0.5 } },
     ],
   },
   {

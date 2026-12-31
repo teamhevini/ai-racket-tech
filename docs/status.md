@@ -9,7 +9,8 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Open PRs (Dec 30):** #53 say when reminder emails are off. It waits for the founder's yes. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
+- **Racket catalog (Dec 31):** 113 missing rackets are on `claude/racket-catalog`, not merged. 28 existing rows look wrong and are untouched. List: `docs/design/racket-catalog/index.html`.
+- **Open PRs (Dec 31):** the racket catalog PR waits for the founder's yes. #53 is merged to `main`. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
 - **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
@@ -25,6 +26,13 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 - **Email:** all 10IS email sends from hello@10is.app through Resend (10is.app verified Dec 6). The Railway `RESEND_API_KEY` must be allowed to send from 10is.app: the old key wasn't, and every email failed Dec 6 to 12. Check the key's domain before changing a sender address. Inboxes on Namecheap Private Email: hello@, partners@, brayal@10is.app. Admin login stays contact@hevini.com.
 
 ## Log
+
+### 2026-12-31 · Rackets 10IS was missing (branch `claude/racket-catalog`, not merged)
+- 113 rackets added to `server/seed-data.ts` with `sourceUrl` and `year`; 20 have a 105 sq in head or bigger. Head, pattern and weight are the maker's. Stiffness is Tennis Warehouse's scale only, so 55 rows leave it blank. 43 were read through web search because the maker bans or blocks automatic reading.
+- A blank stiffness used to reach the AI and the compare page as "RA 65 (listed)". It now says unknown (`specs.ra.known`). Comfort scores for those rackets still lean on a middle value.
+- Not changed: 14 existing rows that disagree with the maker and 14 that probably do (Pure Strike 97 v4, Boom Pro 2024, Prestige Tour 2023, Percept 97H). They wait for the founder's choice.
+- No schema change. Not checked: an AI-written result (no key locally), most older rows, 3D colors of new versions.
+- Next: the founder's yes to merge, then which corrections to apply, then the rackets held back for a missing year.
 
 ### 2026-12-30 · From first visit to first reminder (#52 and #51 live, #53 not merged)
 - Walked the phone flow as five kinds of player and found 13 problems. Ranked list and before-and-after pictures: `docs/design/first-reminder/index.html`. All were seen on screen; the ranking is a guess.
