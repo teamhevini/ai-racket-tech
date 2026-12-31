@@ -13,6 +13,11 @@
  * Head, Wilson, Yonex, Solinco, Diadem pages), checked 2026-12. Hex values are estimates
  * from photos and colour names. Families marked `guess: true` had no reliable listing
  * and use the brand's house colours instead.
+ *
+ * Checked by eye against the maker's own product page, 2026-12-31: Blade v10, Blade Feel, Clash v3,
+ * Ultra v5, Burn v6, RF 01, Energy XL, Fire, TF40 v3, Tempo Tour 2026, LX, LX Team, Ki Q+ 2026.
+ * Colour names from a shop or review only, so where each colour sits is our guess: Radical 2025,
+ * Boost Drive, Evo Drive, Astrel, V1 Classic, Axis.
  */
 
 export type HeadShape = "oval" | "teardrop" | "isometric" | "round";
@@ -111,14 +116,20 @@ const BRANDS: Brand[] = [
     livery: { base: BLACK, edge: "#c8102e" },
     families: [
       { id: "defyer", family: "Defyer", match: /\bdefyer\b/i, livery: { base: "#d7261e", bands: [lowerBlack(0.46)], edge: BLACK, edgeFrom: 0.62, finish: "gloss" } },
+      { id: "rf-01", family: "RF 01", match: /\brf ?01\b/i, livery: { base: "#1a1b1d", finish: "metallic", grip: "#a4623c", text: "#b9bdc2" } },
+      { id: "energy-xl", family: "Energy XL", match: /\benergy xl\b/i, livery: { base: BLACK, bands: [[0.4, 0.66, "#f0cf12"]], fade: 0.06, finish: "gloss" } },
+      { id: "blade-v10", family: "Blade (v10)", match: /\bblade\b.*\bv10\b/i, livery: { base: "#12865f", finish: "gloss", grip: "#143f35" } },
+      { id: "blade-feel", family: "Blade Feel", match: /\bblade feel\b/i, livery: { base: "#79a82c", bands: [[0.86, 1.01, "#2c3a1a"]], fade: 0.05, camo: "#4a6b1f", finish: "metallic" } },
       { id: "blade-v8", family: "Blade (v8)", match: /\bblade\b.*\bv8\b/i, livery: { base: "#2f5a3e", bands: [lowerBlack(0.42)], finish: "shift", shift: "#b0703f", inner: BLACK } },
       { id: "blade-v9", family: "Blade (v9)", match: /\bblade\b/i, livery: { base: "#1f4a3a", bands: [lowerBlack(0.42)], inner: BLACK, edge: "#24584a", finish: "matte" } },
+      { id: "clash-v3", family: "Clash (v3)", match: /\bclash\b.*\bv3\b/i, aspect: 0.78, livery: { base: "#1b1b1c", bands: [[0.27, 0.47, "#d2182b"], [0.86, 0.94, "#d2182b"]], fade: 0.02, finish: "matte" } },
       { id: "clash-v2", family: "Clash (v2)", match: /\bclash\b/i, aspect: 0.78, livery: { base: "#c8102e", bands: [lowerBlack(0.5)], edge: "#1a1a1a", edgeFrom: 0.55, finish: "gloss" } },
       { id: "pro-staff-v14", family: "Pro Staff (v14)", match: /\bpro ?staff\b/i, aspect: 0.74, livery: { base: "#151515", edge: "#7a2e2a", edgeFrom: 0.5, finish: "shift", shift: "#8a6438" } },
+      { id: "ultra-v5", family: "Ultra (v5)", match: /\bultra\b.*\bv5\b/i, aspect: 0.78, livery: { base: "#1d3fdc", inner: "#2b8fe8", finish: "gloss" } },
       { id: "ultra-v4", family: "Ultra (v4)", match: /\bultra\b/i, aspect: 0.78, livery: { base: "#1e5bc6", bands: [lowerBlack(0.48)], finish: "metallic" } },
       { id: "shift", family: "Shift", match: /\bshift\b/i, livery: { base: "#f2f4f7", edge: "#cfe3f2", inner: "#dfe8ee", finish: "pearl", grip: "#f0f0ee", bumper: "#d8d8d8", text: "#8a96a3" } },
+      { id: "burn-v6", family: "Burn (v6)", match: /\bburn\b.*\bv6\b/i, aspect: 0.78, livery: { base: "#e8801f", bands: [[0.84, 1.01, BLACK]], fade: 0.03, finish: "metallic" } },
       { id: "burn", family: "Burn", match: /\bburn\b/i, aspect: 0.78, livery: { base: "#f26a1b", bands: [lowerBlack(0.5)], finish: "gloss" } },
-      { id: "rf-01", family: "RF 01", match: /\brf ?01\b/i, guess: true, livery: { base: BLACK, edge: "#c8102e" } },
     ],
   },
   {
@@ -135,6 +146,8 @@ const BRANDS: Brand[] = [
       { id: "pure-aero", family: "Pure Aero (2023)", match: /\bpure aero\b/i, livery: { base: "#f5e000", bands: [lowerBlack(0.6)], fade: 0.035, inner: BLACK, finish: "gloss" } },
       { id: "pure-drive-2025", family: "Pure Drive (Gen 11, 2025)", match: /\bpure drive\b.*\b(gen ?11|2025)\b/i, livery: { base: "#2f6fb5", bands: [lowerBlack(0.52, "#0e1f3d")], fade: 0.05, inner: "#0e1f3d", finish: "metallic" } },
       { id: "pure-drive", family: "Pure Drive (2021)", match: /\bpure drive\b/i, livery: { base: "#0072ce", bands: [lowerBlack(0.4)], inner: BLACK, finish: "gloss" } },
+      { id: "boost-drive", family: "Boost Drive", match: /\bboost drive\b/i, livery: { base: "#1f5fbf", bands: [[0.2, 0.46, WHITE]], edge: "#f07d1a", edgeFrom: 0.7, finish: "gloss" } },
+      { id: "evo-drive", family: "Evo Drive", match: /\bevo drive\b/i, livery: { base: "#1f6fd0", bands: [[0.2, 0.48, WHITE]], finish: "gloss" } },
       { id: "pure-strike-vs", family: "Pure Strike VS", match: /\bpure strike\b.*\bvs\b/i, livery: { base: "#b8bcc2", bands: [lowerBlack(0.46)], edge: "#d2232a", edgeFrom: 0.55, finish: "metallic" } },
       { id: "pure-strike", family: "Pure Strike (Gen 4)", match: /\bpure strike\b/i, head: "oval", aspect: 0.76, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#d2232a", edgeFrom: 0.52, finish: "gloss", text: BLACK } },
     ],
@@ -151,6 +164,7 @@ const BRANDS: Brand[] = [
       { id: "speed-legend", family: "Speed Legend", match: /\bspeed\b.*\blegend\b/i, livery: { base: "#111111", edge: "#2a2a2a", finish: "gloss" } },
       { id: "speed-2026", family: "Speed (2026)", match: /\bspeed\b.*\b2026\b/i, livery: { base: "#f3f1ec", bands: [lowerBlack(0.55, "#1c2230")], fade: 0.06, finish: "pearl", text: "#1c2230" } },
       { id: "speed", family: "Speed (2024)", match: /\bspeed\b/i, livery: { base: "#f2f2f2", bands: [lowerBlack(0.56, "#111111")], edge: "#111111", edgeFrom: 0.8, finish: "gloss", text: "#111111" } },
+      { id: "radical-2025", family: "Radical (2025)", match: /\bradical\b.*\b2025\b/i, livery: { base: "#ff5a1c", bands: [lowerBlack(0.48)], finish: "gloss" } },
       { id: "radical", family: "Radical (2023)", match: /\bradical\b/i, livery: { base: "#f26b21", bands: [lowerBlack(0.5, "#1b2a4a")], inner: "#1b2a4a", finish: "gloss" } },
       { id: "gravity-2025", family: "Gravity (2025)", match: /\bgravity\b.*\b2025\b/i, aspect: 0.8, livery: { base: "#111111", front: "#2a4da8", finish: "shift", shift: "#5b7ad8" } },
       { id: "gravity", family: "Gravity (2023)", match: /\bgravity\b/i, aspect: 0.8, livery: { base: "#111111", front: "#5b2a86", edge: "#2a1640", finish: "gloss" } },
@@ -176,6 +190,7 @@ const BRANDS: Brand[] = [
       { id: "vcore-pro", family: "VCORE Pro", match: /\bvcore pro\b/i, livery: { base: "#2e4d3a", bands: [lowerBlack(0.46)], finish: "matte" } },
       { id: "vcore-8", family: "VCORE (8th gen)", match: /\bvcore\b.*\b(8th|2026)\b/i, livery: { base: "#9b111e", bands: [lowerBlack(0.46)], finish: "metallic" } },
       { id: "vcore", family: "VCORE (2023)", match: /\bvcore\b/i, livery: { base: "#c8102e", bands: [lowerBlack(0.46)], finish: "gloss" } },
+      { id: "astrel", family: "Astrel", match: /\bastrel\b/i, livery: { base: "#dfe3e6", finish: "gloss", text: "#5b6670" } },
       { id: "percept", family: "Percept (2023)", match: /\bpercept\b/i, livery: { base: "#4b5320", bands: [lowerBlack(0.46)], finish: "matte" } },
     ],
   },
@@ -190,6 +205,8 @@ const BRANDS: Brand[] = [
     families: [
       { id: "cx", family: "CX", match: /\bcx\b/i, livery: { base: "#d0202e", bands: [lowerBlack(0.5)], finish: "gloss" } },
       { id: "fx", family: "FX", match: /\bfx\b/i, livery: { base: "#1f5fbf", bands: [lowerBlack(0.5)], finish: "gloss" } },
+      { id: "lx-team", family: "LX Team", match: /\blx team\b/i, livery: { base: "#8db4c6", bands: [[0.82, 1.01, "#8a6248"]], fade: 0.03, finish: "metallic", grip: "#e4e2dc" } },
+      { id: "lx", family: "LX", match: /\blx\b/i, livery: { base: "#a9afad", bands: [[0.82, 1.01, "#b07a55"]], fade: 0.03, finish: "metallic", grip: "#e4e2dc" } },
       { id: "sx", family: "SX", match: /\bsx\b/i, livery: { base: "#f2e600", bands: [lowerBlack(0.5)], finish: "gloss" } },
     ],
   },
@@ -202,11 +219,13 @@ const BRANDS: Brand[] = [
     bridge: "arched",
     livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#1f3a93", edgeFrom: 0.55, text: BLACK },
     families: [
+      { id: "tf40-v3", family: "TF40 (v3)", match: /\btf40\b.*\bv3\b/i, livery: { base: WHITE, bands: [[0.88, 1.01, "#4c4a35"], [0.85, 0.88, "#ff6a2b"]], finish: "gloss", grip: "#f0f0ee", text: BLACK } },
       { id: "tf40", family: "TF40", match: /\btf40\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48, "#1f3a93")], edge: "#d2232a", edgeFrom: 0.6, finish: "gloss", text: "#1f3a93" } },
       { id: "t-fight", family: "T-Fight", match: /\bt-?fight\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#d2232a", edgeFrom: 0.62, inner: "#1f3a93", finish: "gloss", text: BLACK } },
       { id: "tf-x1", family: "TF-X1", match: /\btf-?x1\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#1f5fbf", edgeFrom: 0.55, finish: "gloss", text: BLACK } },
+      { id: "fire", family: "Fire", match: /\bfire\b/i, livery: { base: WHITE, bands: [[0.68, 1.01, "#e6f51a"]], fade: 0.05, finish: "gloss", grip: "#ecece8", text: BLACK } },
+      { id: "tempo-tour-2026", family: "Tempo Tour (2026)", match: /\btempo tour\b.*\b2026\b/i, livery: { base: WHITE, bands: [[0.74, 1.01, "#1fb5ac"], [0.36, 0.4, "#1fb5ac"]], fade: 0.02, finish: "gloss", grip: "#f0f0ee", text: BLACK } },
       { id: "tempo", family: "Tempo (Iga)", match: /\btempo\b/i, livery: { base: WHITE, bands: [[0.3, 0.48, "#2bb3a8"]], edge: "#2bb3a8", edgeFrom: 0.55, finish: "gloss", grip: "#f0f0ee", text: "#1d7f77" } },
-      { id: "fire", family: "Fire", match: /\bfire\b/i, guess: true, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#1f3a93", edgeFrom: 0.55, text: BLACK } },
     ],
   },
   {
@@ -249,6 +268,7 @@ const BRANDS: Brand[] = [
     livery: { base: BLACK, edge: "#f2d500", edgeFrom: 0.5 },
     families: [
       { id: "c10", family: "C10 Pro", match: /\bc10\b/i, livery: { base: BLACK, edge: "#f2d500", edgeFrom: 0.5, finish: "gloss" } },
+      { id: "v1-classic", family: "V1 Classic", match: /\bv1 classic\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], finish: "gloss", text: BLACK } },
       { id: "v-cell-8", family: "V-Cell 8", match: /\bv-?cell 8\b/i, livery: { base: "#c8202a", bands: [lowerBlack(0.5)], finish: "gloss" } },
       { id: "v-cell-10", family: "V-Cell 10", match: /\bv-?cell 10\b/i, livery: { base: "#f2d500", bands: [lowerBlack(0.5)], finish: "gloss" } },
     ],
@@ -262,11 +282,13 @@ const BRANDS: Brand[] = [
     bridge: "arched",
     livery: { base: BLACK, edge: "#2e8b3a", edgeFrom: 0.5 },
     families: [
+      { id: "ki-q-15-2026", family: "Ki Q+ 15 (2026)", match: /\bki q\+ ?15\b.*\b2026\b/i, livery: { base: "#767c83", edge: "#19b5a0", edgeFrom: 0.55, inner: "#19b5a0", finish: "metallic", grip: "#f0f0ee" } },
+      { id: "ki-q-20-2026", family: "Ki Q+ 20 (2026)", match: /\bki q\+ ?20\b.*\b2026\b/i, livery: { base: "#767c83", edge: "#4cc23a", edgeFrom: 0.55, inner: "#4cc23a", finish: "metallic", grip: "#f0f0ee" } },
+      { id: "ki-q-30-2026", family: "Ki Q+ 30 (2026)", match: /\bki q\+ ?30\b.*\b2026\b/i, livery: { base: "#767c83", edge: "#f0561d", edgeFrom: 0.55, inner: "#f0561d", finish: "metallic", grip: "#f0f0ee" } },
       { id: "ki-q-tour", family: "Ki Q+ Tour", match: /\bki q\+? ?tour\b/i, livery: { base: BLACK, edge: "#2e8b3a", edgeFrom: 0.5, finish: "gloss" } },
       { id: "black-ace", family: "Black Ace", match: /\bblack ace\b/i, livery: { base: BLACK, edge: "#c8202a", edgeFrom: 0.5, finish: "gloss" } },
       { id: "ki-q-5", family: "Ki Q+ 5", match: /\bki q\+? ?5\b/i, livery: { base: BLACK, edge: "#e8e8e8", edgeFrom: 0.5, finish: "gloss" } },
       { id: "ki-15", family: "Ki 15", match: /\bki 15\b/i, livery: { base: "#2a5db0", edge: "#e8e8e8", edgeFrom: 0.5, bands: [lowerBlack(0.42)], finish: "gloss" } },
-      { id: "ki-q", family: "Ki Q+", match: /\bki q\+/i, guess: true, livery: { base: BLACK, edge: "#2e8b3a", edgeFrom: 0.5 } },
     ],
   },
   {
@@ -277,7 +299,10 @@ const BRANDS: Brand[] = [
     aspect: 0.77,
     bridge: "arched",
     livery: { base: BLACK, edge: "#1b9aaa", edgeFrom: 0.5 },
-    families: [{ id: "elevate", family: "Elevate", match: /\belevate\b/i, livery: { base: "#2b5c9e", bands: [lowerBlack(0.48)], finish: "metallic" } }],
+    families: [
+      { id: "elevate", family: "Elevate", match: /\belevate\b/i, livery: { base: "#2b5c9e", bands: [lowerBlack(0.48)], finish: "metallic" } },
+      { id: "axis", family: "Axis", match: /\baxis\b/i, livery: { base: "#1b9aaa", bands: [lowerBlack(0.48)], edge: "#e6e01a", edgeFrom: 0.7, finish: "gloss" } },
+    ],
   },
   { key: "slazenger", name: "Slazenger", match: /^slazenger\b/i, head: "oval", aspect: 0.77, bridge: "arched", livery: { base: "#1c2a4a", edge: "#e8e8e8", edgeFrom: 0.5 }, families: [] },
   { key: "gamma", name: "Gamma", match: /^gamma\b/i, head: "oval", aspect: 0.77, bridge: "arched", livery: { base: BLACK, edge: "#c8202a", edgeFrom: 0.5 }, families: [] },

@@ -72,6 +72,23 @@ describe("frame profiles", () => {
     expect(base("Yonex", "VCORE 98 2023")).toBe("#c8102e"); // red
   });
 
+  it("gives a new version its own paint, and leaves the old version alone", () => {
+    for (const [brand, now, before] of [
+      ["Wilson", "Blade 98 16x19 v10", "Blade 98 16x19 v9"],
+      ["Wilson", "Clash 100 v3", "Clash 100 v2"],
+      ["Wilson", "Ultra 100 v5", "Ultra 100 v4"],
+      ["Wilson", "Burn 100S v6", "Burn 100 v5"],
+      ["Head", "Radical MP 2025", "Radical MP 2023"],
+      ["Tecnifibre", "TF40 305 16x19 v3", "TF40 305 16x19"],
+      ["Tecnifibre", "Tempo Tour 2026", "Tempo 298 Iga"],
+    ]) {
+      expect(fam(brand, now)).not.toBe(fam(brand, before));
+      expect(resolveFrameProfile({ brand, model: now }).guess).toBeFalsy();
+    }
+    expect(fam("Wilson", "Blade Feel 103 2026")).toBe("wilson/blade-feel");
+    expect(fam("ProKennex", "Ki Q+ 5 2022")).toBe("prokennex/ki-q-5");
+  });
+
   it("draws Yonex heads isometric, and Plus models half an inch longer", () => {
     for (const r of RACKET_CATALOG.filter((x) => x.brand === "Yonex")) expect(resolveFrameProfile(r).head).toBe("isometric");
     expect(resolveFrameProfile({ brand: "Babolat", model: "Pure Drive Plus 2021" }).lengthIn).toBe(27.5);
