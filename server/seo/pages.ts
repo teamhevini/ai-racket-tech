@@ -443,7 +443,7 @@ async function racketsPage(): Promise<SeoPage> {
     description: `Head size, string pattern, weight, stiffness and recommended tension for ${all.length} current tennis rackets, and what to string each one with.`,
     canonical: "/rackets",
     jsonLd: [crumbs([["10IS", "/"], ["Rackets", "/rackets"]])],
-    body: shell(`<h1>Racket catalog</h1><p>Specs and recommended string tension for every current frame.</p>${ul(all.map((r) => a(racketPath(r), `${r.brand} ${r.model}`)))}${footerLinks()}`),
+    body: shell(`<h1>Racket catalog</h1><p>Specs for each frame, with the recommended string tension where the maker gives one.</p>${ul(all.map((r) => a(racketPath(r), `${r.brand} ${r.model}`)))}${footerLinks()}`),
   });
 }
 

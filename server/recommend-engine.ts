@@ -34,13 +34,13 @@ export function confidenceFor(input: OnboardingInputs): "high" | "medium" | "est
 export interface PlayNotes {
   scores: Array<{ label: string; score: number; estimated: boolean }>;
   swingweight: { value: number; measured: boolean };
-  ra: { value: number; measured: boolean };
+  ra: { value: number; measured: boolean; known: boolean };
 }
 
 export function playNoteLines(play: PlayNotes | null | undefined): string {
   if (!play) return "  Not available";
   const scores = play.scores.map((s) => `${s.label} ${s.score}${s.estimated ? " (estimated from specs)" : ""}`).join(", ");
-  return `  ${scores}. Strung swingweight ${play.swingweight.value}${play.swingweight.measured ? " (measured)" : " (estimated)"}; stiffness RA ${play.ra.value}${play.ra.measured ? " (measured)" : " (listed)"}.`;
+  return `  ${scores}. Strung swingweight ${play.swingweight.value}${play.swingweight.measured ? " (measured)" : " (estimated)"}; stiffness ${play.ra.known ? `RA ${play.ra.value}${play.ra.measured ? " (measured)" : " (listed)"}` : "unknown (not published, so don't state one)"}.`;
 }
 
 /** The last restring on the player's own racket, with how they said it played. */

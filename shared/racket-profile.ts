@@ -161,6 +161,8 @@ export interface SpecBasis {
   strungWeightMeasured: boolean;
   ra: number;
   raMeasured: boolean;
+  /** False when nobody publishes a stiffness: `ra` is then a neutral 65 for the formula only, never shown. */
+  raKnown: boolean;
   head: number;
   beam: number;
   pattern: { mains: number; crosses: number } | null;
@@ -182,6 +184,7 @@ export function specBasis(r: ProfileRacket, m: Measured | null): SpecBasis {
     strungWeightMeasured: m?.strungWeightG != null,
     ra: m?.flexRa ?? r.stiffnessRa ?? 65,
     raMeasured: m?.flexRa != null,
+    raKnown: (m?.flexRa ?? r.stiffnessRa) != null,
     head: r.headSize ?? 100,
     beam: maxBeam(r.beamWidth) ?? 23,
     pattern: pattern(r.stringPattern),
@@ -274,7 +277,8 @@ export interface RacketProfile {
   specs: {
     swingweight: { value: number; measured: boolean };
     strungWeight: { value: number; measured: boolean };
-    ra: { value: number; measured: boolean };
+    /** `known: false` means no published stiffness; show it as unknown, not as the number. */
+    ra: { value: number; measured: boolean; known: boolean };
     balanceCm: number | null;
     measuredBy: { name: string; url: string } | null;
   };
@@ -330,16 +334,20 @@ export function estimatedPlays(b: SpecBasis): RacketProfile["plays"] {
   const line = (text: string): PlayLine => ({ text, sources: [], estimated: true });
   return {
     contact: line(
-      stiff === "stiff"
-        ? `At ${ra} it's a stiff frame, so expect a firm, direct response at contact.`
-        : stiff === "flexible"
-          ? `At ${ra} it's on the flexible side, so expect the ball to sit on the strings a little longer.`
-          : `At ${ra} it sits in the middle: neither boardy nor soft.`,
+      !b.raKnown
+        ? "We found no published stiffness for this frame, so we can't say how firm it feels at contact."
+        : stiff === "stiff"
+          ? `At ${ra} it's a stiff frame, so expect a firm, direct response at contact.`
+          : stiff === "flexible"
+            ? `At ${ra} it's on the flexible side, so expect the ball to sit on the strings a little longer.`
+            : `At ${ra} it sits in the middle: neither boardy nor soft.`,
     ),
     feedback: line(
-      stiff === "stiff"
-        ? "Stiff frames usually pass more shock to the hand; a dampener and softer strings help."
-        : "Frames this flexible usually pass less shock to the arm.",
+      !b.raKnown
+        ? "Without a stiffness figure we can't tell how much shock reaches your arm. If your arm gets sore, pick a softer string."
+        : stiff === "stiff"
+          ? "Stiff frames usually pass more shock to the hand; a dampener and softer strings help."
+          : "Frames this flexible usually pass less shock to the arm.",
     ),
     swing: line(
       b.swingweight >= 330
@@ -366,10 +374,10 @@ export function estimatedFit(b: SpecBasis): { greatIf: PlayLine[]; skipIf: PlayL
   if (b.head >= 100) greatIf.push(e("You want a bigger target on off-center hits."));
   if (b.swingweight <= 318) greatIf.push(e("You want a racket that's quick to swing and maneuver."));
   if (b.swingweight >= 328) greatIf.push(e("You like mass behind the ball against hard hitters."));
-  if (b.ra >= 67) skipIf.push(e("You have, or have had, elbow or shoulder trouble."));
+  if (b.raKnown && b.ra >= 67) skipIf.push(e("You have, or have had, elbow or shoulder trouble."));
   if (b.head <= 97) skipIf.push(e("You're still developing consistent contact."));
   if (b.swingweight >= 330) skipIf.push(e("You tire late in long matches or swing slowly."));
-  if (b.ra <= 60) skipIf.push(e("You want a crisp, direct response off the frame."));
+  if (b.raKnown && b.ra <= 60) skipIf.push(e("You want a crisp, direct response off the frame."));
   return { greatIf: greatIf.slice(0, 3), skipIf: skipIf.slice(0, 3) };
 }
 
@@ -393,7 +401,7 @@ export function buildProfile(r: ProfileRacket, ev: RacketEvidence | null, maker:
     specs: {
       swingweight: { value: Math.round(b.swingweight), measured: b.swingweightMeasured },
       strungWeight: { value: Math.round(b.strungWeight), measured: b.strungWeightMeasured },
-      ra: { value: b.ra, measured: b.raMeasured },
+      ra: { value: b.ra, measured: b.raMeasured, known: b.raKnown },
       balanceCm: ev?.measured?.balanceCm ?? null,
       measuredBy: ev?.measured ? ev.measured.source : null,
     },

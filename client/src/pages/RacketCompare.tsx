@@ -451,7 +451,7 @@ function SpecsTable({ items }: { items: ProfiledRacket[] }) {
     ["Weight, strung", (x) => <Measured v={`${x.profile.specs.strungWeight.value} g`} m={x.profile.specs.strungWeight.measured} />],
     ["Swingweight, strung", (x) => <Measured v={String(x.profile.specs.swingweight.value)} m={x.profile.specs.swingweight.measured} />],
     ["Balance", (x) => (x.profile.specs.balanceCm ? <Measured v={`${x.profile.specs.balanceCm} cm`} m /> : x.racket.balance ?? "—")],
-    ["Stiffness", (x) => <Measured v={`RA ${x.profile.specs.ra.value}`} m={x.profile.specs.ra.measured} listed />],
+    ["Stiffness", (x) => (x.profile.specs.ra.known ? <Measured v={`RA ${x.profile.specs.ra.value}`} m={x.profile.specs.ra.measured} listed /> : "—")],
     ["Beam", (x) => x.racket.beamWidth ?? "—"],
     ["Tension range", (x) => (x.racket.recTensionMin && x.racket.recTensionMax ? `${x.racket.recTensionMin}–${x.racket.recTensionMax} lbs` : "—")],
   ];
@@ -494,7 +494,7 @@ function SpecsTable({ items }: { items: ProfiledRacket[] }) {
         </table>
       </div>
       <p className="mt-3 text-sm leading-snug text-muted">
-        {measured ? "✓ measured by Tennis Warehouse (weight and swingweight strung). " : ""}≈ estimated by 10IS from the maker's listed weight and balance. Everything else is the maker's listed spec.
+        {measured ? "✓ measured by Tennis Warehouse (weight and swingweight strung). " : ""}≈ estimated by 10IS from the maker's listed weight and balance. Everything else is the maker's listed spec, except stiffness, which often comes from Tennis Warehouse.
       </p>
     </section>
   );
