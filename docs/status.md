@@ -10,8 +10,8 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 - **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
 - **Racket catalog (#54):** live since Dec 31 with 258 rackets, 113 of them new. 14 older rows are corrected (#56, live). 42 more are corrected (#57, live), 17 of which change the string advice: `docs/design/racket-catalog/stiffness.html`. List: `docs/design/racket-catalog/index.html`.
-- **Open PRs (Dec 31):** Admin → Visitors (`claude/site-visitors-f72fa6`) waits for the founder's yes. 3D racket colors (#55) and racket corrections (#56) are live. #53 is merged to `main`. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
-- **Visitors in Admin:** built, not merged. Counting starts the day it goes live, so merge by about Jan 2 to have 9 days of numbers before the ad decision on Jan 11. Never deploy code without its three tables afterwards: `push --force` would drop them and the history.
+- **Open PRs (Dec 31):** 3D racket colors (#55) and racket corrections (#56) are live. #53 is merged to `main`. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
+- **Visitors in Admin (#58):** merged Jan 1 on the founder's yes. Counting starts that day, so there is no history before it. Look at it before the ad decision on Jan 11. Never deploy code without its three tables afterwards: `push --force` would drop them and the history.
 - **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
@@ -28,11 +28,11 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
-### 2026-12-31 · Admin → Visitors (branch `claude/site-visitors-f72fa6`, not merged)
+### 2026-12-31 · Admin → Visitors (#58, merged Jan 1)
 - New section: visitors, visits, pages, time, sources, `utm_` links, country, device, and the path from visit to paid. 10IS counts visits itself, without cookies or stored IPs; Umami stays on as a cross-check. Definitions: `docs/command-centre.md`. The privacy page says so too.
 - Schema, additions only: `site_visits`, `site_page_views`, `visit_salts`, `users.signup_visit` (migration 0013). schema-guard: safe. Predeploy check run on Jan 1 with the founder's OK: adds these three tables and one column, deletes nothing.
 - Checked with real visits in a local copy, 25 new tests and the numbers check. Not checked: a real iPhone, the Instagram app's browser, Railway's real IP header, and a real Stripe payment in the path.
-- Next: merge, open 10is.app on a phone that never logged in as admin, see it in Visitors, and compare the first days with Umami.
+- Next: open 10is.app on a phone that never logged in as admin, see it in Visitors, and compare the first days with Umami.
 
 ### 2026-12-31 · Stiffness of the older rackets corrected (#57, live)
 - 46 older rackets checked through web search: 33 differ, 13 are right, 65 are unchecked. 10 cross up to RA 68 or more (players miss the arm-safe advice) and 7 drop below it. Page: `docs/design/racket-catalog/stiffness.html`.
