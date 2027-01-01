@@ -30,7 +30,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ### 2026-12-31 · Admin → Visitors (branch `claude/site-visitors-f72fa6`, not merged)
 - New section: visitors, visits, pages, time, sources, `utm_` links, country, device, and the path from visit to paid. 10IS counts visits itself, without cookies or stored IPs; Umami stays on as a cross-check. Definitions: `docs/command-centre.md`. The privacy page says so too.
-- Schema, additions only: `site_visits`, `site_page_views`, `visit_salts`, `users.signup_visit` (migration 0013). schema-guard: safe. The predeploy check against production was not run; it needs the founder's OK.
+- Schema, additions only: `site_visits`, `site_page_views`, `visit_salts`, `users.signup_visit` (migration 0013). schema-guard: safe. Predeploy check run on Jan 1 with the founder's OK: adds these three tables and one column, deletes nothing.
 - Checked with real visits in a local copy, 25 new tests and the numbers check. Not checked: a real iPhone, the Instagram app's browser, Railway's real IP header, and a real Stripe payment in the path.
 - Next: merge, open 10is.app on a phone that never logged in as admin, see it in Visitors, and compare the first days with Umami.
 
