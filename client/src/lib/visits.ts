@@ -44,6 +44,8 @@ let lastUsed = Date.now();
 let hiddenAt: number | null = null;
 
 function view() {
+  // Chrome can load a page ahead of time that nobody ends up opening. Count it when it is shown.
+  if ((document as Document & { prerendering?: boolean }).prerendering) return document.addEventListener("prerenderingchange", view, { once: true });
   const p = new URLSearchParams(first ? window.location.search : "");
   const utm = { source: p.get("utm_source") ?? undefined, medium: p.get("utm_medium") ?? undefined, campaign: p.get("utm_campaign") ?? undefined };
   send({
