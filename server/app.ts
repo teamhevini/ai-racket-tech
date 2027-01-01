@@ -25,6 +25,7 @@ import { seedDemoGrowth } from "./admin-demo-seed";
 import { runReminderJob } from "./reminder-mailer";
 import { emailRouter } from "./routes/email";
 import { opsRouter } from "./routes/ops";
+import { visitRouter } from "./routes/visit";
 import { interestRouter } from "./routes/interest";
 import { registerSeoFiles } from "./seo/render";
 import { runPickupReminders } from "./email/pickup";
@@ -90,7 +91,8 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
   registerTrustRoutes(app);
 
   app.use((req, res, next) => {
-    if (!req.path.startsWith("/api")) return next();
+    // Visit counting reports every minute per open page, so it would drown out the rest.
+    if (!req.path.startsWith("/api") || req.path === "/api/visit") return next();
     const start = Date.now();
     res.on("finish", () => log(`${req.method} ${req.path} ${res.statusCode} in ${Date.now() - start}ms`));
     next();
@@ -117,6 +119,7 @@ export async function createApp(opts: { seed?: boolean; demo?: boolean } = {}) {
     res.setHeader("X-Robots-Tag", "noindex");
     next();
   });
+  app.use(visitRouter);
   app.use(opsRouter);
   app.use(emailRouter);
   app.use(accountRouter);

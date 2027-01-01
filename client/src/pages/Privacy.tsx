@@ -15,7 +15,7 @@ export default function Privacy() {
     <Page narrow className="pb-16">
       <p className="eyebrow mb-2">Legal</p>
       <h1 className="display text-[2.125rem] leading-[1.1] sm:text-5xl">Privacy policy</h1>
-      <p className="mt-2 text-[0.9375rem] text-muted">Updated November 2026 · Hevini Sporting</p>
+      <p className="mt-2 text-[0.9375rem] text-muted">Updated December 2026 · Hevini Sporting</p>
 
       <article className={`${proseClass} mt-10`}>
         <h2>1. Information we collect</h2>
@@ -65,7 +65,14 @@ export default function Privacy() {
           </li>
           <li>
             <strong>Usage data</strong> — pages visited and features used, collected via Umami Analytics (privacy-first, no personal
-            identifiers) and Google Analytics.
+            identifiers), Google Analytics and our own visit counter.
+          </li>
+          <li>
+            <strong>Our own visit counter</strong> — we count visits without cookies. For each visit we keep which pages were opened, how
+            long it lasted, the site or link it came from, the kind of device and browser, and a country guessed from your time zone. We
+            don't store your IP address. To avoid counting you twice, we turn it into a scrambled code with a key that we delete soon
+            after the day ends, so we can't recognize you on another day. If you sign up, your account keeps the kind of source you came
+            from, the day, and whether you got a string setup first.
           </li>
           <li>
             <strong>Location data</strong> — if you use the stringer search, your browser may share your approximate location. This is
@@ -184,7 +191,7 @@ export default function Privacy() {
             allow them). You can withdraw either at any time, in Account or from the cookie notice, without affecting anything else.
           </li>
           <li>
-            <strong>Legitimate interests</strong>: keeping 10IS secure, preventing abuse, and cookieless, aggregate usage counts (Umami).
+            <strong>Legitimate interests</strong>: keeping 10IS secure, preventing abuse, and cookieless, aggregate usage counts (Umami and our own visit counter).
           </li>
           <li>
             <strong>Legal obligation</strong>: tax and accounting records for payments.
@@ -205,7 +212,7 @@ export default function Privacy() {
         <p>
           We use a single session cookie to keep you logged in. It is HTTP-only, secure, and expires after 30 days. We also remember your
           day/night theme, language and country choices in your browser. Google Analytics sets its own analytics cookies; in the UK, the
-          EU, the EEA and Switzerland it stays off unless you allow it. Umami sets none. We do not use advertising cookies. If you add 10IS to your home screen, your device keeps a copy of the app's pages and images so it opens
+          EU, the EEA and Switzerland it stays off unless you allow it. Umami and our own visit counter set none. We do not use advertising cookies. If you add 10IS to your home screen, your device keeps a copy of the app's pages and images so it opens
           fast and works offline. Your account data is never stored in that copy.
         </p>
 

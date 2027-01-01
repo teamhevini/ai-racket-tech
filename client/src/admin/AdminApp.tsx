@@ -11,6 +11,7 @@ import { CC, useCcHref } from "./lib";
 import { RangePicker } from "./ui";
 
 const Home = React.lazy(() => import("./sections/Home"));
+const Visitors = React.lazy(() => import("./sections/Visitors"));
 const Customers = React.lazy(() => import("./sections/Customers"));
 const CustomerDetail = React.lazy(() => import("./sections/CustomerDetail"));
 const Markets = React.lazy(() => import("./sections/Markets"));
@@ -29,6 +30,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: CC, label: "Home", ranged: true },
+  { href: `${CC}/visitors`, label: "Visitors", ranged: true },
   { href: `${CC}/customers`, label: "Customers", ranged: true },
   { href: `${CC}/markets`, label: "Markets", ranged: true },
   { href: `${CC}/revenue`, label: "Revenue", ranged: true },
@@ -195,6 +197,7 @@ export default function AdminApp() {
             <React.Suspense fallback={<Fallback />}>
               <Switch>
                 <Route path={CC} component={Home} />
+                <Route path={`${CC}/visitors`} component={Visitors} />
                 <Route path={`${CC}/customers`} component={Customers} />
                 <Route path={`${CC}/customers/:id`} component={CustomerDetail} />
                 <Route path={`${CC}/markets`} component={Markets} />

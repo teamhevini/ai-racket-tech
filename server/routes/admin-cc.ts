@@ -3,6 +3,7 @@ import { asyncHandler, requireAdmin } from "../auth";
 import { noStore } from "../admin/http";
 import { loadFacts } from "../admin/facts";
 import { registerOverview } from "../admin/overview";
+import { registerVisitors } from "../admin/visitors";
 import { registerCustomers } from "../admin/customers";
 import { registerMarkets } from "../admin/markets";
 import { registerInvites } from "../admin/invites";
@@ -41,6 +42,7 @@ adminCcRouter.get(
 );
 
 registerOverview(adminCcRouter);
+registerVisitors(adminCcRouter);
 registerCustomers(adminCcRouter);
 registerMarkets(adminCcRouter);
 registerInvites(adminCcRouter);

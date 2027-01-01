@@ -172,7 +172,42 @@ export async function runChecks(api: Api): Promise<Check[]> {
   add("Investors", "Total accounts", inv.headline?.totalAccounts, accounts);
   add("Investors", "MRR = Revenue", inv.headline?.mrrCents, mrrSql, "cross-check");
 
+  await checkVisitors(api, add);
+
   return out;
+}
+
+/**
+ * Visitors: the page counts with grouped SQL, so this reads the raw visits and counts them one by one.
+ * People keep arriving while it runs, so both sides stop at the moment the page was worked out.
+ */
+async function checkVisitors(api: Api, add: (group: string, check: string, api: number | null | undefined, expected: number, basis?: Check["basis"], tolerance?: number) => void) {
+  for (const range of ["all", "30d", "7d", "today"]) {
+    const v = await api(`/api/admin/cc/visitors?range=${range}`);
+    const g = `Visitors · ${v.range.label}`;
+    const iso = (t: string) => t.slice(0, -1);
+    const read = (from: string, until: string) => rawQuery(`select v.*, (select count(*) from site_page_views p where p.visit_id = v.id) as opened from site_visits v where v.started_at >= $1::text::timestamp and v.started_at <= $2::text::timestamp`, [iso(from), iso(until)]);
+    const end = v.generatedAt < v.range.to ? v.generatedAt : v.range.to;
+    const everything = await read(v.range.from, end);
+    const rows = everything.filter((x) => x.excluded === null);
+    const people = (xs: typeof rows) => new Set(xs.map((x) => x.visitor_key)).size;
+    add(g, "Visitors", v.totals.visitors, people(rows));
+    add(g, "Visits", v.totals.visits, rows.length);
+    // A page opened while this runs can land on a visit that is already counted.
+    const live = rows.some((x) => Date.now() - new Date(x.last_seen_at as string).getTime() < 60_000) ? 5 : 0;
+    add(g, "Page views", v.totals.views, rows.reduce((a, x) => a + Number(x.opened), 0), "sql", live);
+    add(g, "Left out: bots and our own", v.leftOut.bots + v.leftOut.team, everything.length - rows.length);
+    add(g, "The chart adds up to the visits", v.series.reduce((a: number, x: { cur: { visits: number } | null }) => a + (x.cur?.visits ?? 0), 0), v.totals.visits, "cross-check");
+    add(g, "Devices add up to the visitors", v.device.reduce((a: number, x: { visitors: number }) => a + x.visitors, 0), v.totals.visitors, "cross-check");
+    add(g, "The path and members add up to the visitors", v.path.visited + v.path.members, v.totals.visitors, "cross-check");
+    const joined = people(rows.filter((x) => x.signed_up));
+    add(g, "Made an account", v.path.accounts + v.path.direct, joined);
+    if (v.previous) {
+      const len = new Date(end).getTime() - new Date(v.range.from).getTime();
+      const before = (await read(v.range.prevFrom, new Date(new Date(v.range.prevFrom).getTime() + len).toISOString())).filter((x) => x.excluded === null);
+      add(g, "Visitors, period before", v.previous.visitors, people(before));
+    }
+  }
 }
 
 export function registerReconcile(r: Router) {

@@ -72,6 +72,9 @@ export const users = pgTable("users", {
   signupSource: text("signup_source"),
   signupMedium: text("signup_medium"),
   signupCampaign: text("signup_campaign"),
+  // For Admin → Visitors: the kind of source, the day, and whether they got a string setup before
+  // signing up. Never which visit it was: visits stay anonymous (see site_visits).
+  signupVisit: jsonb("signup_visit").$type<{ day: string; source: string; setup: boolean }>(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -784,6 +787,57 @@ export const activityEvents = pgTable(
   (t) => [index("activity_events_user_idx").on(t.userId), index("activity_events_kind_idx").on(t.kind, t.createdAt)],
 );
 export type ActivityEvent = typeof activityEvents.$inferSelect;
+
+/**
+ * Visits to the public site, counted without cookies (server/visits/record.ts). visitor_key is a hash
+ * that changes every day, and the salt that made it is deleted, so nobody can be followed from one day
+ * to the next. No IP address, no user id, no raw browser string.
+ */
+export const siteVisits = pgTable(
+  "site_visits",
+  {
+    id: serial("id").primaryKey(),
+    visitorKey: text("visitor_key").notNull(),
+    startedAt: timestamp("started_at").notNull(),
+    lastSeenAt: timestamp("last_seen_at").notNull(),
+    sourceType: text("source_type").notNull(), // direct | search | social | site | link
+    source: text("source").notNull(), // "Google", "reddit.com", or a utm_campaign
+    sourceDetail: text("source_detail"), // utm_source · utm_medium
+    country: text("country"), // from the time zone; null = not known
+    device: text("device").notNull(), // phone | tablet | computer
+    browser: text("browser").notNull(),
+    landingPage: text("landing_page").notNull(),
+    exitPage: text("exit_page").notNull(),
+    pageViews: integer("page_views").default(1).notNull(),
+    // Time the page was on screen and in use.
+    seconds: integer("seconds").default(0).notNull(),
+    signedIn: boolean("signed_in").default(false).notNull(),
+    setupStarted: boolean("setup_started").default(false).notNull(),
+    setupDone: boolean("setup_done").default(false).notNull(),
+    signedUp: boolean("signed_up").default(false).notNull(),
+    excluded: text("excluded"), // null = counted | bot | team
+  },
+  (t) => [index("site_visits_started_idx").on(t.startedAt), index("site_visits_key_idx").on(t.visitorKey, t.lastSeenAt)],
+);
+export type SiteVisit = typeof siteVisits.$inferSelect;
+
+/** One row per page opened. `page` is a key from shared/site-pages.ts, never a private id, code or token. */
+export const sitePageViews = pgTable(
+  "site_page_views",
+  {
+    id: serial("id").primaryKey(),
+    visitId: integer("visit_id").references(() => siteVisits.id, { onDelete: "cascade" }).notNull(),
+    page: text("page").notNull(),
+    createdAt: timestamp("created_at").notNull(),
+  },
+  (t) => [index("site_page_views_visit_idx").on(t.visitId)],
+);
+
+/** The secret mixed into one day's visitor keys. Deleted about an hour after that day ends. */
+export const visitSalts = pgTable("visit_salts", {
+  day: text("day").primaryKey(), // YYYY-MM-DD, UTC
+  salt: text("salt").notNull(),
+});
 
 /** Every plan change (player, shop or brand), so MRR movements can be replayed without Stripe. */
 export const planEvents = pgTable(
