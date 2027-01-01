@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RACKET_CATALOG } from "../server/seed-data";
 import { fallbackRecommendation, playNoteLines } from "../server/recommend-engine";
 import { buildProfile, pointsHeadLight, type ProfileRacket } from "../shared/racket-profile";
-import { racketFaq, racketSpecs } from "../shared/racket-faq";
+import { racketFaq, racketSpecs, sourceTitle } from "../shared/racket-faq";
 import { resolveFrameProfile } from "../shared/frame-profiles";
 
 const MAKER_HOSTS: Record<string, string[]> = {
@@ -16,6 +16,15 @@ const MAKER_HOSTS: Record<string, string[]> = {
   Solinco: ["solincosports.com", "solinco.com"],
   "Völkl": ["www.volkltennis.com"],
   Diadem: ["diademsports.com"],
+  Mizuno: ["can.mizuno.com", "usa.mizuno.com"],
+};
+// Prince publishes no spec page. Only these four may use a shop as the source, and only this shop: at least one
+// other, separate shop gives the same head size, pattern and unstrung weight.
+const SHOP_SOURCED: Record<string, string> = {
+  "Prince Tour 98 2026": "www.extreme-tennis.eu",
+  "Prince Tour 100 310g 2026": "www.extreme-tennis.eu",
+  "Prince Tour 100 290g 2026": "www.extreme-tennis.eu",
+  "Prince Tour 100P 2026": "www.extreme-tennis.eu",
 };
 const sourced = RACKET_CATALOG.filter((r) => r.sourceUrl && r.brand !== "Hevini");
 const asRow = (r: (typeof RACKET_CATALOG)[number]) =>
@@ -31,7 +40,8 @@ describe("rackets added from the makers' pages", () => {
   it("gives each one a maker source, a year, a head size, a pattern and a weight", () => {
     expect(sourced.length).toBeGreaterThan(100);
     for (const r of sourced) {
-      expect(MAKER_HOSTS[r.brand], r.model).toContain(new URL(r.sourceUrl!).host);
+      const shop = SHOP_SOURCED[`${r.brand} ${r.model}`];
+      expect(shop ? [shop] : MAKER_HOSTS[r.brand], r.model).toContain(new URL(r.sourceUrl!).host);
       expect(r.year, r.model).toBeGreaterThanOrEqual(2022);
       expect(r.headSize, r.model).toBeGreaterThanOrEqual(95);
       expect(r.headSize, r.model).toBeLessThanOrEqual(120);
@@ -42,6 +52,12 @@ describe("rackets added from the makers' pages", () => {
       if (r.stiffnessRa != null) expect(r.stiffnessRa, r.model).toBeLessThanOrEqual(71);
       expect(!!r.recTensionMin, r.model).toBe(!!r.recTensionMax);
     }
+  });
+
+  it("uses a shop as the source only for the four Prince Tours", () => {
+    const shops = sourced.filter((r) => !MAKER_HOSTS[r.brand]?.includes(new URL(r.sourceUrl!).host));
+    expect(shops.map((r) => `${r.brand} ${r.model}`).sort()).toEqual(Object.keys(SHOP_SOURCED).sort());
+    for (const r of sourced) expect(sourceTitle(r.sourceUrl!), r.model).toBe(shops.includes(r) ? "Specs on a shop's page" : "Manufacturer details");
   });
 
   it("draws each one in 3D with its own beam", () => {
@@ -128,5 +144,33 @@ describe("a racket with no published stiffness", () => {
     const { output } = { output: fallbackRecommendation({ experience: "<2" } as never, blank as never) };
     const text = JSON.stringify(output);
     expect(text).not.toMatch(/Stiff frame|RA null|RA 65|NaN|undefined/);
+  });
+});
+
+describe("the 2026 rackets added in January 2027", () => {
+  it.each([
+    ["Muse 98 2026", 98, "16x18", 305, "6 pts HL", "yonex/muse"],
+    ["Muse 107 2026", 107, "16x18", 280, "1 pt HH", "yonex/muse"],
+    ["Squared 2026", 100, "16x18", 295, "12 pts HL", "head/squared"],
+    ["Chroma 305 XTD 2026", 99, "16x20", 305, "6 pts HL", "solinco/chroma"],
+    ["Chroma 290 2026", 99, "16x20", 290, null, "solinco/chroma"],
+    ["Ki Q+ 5 Pro 2026", 100, "16x20", 310, "7 pts HL", "prokennex/ki-q-5-2026"],
+    ["Ki Q+ Tour Pro 2026", 98, "18x20", 305, "4 pts HL", "prokennex/ki-q-tour-2026"],
+    ["Acrostrike 305 2026", 98, "16x19", 305, "2 pts HL", "mizuno/acrostrike-305"],
+    ["Tour 100P 2026", 100, "18x20", 305, "7 pts HL", "prince/tour-2026"],
+  ])("%s has its own numbers and 3D look", (model, head, pattern, weight, balance, look) => {
+    const r = find(model);
+    expect([r.headSize, r.stringPattern, r.weightUnstrung, r.balance]).toEqual([head, pattern, weight, balance]);
+    expect(resolveFrameProfile(r).id).toBe(look);
+  });
+
+  it("scores the very head-light Head Squared inside the scale, and quicker than a normal 295 g frame", () => {
+    const scores = (model: string) => buildProfile(find(model), null, null).scores;
+    const quickness = (model: string) => scores(model).find((a) => a.key === "manoeuvrability")!.score;
+    for (const a of scores("Squared 2026")) {
+      expect(a.score, a.key).toBeGreaterThanOrEqual(1);
+      expect(a.score, a.key).toBeLessThanOrEqual(10);
+    }
+    expect(quickness("Squared 2026")).toBeGreaterThan(quickness("Boom MP 2026"));
   });
 });

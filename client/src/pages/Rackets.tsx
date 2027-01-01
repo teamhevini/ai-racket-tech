@@ -15,6 +15,7 @@ import { useMe } from "@/hooks/use-me";
 import type { CatalogRacket } from "@/lib/types";
 import { stringGuidance } from "@shared/string-guidance";
 import { racketPath } from "@shared/seo-paths";
+import { sourceTitle } from "@shared/racket-faq";
 import { COMPANY_URL } from "@shared/contact";
 import { cn } from "@/lib/utils";
 
@@ -349,7 +350,7 @@ function RacketSheet({
             <LinkRow href={racketPath(r)} onClick={onClose} title="Full specs and tension guide" />
             <LinkRow href={`/rackets/compare?ids=${r.id}`} onClick={onClose} title="Compare it with another racket" />
             {r.brand === "Hevini" && r.model === "Solution 1" && <LinkRow external href={COMPANY_URL} title="Get the Hevini Solution 1" />}
-            {r.sourceUrl && <LinkRow external href={r.sourceUrl} title="Manufacturer details" />}
+            {r.sourceUrl && <LinkRow external href={r.sourceUrl} title={sourceTitle(r.sourceUrl)} />}
           </Rows>
           {!signedIn && (
             <p className="flex gap-2 text-sm leading-relaxed text-muted">
