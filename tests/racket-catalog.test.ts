@@ -53,6 +53,29 @@ describe("rackets added from the makers' pages", () => {
   });
 });
 
+// Checked against the makers' pages on 2026-12-31. Sources: docs/design/racket-catalog/index.html.
+describe("older rackets corrected from the makers' pages", () => {
+  it.each([
+    ["Pure Strike 97 v4", 97, "16x20", 310],
+    ["Pure Aero Rafa 2023", 100, "16x19", 290],
+    ["Boom Pro 2024", 98, "16x19", 310],
+    ["Prestige Tour 2023", 95, "16x19", 315],
+    ["Prestige Pro 2023", 98, "18x20", 320],
+    ["Speed MP L 2026", 100, "16x19", 285],
+    ["Boom MP 2026", 100, "16x19", 295],
+    ["Percept 97H 2023", 97, "16x19", 330],
+    ["Percept 97 2023", 97, "16x19", 310],
+    ["EZONE 98 2025", 98, "16x19", 305],
+    ["EZONE 100 2022", 100, "16x19", 300],
+    ["Blade 98 18x20 v9", 98, "18x20", 305],
+    ["Defyer 100", 101, "16x19", 300],
+    ["Elevate 98 v3", 98, "16x20", 305],
+  ])("%s is %i sq in, %s, %i g", (model, head, pattern, weight) => {
+    const r = find(model);
+    expect([r.headSize, r.stringPattern, r.weightUnstrung]).toEqual([head, pattern, weight]);
+  });
+});
+
 describe("a racket with no published stiffness", () => {
   const blank = find("EZONE 105 2025");
   const play = (r: ProfileRacket) => {

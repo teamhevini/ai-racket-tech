@@ -9,8 +9,8 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Racket catalog (#54):** live since Dec 31 with 258 rackets, 113 of them new. 28 older rows look wrong and wait for the founder's choice. List: `docs/design/racket-catalog/index.html`.
-- **Open PRs (Dec 31):** 3D racket colors (`claude/racket-colors`) waits for the founder's yes. #53 is merged to `main`. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
+- **Racket catalog (#54):** live since Dec 31 with 258 rackets, 113 of them new. 14 older rows are corrected on `claude/racket-corrections` (not merged) and 14 with weaker proof are untouched. List: `docs/design/racket-catalog/index.html`.
+- **Open PRs (Dec 31):** racket corrections (`claude/racket-corrections`) wait for the founder's yes. 3D racket colors (#55) are live. #53 is merged to `main`. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
 - **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
 - **Founder to-do for worldwide:** `docs/worldwide.md` → "Founder to-do" (Stripe Adaptive Pricing, UK VAT / EU OSS before `STRIPE_AUTOMATIC_TAX=1`, legal review incl. the 14-day refund promise, GDPR Art. 27 representatives, native-speaker check).
 - **New look #36:** merged and live since Dec 15. Court booking is a preview only; real booking is not to be built until the founder says so.
@@ -27,7 +27,13 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
-### 2026-12-31 · True colors for 49 new 3D rackets (branch `claude/racket-colors`, not merged)
+### 2026-12-31 · 14 older rackets corrected (branch `claude/racket-corrections`, not merged)
+- Head size, pattern, weight, balance and beam in `server/seed-data.ts` now match the maker. Biggest: Boom Pro 2024, Prestige Tour 2023, Percept 97H, Pure Strike 97 v4. Ids and names are unchanged, so saved rackets keep working.
+- Four Head stiffness values and two beams now match Tennis Warehouse (Prestige Pro 63 to 58, Boom MP 2026 66 to 61).
+- What it changes: the specs the AI gets, and the play scores. The backup rule picker gave the same setup for 72 player types, because it ignores head size, pattern and weight.
+- Not checked: an AI-written setup (no key locally) and the stiffness of the other older rows, which may also be high. Next: the 14 rows with weaker proof.
+
+### 2026-12-31 · True colors for 49 new 3D rackets (#55, live)
 - The Blade v10, Clash v3, Ultra v5, Burn v6, TF40 v3 and others were drawn in an older version's paint, and 20 more used brand colors. `shared/frame-profiles.ts` now has 21 new or corrected looks. Pictures: `docs/design/racket-colors/index.html`.
 - 41 rackets were matched by eye to the maker's picture. For 8 (Radical 2025, Boost Drive, Evo Drive, Astrel, V1 Classic, Axis) only the color names are sourced; the placement is a guess.
 - Colors only: no spec, advice or schema change. Not checked: the other 64 new rackets' colors, and 59 beams we have no number for.
