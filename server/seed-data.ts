@@ -135,6 +135,14 @@ export const RACKET_CATALOG: InsertRacket[] = [
   { brand: "Head", model: "Extreme MP L 2026", headSize: 100, stringPattern: "16x19", weightUnstrung: 280, balance: "2 pts HL", stiffnessRa: 64, beamWidth: "23/26/21mm", sourceUrl: "https://www.head.com/en_US/product/extreme-mp-l-2026-233326", level: "beginner", year: 2026 },
   { brand: "Head", model: "Extreme Team 2024", headSize: 105, stringPattern: "16x19", weightUnstrung: 265, balance: "2 pts HH", beamWidth: "23/26/22mm", sourceUrl: "https://www.head.com/en_US/product/extreme-team-2024-231134", level: "beginner", year: 2024 },
   { brand: "Head", model: "Prestige MP L 2023", headSize: 99, stringPattern: "16x19", weightUnstrung: 300, balance: "6 pts HL", beamWidth: "21.5mm", sourceUrl: "https://www.head.com/en_US/product/prestige-mp-l-2023-236133", level: "intermediate", year: 2023 },
+  { brand: "Head", model: "Squared 2026", headSize: 100, stringPattern: "16x18", weightUnstrung: 295, balance: "12 pts HL", stiffnessRa: 60, beamWidth: "23/25/24mm", sourceUrl: "https://www.head.com/en_US/product/squared-232606", level: "intermediate", year: 2026 },
+  { brand: "Head", model: "Speed Tour 2026", headSize: 97, stringPattern: "16x19", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 60, sourceUrl: "https://www.head.com/en_US/product/speed-tour-2026-232016", level: "advanced", year: 2026 },
+  { brand: "Head", model: "Speed MP UL 2026", headSize: 100, stringPattern: "16x19", weightUnstrung: 265, balance: "1 pt HL", stiffnessRa: 61, beamWidth: "23mm", sourceUrl: "https://www.head.com/en_US/product/speed-mp-ul-2026-232046", level: "beginner", year: 2026 },
+  { brand: "Head", model: "Boom MP L 2026", headSize: 100, stringPattern: "16x19", weightUnstrung: 275, balance: "2 pts HL", stiffnessRa: 63, beamWidth: "24mm", sourceUrl: "https://www.head.com/en_US/product/boom-mp-l-2026-232226", level: "beginner", year: 2026 },
+  { brand: "Head", model: "Boom MP UL 2026", headSize: 100, stringPattern: "16x19", weightUnstrung: 255, balance: "1 pt HL", stiffnessRa: 62, beamWidth: "24mm", sourceUrl: "https://www.head.com/en_US/product/boom-mp-ul-2026-232236", level: "beginner", year: 2026 },
+  { brand: "Head", model: "Boom Elite 2026", headSize: 107, stringPattern: "16x19", weightUnstrung: 270, balance: "2 pts HH", stiffnessRa: 62, beamWidth: "23/26/23mm", sourceUrl: "https://www.head.com/en_US/product/boom-elite-2026-232276", level: "beginner", year: 2026 },
+  { brand: "Head", model: "Extreme Team 2026", headSize: 105, stringPattern: "16x19", weightUnstrung: 265, balance: "2 pts HH", stiffnessRa: 62, beamWidth: "23/26/22mm", sourceUrl: "https://www.head.com/en_US/product/extreme-team-2026-233346", level: "beginner", year: 2026 },
+  { brand: "Head", model: "Extreme Elite 2026", headSize: 100, stringPattern: "16x19", weightUnstrung: 260, balance: "4 pts HH", stiffnessRa: 61, beamWidth: "24/26/21mm", sourceUrl: "https://www.head.com/en_US/product/extreme-elite-2026-233356", level: "beginner", year: 2026 },
 
     // ── YONEX ──
     // 2026 8th-gen VCORE update (aerodynamic beam, wider grommet holes)
@@ -172,6 +180,12 @@ export const RACKET_CATALOG: InsertRacket[] = [
   { brand: "Yonex", model: "Percept 97L 2023", headSize: 97, stringPattern: "16x19", weightUnstrung: 290, balance: "2 pts HL", beamWidth: "21mm", recTensionMin: 45, recTensionMax: 60, sourceUrl: "https://www.yonex.com/percept-97l", level: "intermediate", year: 2023 },
   { brand: "Yonex", model: "Percept 97D 2023", headSize: 97, stringPattern: "18x20", weightUnstrung: 320, balance: "7 pts HL", beamWidth: "21mm", recTensionMin: 45, recTensionMax: 60, sourceUrl: "https://us.yonex.com/products/percept-97d", level: "pro", year: 2023 },
   { brand: "Yonex", model: "Astrel 120 2022", headSize: 120, stringPattern: "16x17", weightUnstrung: 255, balance: "7 pts HH", recTensionMin: 40, recTensionMax: 55, sourceUrl: "https://www.yonex.com/tennis/03ast120", level: "beginner", year: 2022 },
+  { brand: "Yonex", model: "Muse 98 2026", headSize: 98, stringPattern: "16x18", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 57, recTensionMin: 40, recTensionMax: 55, sourceUrl: "https://us.yonex.com/products/muse-98", level: "advanced", year: 2026 },
+  { brand: "Yonex", model: "Muse 100 2026", headSize: 100, stringPattern: "16x18", weightUnstrung: 295, balance: "4 pts HL", stiffnessRa: 55, recTensionMin: 40, recTensionMax: 55, sourceUrl: "https://us.yonex.com/products/muse-100", level: "intermediate", year: 2026 },
+  { brand: "Yonex", model: "Muse 100L 2026", headSize: 100, stringPattern: "16x18", weightUnstrung: 280, balance: "3 pts HL", stiffnessRa: 56, beamWidth: "24.5/24.5/18mm", sourceUrl: "https://us.yonex.com/products/muse-100l", level: "beginner", year: 2026 },
+  { brand: "Yonex", model: "Muse 100SL 2026", headSize: 100, stringPattern: "16x18", weightUnstrung: 265, balance: "2 pts HL", stiffnessRa: 56, sourceUrl: "https://us.yonex.com/products/muse-100-sl", level: "beginner", year: 2026 },
+  { brand: "Yonex", model: "Muse 107 2026", headSize: 107, stringPattern: "16x18", weightUnstrung: 280, balance: "1 pt HH", stiffnessRa: 56, beamWidth: "25/25/18mm", sourceUrl: "https://us.yonex.com/products/muse-107", level: "beginner", year: 2026 },
+  { brand: "Yonex", model: "VCORE 100D 8th Gen", headSize: 100, stringPattern: "16x20", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 66, beamWidth: "24/26/23mm", recTensionMin: 45, recTensionMax: 60, sourceUrl: "https://www.yonex.com/tennis/racquets/vcore/08vc100d", level: "advanced", year: 2026 },
 
     // ── DUNLOP ──
     { brand: "Dunlop", model: "CX 200 2021", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 62, beamWidth: "21mm", recTensionMin: 45, recTensionMax: 65 },
@@ -257,6 +271,11 @@ export const RACKET_CATALOG: InsertRacket[] = [
     { brand: "Prince", model: "Textreme Tour 95 2022", headSize: 95, stringPattern: "18x20", weightUnstrung: 320, balance: "8 pts HL", stiffnessRa: 64, beamWidth: "20mm", recTensionMin: 50, recTensionMax: 60, level: "pro" },
     { brand: "Prince", model: "Beast 100 2022", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "4 pts HL", stiffnessRa: 67, beamWidth: "26mm", recTensionMin: 50, recTensionMax: 60, level: "intermediate" },
     { brand: "Prince", model: "Phantom 100P 2022", headSize: 100, stringPattern: "16x18", weightUnstrung: 310, balance: "6 pts HL", stiffnessRa: 58, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 58, level: "advanced" },
+  // Prince publishes no specs. These four come from a shop page (sourceUrl), and at least two separate shops agree. January 2027.
+  { brand: "Prince", model: "Tour 98 2026", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 64, sourceUrl: "https://www.extreme-tennis.eu/prince-tour-series-rackets/23780-prince-tour-98-2026-tennis-racket-305g.html", level: "advanced", year: 2026 },
+  { brand: "Prince", model: "Tour 100 310g 2026", headSize: 100, stringPattern: "16x18", weightUnstrung: 310, balance: "7 pts HL", stiffnessRa: 63, recTensionMin: 48, recTensionMax: 58, sourceUrl: "https://www.extreme-tennis.eu/prince-tour-series-rackets/23781-prince-tour-100-2026-racquet-310g.html", level: "advanced", year: 2026 },
+  { brand: "Prince", model: "Tour 100 290g 2026", headSize: 100, stringPattern: "16x18", weightUnstrung: 290, balance: "4 pts HL", stiffnessRa: 64, beamWidth: "22/23/20mm", recTensionMin: 48, recTensionMax: 58, sourceUrl: "https://www.extreme-tennis.eu/prince-tour-series-rackets/23779-prince-tour-100-2026-290g-racket.html", level: "intermediate", year: 2026 },
+  { brand: "Prince", model: "Tour 100P 2026", headSize: 100, stringPattern: "18x20", weightUnstrung: 305, balance: "7 pts HL", stiffnessRa: 61, recTensionMin: 45, recTensionMax: 55, sourceUrl: "https://www.extreme-tennis.eu/prince-tour-series-rackets/23778-prince-tour-100p-2026-tennis-racket-305g.html", level: "advanced", year: 2026 },
 
     // ── SOLINCO ──
     // 2025 Blackout V2 (Arch-2 construction, Foam Tech Core)
@@ -269,6 +288,9 @@ export const RACKET_CATALOG: InsertRacket[] = [
   // From the makers' own pages (sourceUrl), December 2026; stiffness is Tennis Warehouse's. Left out = not found, never guessed. Sources and doubts: docs/design/racket-catalog
   { brand: "Solinco", model: "Blackout 265 v2 2025", headSize: 100, stringPattern: "16x19", weightUnstrung: 265, balance: "1 pt HH", beamWidth: "23.5/26/23mm", recTensionMin: 45, recTensionMax: 50, sourceUrl: "https://solincosports.com/equipment/blackout-v2-265/", level: "beginner", year: 2025 },
   { brand: "Solinco", model: "Blackout 300 XTD v2 2025", headSize: 100, stringPattern: "16x19", weightUnstrung: 300, balance: "8 pts HL", stiffnessRa: 67, sourceUrl: "https://solinco.com/products/blackout-v2-300-xtd/", level: "intermediate", year: 2025 },
+  { brand: "Solinco", model: "Chroma 305 2026", headSize: 99, stringPattern: "16x20", weightUnstrung: 305, balance: "4 pts HL", stiffnessRa: 64, beamWidth: "22.8mm", sourceUrl: "https://solinco.com/products/chroma-305/", level: "advanced", year: 2026 },
+  { brand: "Solinco", model: "Chroma 305 XTD 2026", headSize: 99, stringPattern: "16x20", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 64, sourceUrl: "https://solinco.com/products/chroma-305-xtd/", level: "advanced", year: 2026 },
+  { brand: "Solinco", model: "Chroma 290 2026", headSize: 99, stringPattern: "16x20", weightUnstrung: 290, beamWidth: "22.8mm", sourceUrl: "https://solinco.com/products/blackout-v1-285-copy/", level: "intermediate", year: 2026 },
 
     // ── VÖLKL ──
     { brand: "Völkl", model: "C10 Pro 2023", headSize: 98, stringPattern: "16x19", weightUnstrung: 330, balance: "9 pts HL", stiffnessRa: 58, beamWidth: "22mm", recTensionMin: 50, recTensionMax: 60 },
@@ -291,6 +313,10 @@ export const RACKET_CATALOG: InsertRacket[] = [
   { brand: "ProKennex", model: "Ki Q+ 15 2026", headSize: 105, stringPattern: "16x19", weightUnstrung: 285, balance: "1 pt HL", stiffnessRa: 70, beamWidth: "26mm", sourceUrl: "https://prokennex.com/products/q-16", level: "beginner", year: 2026 },
   { brand: "ProKennex", model: "Ki Q+ 20 2026", headSize: 110, stringPattern: "16x19", weightUnstrung: 285, balance: "2 pts HL", stiffnessRa: 67, beamWidth: "24mm", recTensionMin: 50, recTensionMax: 65, sourceUrl: "https://prokennex.com/products/q-21", level: "beginner", year: 2026 },
   { brand: "ProKennex", model: "Ki Q+ 30 2026", headSize: 119, stringPattern: "16x19", weightUnstrung: 265, balance: "2 pts HH", stiffnessRa: 70, beamWidth: "28mm", recTensionMin: 50, recTensionMax: 65, sourceUrl: "https://prokennex.com/products/q-31", level: "beginner", year: 2026 },
+  { brand: "ProKennex", model: "Ki Q+ 5 2026", headSize: 100, stringPattern: "16x20", weightUnstrung: 300, balance: "4 pts HL", beamWidth: "22mm", sourceUrl: "https://prokennex.com/products/q-6", level: "intermediate", year: 2026 },
+  { brand: "ProKennex", model: "Ki Q+ 5 Pro 2026", headSize: 100, stringPattern: "16x20", weightUnstrung: 310, balance: "7 pts HL", stiffnessRa: 66, beamWidth: "22mm", sourceUrl: "https://prokennex.com/products/q-5-pro", level: "advanced", year: 2026 },
+  { brand: "ProKennex", model: "Ki Q+ Tour 2026", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "6 pts HL", stiffnessRa: 61, beamWidth: "19.5mm", sourceUrl: "https://prokennex.com/products/q-tour-1", level: "advanced", year: 2026 },
+  { brand: "ProKennex", model: "Ki Q+ Tour Pro 2026", headSize: 98, stringPattern: "18x20", weightUnstrung: 305, balance: "4 pts HL", stiffnessRa: 61, beamWidth: "19.5mm", sourceUrl: "https://prokennex.com/products/q-tour-pro", level: "advanced", year: 2026 },
 
     // ── DIADEM ──
     { brand: "Diadem", model: "Elevate 98 v3", headSize: 98, stringPattern: "16x20", weightUnstrung: 305, balance: "5 pts HL", stiffnessRa: 64, beamWidth: "22mm", recTensionMin: 48, recTensionMax: 58 },
@@ -306,6 +332,10 @@ export const RACKET_CATALOG: InsertRacket[] = [
 
     // ── PACIFIC ──
     { brand: "Pacific", model: "X Force Pro 2022", headSize: 98, stringPattern: "16x19", weightUnstrung: 310, balance: "7 pts HL", stiffnessRa: 63, beamWidth: "21mm", recTensionMin: 48, recTensionMax: 58, level: "advanced" },
+
+    // ── MIZUNO ──
+  // From the maker's own page (sourceUrl), January 2027; stiffness is Tennis Warehouse's.
+  { brand: "Mizuno", model: "Acrostrike 305 2026", headSize: 98, stringPattern: "16x19", weightUnstrung: 305, balance: "2 pts HL", stiffnessRa: 63, beamWidth: "21/23/22mm", recTensionMin: 45, recTensionMax: 60, sourceUrl: "https://can.mizuno.com/tennis-acrostrike-305/", level: "advanced", year: 2026 },
 ];
 
 /**

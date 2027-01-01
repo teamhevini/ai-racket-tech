@@ -18,6 +18,12 @@ export interface RacketFacts {
   year: number | null;
 }
 
+/** Shops we use as a racket's source. Prince publishes no specs, so its 2026 Tours link to a shop page. */
+const SHOP_HOSTS = ["www.extreme-tennis.eu"];
+
+/** The label for a racket's source link: says so when the numbers came from a shop, not the maker. */
+export const sourceTitle = (url: string) => (SHOP_HOSTS.some((h) => url.startsWith(`https://${h}/`)) ? "Specs on a shop's page" : "Manufacturer details");
+
 export const racketTension = (r: RacketFacts) => (r.recTensionMin && r.recTensionMax ? `${r.recTensionMin}–${r.recTensionMax} lbs` : null);
 
 export function racketSpecs(r: RacketFacts): Array<[string, string]> {

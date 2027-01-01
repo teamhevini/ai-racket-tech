@@ -15,9 +15,9 @@
  * and use the brand's house colours instead.
  *
  * Checked by eye against the maker's own product page, 2026-12-31: Blade v10, Blade Feel, Clash v3,
- * Ultra v5, Burn v6, RF 01, Energy XL, Fire, TF40 v3, Tempo Tour 2026, LX, LX Team, Ki Q+ 2026.
+ * Ultra v5, Burn v6, RF 01, Energy XL, Fire, TF40 v3, Tempo Tour 2026, LX, LX Team, Ki Q+ 2026 (Q+ 5 and Tour on 2027-01-01).
  * Colour names from a shop or review only, so where each colour sits is our guess: Radical 2025,
- * Boost Drive, Evo Drive, Astrel, V1 Classic, Axis.
+ * Boost Drive, Evo Drive, Astrel, V1 Classic, Axis, Muse, Squared, Chroma, Acrostrike, Prince Tour 2026.
  */
 
 export type HeadShape = "oval" | "teardrop" | "isometric" | "round";
@@ -161,6 +161,7 @@ const BRANDS: Brand[] = [
     bridge: "arched",
     livery: { base: BLACK, edge: WHITE },
     families: [
+      { id: "squared", family: "Squared", match: /\bsquared\b/i, livery: { base: "#5d6166", finish: "shift", shift: "#b0489a" } },
       { id: "speed-legend", family: "Speed Legend", match: /\bspeed\b.*\blegend\b/i, livery: { base: "#111111", edge: "#2a2a2a", finish: "gloss" } },
       { id: "speed-2026", family: "Speed (2026)", match: /\bspeed\b.*\b2026\b/i, livery: { base: "#f3f1ec", bands: [lowerBlack(0.55, "#1c2230")], fade: 0.06, finish: "pearl", text: "#1c2230" } },
       { id: "speed", family: "Speed (2024)", match: /\bspeed\b/i, livery: { base: "#f2f2f2", bands: [lowerBlack(0.56, "#111111")], edge: "#111111", edgeFrom: 0.8, finish: "gloss", text: "#111111" } },
@@ -190,6 +191,7 @@ const BRANDS: Brand[] = [
       { id: "vcore-pro", family: "VCORE Pro", match: /\bvcore pro\b/i, livery: { base: "#2e4d3a", bands: [lowerBlack(0.46)], finish: "matte" } },
       { id: "vcore-8", family: "VCORE (8th gen)", match: /\bvcore\b.*\b(8th|2026)\b/i, livery: { base: "#9b111e", bands: [lowerBlack(0.46)], finish: "metallic" } },
       { id: "vcore", family: "VCORE (2023)", match: /\bvcore\b/i, livery: { base: "#c8102e", bands: [lowerBlack(0.46)], finish: "gloss" } },
+      { id: "muse", family: "Muse", match: /\bmuse\b/i, livery: { base: "#cdd0d3", finish: "pearl", text: "#5b6670" } },
       { id: "astrel", family: "Astrel", match: /\bastrel\b/i, livery: { base: "#dfe3e6", finish: "gloss", text: "#5b6670" } },
       { id: "percept", family: "Percept (2023)", match: /\bpercept\b/i, livery: { base: "#4b5320", bands: [lowerBlack(0.46)], finish: "matte" } },
     ],
@@ -237,6 +239,7 @@ const BRANDS: Brand[] = [
     bridge: "arched",
     livery: { base: BLACK, edge: "#f07d1a", edgeFrom: 0.5 },
     families: [
+      { id: "tour-2026", family: "Tour (2026)", match: /^\s*tour\b.*\b2026\b/i, livery: { base: BLACK, edge: "#f07d1a", edgeFrom: 0.5, finish: "gloss" } },
       { id: "phantom", family: "Phantom", match: /\bphantom\b/i, head: "round", aspect: 0.8, livery: { base: "#1f7a4a", bands: [lowerBlack(0.48)], finish: "gloss" } },
       { id: "ats-textreme", family: "ATS Textreme Tour", match: /\bats\b.*\btextreme\b/i, livery: { base: WHITE, bands: [lowerBlack(0.48)], edge: "#f07d1a", edgeFrom: 0.58, finish: "gloss", text: BLACK } },
       { id: "textreme-tour", family: "Textreme Tour (2022)", match: /\btextreme\b/i, guess: true, livery: { base: BLACK, edge: "#f07d1a", edgeFrom: 0.5, finish: "gloss" } },
@@ -253,6 +256,7 @@ const BRANDS: Brand[] = [
     bridge: "arched",
     livery: { base: "#121212", finish: "matte" },
     families: [
+      { id: "chroma", family: "Chroma", match: /\bchroma\b/i, livery: { base: "#4b2a78", finish: "metallic" } },
       { id: "blackout-v2", family: "Blackout (v2)", match: /\bblackout\b.*\bv2\b/i, livery: { base: "#121212", camo: "#3a3a3a", finish: "matte" } },
       { id: "blackout", family: "Blackout", match: /\bblackout\b/i, livery: { base: "#121212", edge: "#1e1e1e", finish: "matte", text: "#4a4a4a" } },
       { id: "whiteout", family: "Whiteout", match: /\bwhiteout\b/i, livery: { base: WHITE, bands: [lowerBlack(0.44)], finish: "gloss", grip: "#f0f0ee", text: BLACK } },
@@ -285,6 +289,8 @@ const BRANDS: Brand[] = [
       { id: "ki-q-15-2026", family: "Ki Q+ 15 (2026)", match: /\bki q\+ ?15\b.*\b2026\b/i, livery: { base: "#767c83", edge: "#19b5a0", edgeFrom: 0.55, inner: "#19b5a0", finish: "metallic", grip: "#f0f0ee" } },
       { id: "ki-q-20-2026", family: "Ki Q+ 20 (2026)", match: /\bki q\+ ?20\b.*\b2026\b/i, livery: { base: "#767c83", edge: "#4cc23a", edgeFrom: 0.55, inner: "#4cc23a", finish: "metallic", grip: "#f0f0ee" } },
       { id: "ki-q-30-2026", family: "Ki Q+ 30 (2026)", match: /\bki q\+ ?30\b.*\b2026\b/i, livery: { base: "#767c83", edge: "#f0561d", edgeFrom: 0.55, inner: "#f0561d", finish: "metallic", grip: "#f0f0ee" } },
+      { id: "ki-q-5-2026", family: "Ki Q+ 5 (2026)", match: /\bki q\+ ?5\b.*\b2026\b/i, livery: { base: "#4d5257", bands: [lowerBlack(0.3)], fade: 0.06, inner: "#b6e01f", finish: "metallic", grip: "#f0f0ee" } },
+      { id: "ki-q-tour-2026", family: "Ki Q+ Tour (2026)", match: /\bki q\+ ?tour\b.*\b2026\b/i, livery: { base: "#767c83", inner: "#c3d3de", finish: "metallic" } },
       { id: "ki-q-tour", family: "Ki Q+ Tour", match: /\bki q\+? ?tour\b/i, livery: { base: BLACK, edge: "#2e8b3a", edgeFrom: 0.5, finish: "gloss" } },
       { id: "black-ace", family: "Black Ace", match: /\bblack ace\b/i, livery: { base: BLACK, edge: "#c8202a", edgeFrom: 0.5, finish: "gloss" } },
       { id: "ki-q-5", family: "Ki Q+ 5", match: /\bki q\+? ?5\b/i, livery: { base: BLACK, edge: "#e8e8e8", edgeFrom: 0.5, finish: "gloss" } },
@@ -302,6 +308,18 @@ const BRANDS: Brand[] = [
     families: [
       { id: "elevate", family: "Elevate", match: /\belevate\b/i, livery: { base: "#2b5c9e", bands: [lowerBlack(0.48)], finish: "metallic" } },
       { id: "axis", family: "Axis", match: /\baxis\b/i, livery: { base: "#1b9aaa", bands: [lowerBlack(0.48)], edge: "#e6e01a", edgeFrom: 0.7, finish: "gloss" } },
+    ],
+  },
+  {
+    key: "mizuno",
+    name: "Mizuno",
+    match: /^mizuno\b/i,
+    head: "oval",
+    aspect: 0.76,
+    bridge: "arched",
+    livery: { base: "#b3152a", finish: "gloss" },
+    families: [
+      { id: "acrostrike-305", family: "Acrostrike 305", match: /\bacrostrike\b/i, livery: { base: "#b3152a", finish: "gloss" } },
     ],
   },
   { key: "slazenger", name: "Slazenger", match: /^slazenger\b/i, head: "oval", aspect: 0.77, bridge: "arched", livery: { base: "#1c2a4a", edge: "#e8e8e8", edgeFrom: 0.5 }, families: [] },

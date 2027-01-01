@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/surface";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import type { CatalogRacket } from "@/lib/types";
 import { leadingId } from "@shared/seo-paths";
-import { racketFaq, racketSpecs } from "@shared/racket-faq";
+import { racketFaq, racketSpecs, sourceTitle } from "@shared/racket-faq";
 import { stringGuidance } from "@shared/string-guidance";
 import { StiffnessBar } from "@/pages/Rackets";
 import { Faq, LinkRow } from "@/pages/Tools";
@@ -157,7 +157,7 @@ export default function RacketPage() {
 
           <Rows className="mt-12">
             <LinkRow href="/rackets" title="All rackets" note="Compare it with 140+ frames by stiffness, weight and head size in the full catalog." />
-            {r.sourceUrl && <LinkRow external href={r.sourceUrl} title="Manufacturer details" />}
+            {r.sourceUrl && <LinkRow external href={r.sourceUrl} title={sourceTitle(r.sourceUrl)} />}
           </Rows>
         </div>
       </div>
