@@ -76,6 +76,32 @@ describe("older rackets corrected from the makers' pages", () => {
   });
 });
 
+// Sources: docs/design/racket-catalog/stiffness.html. RA 68 and up gets the softer, lower-tension advice.
+describe("older rackets with corrected stiffness", () => {
+  it.each(["TF-X1 300", "TF-X1 285 2022", "TF-X1 275 2022", "Tempo 298 IGA 2023", "Tempo 298 Iga", "CX 400 2024", "T-Fight 315 Isoflex", "Pro Staff 97L v14", "Nova FS 100", "EZONE 100L 2022"])("%s counts as stiff", (model) => {
+    expect(find(model).stiffnessRa).toBeGreaterThanOrEqual(68);
+  });
+  it.each(["Ultra 100L v4", "Extreme MP L 2024", "Blackout 300 v2 2025", "Pure Aero Plus 2023", "Pure Aero Team 2023", "Pure Aero Lite 2023", "Beast 100 2022"])("%s does not count as stiff", (model) => {
+    expect(find(model).stiffnessRa).toBeLessThan(68);
+  });
+  it.each([
+    ["C10 Pro 2022", { stringPattern: "16x19", weightUnstrung: 330, balance: "7 pts HL" }],
+    ["CX 200 Tour 18x20 2024", { headSize: 95, weightUnstrung: 315 }],
+    ["T-Fight 315 Isoflex", { stringPattern: "16x19" }],
+    ["ATS Textreme Tour 100P", { stringPattern: "18x20" }],
+    ["Textreme Tour 100P 2022", { stringPattern: "18x20" }],
+    ["Beast 100 2022", { stringPattern: "16x19" }],
+    ["ATS Textreme Tour 98", { stringPattern: "16x19" }],
+    ["SX 300 LS 2024", { weightUnstrung: 285 }],
+    ["FX 500 Tour 2022", { headSize: 98, weightUnstrung: 305 }],
+    ["TF-X1 275 2022", { headSize: 105 }],
+    ["Ki Q+ 5 2022", { weightUnstrung: 300, stringPattern: "16x20" }],
+    ["Ki Q+ Tour Pro 2022", { stringPattern: "18x20", weightUnstrung: 305 }],
+  ])("%s matches its source", (model, specs) => {
+    expect(find(model)).toMatchObject(specs);
+  });
+});
+
 describe("a racket with no published stiffness", () => {
   const blank = find("EZONE 105 2025");
   const play = (r: ProfileRacket) => {
