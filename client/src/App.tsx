@@ -7,6 +7,8 @@ import { queryClient } from "@/lib/api";
 import { Layout } from "@/components/Layout";
 import { WaitDots } from "@/components/DotRing";
 import { useTheme } from "@/hooks/use-theme";
+import { useMe } from "@/hooks/use-me";
+import { countPage, markTeamDevice } from "@/lib/visits";
 import Home from "@/pages/Home";
 import { AnalyticsConsent } from "@/components/intl/AnalyticsConsent";
 import { IntlSync } from "@/components/intl/IntlSync";
@@ -208,6 +210,17 @@ function ThemedToaster() {
   return <Toaster theme={theme} position="top-center" closeButton toastOptions={{ className: "font-sans" }} />;
 }
 
+/** Counts visits for Admin → Visitors. A device that logs in as admin is left out from then on. */
+function VisitCounter() {
+  const [location] = useLocation();
+  const { me } = useMe();
+  useEffect(() => {
+    if (me.isAdmin) markTeamDevice();
+  }, [me.isAdmin]);
+  useEffect(() => countPage(location), [location]);
+  return null;
+}
+
 function Chat() {
   const [location] = useLocation();
   if (location.startsWith("/admin")) return null;
@@ -222,6 +235,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
+      <VisitCounter />
       <IntlSync />
       <Router />
       <Chat />

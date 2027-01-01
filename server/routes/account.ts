@@ -25,6 +25,7 @@ import { recordActivity } from "../activity";
 import { recordEmailEvent } from "../email";
 import { getStripe } from "./billing";
 import { kickEmailProgram } from "../email/program";
+import { noteSignup, whoOf } from "../visits/record";
 import { perkView } from "../perk";
 
 export const accountRouter = Router();
@@ -108,6 +109,7 @@ accountRouter.post(
     }
     await signInKeepingRuns(req, user);
     await recordActivity(user.id, "signup");
+    await noteSignup(whoOf(req), user.id);
     res.status(201).json(publicUser(user));
   }),
 );

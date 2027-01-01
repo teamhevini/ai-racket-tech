@@ -4,12 +4,14 @@ import { createApp } from "./app";
 import { serveStatic } from "./static";
 import { log } from "./log";
 import { startReminderSchedule } from "./reminder-mailer";
+import { startVisitCleanup } from "./visits/record";
 import { startEmailSchedule } from "./email/program";
 
 (async () => {
   const app = await createApp();
   const httpServer = createServer(app);
   const isProd = process.env.NODE_ENV === "production";
+  startVisitCleanup();
 
   // Vite (dev) or the built bundle (prod) go last so API routes win.
   if (isProd) {

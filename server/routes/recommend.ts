@@ -6,6 +6,7 @@ import { storage } from "../storage";
 import { confidenceFor, generateRecommendation, type LastSetup } from "../recommend-engine";
 import { parseBody, parseId } from "./util";
 import { recordRecommendationSignals } from "../b2b";
+import { noteSetupDone, whoOf } from "../visits/record";
 import { profileForRacket } from "../racket-profiles";
 
 export const recommendRouter = Router();
@@ -81,6 +82,7 @@ recommendRouter.post(
     }
     // Analytics only, after the pick is stored; it reads the output and never changes it.
     await recordRecommendationSignals(output, input, user?.id ?? req.sessionID ?? null, racket?.brand ?? null);
+    await noteSetupDone(whoOf(req));
     res.status(201).json({ runId: run.id, recommendation: output, confidence, fallback });
   }),
 );

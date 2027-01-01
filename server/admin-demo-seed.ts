@@ -20,6 +20,7 @@ import {
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_RACKET_BRAND, DEMO_RETAILER, DEMO_SHOPS } from "./b2b-seed-data";
 import { lookupCity, zipsForCity } from "./geo";
 import { listMrrCents } from "./plan-events";
+import { resetDemoVisits, seedDemoVisits } from "./visits/demo";
 import { log } from "./log";
 
 /**
@@ -76,6 +77,7 @@ export async function resetDemoGrowth(): Promise<void> {
   await db.delete(emailEvents).where(like(emailEvents.email, "%@example.com"));
   // Fan invites cascade with the fans; signed-out demo invites are found by their place id.
   await db.delete(stringerInvites).where(like(stringerInvites.placeId, "demo-invite-%"));
+  await resetDemoVisits();
 }
 
 // First-touch campaign labels for preview players: [utm_source, utm_medium, utm_campaign, weight].
@@ -442,6 +444,8 @@ export async function seedDemoGrowth(): Promise<void> {
     }
   }
   if (inviteRows.length) await db.insert(stringerInvites).values(inviteRows);
+
+  await seedDemoVisits(now);
 
   // Keep lookupCity warm for the markets map (no-op if already cached).
   for (const [c, s] of CITIES.slice(0, 5)) lookupCity(c, s);

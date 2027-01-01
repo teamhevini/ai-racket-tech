@@ -8,7 +8,7 @@ export const CC = "/admin";
 
 // ─── Shared response shapes ─────────────────────────────────────────────────
 
-export type Format = "int" | "cents" | "pct" | "ratio" | "days";
+export type Format = "int" | "cents" | "pct" | "ratio" | "days" | "one" | "secs";
 export interface Point {
   t: string; // yyyy-mm-dd bucket start
   v: number;
@@ -112,6 +112,12 @@ export function fmt(value: number | null | undefined, format: Format = "int", op
       return `${value.toFixed(value >= 10 ? 0 : 1)}×`;
     case "days":
       return `${value.toFixed(value >= 10 ? 0 : 1)}d`;
+    case "one":
+      return value.toFixed(1);
+    case "secs": {
+      const s = Math.round(value);
+      return s < 60 ? `${s}s` : s % 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s / 60}m`;
+    }
     default:
       return opts.compact && Math.abs(value) >= 10_000 ? compactFmt.format(value) : intFmt.format(Math.round(value));
   }

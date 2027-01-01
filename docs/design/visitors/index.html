@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>10IS Visitors preview</title>
+<meta name="claude:search" content="A clickable preview of a Visitors page for the 10IS admin, filled with made-up numbers. It shows people here now, visits, page views, where people come from, and where they drop off between visiting and paying. Date ranges, filters and situations such as an empty or broken page can be tapped.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Colors, sizes and shapes copied from client/src/index.css and client/src/admin/ui.tsx. */
+:root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--surface2:#eeeeeb;--line:#e2e2de;--ink:#111312;--muted:#5a5e5b;--faint:#626663;--mark:#c8102e;--good:#226a42;--bad:#c40e2c;--ok:#34a853;--panel:#111312;--panelink:#fafaf7;--panelmuted:#b2b6b3;--bar:rgb(17 19 18/.07);--bar2:rgb(17 19 18/.1);--thumb:#fff}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0b0a;--surface:#1b1c1b;--surface2:#2b2b2a;--line:#343433;--ink:#f5f5f2;--muted:#acb0ad;--faint:#9ca09d;--mark:#f03a54;--good:#70c98e;--bad:#ff7a8a;--ok:#30b258;--panel:#2b2b2a;--panelink:#fafaf7;--panelmuted:#b8bcb9;--bar:rgb(245 245 242/.08);--bar2:rgb(245 245 242/.13);--thumb:rgb(245 245 242/.2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 -apple-system,BlinkMacSystemFont,Inter,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+.wrap{max-width:1100px;margin:auto;padding:0 12px}
+.m{color:var(--muted)}.s{font-size:13px}.num{font-variant-numeric:tabular-nums}
+.big{font-weight:700;letter-spacing:-.026em;font-variant-numeric:tabular-nums}
+#pv{background:var(--mark);color:#fff}
+:root[data-theme=dark] #pv{background:#a8122c}
+#pv .wrap{display:flex;align-items:center;gap:10px;min-height:52px;flex-wrap:wrap;padding-block:4px}
+#pv b{font-weight:600;flex:1 1 150px}
+#pv label{display:flex;align-items:center;gap:8px;font-size:14px}
+#pv select{background:#fff;color:#111312;border-radius:99px;height:44px;padding:0 12px;font-size:16px;max-width:215px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:8px;height:56px}
+.top svg{width:28px}.top b{font-size:15px;font-weight:600;flex:1}
+.ic{width:44px;height:44px;border-radius:99px;display:grid;place-items:center}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}nav::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
+nav span{flex:none;min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:99px;color:var(--muted);font-weight:500}
+nav .on{background:var(--ink);color:var(--bg)}
+.seg{display:flex;max-width:100%;overflow-x:auto;background:var(--surface2);border-radius:99px;padding:4px;scrollbar-width:none}
+.seg button{flex:1 0 auto;min-height:44px;padding:0 10px;border-radius:99px;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--thumb);color:var(--ink);box-shadow:0 1px 4px rgb(0 0 0/.14)}
+main.wrap{padding-block:16px 80px}
+h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.026em;margin:22px 0 6px}
+h2{font-size:17px;line-height:1.35;font-weight:600}
+.lead{max-width:62ch;color:var(--muted)}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 20px;max-width:560px}
+.live dt{font-size:14px;color:var(--muted);display:flex;gap:7px;align-items:center}
+.live dd.big{font-size:28px;line-height:1.25}
+.dot{width:8px;height:8px;border-radius:9px;background:var(--ok);flex:none}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--surface);border-radius:22px;padding:16px;text-align:left}
+.kpi{display:flex;flex-direction:column;border:2px solid transparent;padding:14px;width:100%}
+.kpi[aria-pressed=true]{border-color:var(--ink)}
+.kpi>span:first-child{font-size:14px;color:var(--muted)}.kpi>.big{font-size:28px;line-height:1.25}
+.panels{display:grid;gap:12px;margin-top:12px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:18px;border-top:2px solid var(--ink);vertical-align:middle;margin-right:6px}.legend i.p{border-top:2px dashed var(--faint)}
+#plot{position:relative;margin-top:12px;touch-action:pan-y}#plot svg{display:block;width:100%;height:210px}
+#tip{position:absolute;top:0;background:var(--panel);color:var(--panelink);border-radius:12px;padding:8px 12px;font-size:13px;pointer-events:none;white-space:nowrap}#tip em{font-style:normal;color:var(--panelmuted)}
+.rows{margin-top:12px;display:grid;gap:4px}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;width:100%;padding:0 10px;text-align:left;border-radius:8px}
+.row>i{position:absolute;inset:3px auto 3px 0;background:var(--bar);border-radius:8px}
+.row>span{position:relative}.row .l{flex:1;overflow-wrap:anywhere;line-height:1.25;padding-block:6px}.row .v{font-weight:600}
+.row[aria-pressed=true]>i{background:var(--bar2)}
+.path li{position:relative}
+.step{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:10px;overflow:hidden}
+.step>i{position:absolute;inset:0 auto 0 0;background:var(--bar2);border-radius:10px}.step>*:not(i){position:relative}.step .l{flex:1;font-weight:500}.step .v{font-weight:700;font-size:17px;min-width:44px;text-align:right}
+.drop{padding:6px 12px;font-size:14px;color:var(--muted)}.drop.worst{color:var(--ink);font-weight:600}.drop.worst::before{content:"";display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--mark);margin-right:8px}
+.links{margin-top:10px}.links>li{border-top:1px solid var(--line);padding:12px 0}.links li:first-child{border:0}
+.links button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;font-weight:600;min-height:44px;align-items:center}
+.links dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.links dt{font-size:13px;color:var(--muted)}.links dd{font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:99px;min-height:44px;padding:0 16px;font-weight:500;margin-top:14px}
+.note{background:var(--surface);border-radius:22px;padding:18px;margin-top:20px}.note h2{margin-bottom:4px}
+.btn{background:var(--ink);color:var(--bg);border-radius:99px;min-height:44px;padding:0 20px;font-weight:600;margin-top:14px}
+details{border-top:1px solid var(--line)}details:first-of-type{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--muted);font-size:20px}details[open] summary::after{content:"–"}details p{padding-bottom:12px;color:var(--muted);max-width:62ch}
+.sk{background:var(--surface2);border-radius:22px;height:104px}
+@media(min-width:760px){.wrap{padding-inline:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.range{max-width:420px}}
+</style>
+</head>
+<body>
+<div id="pv"><div class="wrap"><b>Preview. Every number is made up.</b><label>Show <select id="sit">
+<option value="normal">A normal month</option><option value="week">Your first 9 days</option><option value="empty">No visits yet</option><option value="stopped">Counting stopped</option><option value="slow">Slow to load</option><option value="broken">Can't load</option></select></label></div></div>
+<header><div class="wrap"><div class="top"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="var(--mark)" fill-rule="evenodd" d="M5 33c5-12 14-21 25-21 9 0 12 8 16 13 3.5 4.5 8 7 13 7.5-2 10-10 17-20 17-8 0-11.5-6.5-16-10.5C18.5 34.5 12 33 5 33Zm15.5-15a5.4 6 0 1 0 0 12 5.4 6 0 1 0 0-12Z"/></svg><b>Command center</b><button class="ic" id="theme" aria-label="Switch day or night"><svg viewBox="0 0 24 24" width="20" style="width:20px" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></div>
+<nav aria-label="Sections, shown for place only"><span>Home</span><span class="on">Visitors</span><span>Customers</span><span>Markets</span><span>Revenue</span><span>Engagement</span><span>Email</span><span>Investors</span><span>Setup</span></nav></div></header>
+<main class="wrap"><div class="seg range" id="range" role="group" aria-label="Date range"></div><div id="app"></div></main>
+<script>
+{
+const DAY=864e5,HOUR=36e5,NOW=Date.UTC(2026,11,31,20,40),TODAY=Date.UTC(2026,11,31),EPOCH=Date.UTC(2026,0,1);
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let seed=1031;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pick=o=>{let r=rnd()*o.reduce((a,x)=>a+x[1],0);for(const x of o)if((r-=x[1])<0)return x[0];return o[0][0]};
+/* One made-up list of visits. Every number on the page is counted from it, so they all agree. */
+const SRC=[[['Typed in or unknown','direct'],30],[['Google','search'],27],[['Bing','search'],3],[['DuckDuckGo','search'],2],[['Instagram','social'],11],[['Reddit','social'],6],[['Facebook','social'],3],[['hevini.com','site'],6],[['tennis-warehouse.com','site'],2],[['Instagram bio link','link'],6],[['Welcome email','link'],4],[['Severna Park club card','link'],3]];
+const AD=['Instagram ad test','link'];
+const PAGES=[['Front page',10],['Racket list',9],['A racket page',16],['Find a stringer',7],['String guides',8],['Tension calculator',6],['Prices',4]];
+const V=[];
+for(let d=EPOCH;d<=TODAY;d+=DAY){
+  const age=(d-EPOCH)/DAY,n=Math.round((6+age*.05)*(.75+rnd()*.55));
+  for(let i=0;i<n;i++){
+    const ad=age>348&&rnd()<.2,s=ad?AD:pick(SRC),p={id:d+'-'+i,src:s[0],type:s[1],country:pick([['United States',78],['United Kingdom',7],['Canada',5],['Germany',3],['Australia',3],['Spain',2],['Not known',2]]),device:pick([['Phone',71],['Computer',25],['Tablet',4]])};
+    p.browser=p.device==='Computer'?pick([['Chrome',60],['Safari',22],['Edge',12],['Firefox',6]]):pick([['Safari',58],['Chrome',24],['Instagram app',s[0].startsWith('Insta')?60:2],['Samsung Internet',5]]);
+    const k=rnd()<.16?2:1;
+    for(let j=0;j<k;j++){
+      const t=d+(rnd()<.8?13+rnd()*11:rnd()*13)*HOUR,pages=[s[0]==='Google'?pick(PAGES.slice(2)):ad?'String setup':pick([['Front page',62],...PAGES.slice(1)])],v={...p,t,pages};
+      if(rnd()>.47){const more=1+Math.floor(rnd()*3);for(let q=0;q<more;q++)pages.push(pick(PAGES))}
+      if(j===0&&rnd()<(ad?.5:.3)){v.setup=1;if(!pages.includes('String setup'))pages.push('String setup');if(rnd()<.62){v.got=1;pages.push('String setup result');if(rnd()<.17){v.acct=1;pages.push('Sign up');if(rnd()<.14)v.paid=1}}}
+      else if(rnd()<.008){v.direct=1;pages.push('Sign up')}
+      v.sec=pages.length===1?Math.round(4+rnd()**2*70):Math.round(25*pages.length+rnd()*70*pages.length);
+      v.one=pages.length===1;if(t<=NOW)V.push(v);
+    }
+  }
+}
+for(let i=0;i<3;i++){const v=V.filter(x=>x.t>TODAY)[i*3];if(v)v.now=1}
+const R={today:['1D','today'],d7:['7D','the last 7 days'],d30:['30D','the last 30 days'],d90:['90D','the last 90 days'],d365:['12M','the last 12 months'],all:['ALL','all time']};
+const st={range:'d30',sit:'normal',metric:'visitors',src:'all',page:'viewed',who:'country',f:null};
+const KP={
+ visitors:['Visitors','People who came. Someone who comes back on another day counts again, because we don\'t keep anything that could recognize them.'],
+ visits:['Visits','Times someone came. A new visit starts after 30 minutes away.'],
+ views:['Page views','Pages opened, added up over every visit.'],
+ per:['Pages per visit','Page views divided by visits.'],
+ time:['Time on site','Half the visits were longer than this and half shorter. Only counts while the page is on screen.'],
+ bounce:['Left after one page','Share of visits that saw one page and did nothing else. Lower is better.']};
+const uniq=a=>new Set(a.map(v=>v.id)).size;
+const med=a=>{if(!a.length)return null;const b=a.map(v=>v.sec).sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const calc=(a,k)=>k==='visitors'?uniq(a):k==='visits'?a.length:k==='views'?a.reduce((s,v)=>s+v.pages.length,0):!a.length?null:k==='per'?a.reduce((s,v)=>s+v.pages.length,0)/a.length:k==='time'?med(a):a.filter(v=>v.one).length/a.length*100;
+const fmt=(v,k)=>v==null?'–':k==='per'?v.toFixed(1):k==='time'?(v>=60?Math.floor(v/60)+'m '+String(Math.round(v%60)).padStart(2,'0')+'s':Math.round(v)+'s'):k==='bounce'?Math.round(v)+'%':Math.round(v).toLocaleString('en-US');
+const start=()=>st.sit==='week'?TODAY-8*DAY:EPOCH;
+const data=()=>{let a=V.filter(v=>v.t>=start());if(st.sit==='stopped')a=a.filter(v=>v.t<NOW-20*HOUR);return a};
+const keep=a=>st.f?a.filter(v=>v[st.f[0]]===st.f[1]):a;
+const span=()=>{const from=st.range==='today'?TODAY:st.range==='all'?start():TODAY-(+st.range.slice(1)-1)*DAY,len=TODAY+DAY-from;return{from,to:NOW+1,pf:from-len,pt:NOW+1-len,prev:st.range!=='all'&&from-len>=start()}};
+const change=(c,p,k)=>{
+  if(p==null||c==null)return'<span class="s m">nothing to compare yet</span>';
+  const was='<span class="m"> was '+fmt(p,k)+'</span>',d=c-p;let t,flat;
+  if(k==='bounce'){t=Math.abs(Math.round(c)-Math.round(p))+' pts';flat=Math.round(c)===Math.round(p)}
+  else if(['visitors','visits','views'].includes(k)&&p<30){t=(d>0?'+':'−')+Math.abs(d);flat=!d}
+  else{const q=p?d/p*100:0;t=(q>0?'+':'−')+Math.abs(Math.round(q))+'%';flat=Math.abs(q)<.5}
+  if(flat)return'<span class="s num">same'+was+'</span>';
+  const good=k==='bounce'?d<0:d>0;
+  return'<span class="s num"><span class="'+(good?'good':'bad')+'">'+(d>0?'↑ ':'↓ ')+t.replace(/^[+−]/,'')+'</span>'+was+'</span>'};
+const count=(a,f)=>{const m=new Map;for(const v of a)for(const k of new Set([].concat(f(v)))){if(!m.has(k))m.set(k,new Set);m.get(k).add(v.id)}return[...m].map(([k,s])=>[k,s.size]).sort((x,y)=>y[1]-x[1])};
+const bars=(rows,total,key)=>{if(!rows.length)return'<p class="m" style="padding:20px 0;text-align:center">None in these dates.</p>';const top=rows[0][1];return'<div class="rows">'+rows.slice(0,8).map(([k,n])=>{const w='<i style="width:'+n/top*100+'%"></i><span class="l">'+esc(k)+'</span><span class="s m num">'+(n/total*100<1?'<1':Math.round(n/total*100))+'%</span><span class="v num">'+n.toLocaleString('en-US')+'</span>';return key?'<button class="row" data-f="'+key+'" data-v="'+esc(k)+'" aria-pressed="'+!!(st.f&&st.f[1]===k)+'">'+w+'</button>':'<div class="row">'+w+'</div>'}).join('')+'</div>'};
+const seg=(name,opts)=>'<div class="seg" role="group" style="margin-top:12px">'+opts.map(([k,l])=>'<button data-set="'+name+'" data-v="'+k+'" aria-pressed="'+(st[name]===k)+'">'+l+'</button>').join('')+'</div>';
+const DF=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),MF=new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+let chart=null;
+function series(a,b,s){
+  const today=st.range==='today',days=(TODAY+DAY-s.from)/DAY,step=today?HOUR:days<=62?DAY:days<=200?7*DAY:0,out=[];
+  const edges=[];if(step)for(let t=s.from;t<TODAY+DAY;t+=step)edges.push(t);else{let d=new Date(s.from);for(let t=s.from;t<TODAY+DAY;){edges.push(t);d=new Date(t);t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)}}
+  edges.forEach((t,i)=>{const e=edges[i+1]??TODAY+DAY,o=s.from-s.pf,c=a.filter(v=>v.t>=t&&v.t<e),p=b.filter(v=>v.t>=t-o&&v.t<e-o);
+    const hr=new Date(t-5*HOUR).getUTCHours();out.push({l:today?(hr%12||12)+(hr<12?' am':' pm'):step?DF.format(t):MF.format(t),week:step===7*DAY,c:t>NOW?null:(st.metric==='visitors'||st.metric==='visits'||st.metric==='views'?calc(c,st.metric):calc(c,st.metric)),p:s.prev?calc(p,st.metric):null})});
+  return out}
+function draw(){
+  const box=$('#plot');if(!box||!chart)return;const svg=box.querySelector('svg'),W=svg.clientWidth,H=210,L=st.metric==='time'?52:38,B=26,T=10,n=chart.length;
+  const raw=Math.max(1,...chart.flatMap(d=>[d.c??0,d.p??0])),mag=10**Math.floor(Math.log10(raw/2)),u=st.metric==='time'?[15,30,60,120,300,600].find(x=>raw/x<=4)||1200:st.metric==='per'?[.5,1,2,5].find(x=>raw/x<=4)||10:Math.max(1,[1,2,2.5,5,10].map(x=>x*mag).find(x=>raw/x<=4&&(x%1===0))||5*mag),top=Math.ceil(raw/u)*u;
+  const x=i=>n<2?(L+W)/2:L+i/(n-1)*(W-L-6),y=v=>T+(1-v/top)*(H-T-B),line=k=>{let o='',pen=0;chart.forEach((d,i)=>{if(d[k]==null){pen=0;return}o+=(pen?'L':'M')+x(i).toFixed(1)+','+y(d[k]).toFixed(1);pen=1});return o};
+  let g='';for(let v=0;v<=top+1e-9;v+=u)g+='<line x1="'+L+'" x2="'+W+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(st.metric==='time'&&v%60===0?v/60+'m':fmt(v,st.metric))+'</text>';
+  const ticks=[...new Set(n<4?chart.map((_,i)=>i):[0,Math.round((n-1)/2),n-1])];
+  g+=ticks.map(i=>'<text y="'+(H-6)+'" x="'+x(i)+'" text-anchor="'+(n<2?'middle':i===0?'start':i===n-1?'end':'middle')+'">'+chart[i].l+'</text>').join('');
+  const last=chart.findLastIndex(d=>d.c!=null);
+  svg.innerHTML='<g fill="var(--muted)" font-size="12">'+g+'</g><path d="'+line('p')+'" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 4"/><path d="'+line('c')+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>'+(last>=0?'<circle cx="'+x(last)+'" cy="'+y(chart[last].c)+'" r="4" fill="var(--ink)"/>':'')+'<line id="cur" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--faint)" visibility="hidden"/>';
+  const tip=$('#tip'),cur=svg.querySelector('#cur'),hide=()=>{tip.hidden=true;cur.setAttribute('visibility','hidden')};
+  const show=e=>{const r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-L)/(W-L-6)*(n-1)||0))),d=chart[i];tip.hidden=false;tip.innerHTML='<em>'+(d.week?'Week of ':'')+d.l+'</em><br><b>'+(d.c==null?'Not yet':fmt(d.c,st.metric))+'</b>'+(d.p!=null?' <em>before: '+fmt(d.p,st.metric)+'</em>':'');const w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-w,x(i)-w/2))+'px';cur.setAttribute('x1',x(i));cur.setAttribute('x2',x(i));cur.setAttribute('visibility','visible')};
+  box.onpointermove=box.onpointerdown=show;box.onpointerleave=hide;hide();
+}
+const ABOUT=`<section class="card"><h2>How this is counted</h2>
+<details><summary>What is left out</summary><p>Known bots, and anything that never runs the page like a person's browser would. Your own visits while you're logged in as admin, and any phone or computer you've used to log in as admin.</p></details>
+<details><summary>What we keep about people</summary><p>No cookies, names or IP addresses. Each visitor gets a scrambled code that changes at midnight, and the key that made it is then deleted. So we can't follow anyone from one day to the next.</p></details>
+<details><summary>When a day starts</summary><p>At midnight UTC, which is 7 pm Eastern in winter and 8 pm in summer. The rest of Admin works the same way, so the numbers match.</p></details>
+<details><summary>How sure these numbers are</summary><p>They're close, not perfect. Some people block all counting, and two people with the same phone model on the same wifi can look like one. Country comes from the phone's time zone, so a traveler can show up under home.</p></details></section>`;
+function render(){
+  $('#range').innerHTML=Object.entries(R).map(([k,[l]])=>'<button data-set="range" data-v="'+k+'" aria-pressed="'+(st.range===k)+'">'+l+'</button>').join('');
+  const app=$('#app'),H='<h1>Visitors</h1>';chart=null;
+  if(st.sit==='slow'){app.innerHTML=H+'<p class="lead">Still counting. This is taking longer than usual.</p><div class="grid" style="margin-top:22px" aria-busy="true">'+'<div class="sk"></div>'.repeat(6)+'</div>';return}
+  if(st.sit==='broken'){app.innerHTML=H+'<div class="note"><h2>Couldn\'t load the visitor numbers</h2><p class="m">This is a problem with the page, not with your visitors. Visits are probably still being counted. The other Admin sections are separate and still work.</p><button class="btn" id="retry">Try again</button></div>';$('#retry').onclick=()=>{$('#sit').value=st.sit='normal';render()};return}
+  if(st.sit==='empty'){app.innerHTML=H+'<div class="note"><h2>No visits counted yet</h2><p class="m">Counting started a few minutes ago. To test it, open 10is.app on a phone that has never logged in as admin. It should show up here within a minute.</p></div><div class="panels">'+ABOUT+'</div>';return}
+  const all=data(),s=span(),base=all.filter(v=>v.t>=s.from&&v.t<s.to),cur=keep(base),prev=s.prev?keep(all.filter(v=>v.t>=s.pf&&v.t<s.pt)):[];
+  const P=k=>s.prev?calc(prev,k):null,n=uniq(cur),pn=P('visitors'),tod=all.filter(v=>v.t>=TODAY),yes=all.filter(v=>v.t>=TODAY-DAY&&v.t<NOW-DAY),now=st.sit==='stopped'?0:tod.filter(v=>v.now).length;
+  const label=R[st.range][1],when=st.range==='today'?'today':st.range==='all'?'since counting started':'in '+label;
+  const top=count(cur.filter(v=>v.type!=='direct'),v=>v.src)[0];
+  let lead=n.toLocaleString('en-US')+' '+(n===1?'person':'people')+' came '+when;
+  if(pn)lead+=n===pn?', the same as the '+(st.range==='today'?'same time yesterday':'period before'):', '+Math.abs(n-pn)+(n>pn?' more':' fewer')+' than '+(st.range==='today'?'by this time yesterday':'in the same stretch before');
+  lead+='.'+(top&&!(st.f&&st.f[0]==='src')?' The biggest known source was '+top[0]+'.':'');
+  const noPaid=st.f&&st.f[0]!=='src',steps=[['Visited',n],['Started the string setup',uniq(cur.filter(v=>v.setup))],['Got their strings',uniq(cur.filter(v=>v.got))],['Made an account',uniq(cur.filter(v=>v.acct))],['Paid for Pro',uniq(cur.filter(v=>v.paid))]].slice(0,noPaid?4:5);
+  /* Paying usually happens later, so "biggest drop" only looks at the steps up to making an account. */
+  const lost=steps.slice(1).map((x,i)=>steps[i][1]-x[1]),rate=steps.slice(1,4).map((x,i)=>steps[i][1]>=20?lost[i]/steps[i][1]:-1),worst=Math.max(...rate)>0?rate.indexOf(Math.max(...rate)):-1,direct=uniq(cur.filter(v=>v.direct));
+  const srcRows=count(cur.filter(v=>st.src==='all'||v.type===st.src),v=>v.src),links=count(cur.filter(v=>v.type==='link'),v=>v.src);
+  const pg=st.page==='viewed'?count(cur,v=>v.pages):st.page==='first'?count(cur,v=>v.pages[0]):count(cur,v=>v.pages.at(-1));
+  chart=series(cur,prev,s);
+  app.innerHTML=H+'<p class="lead">'+esc(lead)+'</p>'
+  +(st.f?'<button class="chip" id="clear">Only '+esc(st.f[1])+' <span aria-hidden="true">✕</span><span style="position:absolute;clip-path:inset(50%)">Show everyone</span></button>':'')
+  +(st.sit==='stopped'?'<div class="note" role="alert"><h2 class="bad">No visits counted for 20 hours</h2><p class="m">10IS usually gets one every hour or two. The counter may be broken, so don\'t trust today\'s numbers yet. Open 10is.app on another phone: if it doesn\'t show up here in a minute, tell Claude "visitor counting stopped".</p></div>':'')
+  +(st.sit==='week'?'<div class="note"><h2>Counting started Dec 23</h2><p class="m">There\'s nothing before that to compare with, so longer ranges show what we have so far. 1D compares with yesterday already.</p></div>':'')
+  +(st.f?'':'<dl class="live"><div><dt><span class="dot"'+(now?'':' style="background:var(--faint)"')+'></span>Here now</dt><dd class="big">'+now+'</dd><dd class="s m">last 5 minutes</dd></div><div><dt>Today</dt><dd class="big">'+uniq(tod)+'</dd><dd class="s m">so far</dd></div><div><dt>Yesterday</dt><dd class="big">'+uniq(yes)+'</dd><dd class="s m">by this time</dd></div></dl>')
+  +'<div class="grid" style="margin-top:'+(st.f?16:0)+'px">'+Object.entries(KP).map(([k,[l]])=>{const c=calc(cur,k);return'<button class="card kpi" data-set="metric" data-v="'+k+'" aria-pressed="'+(st.metric===k)+'"><span>'+l+'</span><span class="big">'+fmt(c,k)+'</span>'+(st.range==='all'?'':change(c,P(k),k))+'</button>'}).join('')+'</div>'
+  +'<div class="panels"><section class="card"><h2>'+KP[st.metric][0]+'</h2><p class="m" style="font-size:14px">'+KP[st.metric][1]+'</p><div id="plot"><svg role="img" aria-label="'+KP[st.metric][0]+' over time"></svg><div id="tip" hidden></div></div><div class="legend"><span><i></i>'+(st.range==='today'?'Today, Eastern time':'These dates')+'</span>'+(s.prev?'<span><i class="p"></i>'+(st.range==='today'?'Yesterday':'The period before')+'</span>':'')+'</div></section>'
+  +'<section class="card"><h2>From visitor to paid</h2><p class="m" style="font-size:14px">Up to making an account, this is how far people got on the day they came. Paid counts those same accounts, even if they paid later.</p><ol class="path" style="margin-top:12px">'+steps.map(([l,c],i)=>(i?'<li class="drop'+(i-1===worst?' worst':'')+'">'+lost[i-1].toLocaleString('en-US')+' stopped here'+(steps[i-1][1]?' ('+Math.round(lost[i-1]/steps[i-1][1]*100)+'%)':'')+(i-1===worst?'. The biggest drop.':'')+'</li>':'')+'<li class="step"><i style="width:'+(n?Math.max(1.5,c/n*100):0)+'%"></i><span class="l">'+l+'</span><span class="v num">'+c.toLocaleString('en-US')+'</span></li>').join('')+'</ol>'
+  +'<p class="m s" style="margin-top:12px">'+(direct?direct+' more made an account without doing the string setup. ':'')+(noPaid?'Paid can\'t be split this way, because accounts don\'t record it. ':'')+(steps[3][1]<20?'With so few accounts, one person moves the last steps a lot.':'')+'</p></section>'
+  +'<section class="card"><h2>Where people come from</h2><p class="m" style="font-size:14px">Tap one to see only those people on the whole page.</p>'+seg('src',[['all','All'],['search','Search'],['social','Social'],['site','Sites'],['link','Our links']])
+  +(st.src==='link'?(links.length?'<ul class="links">'+links.map(([k])=>{const a=cur.filter(v=>v.src===k);return'<li><button data-f="src" data-v="'+esc(k)+'" aria-pressed="'+!!(st.f&&st.f[1]===k)+'">'+esc(k)+'<span aria-hidden="true">›</span></button><dl>'+[['Visitors',uniq(a)],['Setups',uniq(a.filter(v=>v.got))],['Accounts',uniq(a.filter(v=>v.acct||v.direct))],['Paid',uniq(a.filter(v=>v.paid))]].map(([t,c])=>'<div><dt>'+t+'</dt><dd class="num">'+c+'</dd></div>').join('')+'</dl></li>'}).join('')+'</ul><p class="m s">These are links you share with a utm_ tag on the end. Each ad or post needs its own tag to get its own row.</p>':'<p class="m" style="padding:20px 0">Nobody came through a tagged link in these dates.</p>'):bars(srcRows,n,'src')+(st.src==='all'?'<p class="m s" style="margin-top:10px">"Typed in or unknown" also covers links in texts and some apps, which don\'t say where they came from.</p>':''))+'</section>'
+  +'<div class="panels two" style="margin:0"><section class="card"><h2>Pages</h2><p class="m" style="font-size:14px">'+({viewed:'How many people opened each one.',first:'The page people landed on.',last:'The last page before they left.'})[st.page]+'</p>'+seg('page',[['viewed','Most seen'],['first','Landed on'],['last','Left from']])+bars(pg,n)+'</section>'
+  +'<section class="card"><h2>Who they are</h2><p class="m" style="font-size:14px">Tap one to see only those people.</p>'+seg('who',[['country','Country'],['device','Device'],['browser','Browser']])+bars(count(cur,v=>v[st.who]),n,st.who)+'</section></div>'
+  +'<section class="card"><h2>Left out of these numbers</h2><p class="m">'+Math.round(base.length*.31).toLocaleString('en-US')+' bot visits and '+Math.max(1,Math.round(base.length*.04)).toLocaleString('en-US')+' of your own '+when+'.</p></section>'+ABOUT+'</div>';
+  draw();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';return}
+  if(b.id==='clear'){st.f=null;render();return}
+  if(b.dataset.set){st[b.dataset.set]=b.dataset.v;const q='[data-set="'+b.dataset.set+'"][data-v="'+b.dataset.v+'"]',x=b.parentElement.scrollLeft;render();const nb=$(q);if(nb){nb.parentElement.scrollLeft=x;nb.focus({preventScroll:true})}}
+  else if(b.dataset.f){const same=st.f&&st.f[1]===b.dataset.v;st.f=same?null:[b.dataset.f,b.dataset.v];render();scrollTo({top:0})}});
+$('#sit').onchange=e=>{st.sit=e.target.value;st.f=null;render()};
+if(!document.documentElement.dataset.theme)document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+addEventListener('resize',draw);render();
+}
+</script>
+</body>
+</html>
