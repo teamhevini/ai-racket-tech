@@ -9,7 +9,7 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 ## Now
 
 - **Live on 10is.app:** everything on `main` up to #5, #10 and #50 (Dec 30). #26 (worldwide) went out Dec 6 at 23:41 ET. The 7 new columns are in production. The Liverpool shop (The Stringing Room) is set to GB/GBP and shows on `/gb/stringers/liverpool` in pounds.
-- **Racket catalog (#54):** live since Dec 31 with 258 rackets, 113 of them new. 14 older rows are corrected (#56, live). 42 more are corrected (#57, live), 17 of which change the string advice: `docs/design/racket-catalog/stiffness.html`. List: `docs/design/racket-catalog/index.html`. 26 more 2026 rackets (4 Prince ones on shop numbers) wait for the founder in the `claude/racket-2026` PR.
+- **Racket catalog (#54):** live since Dec 31 with 258 rackets, 113 of them new. 14 older rows are corrected (#56, live). 42 more are corrected (#57, live), 17 of which change the string advice: `docs/design/racket-catalog/stiffness.html`. List: `docs/design/racket-catalog/index.html`. 26 more 2026 rackets (4 Prince ones on shop numbers) are live since Jan 1 (#59), 284 in total. One fix waits for the founder in the `claude/tour-pro-2022-fix` PR.
 - **Open PRs (Dec 31):** 3D racket colors (#55) and racket corrections (#56) are live. #53 is merged to `main`. #30 docs "Learn the 10IS code" (idle). #1 a Railway-made PR (left alone).
 - **Visitors in Admin (#58):** merged Jan 1 on the founder's yes. Counting starts that day, so there is no history before it. Look at it before the ad decision on Jan 11. Never deploy code without its three tables afterwards: `push --force` would drop them and the history.
 - **Revenue now matches Stripe:** the founder ran Admin → Setup → Plans vs Stripe on Dec 30 and says the numbers match. The old "3 paying, $38.97 a month" was three v1 accounts counted at today's list price; don't use it.
@@ -28,11 +28,15 @@ Keep each entry to about 5 lines. Delete entries older than 30 days once "Now" r
 
 ## Log
 
-### 2027-01-01 · 26 more 2026 rackets (branch `claude/racket-2026`, PR open)
+### 2027-01-01 · ProKennex Ki Q+ Tour Pro 2022 back to 315 g (branch `claude/tour-pro-2022-fix`, PR open)
+- #57 set this row to 18x20 and 305 g, but those are the 2026 version's numbers. It goes back to 16x19 and 315 g, which shops list for the version before it.
+- No page found names a 2022 model. Europe also sold a 325 g, 18x20 version. Our "Tour Pro 315" row is now almost the same racket; left alone because rows are never removed.
+
+### 2027-01-01 · 26 more 2026 rackets (#59, merged Jan 1)
 - Catalog goes from 258 to 284: Head 8, Yonex 6, ProKennex 4, Prince 4, Solinco 3, Mizuno 1 (new brand). Row data and 3D colors only, no schema change.
 - The 4 Prince Tours use a shop page as the source, because Prince publishes no specs. The test allows only those four, and the racket page labels the link as a shop's.
 - Left out: VCORE 100 8th Gen (weight not seen), Acrostrike 290 (Mizuno contradicts itself). Full list: `docs/design/racket-catalog/index.html`.
-- To check: ProKennex Ki Q+ Tour Pro 2022 is probably heavier than the 305 g set in #57. Next: Head Radical 2027 after its launch (a reviewer says Jan 14).
+- Next: Head Radical 2027 after its launch (a reviewer says Jan 14).
 
 ### 2026-12-31 · Admin → Visitors (#58, merged Jan 1)
 - New section: visitors, visits, pages, time, sources, `utm_` links, country, device, and the path from visit to paid. 10IS counts visits itself, without cookies or stored IPs; Umami stays on as a cross-check. Definitions: `docs/command-centre.md`. The privacy page says so too.
