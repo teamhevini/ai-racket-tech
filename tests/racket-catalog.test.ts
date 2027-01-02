@@ -112,7 +112,7 @@ describe("older rackets with corrected stiffness", () => {
     ["FX 500 Tour 2022", { headSize: 98, weightUnstrung: 305 }],
     ["TF-X1 275 2022", { headSize: 105 }],
     ["Ki Q+ 5 2022", { weightUnstrung: 300, stringPattern: "16x20" }],
-    ["Ki Q+ Tour Pro 2022", { stringPattern: "18x20", weightUnstrung: 305 }],
+    ["Ki Q+ Tour Pro 2022", { stringPattern: "16x19", weightUnstrung: 315, balance: "7 pts HL" }],
   ])("%s matches its source", (model, specs) => {
     expect(find(model)).toMatchObject(specs);
   });
